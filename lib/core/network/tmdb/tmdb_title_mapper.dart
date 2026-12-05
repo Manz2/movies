@@ -9,6 +9,13 @@ const _country = 'DE';
 /// Maximale Anzahl Darsteller auf der Detailseite.
 const maxCastMembers = 20;
 
+/// Maximale Anzahl Szenenbilder in der Galerie.
+const maxGalleryImages = 30;
+
+/// Sprachen der Szenenbilder in Reihenfolge der Bevorzugung (`null` =
+/// ohne Schrift); danach alle übrigen.
+const _imageLanguages = <String?>[null, 'de', 'en'];
+
 /// Sprachen der Trailer in Reihenfolge der Bevorzugung; danach alle übrigen.
 const _trailerLanguages = ['de', 'en'];
 
@@ -39,6 +46,7 @@ TitleDetails mapMovieDetails(
     summary: summary,
     overview: dto.overview ?? '',
     backdropPath: _blankToNull(dto.backdropPath),
+    galleryPaths: _galleryPaths(dto.images),
     cast: [
       for (final member in castDtos.take(maxCastMembers))
         CastMember(
@@ -83,6 +91,7 @@ TitleDetails mapTvDetails(TmdbTvDetailsDto dto, {required DateTime fetchedAt}) {
     numberOfSeasons: dto.numberOfSeasons,
     overview: dto.overview ?? '',
     backdropPath: _blankToNull(dto.backdropPath),
+    galleryPaths: _galleryPaths(dto.images),
     cast: [
       for (final member in castDtos.take(maxCastMembers))
         CastMember(
@@ -97,6 +106,24 @@ TitleDetails mapTvDetails(TmdbTvDetailsDto dto, {required DateTime fetchedAt}) {
     providers: _providers(dto.watchProviders),
     recommendations: _recommendations(dto.recommendations, MediaType.tv),
   );
+}
+
+/// Szenenbilder ohne Schrift zuerst, dann deutsch, englisch, Rest; innerhalb
+/// einer Sprache bleibt die Reihenfolge von TMDB.
+List<String> _galleryPaths(TmdbImagesDto? images) {
+  int rank(TmdbImageDto image) {
+    final index = _imageLanguages.indexOf(image.language);
+    return index < 0 ? _imageLanguages.length : index;
+  }
+
+  final indexed = (images?.backdrops ?? const <TmdbImageDto>[]).indexed.toList()
+    ..sort((a, b) {
+      final byLanguage = rank(a.$2).compareTo(rank(b.$2));
+      return byLanguage != 0 ? byLanguage : a.$1.compareTo(b.$1);
+    });
+  return {for (final (_, image) in indexed) ?_blankToNull(image.filePath)}
+      .take(maxGalleryImages)
+      .toList();
 }
 
 /// FSK aus den deutschen Release-Daten; Kinostart (Typ 3) hat Vorrang.

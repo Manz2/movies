@@ -14,8 +14,10 @@ part 'discover_providers.g.dart';
 const discoverDebounceDuration = Duration(milliseconds: 300);
 
 /// Factory zum Erzeugen von Debounce-Timern; in Tests überschreibbar.
-typedef DiscoverTimerFactory =
-    Timer Function(Duration duration, void Function() callback);
+typedef DiscoverTimerFactory = Timer Function(
+  Duration duration,
+  void Function() callback,
+);
 
 @riverpod
 DiscoverTimerFactory discoverTimerFactory(Ref ref) => Timer.new;
@@ -105,6 +107,7 @@ Future<List<DiscoverResult>> discoverResults(Ref ref) async {
 /// Hängt indirekt über [libraryProvider] an `currentUidProvider`.
 @riverpod
 Set<MediaRef> discoverLibraryRefs(Ref ref) {
-  final entries = ref.watch(libraryProvider).asData?.value ?? const <LibraryEntry>[];
+  final entries =
+      ref.watch(libraryProvider).asData?.value ?? const <LibraryEntry>[];
   return {for (final entry in entries) entry.ref};
 }

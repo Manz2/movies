@@ -16,14 +16,16 @@
 
 ### Ein Request pro Detailseite
 ```
-GET /3/movie/{id}?append_to_response=credits,release_dates,videos,recommendations,watch/providers,external_ids
-    &include_video_language=de,en,null
-GET /3/tv/{id}?append_to_response=aggregate_credits,content_ratings,videos,recommendations,watch/providers,external_ids
-    &include_video_language=de,en,null
+GET /3/movie/{id}?append_to_response=credits,release_dates,videos,recommendations,watch/providers,external_ids,images
+    &include_video_language=de,en,null&include_image_language=de,en,null
+GET /3/tv/{id}?append_to_response=aggregate_credits,content_ratings,videos,recommendations,watch/providers,external_ids,images
+    &include_video_language=de,en,null&include_image_language=de,en,null
 ```
 Aus dieser einen Antwort werden Cast, Regie, FSK (DE), Trailer (YouTube), Provider (DE) und Empfehlungen gemappt. Bei Serien liefert `number_of_seasons` die Staffelzahl für `TitleDetails`. Die Anzeige der TMDB-Wertung skaliert auf 0–100, der gespeicherte Auszug verwendet weiterhin 0–10. Früher waren dafür bis zu 9 Requests nötig.
 
 Mapping-Regeln: FSK aus dem deutschen Kinostart (Typ 3), sonst der ersten deutschen Freigabe bzw. `content_ratings` DE; Regie bei Filmen aus `credits.crew` (`Director`), bei Serien die Person mit den meisten Folgen als `Director` in `aggregate_credits`; Trailer nur YouTube, Typ `Trailer` (ohne Trailer: `Teaser`), Deutsch vor Englisch vor Rest; max. 20 Darsteller; Provider nach `display_priority`; `tmdbFetchedAt` = Abrufzeit aus `clockProvider`.
+
+Galerie: aus `images` werden nur die `backdrops` gemappt (`TitleDetails.galleryPaths`), Bilder ohne Schrift (`iso_639_1 = null`) vor deutschen, englischen und übrigen, innerhalb einer Sprache in TMDB-Reihenfolge, ohne Duplikate, höchstens 30. Ohne `include_image_language` lieferte TMDB bei `language=de-DE` keine Bilder ohne Sprache. Die Pfade werden nur angezeigt und nie in Firestore gespeichert. Auch der `StaleSummaryRefresher` erhält sie, weil er denselben Request nutzt; die Antwort ist dadurch größer.
 
 ### Suche, Popular & Person
 ```
@@ -35,7 +37,7 @@ GET /3/person/{id}?append_to_response=combined_credits
 `/search/multi` bildet `movie`, `tv` und `person` auf `DiscoverResult` ab und filtert unbekannte Medientypen oder ungültige IDs heraus. `/person/{id}?append_to_response=combined_credits` lädt Personen-Details und Filmografie in einem Request (7 Tage HTTP-Cache-TTL) und führt doppelte Darsteller- und Regie-Credits (`job == 'Director'`) je `MediaRef` zusammen.
 
 ### Bilder
-URLs werden in der Presentation über `PosterImage` (`shared/widgets/poster_image.dart`) aus `posterPath` + `ImageSize` gebaut: `w92`/`w185` für Listen, `w500` für das Cover-Grid (`LibraryCoverGrid`), `w780` für das große Titelposter. `cached_network_image` nutzt eine passende `memCacheWidth` und zeigt bei fehlendem Pfad oder Ladefehler einen Platzhalter.
+URLs werden in der Presentation über `PosterImage` (`shared/widgets/poster_image.dart`) aus `posterPath` + `ImageSize` gebaut: `w92`/`w185` für Listen, `w500` für das Cover-Grid (`LibraryCoverGrid`), `w780` für das große Titelposter und die Mosaik-Kacheln der Galerie, `w1280` für die Galerie im Vollbild, `w300` für ihre Vorschauleiste. `cached_network_image` nutzt eine passende `memCacheWidth` und zeigt bei fehlendem Pfad oder Ladefehler einen Platzhalter.
 
 ### Rate Limits
 TMDB nennt kein festes Limit, sondern „im Bereich von ~40 Requests pro Sekunde“ pro IP und antwortet bei Überschreitung mit 429. In der App verteilen sich Requests auf die IPs der Geräte; relevant ist das Limit vor allem für die Cloud Function (alle Requests von Google-IPs) → Deduplizierung und begrenzte Parallelität.

@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -10,6 +9,7 @@ import '../../../core/domain/media_ref.dart';
 import '../../../core/domain/title.dart';
 import '../../../core/error/app_logger.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../../shared/widgets/hero_header.dart';
 import '../../../shared/widgets/home_app_bar_button.dart';
 import '../../auth/application/auth_providers.dart';
 import '../../library/application/library_providers.dart';
@@ -18,6 +18,7 @@ import '../../oscars/application/oscar_providers.dart';
 import '../application/title_actions.dart';
 import '../application/title_providers.dart';
 import 'title_external_launcher.dart';
+import 'title_gallery_section.dart';
 import 'title_labels.dart';
 import 'title_sections.dart';
 import 'title_trailer_playback.dart';
@@ -33,6 +34,7 @@ class TitleDetailsScreen extends ConsumerStatefulWidget {
     required this.mediaRef,
     this.onOpenPerson,
     this.onOpenTitle,
+    this.onOpenImage,
     super.key,
   });
 
@@ -40,39 +42,21 @@ class TitleDetailsScreen extends ConsumerStatefulWidget {
   final ValueChanged<int>? onOpenPerson;
   final ValueChanged<MediaRef>? onOpenTitle;
 
+  /// Bekommt den Index des angetippten Szenenbildes.
+  final ValueChanged<int>? onOpenImage;
+
   @override
   ConsumerState<TitleDetailsScreen> createState() => _TitleDetailsScreenState();
 }
 
 class _TitleDetailsScreenState extends ConsumerState<TitleDetailsScreen> {
-  final _scrollController = ScrollController();
-
-  /// Zuletzt berechnete Posterhöhe; bestimmt, ab wann die AppBar deckend wird.
-  double _heroHeight = 0;
-  var _heroScrolledAway = false;
-
   @override
   void initState() {
     super.initState();
-    _scrollController.addListener(_onScroll);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       _tryReconcileSummary();
     });
-  }
-
-  @override
-  void dispose() {
-    _scrollController.dispose();
-    super.dispose();
-  }
-
-  void _onScroll() {
-    final threshold = _heroHeight - titleHeroOverlap - kToolbarHeight;
-    final hidden = _scrollController.offset > threshold;
-    if (hidden != _heroScrolledAway) {
-      setState(() => _heroScrolledAway = hidden);
-    }
   }
 
   void _tryReconcileSummary({
@@ -157,6 +141,17 @@ class _TitleDetailsScreenState extends ConsumerState<TitleDetailsScreen> {
     unawaited(context.push<void>(Routes.title(target)));
   }
 
+  void _openImage(int index) {
+    final custom = widget.onOpenImage;
+    if (custom != null) {
+      custom(index);
+      return;
+    }
+    unawaited(
+      context.push<void>(Routes.titleImages(widget.mediaRef, start: index)),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -217,44 +212,27 @@ class _TitleDetailsScreenState extends ConsumerState<TitleDetailsScreen> {
     final showTrailer = trailerId != null && landscape;
     final isCurrent = ModalRoute.isCurrentOf(context) ?? true;
 
-    final colorScheme = Theme.of(context).colorScheme;
-    final heroHeight = titleHeroHeight(MediaQuery.sizeOf(context).width);
-    _heroHeight = heroHeight;
-    final heroHidden = _heroScrolledAway;
+    final height = heroHeight(MediaQuery.sizeOf(context).width);
 
-    final detailPage = Scaffold(
-      extendBodyBehindAppBar: true,
-      appBar: AppBar(
-        backgroundColor: heroHidden ? colorScheme.surface : Colors.transparent,
-        foregroundColor: heroHidden ? colorScheme.onSurface : Colors.white,
-        surfaceTintColor: Colors.transparent,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        systemOverlayStyle: heroHidden ? null : SystemUiOverlayStyle.light,
-        title: AnimatedOpacity(
-          opacity: heroHidden ? 1 : 0,
-          duration: const Duration(milliseconds: 150),
-          child: Text(summary?.title ?? ''),
-        ),
-        actions: [HomeAppBarButton(onPressed: () => context.go(Routes.home))],
-      ),
-      body: ListView(
-        controller: _scrollController,
+    final detailPage = HeroScaffold(
+      title: summary?.title ?? '',
+      actions: [HomeAppBarButton(onPressed: () => context.go(Routes.home))],
+      bodyBuilder: (context, scrollController) => ListView(
+        controller: scrollController,
         padding: EdgeInsets.only(
           bottom: 32 + MediaQuery.paddingOf(context).bottom,
         ),
         children: [
           Stack(
             children: [
-              TitlePoster(posterPath: summary?.posterPath, height: heroHeight),
+              HeroImage(
+                imagePath: summary?.posterPath,
+                height: height,
+                placeholderLabel: l10n.libraryNoPosterLabel,
+              ),
               if (summary != null)
                 Padding(
-                  padding: EdgeInsets.fromLTRB(
-                    16,
-                    heroHeight - titleHeroOverlap,
-                    16,
-                    0,
-                  ),
+                  padding: EdgeInsets.fromLTRB(16, height - heroOverlap, 16, 0),
                   child: TitleHeaderSection(
                     mediaRef: widget.mediaRef,
                     summary: summary,
@@ -345,6 +323,13 @@ class _TitleDetailsScreenState extends ConsumerState<TitleDetailsScreen> {
                         TitleCastSection(
                           cast: value.cast,
                           onOpenPerson: _navigateToPerson,
+                        ),
+                      ],
+                      if (value.galleryPaths.isNotEmpty) ...[
+                        const SizedBox(height: titleSectionGap),
+                        TitleGallerySection(
+                          paths: value.galleryPaths,
+                          onOpenImage: _openImage,
                         ),
                       ],
                       if (value.recommendations.isNotEmpty) ...[

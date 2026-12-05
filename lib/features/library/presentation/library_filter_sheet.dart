@@ -86,9 +86,8 @@ class _LibraryFilterSheetState extends ConsumerState<LibraryFilterSheet> {
       _draft = _draft.copyWith(sortBy: null, ascending: null);
     });
     final l10n = AppLocalizations.of(context);
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(l10n.librarySortDefaultSaved)),
-    );
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(l10n.librarySortDefaultSaved)));
   }
 
   @override

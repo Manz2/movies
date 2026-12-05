@@ -7,80 +7,13 @@ import '../../../core/domain/tmdb_genres.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/tmdb_rating_format.dart';
 import '../../../shared/widgets/fsk_logo.dart';
+import '../../../shared/widgets/meta_chip.dart';
 import '../../../shared/widgets/poster_image.dart';
 import '../../../shared/widgets/star_rating_input.dart';
 import 'title_labels.dart';
 
 /// Abstand zwischen den Abschnitten der Detailseite.
 const titleSectionGap = 28.0;
-
-/// Wie weit Titel und Metadaten in das untere Ende des Posters ragen.
-const titleHeroOverlap = 96.0;
-
-/// Höhe des Posters oben auf der Detailseite für die Breite [width].
-double titleHeroHeight(double width) => (width * 1.1).clamp(340.0, 540.0);
-
-/// Poster über die volle Breite, unten in die Fläche der Seite verlaufend.
-///
-/// Poster und Platzhalter teilen sich beim Laden dieselbe Fläche, damit die
-/// Seite nicht springt.
-class TitlePoster extends StatelessWidget {
-  const TitlePoster({
-    required this.posterPath,
-    required this.height,
-    super.key,
-  });
-
-  final String? posterPath;
-  final double height;
-
-  @override
-  Widget build(BuildContext context) {
-    final surface = Theme.of(context).colorScheme.surface;
-    return SizedBox(
-      height: height,
-      width: double.infinity,
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          PosterImage(
-            posterPath: posterPath,
-            size: ImageSize.w780,
-            placeholderLabel: AppLocalizations.of(context).libraryNoPosterLabel,
-            width: double.infinity,
-            height: height,
-            borderRadius: BorderRadius.zero,
-          ),
-          // Oben abdunkeln, damit Statusleiste und AppBar-Symbole lesbar bleiben.
-          const DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment(0, -0.45),
-                colors: [Color(0x8C000000), Color(0x00000000)],
-              ),
-            ),
-          ),
-          // Unten in die Seitenfläche auslaufen; Titel liegt auf diesem Verlauf.
-          DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                stops: const [0.4, 0.72, 1],
-                colors: [
-                  surface.withValues(alpha: 0),
-                  surface.withValues(alpha: 0.6),
-                  surface,
-                ],
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
 
 /// Titel, TMDB-Wertung und Metadaten am unteren Rand des Posters.
 class TitleHeaderSection extends StatelessWidget {
@@ -148,15 +81,15 @@ class TitleHeaderSection extends StatelessWidget {
           runSpacing: 6,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            _MetaChip(label: titleMediaTypeLabel(l10n, mediaRef.type)),
-            if (summary.year case final year?) _MetaChip(label: '$year'),
+            MetaChip(label: titleMediaTypeLabel(l10n, mediaRef.type)),
+            if (summary.year case final year?) MetaChip(label: '$year'),
             if (mediaRef.type == MediaType.tv) ...[
               if (numberOfSeasons case final count?)
-                _MetaChip(label: l10n.titleSeasonCount(count)),
+                MetaChip(label: l10n.titleSeasonCount(count)),
             ] else if (summary.runtimeMinutes case final minutes?)
-              _MetaChip(label: formatTitleRuntime(l10n, minutes)),
+              MetaChip(label: formatTitleRuntime(l10n, minutes)),
             if (oscarWins > 0)
-              _MetaChip(
+              MetaChip(
                 label: l10n.oscarWinsCount(oscarWins),
                 icon: Icons.emoji_events_outlined,
                 iconColor: colorScheme.tertiary,
@@ -233,38 +166,6 @@ class _TmdbScore extends StatelessWidget {
               color: theme.colorScheme.onSurfaceVariant,
             ),
           ),
-        ],
-      ),
-    );
-  }
-}
-
-class _MetaChip extends StatelessWidget {
-  const _MetaChip({required this.label, this.icon, this.iconColor});
-
-  final String label;
-  final IconData? icon;
-  final Color? iconColor;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-      decoration: BoxDecoration(
-        color: theme.colorScheme.surfaceContainerHighest.withValues(
-          alpha: 0.85,
-        ),
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (icon case final icon?) ...[
-            Icon(icon, size: 16, color: iconColor),
-            const SizedBox(width: 4),
-          ],
-          Text(label, style: theme.textTheme.labelLarge),
         ],
       ),
     );

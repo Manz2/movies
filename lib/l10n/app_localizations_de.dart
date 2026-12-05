@@ -583,6 +583,37 @@ class AppLocalizationsDe extends AppLocalizations {
   String get titleRecommendationsHeading => 'Das könnte dir gefallen';
 
   @override
+  String get titleGalleryHeading => 'Bilder';
+
+  @override
+  String titleGalleryOpen(int index, int count) {
+    return 'Bild $index von $count öffnen';
+  }
+
+  @override
+  String titleGalleryOpenAll(int count) {
+    return 'Alle $count Bilder ansehen';
+  }
+
+  @override
+  String titleGalleryMore(int count) {
+    return '+$count';
+  }
+
+  @override
+  String titleGalleryPosition(int index, int count) {
+    return '$index von $count';
+  }
+
+  @override
+  String titleGalleryImage(int index, int count) {
+    return 'Bild $index von $count';
+  }
+
+  @override
+  String get titleGalleryEmpty => 'Keine Bilder vorhanden.';
+
+  @override
   String get titleExternalLinkError => 'Link konnte nicht geöffnet werden.';
 
   @override
@@ -795,9 +826,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get personLoadErrorTitle => 'Person konnte nicht geladen werden';
 
   @override
-  String get personBiographyTitle => 'Biografie';
-
-  @override
   String get personShowMore => 'Mehr anzeigen';
 
   @override
@@ -831,6 +859,24 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get personRoleDirector => 'Regie';
+
+  @override
+  String get personDepartmentActing => 'Schauspiel';
+
+  @override
+  String personAge(int age) {
+    return '$age Jahre';
+  }
+
+  @override
+  String personFilterAll(int count) {
+    return 'Alle ($count)';
+  }
+
+  @override
+  String personFilterLibrary(int count) {
+    return 'In deiner Bibliothek ($count)';
+  }
 
   @override
   String get personNoPhotoLabel => 'Kein Profilbild verfügbar';

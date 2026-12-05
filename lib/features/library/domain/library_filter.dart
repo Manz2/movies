@@ -84,13 +84,14 @@ List<LibraryEntry> applyLibraryFilter(
   if (matching.length <= 1) return List<LibraryEntry>.unmodifiable(matching);
 
   if (sortOption == SortOption.title) {
-    final indexed = [
-      for (var i = 0; i < matching.length; i++)
-        (i, matching[i], matching[i].summary.title.toLowerCase()),
-    ]..sort((a, b) {
-        final diff = ascending ? a.$3.compareTo(b.$3) : b.$3.compareTo(a.$3);
-        return diff != 0 ? diff : a.$1.compareTo(b.$1);
-      });
+    final indexed =
+        [
+          for (var i = 0; i < matching.length; i++)
+            (i, matching[i], matching[i].summary.title.toLowerCase()),
+        ]..sort((a, b) {
+          final diff = ascending ? a.$3.compareTo(b.$3) : b.$3.compareTo(a.$3);
+          return diff != 0 ? diff : a.$1.compareTo(b.$1);
+        });
     return List<LibraryEntry>.unmodifiable([
       for (final (_, entry, _) in indexed) entry,
     ]);
@@ -160,9 +161,7 @@ int _compareEntries(
   required bool ascending,
 }) => switch (option) {
   SortOption.added =>
-    ascending
-        ? a.addedAt.compareTo(b.addedAt)
-        : b.addedAt.compareTo(a.addedAt),
+    ascending ? a.addedAt.compareTo(b.addedAt) : b.addedAt.compareTo(a.addedAt),
   SortOption.title =>
     ascending
         ? a.summary.title.toLowerCase().compareTo(b.summary.title.toLowerCase())

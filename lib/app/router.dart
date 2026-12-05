@@ -13,6 +13,7 @@ import '../features/library/presentation/library_screen.dart';
 import '../features/person/presentation/person_screen.dart';
 import '../features/settings/presentation/settings_screen.dart';
 import '../features/title/presentation/title_details_screen.dart';
+import '../features/title/presentation/title_gallery_screen.dart';
 import '../features/watchlists/presentation/watchlists_screen.dart';
 import 'splash_screen.dart';
 
@@ -28,6 +29,7 @@ abstract final class Routes {
   static const discover = '/discover';
   static const personPath = '/person/:id';
   static const titlePattern = '/title/:type/:id';
+  static const titleImagesPattern = '/title/:type/:id/images';
   static const watchlists = '/watchlists';
   static const settings = '/settings';
   static const watchlistPath = '/watchlists/:id';
@@ -37,6 +39,10 @@ abstract final class Routes {
   static String title(MediaRef ref) => '/title/${ref.type.name}/${ref.tmdbId}';
 
   static String watchlist(String id) => '/watchlists/$id';
+
+  /// Galerie eines Titels, beginnend beim Bild [start].
+  static String titleImages(MediaRef ref, {int start = 0}) =>
+      '${title(ref)}/images?start=$start';
 }
 
 /// Ziel eines Redirects für den Auth-Zustand oder `null` (bleiben).
@@ -128,6 +134,20 @@ GoRouter router(Ref ref) {
           final mediaRef = MediaRef.tryFromParts(type, id);
           if (mediaRef == null) return const InvalidTitleRouteScreen();
           return TitleDetailsScreen(mediaRef: mediaRef);
+        },
+      ),
+      GoRoute(
+        path: Routes.titleImagesPattern,
+        builder: (_, state) {
+          final type = state.pathParameters['type'] ?? '';
+          final id = state.pathParameters['id'] ?? '';
+          final mediaRef = MediaRef.tryFromParts(type, id);
+          if (mediaRef == null) return const InvalidTitleRouteScreen();
+          final start = state.uri.queryParameters['start'] ?? '';
+          return TitleGalleryScreen(
+            mediaRef: mediaRef,
+            initialIndex: int.tryParse(start) ?? 0,
+          );
         },
       ),
       GoRoute(path: Routes.settings, builder: (_, _) => const SettingsScreen()),

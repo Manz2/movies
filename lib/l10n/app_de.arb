@@ -307,6 +307,18 @@
   "titleProvidersAttribution": "Streaming-Daten: JustWatch",
   "titleProvidersOpenLink": "Alle Angebote",
   "titleRecommendationsHeading": "Das könnte dir gefallen",
+  "titleGalleryHeading": "Bilder",
+  "titleGalleryOpen": "Bild {index} von {count} öffnen",
+  "@titleGalleryOpen": {"placeholders": {"index": {"type": "int"}, "count": {"type": "int"}}},
+  "titleGalleryOpenAll": "Alle {count} Bilder ansehen",
+  "@titleGalleryOpenAll": {"placeholders": {"count": {"type": "int"}}},
+  "titleGalleryMore": "+{count}",
+  "@titleGalleryMore": {"placeholders": {"count": {"type": "int"}}},
+  "titleGalleryPosition": "{index} von {count}",
+  "@titleGalleryPosition": {"placeholders": {"index": {"type": "int"}, "count": {"type": "int"}}},
+  "titleGalleryImage": "Bild {index} von {count}",
+  "@titleGalleryImage": {"placeholders": {"index": {"type": "int"}, "count": {"type": "int"}}},
+  "titleGalleryEmpty": "Keine Bilder vorhanden.",
   "titleExternalLinkError": "Link konnte nicht geöffnet werden.",
   "titleFskDescription0": "Keine Altersbeschränkung.",
   "titleFskDescription6": "Freigegeben ab 6 Jahren.",
@@ -413,7 +425,6 @@
   "personInvalidIdTitle": "Person nicht gefunden",
   "personInvalidIdBody": "Die angegebene Personen-ID ist ungültig.",
   "personLoadErrorTitle": "Person konnte nicht geladen werden",
-  "personBiographyTitle": "Biografie",
   "personShowMore": "Mehr anzeigen",
   "personShowLess": "Weniger anzeigen",
   "personBornDate": "Geboren am {date} ({age} Jahre)",
@@ -457,6 +468,31 @@
   "personFilmographyTitle": "Filmografie",
   "personFilmographyEmpty": "Keine Einträge in der Filmografie.",
   "personRoleDirector": "Regie",
+  "personDepartmentActing": "Schauspiel",
+  "personAge": "{age} Jahre",
+  "@personAge": {
+    "placeholders": {
+      "age": {
+        "type": "int"
+      }
+    }
+  },
+  "personFilterAll": "Alle ({count})",
+  "@personFilterAll": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "personFilterLibrary": "In deiner Bibliothek ({count})",
+  "@personFilterLibrary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "personNoPhotoLabel": "Kein Profilbild verfügbar",
   "pushChannelName": "Verfügbarkeit",
   "settingsOpenAction": "Einstellungen öffnen",

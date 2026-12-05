@@ -24,10 +24,12 @@ import 'package:movies/features/oscars/application/oscar_providers.dart';
 import 'package:movies/features/oscars/domain/oscar_wins.dart';
 import 'package:movies/features/title/presentation/title_details_screen.dart';
 import 'package:movies/features/title/presentation/title_external_launcher.dart';
+import 'package:movies/features/title/presentation/title_gallery_screen.dart';
 import 'package:movies/features/title/presentation/title_sections.dart';
 import 'package:movies/features/title/presentation/title_trailer_playback.dart';
 import 'package:movies/features/watchlists/data/watchlist_repository.dart';
 import 'package:movies/l10n/app_localizations.dart';
+import 'package:movies/shared/widgets/hero_header.dart';
 import 'package:movies/shared/widgets/fsk_logo.dart';
 import 'package:movies/shared/widgets/star_rating_input.dart';
 
@@ -99,6 +101,7 @@ void main() {
     GoRouter? router,
     ValueChanged<int>? onOpenPerson,
     ValueChanged<MediaRef>? onOpenTitle,
+    ValueChanged<int>? onOpenImage,
   }) {
     const channel = MethodChannel('movies/trailer_fullscreen');
     final messenger = tester.binding.defaultBinaryMessenger;
@@ -150,6 +153,7 @@ void main() {
                   mediaRef: mediaRef,
                   onOpenPerson: onOpenPerson,
                   onOpenTitle: onOpenTitle,
+                  onOpenImage: onOpenImage,
                 ),
               ),
       ),
@@ -458,9 +462,9 @@ void main() {
       mediaRef: tv,
     );
     await tester.pumpAndSettle();
-    final poster = find.byType(TitlePoster);
+    final poster = find.byType(HeroImage);
     final initialRect = tester.getRect(poster);
-    expect(initialRect.size, Size(600, titleHeroHeight(600)));
+    expect(initialRect.size, Size(600, heroHeight(600)));
     expect(find.byType(TitleDetailsSkeleton), findsOneWidget);
 
     pendingDetails.complete(
@@ -473,9 +477,78 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(tester.getRect(poster), initialRect);
-    expect(tester.widget<TitlePoster>(poster).posterPath, '/batman.jpg');
+    expect(tester.widget<HeroImage>(poster).imagePath, '/batman.jpg');
     expect(find.text('8 Staffeln'), findsOneWidget);
     expect(find.text('54min'), findsNothing);
+  });
+
+  testWidgets('shows the gallery and reports the tapped image', (tester) async {
+    final tmdb = _MockTmdbClient();
+    when(() => tmdb.fetchTitleDetails(media)).thenAnswer(
+      (_) async => fullDetails.copyWith(galleryPaths: ['/a.jpg', '/b.jpg']),
+    );
+    final opened = <int>[];
+    await pumpScreen(
+      tester,
+      firestore: FakeFirebaseFirestore(),
+      tmdbClient: tmdb,
+      tokenService: _MockMessagingTokenService(),
+      onOpenImage: opened.add,
+    );
+    await tester.pumpAndSettle();
+
+    final second = find.bySemanticsLabel('Bild 2 von 2 öffnen');
+    await scrollTo(tester, second);
+    await tester.tap(second);
+
+    expect(opened, [1]);
+  });
+
+  testWidgets('rotating inside the gallery does not start the trailer', (
+    tester,
+  ) async {
+    final tmdb = _MockTmdbClient();
+    when(() => tmdb.fetchTitleDetails(media)).thenAnswer(
+      (_) async => fullDetails.copyWith(galleryPaths: ['/a.jpg']),
+    );
+    final router = GoRouter(
+      initialLocation: Routes.title(media),
+      routes: [
+        GoRoute(
+          path: Routes.titlePattern,
+          builder: (_, _) => const TitleDetailsScreen(mediaRef: media),
+        ),
+        GoRoute(
+          path: Routes.titleImagesPattern,
+          builder: (_, _) => const TitleGalleryScreen(mediaRef: media),
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+    // Der voreingestellte Player-Ersatz wirft, sobald eine Wiedergabe startet.
+    await pumpScreen(
+      tester,
+      firestore: FakeFirebaseFirestore(),
+      tmdbClient: tmdb,
+      tokenService: _MockMessagingTokenService(),
+      router: router,
+    );
+    await tester.pumpAndSettle();
+
+    final image = find.bySemanticsLabel('Bild 1 von 1 öffnen');
+    await scrollTo(tester, image);
+    await tester.tap(image);
+    // Bilder laden in Tests nicht; `pumpAndSettle` würde nicht enden.
+    for (var i = 0; i < 5; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    tester.view.physicalSize = const Size(900, 600);
+    for (var i = 0; i < 5; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+
+    expect(find.text('1 von 1'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('home button goes directly to the library', (tester) async {

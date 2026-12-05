@@ -15,6 +15,7 @@ class PosterImage extends StatelessWidget {
     this.height,
     this.borderRadius = const BorderRadius.all(Radius.circular(8)),
     this.fit = BoxFit.cover,
+    this.alignment = Alignment.center,
     super.key,
   });
 
@@ -26,6 +27,7 @@ class PosterImage extends StatelessWidget {
   final double? height;
   final BorderRadius borderRadius;
   final BoxFit fit;
+  final Alignment alignment;
 
   @override
   Widget build(BuildContext context) {
@@ -43,6 +45,7 @@ class PosterImage extends StatelessWidget {
             width: width,
             height: height,
             fit: fit,
+            alignment: alignment,
             memCacheWidth: memCacheWidth,
             errorListener: (_) {},
             placeholder: (_, _) => _PosterPlaceholder(
@@ -77,18 +80,22 @@ class PosterImage extends StatelessWidget {
   static double _fallbackLogicalWidth(ImageSize size) => switch (size) {
     ImageSize.w92 => 92,
     ImageSize.w185 => 185,
+    ImageSize.w300 => 150,
     ImageSize.w342 => 180,
     ImageSize.w500 => 250,
     ImageSize.w780 => 390,
+    ImageSize.w1280 => 640,
     ImageSize.original => 500,
   };
 
   static int _maxWidthForSize(ImageSize size) => switch (size) {
     ImageSize.w92 => 92,
     ImageSize.w185 => 185,
+    ImageSize.w300 => 300,
     ImageSize.w342 => 342,
     ImageSize.w500 => 500,
     ImageSize.w780 => 780,
+    ImageSize.w1280 => 1280,
     ImageSize.original => 1000,
   };
 }
@@ -116,12 +123,7 @@ class _PosterPlaceholder extends StatelessWidget {
         child: SizedBox(
           width: width,
           height: height,
-          child: Center(
-            child: Icon(
-              icon,
-              color: colorScheme.onSurfaceVariant,
-            ),
-          ),
+          child: Center(child: Icon(icon, color: colorScheme.onSurfaceVariant)),
         ),
       ),
     );

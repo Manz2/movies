@@ -73,7 +73,7 @@ Legende in „Art“: **fehlt** = Funktion der Alt-App gibt es nicht mehr · **a
 | D15 | anders | „Das könnte dir gefallen:“ | „Ähnliche Titel“ | behalten Neugestaltung: wieder „Das könnte dir gefallen“, Titel im Poster. |
 | D16 | neu | – | Fehlerkarte mit „Erneut versuchen“, wenn TMDB nicht lädt | behalten |
 
-**Neugestaltung (2026-12-05):** Die Detailseite folgt einem dunklen, bildbetonten Entwurf, ohne die Entscheidungen mit „zurück“ oder „anpassen“ aufzugeben. Wo beide kollidieren, gelten diese Entscheidungen; Punkte mit „behalten“ durften dem Entwurf folgen. Änderungen stehen als „Neugestaltung“ in den Zeilen oben. Nicht übernommen: Drehbuch (liefert der Detail-Request nicht), Stimmenzahl (nicht im Auszug), Abspielen-Knopf (es gibt nur Trailer).
+**Neugestaltung (2026-12-05):** Die Detailseite folgt einem dunklen, bildbetonten Entwurf, ohne die Entscheidungen mit „zurück“ oder „anpassen“ aufzugeben. Wo beide kollidieren, gelten diese Entscheidungen; Punkte mit „behalten“ durften dem Entwurf folgen. Änderungen stehen als „Neugestaltung“ in den Zeilen oben. Später ergänzt, ohne Vorbild in der Alt-App: Bildergalerie als Mosaik zwischen Besetzung und Empfehlungen mit Vollbildansicht. Nicht übernommen: Drehbuch (liefert der Detail-Request nicht), Stimmenzahl (nicht im Auszug), Abspielen-Knopf (es gibt nur Trailer).
 
 ## Person (Schauspieler/Regie)
 

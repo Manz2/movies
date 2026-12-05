@@ -7,7 +7,8 @@ import 'tmdb_dtos.dart';
 PersonDetails mapPersonDetails(TmdbPersonDetailsDto dto) {
   final merged = <MediaRef, _CreditAccumulator>{};
 
-  for (final credit in dto.combinedCredits?.cast ?? const <TmdbPersonCastCreditDto>[]) {
+  for (final credit
+      in dto.combinedCredits?.cast ?? const <TmdbPersonCastCreditDto>[]) {
     final ref = _parseCreditRef(credit.mediaType, credit.id);
     if (ref == null) continue;
     final acc = merged.putIfAbsent(ref, () => _CreditAccumulator(ref: ref));
@@ -20,7 +21,8 @@ PersonDetails mapPersonDetails(TmdbPersonDetailsDto dto) {
     acc.addCharacter(_blankToNull(credit.character));
   }
 
-  for (final credit in dto.combinedCredits?.crew ?? const <TmdbPersonCrewCreditDto>[]) {
+  for (final credit
+      in dto.combinedCredits?.crew ?? const <TmdbPersonCrewCreditDto>[]) {
     if (credit.job != 'Director') continue;
     final ref = _parseCreditRef(credit.mediaType, credit.id);
     if (ref == null) continue;
@@ -34,9 +36,8 @@ PersonDetails mapPersonDetails(TmdbPersonDetailsDto dto) {
     acc.isDirector = true;
   }
 
-  final filmography = [
-    for (final acc in merged.values) acc.toEntry(),
-  ]..sort(_compareCredits);
+  final filmography = [for (final acc in merged.values) acc.toEntry()]
+    ..sort(_compareCredits);
 
   return PersonDetails(
     personId: dto.id,

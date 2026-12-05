@@ -90,9 +90,10 @@ void main() {
     expect(query['language'], 'de-DE');
     expect(
       query['append_to_response'],
-      'credits,release_dates,videos,recommendations,watch/providers,external_ids',
+      'credits,release_dates,videos,recommendations,watch/providers,external_ids,images',
     );
     expect(query['include_video_language'], 'de,en,null');
+    expect(query['include_image_language'], 'de,en,null');
   });
 
   test('Serien nutzen aggregate_credits und content_ratings', () async {
@@ -111,7 +112,7 @@ void main() {
     expect(details.summary.title, 'Game of Thrones');
     expect(
       requests.single.queryParameters['append_to_response'],
-      'aggregate_credits,content_ratings,videos,recommendations,watch/providers,external_ids',
+      'aggregate_credits,content_ratings,videos,recommendations,watch/providers,external_ids,images',
     );
   });
 
@@ -277,26 +278,24 @@ void main() {
       expect(requests, hasLength(2));
     });
 
-    test('fetchPersonDetails nutzt append_to_response=combined_credits und Cache', () async {
-      adapter.onGet(
-        '/person/510',
-        (server) => server.replyCallback(200, (request) {
-          requests.add(request);
-          return loadJsonFixture('tmdb/person_510_details.json');
-        }),
-      );
+    test(
+      'fetchPersonDetails nutzt append_to_response=combined_credits und Cache',
+      () async {
+        adapter.onGet(
+          '/person/510',
+          (server) => server.replyCallback(200, (request) {
+            requests.add(request);
+            return loadJsonFixture('tmdb/person_510_details.json');
+          }),
+        );
 
-      final person = await client.fetchPersonDetails(510);
-      final cached = await client.fetchPersonDetails(510);
+        final person = await client.fetchPersonDetails(510);
+        final cached = await client.fetchPersonDetails(510);
 
-      expect(person.name, 'Tim Burton');
-      expect(person.filmography, hasLength(3));
-      expect(cached, person);
-      expect(requests, hasLength(1));
-      expect(
-        requests.single.queryParameters['append_to_response'],
-        'combined_credits',
-      );
-    });
-  });
-}
+        expect(person.name, 'Tim Burton');
+        expect(person.filmography, hasLength(3));
+        expect(cached, person);
+        expect(requests, hasLength(1));
+        expect(
+          requests.single.queryParameters['append_to_response'],
+          

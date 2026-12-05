@@ -111,9 +111,8 @@ void main() {
       });
       when(repository.userChanges).thenAnswer((_) => auth.stream);
       when(repository.signOut).thenAnswer((_) async => auth.add(null));
-      when(
-        () => tmdbClient.fetchPopular(any()),
-      ).thenAnswer((_) async => const []);
+      when(() => tmdbClient.fetchPopular(any()))
+          .thenAnswer((_) async => const []);
     });
     tearDown(() => auth.close());
 
@@ -291,92 +290,94 @@ void main() {
       expect(find.byType(VerifyEmailScreen), findsNothing);
     });
 
-    testWidgets('Library FAB öffnet Discover und ungültige /person/:id wird abgefangen', (
-      tester,
-    ) async {
-      await start(tester);
-      auth.add(newUser.copyWith(emailVerified: true));
-      await tester.pumpAndSettle();
+    testWidgets(
+      'Library FAB öffnet Discover und ungültige /person/:id wird abgefangen',
+      (tester) async {
+        await start(tester);
+        auth.add(newUser.copyWith(emailVerified: true));
+        await tester.pumpAndSettle();
 
-      await tester.tap(find.byType(FloatingActionButton));
-      await tester.pumpAndSettle();
-      expect(find.byType(DiscoverScreen), findsOneWidget);
+        await tester.tap(find.byType(FloatingActionButton));
+        await tester.pumpAndSettle();
+        expect(find.byType(DiscoverScreen), findsOneWidget);
 
-      final container = ProviderScope.containerOf(
-        tester.element(find.byType(DiscoverScreen)),
-      );
-      container.read(routerProvider).go('/person/ungueltig');
-      await tester.pumpAndSettle();
-      expect(find.byType(InvalidPersonScreen), findsOneWidget);
-    });
+        final container = ProviderScope.containerOf(
+          tester.element(find.byType(DiscoverScreen)),
+        );
+        container.read(routerProvider).go('/person/ungueltig');
+        await tester.pumpAndSettle();
+        expect(find.byType(InvalidPersonScreen), findsOneWidget);
+      },
+    );
 
     test('Routes.title builds the canonical detail path', () {
       const ref = MediaRef(type: MediaType.movie, tmdbId: 268);
       expect(Routes.title(ref), '/title/movie/268');
     });
 
-    testWidgets('tapping a library entry opens TitleDetailsScreen and invalid title params show fallback', (
-      tester,
-    ) async {
-      // Handyformat: Im Standardfenster liegt der Kacheltext außerhalb.
-      tester.view.physicalSize = const Size(400, 900);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
-      const media = MediaRef(type: MediaType.movie, tmdbId: 268);
-      final firestore = FakeFirebaseFirestore();
-      final now = DateTime.utc(2026, 12, 5);
-      final summary = TitleSummary(
-        title: 'Batman',
-        year: 1989,
-        tmdbFetchedAt: now,
-      );
-      await LibraryRepository(firestore, newUser.uid).put(
-        LibraryEntry(
-          ref: media,
-          privateRating: 4,
-          addedAt: now,
-          updatedAt: now,
-          summary: summary,
-        ),
-      );
-      final tmdb = _MockTmdbClient();
-      when(() => tmdb.fetchTitleDetails(media)).thenAnswer(
-        (_) async => TitleDetails(ref: media, summary: summary),
-      );
-      final tokenService = _MockMessagingTokenService();
-      when(tokenService.getToken).thenAnswer((_) async => null);
+    testWidgets(
+      'tapping a library entry opens TitleDetailsScreen and invalid title params show fallback',
+      (tester) async {
+        // Handyformat: Im Standardfenster liegt der Kacheltext außerhalb.
+        tester.view.physicalSize = const Size(400, 900);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        const media = MediaRef(type: MediaType.movie, tmdbId: 268);
+        final firestore = FakeFirebaseFirestore();
+        final now = DateTime.utc(2026, 12, 5);
+        final summary = TitleSummary(
+          title: 'Batman',
+          year: 1989,
+          tmdbFetchedAt: now,
+        );
+        await LibraryRepository(firestore, newUser.uid).put(
+          LibraryEntry(
+            ref: media,
+            privateRating: 4,
+            addedAt: now,
+            updatedAt: now,
+            summary: summary,
+          ),
+        );
+        final tmdb = _MockTmdbClient();
+        when(
+          () => tmdb.fetchTitleDetails(media),
+        ).thenAnswer((_) async => TitleDetails(ref: media, summary: summary));
+        final tokenService = _MockMessagingTokenService();
+        when(tokenService.getToken).thenAnswer((_) async => null);
 
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            authRepositoryProvider.overrideWithValue(repository),
-            firestoreProvider.overrideWithValue(firestore),
-            sharedPreferencesProvider.overrideWithValue(prefs),
-            crashlyticsUserSyncProvider.overrideWith((ref) {}),
-            legacyUserPrefsMigrationProvider.overrideWith((ref) {}),
-            pushNotificationsProvider.overrideWithValue(_NoPush()),
-            tmdbClientProvider.overrideWith((ref) async => tmdb),
-            messagingTokenServiceProvider.overrideWithValue(tokenService),
-            oscarWinsProvider.overrideWith((ref) async => OscarWins.empty),
-          ],
-          child: const App(),
-        ),
-      );
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              authRepositoryProvider.overrideWithValue(repository),
+              firestoreProvider.overrideWithValue(firestore),
+              sharedPreferencesProvider.overrideWithValue(prefs),
+              crashlyticsUserSyncProvider.overrideWith((ref) {}),
+              legacyUserPrefsMigrationProvider.overrideWith((ref) {}),
+              pushNotificationsProvider.overrideWithValue(_NoPush()),
+              tmdbClientProvider.overrideWith((ref) async => tmdb),
+              messagingTokenServiceProvider.overrideWithValue(tokenService),
+              oscarWinsProvider.overrideWith((ref) async => OscarWins.empty),
+            ],
+            child: const App(),
+          ),
+        );
 
-      auth.add(newUser.copyWith(emailVerified: true));
-      await tester.pumpAndSettle();
-      expect(find.byType(LibraryScreen), findsOneWidget);
+        auth.add(newUser.copyWith(emailVerified: true));
+        await tester.pumpAndSettle();
+        expect(find.byType(LibraryScreen), findsOneWidget);
 
-      await tester.tap(find.text('Batman'));
-      await tester.pumpAndSettle();
-      expect(find.byType(TitleDetailsScreen), findsOneWidget);
+        await tester.tap(find.text('Batman'));
+        await tester.pumpAndSettle();
+        expect(find.byType(TitleDetailsScreen), findsOneWidget);
 
-      final container = ProviderScope.containerOf(
-        tester.element(find.byType(TitleDetailsScreen)),
-      );
-      container.read(routerProvider).go('/title/invalid/abc');
-      await tester.pumpAndSettle();
-      expect(find.byType(InvalidTitleRouteScreen), findsOneWidget);
-    });
+        final container = ProviderScope.containerOf(
+          tester.element(find.byType(TitleDetailsScreen)),
+        );
+        container.read(routerProvider).go('/title/invalid/abc');
+        await tester.pumpAndSettle();
+        expect(find.byType(InvalidTitleRouteScreen), findsOneWidget);
+      },
+    );
   });
 }

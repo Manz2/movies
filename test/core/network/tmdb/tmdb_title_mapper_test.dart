@@ -35,6 +35,31 @@ void main() {
       expect(summary.tmdbFetchedAt, fetchedAt);
     });
 
+    test('Galerie: ohne Schrift, deutsch, englisch, Rest, ohne Duplikate', () {
+      expect(details.galleryPaths, [
+        '/backdrop_plain_1.jpg',
+        '/backdrop_plain_2.jpg',
+        '/backdrop_de.jpg',
+        '/backdrop_en.jpg',
+        '/backdrop_fr.jpg',
+      ]);
+    });
+
+    test('Galerie ist auf maxGalleryImages begrenzt', () {
+      final json = loadJsonFixture('tmdb/movie_268_details.json');
+      json['images'] = {
+        'backdrops': [
+          for (var i = 0; i < maxGalleryImages + 5; i++)
+            {'file_path': '/$i.jpg'},
+        ],
+      };
+      final limited = mapMovieDetails(
+        TmdbMovieDetailsDto.fromJson(json),
+        fetchedAt: fetchedAt,
+      );
+      expect(limited.galleryPaths, hasLength(maxGalleryImages));
+    });
+
     test('FSK aus deutschem Kinostart', () {
       expect(details.summary.fsk, '12');
     });

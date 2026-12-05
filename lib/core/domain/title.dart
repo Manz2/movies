@@ -32,6 +32,9 @@ abstract class TitleDetails with _$TitleDetails {
     required TitleSummary summary,
     @Default('') String overview,
     String? backdropPath,
+
+    /// Szenenbilder (Querformat) für die Galerie, in Anzeigereihenfolge.
+    @Default(<String>[]) List<String> galleryPaths,
     int? numberOfSeasons,
     @Default(<CastMember>[]) List<CastMember> cast,
     PersonCredit? director,

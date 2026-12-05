@@ -1111,6 +1111,48 @@ abstract class AppLocalizations {
   /// **'Das könnte dir gefallen'**
   String get titleRecommendationsHeading;
 
+  /// No description provided for @titleGalleryHeading.
+  ///
+  /// In de, this message translates to:
+  /// **'Bilder'**
+  String get titleGalleryHeading;
+
+  /// No description provided for @titleGalleryOpen.
+  ///
+  /// In de, this message translates to:
+  /// **'Bild {index} von {count} öffnen'**
+  String titleGalleryOpen(int index, int count);
+
+  /// No description provided for @titleGalleryOpenAll.
+  ///
+  /// In de, this message translates to:
+  /// **'Alle {count} Bilder ansehen'**
+  String titleGalleryOpenAll(int count);
+
+  /// No description provided for @titleGalleryMore.
+  ///
+  /// In de, this message translates to:
+  /// **'+{count}'**
+  String titleGalleryMore(int count);
+
+  /// No description provided for @titleGalleryPosition.
+  ///
+  /// In de, this message translates to:
+  /// **'{index} von {count}'**
+  String titleGalleryPosition(int index, int count);
+
+  /// No description provided for @titleGalleryImage.
+  ///
+  /// In de, this message translates to:
+  /// **'Bild {index} von {count}'**
+  String titleGalleryImage(int index, int count);
+
+  /// No description provided for @titleGalleryEmpty.
+  ///
+  /// In de, this message translates to:
+  /// **'Keine Bilder vorhanden.'**
+  String get titleGalleryEmpty;
+
   /// No description provided for @titleExternalLinkError.
   ///
   /// In de, this message translates to:
@@ -1471,12 +1513,6 @@ abstract class AppLocalizations {
   /// **'Person konnte nicht geladen werden'**
   String get personLoadErrorTitle;
 
-  /// No description provided for @personBiographyTitle.
-  ///
-  /// In de, this message translates to:
-  /// **'Biografie'**
-  String get personBiographyTitle;
-
   /// No description provided for @personShowMore.
   ///
   /// In de, this message translates to:
@@ -1530,6 +1566,30 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Regie'**
   String get personRoleDirector;
+
+  /// No description provided for @personDepartmentActing.
+  ///
+  /// In de, this message translates to:
+  /// **'Schauspiel'**
+  String get personDepartmentActing;
+
+  /// No description provided for @personAge.
+  ///
+  /// In de, this message translates to:
+  /// **'{age} Jahre'**
+  String personAge(int age);
+
+  /// No description provided for @personFilterAll.
+  ///
+  /// In de, this message translates to:
+  /// **'Alle ({count})'**
+  String personFilterAll(int count);
+
+  /// No description provided for @personFilterLibrary.
+  ///
+  /// In de, this message translates to:
+  /// **'In deiner Bibliothek ({count})'**
+  String personFilterLibrary(int count);
 
   /// No description provided for @personNoPhotoLabel.
   ///

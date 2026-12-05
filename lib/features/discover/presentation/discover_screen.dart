@@ -19,11 +19,7 @@ import '../application/discover_providers.dart';
 /// Suche nach Filmen, Serien und Personen mit 300-ms-Debounce sowie
 /// Einstiegsansicht mit beliebten Titeln.
 class DiscoverScreen extends ConsumerStatefulWidget {
-  const DiscoverScreen({
-    this.onSelectTitle,
-    this.onSelectPerson,
-    super.key,
-  });
+  const DiscoverScreen({this.onSelectTitle, this.onSelectPerson, super.key});
 
   final void Function(MediaRef ref)? onSelectTitle;
   final void Function(int personId)? onSelectPerson;
@@ -66,7 +62,9 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
       handler(mediaRef);
       return;
     }
-    unawaited(context.push<void>('/title/${mediaRef.type.name}/${mediaRef.tmdbId}'));
+    unawaited(
+      context.push<void>('/title/${mediaRef.type.name}/${mediaRef.tmdbId}'),
+    );
   }
 
   void _openPerson(int personId) {

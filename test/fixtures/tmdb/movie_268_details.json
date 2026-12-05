@@ -1030,5 +1030,18 @@
     "facebook_id": "batmanmovieofficial",
     "instagram_id": null,
     "twitter_id": null
+  },
+  "images": {
+    "backdrops": [
+      { "file_path": "/backdrop_en.jpg", "iso_639_1": "en" },
+      { "file_path": "/backdrop_plain_1.jpg", "iso_639_1": null },
+      { "file_path": "/backdrop_fr.jpg", "iso_639_1": "fr" },
+      { "file_path": "/backdrop_de.jpg", "iso_639_1": "de" },
+      { "file_path": "/backdrop_plain_2.jpg", "iso_639_1": null },
+      { "file_path": "/backdrop_plain_1.jpg", "iso_639_1": null },
+      { "file_path": "", "iso_639_1": null }
+    ],
+    "logos": [],
+    "posters": []
   }
 }

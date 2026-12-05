@@ -27,8 +27,7 @@ List<DiscoverResult> mapMultiSearchResults(TmdbMultiSearchResponseDto dto) {
     if (mediaType == null) continue;
     final parsedType = MediaType.tryParse(mediaType);
     if (parsedType == null) continue;
-    final title =
-        _blankToNull(item.title) ?? _blankToNull(item.name) ?? '';
+    final title = _blankToNull(item.title) ?? _blankToNull(item.name) ?? '';
     results.add(
       DiscoverResult.title(
         ref: MediaRef(type: parsedType, tmdbId: item.id),

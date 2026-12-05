@@ -35,11 +35,17 @@ class TmdbClient {
   final Clock _clock;
 
   static const _movieAppend =
-      'credits,release_dates,videos,recommendations,watch/providers,external_ids';
+      'credits,release_dates,videos,recommendations,watch/providers,external_ids,'
+      'images';
   static const _tvAppend =
-      'aggregate_credits,content_ratings,videos,recommendations,watch/providers,external_ids';
+      'aggregate_credits,content_ratings,videos,recommendations,watch/providers,'
+      'external_ids,images';
   static const _personAppend = 'combined_credits';
   static const _videoLanguages = 'de,en,null';
+
+  /// Ohne diesen Filter liefert TMDB bei `language=de-DE` keine Bilder ohne
+  /// Sprache (`null`), also keine textfreien Szenenbilder.
+  static const _imageLanguages = 'de,en,null';
 
   /// Alle Daten der Detailseite mit **einem** Request.
   Future<TitleDetails> fetchTitleDetails(MediaRef ref) async {
@@ -51,6 +57,7 @@ class TmdbClient {
           MediaType.tv => _tvAppend,
         },
         'include_video_language': _videoLanguages,
+        'include_image_language': _imageLanguages,
       },
     );
     return _parse(() {

@@ -48,6 +48,9 @@ TmdbMovieDetailsDto _$TmdbMovieDetailsDtoFromJson(Map<String, dynamic> json) =>
           : TmdbExternalIdsDto.fromJson(
               json['external_ids'] as Map<String, dynamic>,
             ),
+      images: json['images'] == null
+          ? null
+          : TmdbImagesDto.fromJson(json['images'] as Map<String, dynamic>),
     );
 
 TmdbTvDetailsDto _$TmdbTvDetailsDtoFromJson(Map<String, dynamic> json) =>
@@ -98,7 +101,24 @@ TmdbTvDetailsDto _$TmdbTvDetailsDtoFromJson(Map<String, dynamic> json) =>
           : TmdbExternalIdsDto.fromJson(
               json['external_ids'] as Map<String, dynamic>,
             ),
+      images: json['images'] == null
+          ? null
+          : TmdbImagesDto.fromJson(json['images'] as Map<String, dynamic>),
     );
+
+TmdbImagesDto _$TmdbImagesDtoFromJson(Map<String, dynamic> json) =>
+    TmdbImagesDto(
+      backdrops:
+          (json['backdrops'] as List<dynamic>?)
+              ?.map((e) => TmdbImageDto.fromJson(e as Map<String, dynamic>))
+              .toList() ??
+          const [],
+    );
+
+TmdbImageDto _$TmdbImageDtoFromJson(Map<String, dynamic> json) => TmdbImageDto(
+  filePath: json['file_path'] as String?,
+  language: json['iso_639_1'] as String?,
+);
 
 TmdbGenreDto _$TmdbGenreDtoFromJson(Map<String, dynamic> json) =>
     TmdbGenreDto(id: (json['id'] as num).toInt());

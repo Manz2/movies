@@ -77,11 +77,7 @@ class LibraryActions extends _$LibraryActions {
     final repository = ref.read(libraryRepositoryProvider);
     if (uid == null || repository == null) return;
 
-    final undo = PendingLibraryUndo(
-      uid: uid,
-      entry: entry,
-      id: ++_nextEventId,
-    );
+    final undo = PendingLibraryUndo(uid: uid, entry: entry, id: ++_nextEventId);
     state = state.copyWith(
       pendingUndo: undo,
       pendingDeletionRefs: {...state.pendingDeletionRefs, entry.ref},
@@ -108,10 +104,7 @@ class LibraryActions extends _$LibraryActions {
     if (repository == null) return;
 
     final nextPending = {...state.pendingDeletionRefs}..remove(undo.entry.ref);
-    state = state.copyWith(
-      pendingUndo: null,
-      pendingDeletionRefs: nextPending,
-    );
+    state = state.copyWith(pendingUndo: null, pendingDeletionRefs: nextPending);
     unawaited(_trackWrite(activeUid, () => repository.put(undo.entry)));
   }
 
@@ -174,8 +167,8 @@ class LibraryActions extends _$LibraryActions {
     }
     final nextUndo =
         failedUndoId != null && state.pendingUndo?.id == failedUndoId
-            ? null
-            : state.pendingUndo;
+        ? null
+        : state.pendingUndo;
     state = state.copyWith(
       pendingUndo: nextUndo,
       pendingDeletionRefs: nextPending,

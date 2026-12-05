@@ -23,6 +23,7 @@ class TmdbMovieDetailsDto {
     this.recommendations,
     this.watchProviders,
     this.externalIds,
+    this.images,
   });
 
   factory TmdbMovieDetailsDto.fromJson(Map<String, dynamic> json) =>
@@ -45,6 +46,7 @@ class TmdbMovieDetailsDto {
   @JsonKey(name: 'watch/providers')
   final TmdbWatchProvidersDto? watchProviders;
   final TmdbExternalIdsDto? externalIds;
+  final TmdbImagesDto? images;
 }
 
 @JsonSerializable(createToJson: false)
@@ -66,6 +68,7 @@ class TmdbTvDetailsDto {
     this.recommendations,
     this.watchProviders,
     this.externalIds,
+    this.images,
   });
 
   factory TmdbTvDetailsDto.fromJson(Map<String, dynamic> json) =>
@@ -88,6 +91,32 @@ class TmdbTvDetailsDto {
   @JsonKey(name: 'watch/providers')
   final TmdbWatchProvidersDto? watchProviders;
   final TmdbExternalIdsDto? externalIds;
+  final TmdbImagesDto? images;
+}
+
+/// Aus `images` werden nur die Szenenbilder gebraucht.
+@JsonSerializable(createToJson: false)
+class TmdbImagesDto {
+  const TmdbImagesDto({this.backdrops = const []});
+
+  factory TmdbImagesDto.fromJson(Map<String, dynamic> json) =>
+      _$TmdbImagesDtoFromJson(json);
+
+  final List<TmdbImageDto> backdrops;
+}
+
+@JsonSerializable(createToJson: false)
+class TmdbImageDto {
+  const TmdbImageDto({this.filePath, this.language});
+
+  factory TmdbImageDto.fromJson(Map<String, dynamic> json) =>
+      _$TmdbImageDtoFromJson(json);
+
+  final String? filePath;
+
+  /// `null` bei Bildern ohne Schrift.
+  @JsonKey(name: 'iso_639_1')
+  final String? language;
 }
 
 @JsonSerializable(createToJson: false)

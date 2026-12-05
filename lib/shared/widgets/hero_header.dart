@@ -1,0 +1,160 @@
+import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../core/domain/image_size.dart';
+import 'poster_image.dart';
+
+/// Wie weit Titel und Metadaten in das untere Ende des Kopfbilds ragen.
+const heroOverlap = 96.0;
+
+/// Höhe des Kopfbilds für die Breite [width].
+double heroHeight(double width) => (width * 1.1).clamp(340.0, 540.0);
+
+/// Bild über die volle Breite, unten in die Fläche der Seite verlaufend.
+///
+/// Bild und Platzhalter teilen sich beim Laden dieselbe Fläche, damit die
+/// Seite nicht springt.
+class HeroImage extends StatelessWidget {
+  const HeroImage({
+    required this.imagePath,
+    required this.height,
+    required this.placeholderLabel,
+    this.placeholderIcon = Icons.movie_outlined,
+    this.alignment = Alignment.center,
+    super.key,
+  });
+
+  final String? imagePath;
+  final double height;
+  final String placeholderLabel;
+  final IconData placeholderIcon;
+
+  /// Bestimmt den sichtbaren Ausschnitt, z. B. oben für Porträts.
+  final Alignment alignment;
+
+  @override
+  Widget build(BuildContext context) {
+    final surface = Theme.of(context).colorScheme.surface;
+    return SizedBox(
+      height: height,
+      width: double.infinity,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          PosterImage(
+            posterPath: imagePath,
+            size: ImageSize.w780,
+            placeholderLabel: placeholderLabel,
+            placeholderIcon: placeholderIcon,
+            width: double.infinity,
+            height: height,
+            borderRadius: BorderRadius.zero,
+            alignment: alignment,
+          ),
+          // Oben abdunkeln, damit Statusleiste und AppBar-Symbole lesbar bleiben.
+          const DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment(0, -0.45),
+                colors: [Color(0x8C000000), Color(0x00000000)],
+              ),
+            ),
+          ),
+          // Unten in die Seitenfläche auslaufen; Titel liegt auf diesem Verlauf.
+          DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                stops: const [0.4, 0.72, 1],
+                colors: [
+                  surface.withValues(alpha: 0),
+                  surface.withValues(alpha: 0.6),
+                  surface,
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Seite, deren Inhalt mit einem [HeroImage] hinter der AppBar beginnt.
+///
+/// Die AppBar ist durchsichtig und wird mit [title] deckend, sobald das Bild
+/// weggescrollt ist.
+class HeroScaffold extends StatefulWidget {
+  const HeroScaffold({
+    required this.title,
+    required this.actions,
+    required this.bodyBuilder,
+    super.key,
+  });
+
+  final String title;
+  final List<Widget> actions;
+
+  /// Muss den übergebenen Controller an die scrollende Liste weitergeben.
+  final Widget Function(BuildContext context, ScrollController controller)
+  bodyBuilder;
+
+  @override
+  State<HeroScaffold> createState() => _HeroScaffoldState();
+}
+
+class _HeroScaffoldState extends State<HeroScaffold> {
+  final _controller = ScrollController();
+
+  /// Zuletzt berechnete Höhe; bestimmt, ab wann die AppBar deckend wird.
+  double _height = 0;
+  var _scrolledAway = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller.addListener(_onScroll);
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _onScroll() {
+    final threshold = _height - heroOverlap - kToolbarHeight;
+    final scrolledAway = _controller.offset > threshold;
+    if (scrolledAway != _scrolledAway) {
+      setState(() => _scrolledAway = scrolledAway);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    _height = heroHeight(MediaQuery.sizeOf(context).width);
+    final opaque = _scrolledAway;
+
+    return Scaffold(
+      extendBodyBehindAppBar: true,
+      appBar: AppBar(
+        backgroundColor: opaque ? colorScheme.surface : Colors.transparent,
+        foregroundColor: opaque ? colorScheme.onSurface : Colors.white,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        systemOverlayStyle: opaque ? null : SystemUiOverlayStyle.light,
+        title: AnimatedOpacity(
+          opacity: opaque ? 1 : 0,
+          duration: const Duration(milliseconds: 150),
+          child: Text(widget.title),
+        ),
+        actions: widget.actions,
+      ),
+      body: widget.bodyBuilder(context, _controller),
+    );
+  }
+}
