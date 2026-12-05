@@ -22,7 +22,7 @@ definitions:
       name: Functions lint, build & test
       script: |
         set -e
-        # Für den Database-Emulator der Rules-Tests (läuft mit Projekt demo-movies).
+        # RTDB- und Firestore-Emulator für Rules- und Migrationstests (demo-movies).
         npm install -g firebase-tools@14
         npm --prefix functions ci
         npm --prefix functions run lint

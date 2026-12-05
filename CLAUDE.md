@@ -82,11 +82,13 @@ Die Function braucht `TMDB_API_KEY` in `functions/.env` (gitignored). Oscar-Date
 python oscars/build_oscar_wins.py
 ```
 
-Security-Rules-Tests der Realtime Database (benötigt Java für den Emulator):
+Security-Rules-Tests für RTDB und Firestore sowie Emulatorlauf für Migration und Account-Löschung (Firebase CLI 14, Java 21):
 
 ```powershell
 npm --prefix functions run test:rules
 ```
+
+Das wiederholbare RTDB-Migrationsscript wird mit den Functions gebaut. Lokaler Emulatorlauf, Backup und freigabepflichtige Prod-Schritte stehen unter [RTDB-Migration](docs/architecture/08-environments-config-ci.md#rtdb-migration). Vor dem ersten Firestore-Rules-Deploy die aktiven Prod-Rules auslesen und den Unterschied zur Freigabe vorlegen. [Deploy der Firestore-Rules](docs/architecture/08-environments-config-ci.md#deploy-der-firestore-rules)
 
 ## Tests
 Strategie: [`docs/architecture/09-testing.md`](docs/architecture/09-testing.md). Keine Live-API-Aufrufe in Tests (Fixtures unter `test/fixtures/`). Jeder Bugfix bekommt einen Test. Vor Abschluss: `flutter analyze` ohne Issues, `flutter test` grün.

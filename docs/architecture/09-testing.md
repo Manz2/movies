@@ -1,6 +1,6 @@
 # 09 – Teststrategie
 
-> **Status:** in Umsetzung – Functions-Tests für `checkAvailability`, RTDB-Rules-Tests, Unit-/Repository-Tests für `core` (Mapper, `TmdbClient`, `MediaRef`, Failure-Mapping, Retry) und ein Widget-Test für Router/App (Phase 1).
+> **Status:** in Umsetzung – Phase 2a ergänzt Firestore-Rules-Tests, ein getestetes RTDB-Mapping und Emulator-Tests für Migration und Account-Löschung. Die App- und RTDB-Tests aus Phase 1 bestehen weiter.
 
 ## Testpyramide
 | Ebene | Was | Werkzeuge | Ort |
@@ -10,8 +10,9 @@
 | Provider | Zusammenspiel der Provider, UID-Wechsel | `ProviderContainer` mit Overrides | `test/<feature>/application` |
 | Widget | Screens mit überschriebenen Providern | `flutter_test`, `ProviderScope(overrides: …)` | `test/<feature>/presentation` |
 | Integration | End-to-End-Flows gegen Emulator | `integration_test` | `integration_test/` |
-| Rules | Firestore Security Rules | `@firebase/rules-unit-testing` | `functions/test/rules` |
+| Rules | Firestore und RTDB Security Rules | `@firebase/rules-unit-testing` | `functions/test/rules` |
 | Functions | `checkAvailability`, `onUserDeleted`, Migration-Mapping | `firebase-functions-test`, Vitest | `functions/test` |
+| Backend-Integration | RTDB → Firestore, Account-Löschung in beiden Datenbanken | Firebase Admin SDK und beide Datenbank-Emulatoren | `functions/test/emulator` |
 
 ## Konventionen
 - **Keine Live-API-Aufrufe in Tests.** TMDB-Antworten liegen als JSON-Fixtures unter `test/fixtures/tmdb/` (`movie_268_details.json`, `tv_1399_details.json` – echte `append_to_response`-Antworten, gekürzt; `movie_minimal_details.json` für fehlende Felder). Laden über `test/helpers/fixtures.dart`.
@@ -20,7 +21,7 @@
 - Jeder Bugfix bekommt einen Test, der den Fehler reproduziert.
 - Tests sind deterministisch: Zeit über einen `clockProvider` (Paket `clock`) steuerbar.
 
-Functions-Tests mocken `firebase-admin` und `fetch` (kein Emulator, keine Live-Aufrufe); `npm test` prüft vorher die Typen von Code und Tests.
+`npm test` prüft zuerst die Typen und führt dann Vitest aus. Die Functions-Unit-Tests mocken `firebase-admin` und für `checkAvailability` auch `fetch`. Die Mapping-Tests arbeiten mit lokalen Testdaten.
 
 ## Pflicht-Testfälle (Auszug)
 - Filter/Sort: alle `SortOption`s, Filter sind nicht kumulativ, Zähler basiert auf ungefilterter Liste.
@@ -28,7 +29,8 @@ Functions-Tests mocken `firebase-admin` und `fetch` (kein Emulator, keine Live-A
 - `TmdbClient`: 429 → Retry → Erfolg; 3× 429 → `TmdbFailure`.
 - Refresher: wählt Einträge > 150 Tage und ohne `tmdbFetchedAt`, max. 20, Parallelität 4.
 - Multi-Tenancy: UID A → B, `libraryProvider` liefert keine Einträge von A.
-- Rules: fremde UID und unauthentifiziert → abgelehnt, inkl. Subcollections.
+- Rules: Zugriff als Eigentümer, fremde UID und anonymer Zugriff, einschließlich Subcollections, sowie Feldvalidierung bei Create und Update.
+- Migration: Der [anonymisierte Beispiel-Export](../../functions/test/fixtures/rtdb-anonymized.json) wird im Demo-Projekt in die RTDB geladen. Der Test führt das Script im Dry-Run und wiederholt im Schreibmodus aus und prüft Duplikate, neuere Änderungen, Löschungen und den unveränderten RTDB-Stand. Danach ruft er den Löschhandler direkt mit beiden Emulatordatenbanken auf und prüft die rekursive Löschung einschließlich verwaister Subcollections.
 - Attribution: Provider-Abschnitt zeigt JustWatch, „Über“ zeigt TMDB-Hinweis.
 - Integration: Login → suchen → hinzufügen → in Bibliothek sichtbar → bewerten → löschen → Undo.
 
@@ -37,8 +39,13 @@ Functions-Tests mocken `firebase-admin` und `fetch` (kein Emulator, keine Live-A
 flutter test
 ```
 ```powershell
-firebase emulators:exec --only auth,firestore "flutter test integration_test"
+firebase emulators:exec --only auth,firestore --project demo-movies "flutter test integration_test"
 ```
 ```powershell
 npm --prefix functions test
 ```
+```powershell
+npm --prefix functions run test:rules
+```
+
+`test:rules` startet RTDB und Firestore für `demo-movies` und führt beide Rules-Suites sowie die Backend-Integration aus. Codemagic nutzt denselben Befehl für `checks` und `ios-testflight`.

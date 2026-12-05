@@ -1,6 +1,6 @@
 # 06 – Sicherheit & Multi-Tenancy
 
-> **Status:** in Umsetzung – RTDB-Rules umgesetzt (Phase 0); App Check aktiviert, `currentUidProvider` und Crashlytics-User-ID stehen (Phase 1); Firestore-Rules, Logout-Ablauf und Account-Löschung geplant
+> **Status:** in Umsetzung – RTDB-Rules (Phase 0), App Check, `currentUidProvider` und Crashlytics-User-ID (Phase 1), Firestore-Rules und serverseitige Account-Löschung lokal umgesetzt (Phase 2a). Deploys und der clientseitige Logout- und Löschablauf stehen aus.
 
 ## Mandantentrennung
 Jeder Nutzer ist ein Mandant. Alle Daten liegen unter `users/{uid}/…`; es gibt keine geteilten Collections, in die Clients schreiben. Die Trennung wird auf drei Ebenen durchgesetzt:
@@ -12,23 +12,11 @@ Jeder Nutzer ist ein Mandant. Alle Daten liegen unter `users/{uid}/…`; es gibt
 | Gerät | Logout leert den Firestore-Offline-Cache (`clearPersistence()`) |
 
 ## Security Rules (Firestore)
-Grundgerüst (`firestore.rules`):
-```
-rules_version = '2';
-service cloud.firestore {
-  match /databases/{database}/documents {
-    function isOwner(uid) { return request.auth != null && request.auth.uid == uid; }
+[`firestore.rules`](../../firestore.rules) erlaubt Zugriff auf `users/{uid}`, `library`, `watchlists`, `watchlists/{id}/items` und `alerts` nur bei `isOwner(uid)`. Unbekannte Pfade einschließlich `_rtdbMigration` sind für Clients gesperrt. Collection-Abfragen bleiben auf die eigene UID begrenzt.
 
-    match /users/{uid} {
-      allow read, write: if isOwner(uid);
-      match /{document=**} {
-        allow read, write: if isOwner(uid);
-      }
-    }
-  }
-}
-```
-Ergänzt um Feldvalidierung je Collection (Typen, erlaubte Felder, `privateRating` im Bereich 0–5, Doc-ID passt zu `type`/`tmdbId`). Rules werden mit `@firebase/rules-unit-testing` gegen den Emulator getestet (fremde UID, nicht eingeloggt, ungültige Felder → abgelehnt).
+Beim Anlegen und Ändern prüfen die Rules Pflichtfelder, erlaubte Felder und deren Typen gemäß [Datenmodell](03-data-model.md#firestore-schema). `privateRating` liegt zwischen 0 und 5. Die Titel-Doc-ID muss zu `type` und `tmdbId` passen. `genreIds` akzeptiert die bekannten TMDB-Film- und Seriengenre-IDs. `tokens` akzeptiert nicht-leere Strings ohne Leerraum und erlaubt als Ergebnis eines Token-Entfernens auch eine leere Liste.
+
+Die [Teststrategie](09-testing.md#ausführen) beschreibt die Emulator-Tests. Der erste Deploy setzt zusätzlich einen Vergleich mit den aktiven Prod-Rules voraus. Siehe [Umgebung und CI](08-environments-config-ci.md#deploy-der-firestore-rules).
 
 ## Realtime Database (Übergangszeit)
 **Umgesetzt (Phase 0, 2026-12-05):** `database.rules.json` erlaubt Lesen und Schreiben nur unter `users/{uid}` für den eingeloggten Nutzer selbst; alles andere ist gesperrt. Tests: `functions/test/rules/rtdb.rules.test.mjs`, Ausführung mit `npm --prefix functions run test:rules` (Database-Emulator, Projekt `demo-movies`). Die Cloud Function nutzt das Admin-SDK und ist von den Rules nicht betroffen.
@@ -40,7 +28,8 @@ Ergänzt um Feldvalidierung je Collection (Typen, erlaubte Felder, `privateRatin
 
 ## Account-Löschung
 - Der Client verlangt eine erneute Anmeldung (Re-Auth) und ruft nur `user.delete()` auf.
-- Die Cloud Function `onUserDeleted` löscht `users/{uid}` **rekursiv** (Firestore löscht Subcollections nicht automatisch) und während der Übergangszeit die RTDB-Daten. Damit ist die Löschung auch bei Verbindungsabbruch auf dem Gerät vollständig (DSGVO).
+- Der Firebase-Auth-Trigger `onUserDeleted` (1st gen, `europe-west3`) löscht `users/{uid}` in Firestore rekursiv und während der Übergangszeit denselben Nutzerknoten in der RTDB. Ein fehlgeschlagener Teilschritt löst einen Retry aus. Die Löschung kann beide Schritte wiederholen.
+- Administrative Account-Löschungen einzeln ausführen. Die Admin-SDK-Methode `deleteUsers()` für mehrere Accounts löst keine einzelnen Auth-Löschereignisse aus.
 
 ## App Check
 `firebase_app_check` mit Play Integrity (Android) bzw. App Attest (iOS; Entitlement `com.apple.developer.devicecheck.appattest-environment = production` in `Runner.entitlements`, Fähigkeit *App Attest* an der App-ID `com.movies2.ios`) – beide so in der Konsole registriert, Debug-Provider für Debug-Builds (Debug-Token des eigenen Geräts in der Konsole registrieren, siehe [Umgebung](08-environments-config-ci.md#app-check-in-debug-builds)). Aktiviert in `bootstrap.dart` seit Phase 1. Schützt Firestore und Functions davor, dass jemand mit einem gültigen Account per Skript an der App vorbei Last und Kosten erzeugt. Einführung zuerst im **Monitoring-Modus**, Erzwingen erst, wenn die Metriken nur noch verifizierte Anfragen zeigen.

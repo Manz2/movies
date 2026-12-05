@@ -71,10 +71,11 @@ Siehe [Struktur & Schichten](architecture/02-structure-and-layers.md), [State & 
 
 ### Phase 2 – Firestore & Migration
 Siehe [Datenmodell](architecture/03-data-model.md), [Sicherheit & Multi-Tenancy](architecture/06-security-and-multi-tenancy.md).
-- [ ] `firestore.rules`, `firestore.indexes.json`, `firebase.json` erweitern; Rules-Tests mit `@firebase/rules-unit-testing`.
-- [ ] Migrationsscript `functions/scripts/migrate-rtdb-to-firestore.ts` (Mapping siehe [Datenmodell › Migration](architecture/03-data-model.md#migration-aus-der-realtime-database)). Ablauf gegen Prod: RTDB-Backup ziehen → Testlauf mit dem Backup im lokalen Emulator → `--dry-run` gegen Prod (nur lesen, Bericht) → echter Lauf. Die RTDB bleibt dabei unverändert und ist bis Phase 4 das Sicherheitsnetz. **Das Script muss wiederholbar (idempotent) sein:** Die App-Store-Version (Tag `legacy-1.2.0`) schreibt bis zum ersten Release der neuen App weiter in die RTDB; direkt vor diesem Release läuft die Migration ein letztes Mal ([ADR-0011](adr/0011-neue-app-ersetzt-alt-app-ab-phase-1.md)).
+- [x] Phase 2a: `firestore.rules`, `firestore.indexes.json` und `firebase.json`; Firestore- und RTDB-Rules-Tests über `test:rules` in CI.
+- [x] Phase 2a: Wiederholbares Migrationsscript `functions/scripts/migrate-rtdb-to-firestore.ts` mit Dry-Run, Mapping-Tests und Emulatorlauf mit anonymisierter Fixture. [Datenmodell und Mapping](architecture/03-data-model.md#migration-aus-der-realtime-database)
 - [ ] Repositories für Library, Watchlists, Alerts, UserSettings (Streams + Commands), alle auf `currentUidProvider` aufgebaut.
-- [ ] Cloud Function `onUserDeleted` (`recursiveDelete`).
+- [x] Phase 2a: Cloud Function `onUserDeleted` in `europe-west3`; rekursive Firestore- und RTDB-Löschung mit Unit- und Emulator-Tests.
+- [ ] Prod-Schritte nach Freigabe: aktive Firestore-Rules auslesen und den Diff vorlegen, Rules und Functions einzeln deployen. Vor der Migration Backup, Emulatorlauf mit dem Backup und Prod-Dry-Run abstimmen. [Deploy und Migration](architecture/08-environments-config-ci.md#deploy-der-firestore-rules)
 - [ ] App Check in der Firebase-Konsole registrieren (Monitoring-Modus). Apps sind bereits registriert (Android: Play Integrity, iOS: App Attest, Stand 2026-12-05); offen: im Tab *APIs* bestätigen, dass kein Dienst erzwungen wird – die App-Store-Version sendet keine App-Check-Tokens.
 - [ ] Einmalige Übernahme lokaler Prefs (`current_watchlist`, Default-Sort) nach `users/{uid}.settings` beim ersten Start der neuen Version; dabei auch `font_size` der Alt-App nach `device.font_size` (Geräte-Settings) übernehmen. Achtung: Die Alt-App nutzt die Legacy-API von `shared_preferences` (Schlüssel mit Präfix `flutter.`).
 
@@ -130,6 +131,8 @@ Neue Einträge oben anfügen. Größere Entscheidungen zusätzlich als ADR festh
 
 | Datum | Phase | Entscheidung / Abweichung | ADR |
 |---|---|---|---|
+| 2026-12-05 | 2a | Wiederholbare RTDB-Migration mit Herkunftsnachweis für Löschungen und Bericht für alte Top-Level-Knoten. `junk`, `movies` und `watchlists` auf oberster Ebene verbleiben bis Phase 4 in der RTDB. Phase 2a belegt ADR-0013; Phase 2b zählt ab ADR-0014. | [0013](adr/0013-wiederholbare-rtdb-migration.md) |
+| 2026-12-05 | 2a | `onUserDeleted` nutzt den Auth-Trigger der 1. Generation mit Wiederholung bei Fehlern. Der Emulator-Test ruft den Handler mit Firestore und RTDB auf. | – |
 | 2026-12-05 | 1 | **Alt-App wird nicht mehr gestartet** (Entscheidung des Nutzers statt „Alter Code bleibt lauffähig“): `main` startet nur die neue App mit Platzhalter-Screens; keine Releases von `main` bis Ende Phase 3; Tag `legacy-1.2.0` für Notfall-Hotfixes; Migration in Phase 2 wiederholbar, letzter Lauf vor dem ersten Release. `lib/src/` ist aus der Analyse ausgeschlossen und kompiliert nicht mehr (`globalAppContext` aus `main.dart` entfernt). Alt-Tests (`tmdb_service_test`, `widget_test`) und ihre Fixtures entfernt. `ios-testflight` bricht auf `main` ab (`ALLOW_MAIN_RELEASE=true` hebt das auf). | 0011 |
 | 2026-12-05 | 1 | App- und Functions-Teil von Phase 1 liefen parallel auf zwei Branches; ADR-0010 kam aus dem Functions-Branch, die ADRs des App-Teils beginnen bei 0011. | – |
 | 2026-12-05 | 1 | TMDB-Titelmodelle (`TitleSummary`, `TitleDetails`, `CastMember`, `PersonCredit`, `WatchProviders`, `RecommendedTitle`) liegen in `core/domain/title.dart`, DTOs und Mapper in `core/network/tmdb/`, weil `TmdbClient` (core) sie liefert und mehrere Features sie nutzen; `core` darf keine Features importieren. `TitleDetails` hat zusätzlich `ref` und `backdropPath`; Empfehlungen sind `RecommendedTitle` (Ref + Auszug) statt reiner `TitleSummary`, damit sie navigierbar sind. | – |

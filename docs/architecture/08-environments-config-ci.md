@@ -1,24 +1,74 @@
 # 08 – Umgebung, Konfiguration & CI
 
-> **Status:** in Umsetzung – Konfiguration, Emulator und CI-Workflows stehen (Phase 0.5); Functions-Werkzeuge, `build_runner`-Prüfung, dSYM-Upload und Release-Sperre für `main` (Phase 1; Deploy der Functions in `europe-west3` steht aus). Integrationstests folgen in Phase 4.
+> **Status:** in Umsetzung – Konfiguration, CI, Firestore- und RTDB-Emulatortests stehen. Phase 2a ergänzt das Migrationsscript und `onUserDeleted`; Prod-Migration und Deploys stehen aus. Die Flutter-Integrationstests folgen in Phase 4.
 
 ## Umgebung
 Es gibt **eine** Umgebung: das Firebase-Projekt `movies-1430c` (Prod). Auch Debug-Builds auf dem eigenen Gerät arbeiten gegen Prod. Begründung: Hobby-Projekt, ein zweites Projekt lohnt den Pflegeaufwand nicht ([ADR-0009](../adr/0009-nur-prod-umgebung.md)).
 
 Die **Firebase Emulator Suite** (Auth, Firestore, RTDB, Functions) wird ausschließlich lokal für **automatisierte Tests** genutzt (Rules-Tests, Function-Tests, Integrationstests) – mit einem `demo-*`-Projekt, das keine Verbindung zu Prod hat. Sie ist keine Entwicklungsumgebung.
 
-Die Ports stehen unter `emulators` in `firebase.json` (Auth 9099, Firestore 8080, RTDB 9000, Functions 5001). Voraussetzungen: Firebase CLI 14 und Java (lokal und in CI Java 21). Firestore-Rules und -Indizes kommen erst mit Phase 2 in `firebase.json`.
+Die Ports stehen unter `emulators` in `firebase.json` (Auth 9099, Firestore 8080, RTDB 9000, Functions 5001). Lokal und in CI werden Firebase CLI 14, Node 22 (ab 22.13) und Java 21 verwendet. `firebase.json` bindet `firestore.rules` und `firestore.indexes.json` ein.
 
 ### Regeln für die Arbeit direkt auf Prod
 | Risiko | Absicherung |
 |---|---|
 | Security Rules sperren Nutzer aus oder öffnen Daten | Rules nur nach grünen Rules-Tests im Emulator deployen; immer einzeln (`firebase deploy --only database` bzw. `--only firestore:rules`) |
-| Datenmigration beschädigt Daten | Vorher Backup (`firebase database:get / > backup.json`), Testlauf mit dem Backup im Emulator, `--dry-run` gegen Prod; die RTDB wird von der Migration nur gelesen und bleibt bis Phase 4 erhalten |
+| Datenmigration beschädigt Daten | Backup, Emulatorlauf mit dem Backup und Prod-Dry-Run vorab abstimmen. Die Migration liest die RTDB. Sie bleibt bis Phase 4 erhalten. |
 | Fehlerhafte Cloud Function | Erst Tests im Emulator, dann einzeln deployen (`--only functions:<name>`); geplante Function nach dem Deploy einmal manuell auslösen und Logs prüfen |
 | Testdaten vermischen sich mit echten Daten | Eigener Test-Account in Prod für manuelle Tests; Löschen eines Accounts nur mit einem Wegwerf-Account testen |
 | Debug-Builds erzeugen Crash-Meldungen oder werden von App Check blockiert | Crashlytics-Sammlung in Debug-Builds aus; App-Check-Debug-Token für das eigene Gerät in der Konsole registrieren |
 
 Firebase-Befehle laufen ohne Alias gegen das Default-Projekt aus `.firebaserc`. Deploys immer mit `--only …`, nie ein komplettes `firebase deploy`.
+
+### Deploy der Firestore-Rules
+
+Vor dem ersten Deploy nach ausdrücklicher Freigabe den aktiven Regelsatz in der Firebase-Konsole unter *Firestore Database → Regeln* auslesen. Den Unterschied zu `firestore.rules` zur Freigabe vorlegen. Den bestätigten Stand erst nach grünen Emulator-Tests separat deployen.
+
+```powershell
+firebase deploy --only firestore:rules --project movies-1430c
+```
+
+Firestore-Indizes separat mit `--only firestore:indexes` und ausdrücklich freigegeben deployen.
+
+### RTDB-Migration
+
+Jeden Prod-Zugriff und die Prüfschritte vor einem echten Lauf separat abstimmen. Den letzten Lauf direkt vor dem ersten Release der neuen App abschließen. Läufe seriell ausführen und die neue App erst danach für Schreibzugriffe freigeben. Änderungen der Alt-App nach dem letzten RTDB-Snapshot gehen über diesen Lauf nicht mehr mit.
+
+1. Nach Freigabe ein frisches RTDB-Backup lokal in `local-backups/` erstellen. Das Verzeichnis ist gitignored. Backup und Dry-Run-Bericht mit UIDs nur lokal aufbewahren.
+
+   ```powershell
+   New-Item -ItemType Directory -Force local-backups | Out-Null
+   firebase database:get / --project movies-1430c --output local-backups/rtdb.json
+   ```
+
+2. Nach Abstimmung die RTDB- und Firestore-Emulatoren mit einem leeren Demo-Projekt starten und das Backup in die lokale RTDB einspielen. Der Importbefehl schreibt ausschließlich auf Loopback. Die Emulatoren nach dem Test beenden und keine Exporte mit echten Nutzerdaten erzeugen.
+
+   ```powershell
+   firebase emulators:start --only database,firestore --project demo-movies
+   ```
+
+   In einem zweiten Terminal:
+
+   ```powershell
+   $env:FIREBASE_DATABASE_EMULATOR_HOST = '127.0.0.1:9000'
+   $env:FIRESTORE_EMULATOR_HOST = '127.0.0.1:8080'
+   Invoke-RestMethod -Method Put -Uri 'http://127.0.0.1:9000/.json?ns=demo-movies' `
+     -Headers @{ Authorization = 'Bearer owner' } -ContentType 'application/json' `
+     -InFile (Resolve-Path 'local-backups/rtdb.json') | Out-Null
+   npm --prefix functions run build
+   npm --prefix functions run migrate:rtdb -- --project demo-movies --dry-run
+   npm --prefix functions run migrate:rtdb -- --project demo-movies --apply
+   ```
+
+   Bericht prüfen und Stichproben mit dem Backup vergleichen. Der automatisierte Fixture-Test läuft mit `npm --prefix functions run test:rules`.
+
+3. Nach Freigabe in einem frischen Terminal ohne Emulator-Variablen mit Application Default Credentials für Prod den Dry-Run ausführen. Er liest RTDB und Firestore und meldet pro Nutzer Zielzahlen, Duplikate und ungültige Datensätze sowie geplante Upserts und Löschungen. Bericht und Auffälligkeiten abstimmen.
+
+   ```powershell
+   npm --prefix functions run migrate:rtdb -- --project movies-1430c --dry-run
+   ```
+
+4. Nach ausdrücklicher Freigabe mit `npm --prefix functions run migrate:rtdb -- --project movies-1430c --apply` migrieren und Stichproben in Firestore prüfen. Mapping und Verhalten bei Wiederholung stehen im [Datenmodell](03-data-model.md#migration-aus-der-realtime-database).
 
 ## Konfiguration
 Die App liest ihre Konfiguration aus `--dart-define-from-file`:
@@ -68,10 +118,10 @@ npm --prefix functions ci
 ```powershell
 npm --prefix functions run lint; npm --prefix functions run build; npm --prefix functions test
 ```
-`firebase-admin`, `firebase-functions` und die Werkzeuge: siehe [ADR-0010](../adr/0010-functions-toolchain.md).
+`firebase-admin`, `firebase-functions` und die Werkzeuge stehen in [ADR-0010](../adr/0010-functions-toolchain.md). Der Build kompiliert das Migrationsscript nach `functions/lib/migration`.
 
 ### Deploy der Functions
-Nur auf ausdrückliche Anweisung. Der erste Deploy nach Phase 1 wechselt die Region von `us-central1` nach `europe-west3`: Firebase legt dabei eine **neue** Function an, die alte läuft weiter. Solange beide existieren, wird jede Benachrichtigung doppelt verschickt – deshalb nicht kurz vor 09:00 Europe/Berlin deployen und die alte direkt danach löschen.
+Nur auf ausdrückliche Anweisung. `onUserDeleted` wird separat mit `firebase deploy --only functions:onUserDeleted --project movies-1430c` bereitgestellt. Für `checkAvailability` wechselt der erste Deploy nach Phase 1 die Region von `us-central1` nach `europe-west3`. Firebase legt eine neue Function an und die alte läuft zunächst weiter. Solange beide existieren, wird jede Benachrichtigung doppelt verschickt. Daher außerhalb des Scheduler-Zeitpunkts 09:00 Europe/Berlin deployen und die alte nach Prüfung löschen.
 
 1. Auf dem Stand mit den Änderungen prüfen, dass `functions/.env` vorhanden ist (in frischen Checkouts und Worktrees fehlt sie), dann `npm ci`, `lint`, `build`, `test` ausführen.
 2. Deployen. Fragt die CLI, ob die nicht mehr im Quellcode vorhandene Function in `us-central1` gelöscht werden soll, mit **Nein** antworten (erst die neue prüfen):
