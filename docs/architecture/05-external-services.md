@@ -1,6 +1,6 @@
 # 05 – Externe Dienste
 
-> **Status:** in Umsetzung – Oscar-JSON erzeugt, Functions modernisiert und in `europe-west3` deployt, `TmdbClient` mit Interceptors, DTOs und Mapper für die Detailseite umgesetzt (Phase 1), `onUserDeleted` in `europe-west3` deployt (Phase 2a) sowie `PosterImage` mit passenden TMDB-Bildgrößen in der Library eingebunden (Phase 3.2); Umbau von `checkAvailability` auf Firestore und `StaleSummaryRefresher` folgen in Phase 3.
+> **Status:** in Umsetzung – Oscar-JSON erzeugt, Functions modernisiert und in `europe-west3` deployt, `TmdbClient` mit Interceptors, DTOs und Mapper für Detailseite (Phase 1) sowie Suche, Popular und Person (`combined_credits`, Phase 3) umgesetzt, `onUserDeleted` in `europe-west3` deployt (Phase 2a) sowie `PosterImage` mit passenden TMDB-Bildgrößen eingebunden; Umbau von `checkAvailability` auf Firestore und `StaleSummaryRefresher` folgen in Phase 3.
 
 ## TMDB
 
@@ -11,7 +11,7 @@
   2. **Cache-TTL:** überschreibt `Cache-Control` erfolgreicher Antworten mit der TTL des Endpunkts: Detailseite (`/movie/{id}`, `/tv/{id}`, enthält die Watch-Provider) **1 Tag**, Suche/Popular/Trending 1 Stunde, alles andere 7 Tage.
   3. **Cache:** `dio_cache_interceptor` mit `FileCacheStore` im App-Cache-Verzeichnis. Bei Netzwerkfehlern werden abgelaufene Einträge bis 7 Tage als Rückfall genutzt (kein echtes Stale-While-Revalidate).
   4. **Retry:** nur GET; bei HTTP 429 `Retry-After` (Sekunden) respektieren, sonst exponentieller Backoff ab 500 ms mit Jitter, max. 10 s; bei Netzwerkfehlern (Timeouts, Verbindungsfehler) ebenfalls; max. 3 Versuche. Danach `TmdbFailure(429)` bzw. `NetworkFailure`.
-- Antworten werden in DTOs (`json_serializable`, `core/network/tmdb/tmdb_dtos.dart`) geparst und über Mapper (`tmdb_title_mapper.dart`) in Domain-Modelle übersetzt. DTOs verlassen `core/network` nicht. Unerwartetes JSON wird zu `UnexpectedFailure`.
+- Antworten werden in DTOs (`json_serializable`, `core/network/tmdb/tmdb_dtos.dart`) geparst und über Mapper (`tmdb_title_mapper.dart`, `tmdb_discover_mapper.dart`, `tmdb_person_mapper.dart`) in Domain-Modelle übersetzt. DTOs verlassen `core/network` nicht. Unerwartetes JSON wird zu `UnexpectedFailure`.
 - Der API-Key liegt im Client und wird per `--dart-define` eingebunden ([ADR-0005](../adr/0005-tmdb-key-im-client.md)).
 
 ### Ein Request pro Detailseite
@@ -24,6 +24,15 @@ GET /3/tv/{id}?append_to_response=aggregate_credits,content_ratings,videos,recom
 Aus dieser einen Antwort werden Cast, Regie, FSK (DE), Trailer (YouTube), Provider (DE) und Empfehlungen gemappt. Früher waren dafür bis zu 9 Requests nötig.
 
 Mapping-Regeln: FSK aus dem deutschen Kinostart (Typ 3), sonst der ersten deutschen Freigabe bzw. `content_ratings` DE; Regie bei Filmen aus `credits.crew` (`Director`), bei Serien die Person mit den meisten Folgen als `Director` in `aggregate_credits`; Trailer nur YouTube, Typ `Trailer` (ohne Trailer: `Teaser`), Deutsch vor Englisch vor Rest; max. 20 Darsteller; Provider nach `display_priority`; `tmdbFetchedAt` = Abrufzeit aus `clockProvider`.
+
+### Suche, Popular & Person
+```
+GET /3/search/multi?query=...&page=1
+GET /3/movie/popular?page=1
+GET /3/tv/popular?page=1
+GET /3/person/{id}?append_to_response=combined_credits
+```
+`/search/multi` bildet `movie`, `tv` und `person` auf `DiscoverResult` ab und filtert unbekannte Medientypen oder ungültige IDs heraus. `/person/{id}?append_to_response=combined_credits` lädt Personen-Details und Filmografie in einem Request (7 Tage HTTP-Cache-TTL) und führt doppelte Darsteller- und Regie-Credits (`job == 'Director'`) je `MediaRef` zusammen.
 
 ### Bilder
 URLs werden in der Presentation über `PosterImage` (`shared/widgets/poster_image.dart`) aus `posterPath` + `ImageSize` gebaut: `w92`/`w185` für Listen (`LibraryListView` nutzt `w185`), `w342` für das Cover-Grid (`LibraryCoverGrid`), `w780` für Hintergründe. `cached_network_image` nutzt eine passende `memCacheWidth` und zeigt bei fehlendem Pfad oder Ladefehler einen Platzhalter.

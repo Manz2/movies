@@ -1,0 +1,15 @@
+{
+  "page": 1,
+  "results": [
+    {
+      "id": 1399,
+      "name": "Game of Thrones",
+      "poster_path": "/1XS1oqL89opfnbLl8WnZY1O1uJx.jpg",
+      "first_air_date": "2011-04-17",
+      "genre_ids": [10765, 18],
+      "vote_average": 8.4
+    }
+  ],
+  "total_pages": 1,
+  "total_results": 1
+}

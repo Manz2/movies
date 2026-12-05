@@ -397,3 +397,148 @@ class TmdbExternalIdsDto {
 
   final String? imdbId;
 }
+
+@JsonSerializable(createToJson: false)
+class TmdbMultiSearchResponseDto {
+  const TmdbMultiSearchResponseDto({this.results = const []});
+
+  factory TmdbMultiSearchResponseDto.fromJson(Map<String, dynamic> json) =>
+      _$TmdbMultiSearchResponseDtoFromJson(json);
+
+  final List<TmdbMultiSearchItemDto> results;
+}
+
+@JsonSerializable(createToJson: false)
+class TmdbMultiSearchItemDto {
+  const TmdbMultiSearchItemDto({
+    required this.id,
+    this.mediaType,
+    this.title,
+    this.name,
+    this.posterPath,
+    this.profilePath,
+    this.releaseDate,
+    this.firstAirDate,
+    this.genreIds = const [],
+    this.voteAverage,
+    this.knownForDepartment,
+  });
+
+  factory TmdbMultiSearchItemDto.fromJson(Map<String, dynamic> json) =>
+      _$TmdbMultiSearchItemDtoFromJson(json);
+
+  final int id;
+  final String? mediaType;
+  final String? title;
+  final String? name;
+  final String? posterPath;
+  final String? profilePath;
+  final String? releaseDate;
+  final String? firstAirDate;
+  final List<int> genreIds;
+  final double? voteAverage;
+  final String? knownForDepartment;
+}
+
+@JsonSerializable(createToJson: false)
+class TmdbPopularResponseDto {
+  const TmdbPopularResponseDto({this.results = const []});
+
+  factory TmdbPopularResponseDto.fromJson(Map<String, dynamic> json) =>
+      _$TmdbPopularResponseDtoFromJson(json);
+
+  final List<TmdbListItemDto> results;
+}
+
+@JsonSerializable(createToJson: false)
+class TmdbPersonDetailsDto {
+  const TmdbPersonDetailsDto({
+    required this.id,
+    this.name,
+    this.profilePath,
+    this.biography,
+    this.birthday,
+    this.deathday,
+    this.knownForDepartment,
+    this.combinedCredits,
+  });
+
+  factory TmdbPersonDetailsDto.fromJson(Map<String, dynamic> json) =>
+      _$TmdbPersonDetailsDtoFromJson(json);
+
+  final int id;
+  final String? name;
+  final String? profilePath;
+  final String? biography;
+  final String? birthday;
+  final String? deathday;
+  final String? knownForDepartment;
+  final TmdbCombinedCreditsDto? combinedCredits;
+}
+
+@JsonSerializable(createToJson: false)
+class TmdbCombinedCreditsDto {
+  const TmdbCombinedCreditsDto({this.cast = const [], this.crew = const []});
+
+  factory TmdbCombinedCreditsDto.fromJson(Map<String, dynamic> json) =>
+      _$TmdbCombinedCreditsDtoFromJson(json);
+
+  final List<TmdbPersonCastCreditDto> cast;
+  final List<TmdbPersonCrewCreditDto> crew;
+}
+
+@JsonSerializable(createToJson: false)
+class TmdbPersonCastCreditDto {
+  const TmdbPersonCastCreditDto({
+    required this.id,
+    this.mediaType,
+    this.title,
+    this.name,
+    this.posterPath,
+    this.releaseDate,
+    this.firstAirDate,
+    this.voteAverage,
+    this.character,
+  });
+
+  factory TmdbPersonCastCreditDto.fromJson(Map<String, dynamic> json) =>
+      _$TmdbPersonCastCreditDtoFromJson(json);
+
+  final int id;
+  final String? mediaType;
+  final String? title;
+  final String? name;
+  final String? posterPath;
+  final String? releaseDate;
+  final String? firstAirDate;
+  final double? voteAverage;
+  final String? character;
+}
+
+@JsonSerializable(createToJson: false)
+class TmdbPersonCrewCreditDto {
+  const TmdbPersonCrewCreditDto({
+    required this.id,
+    this.mediaType,
+    this.title,
+    this.name,
+    this.posterPath,
+    this.releaseDate,
+    this.firstAirDate,
+    this.voteAverage,
+    this.job,
+  });
+
+  factory TmdbPersonCrewCreditDto.fromJson(Map<String, dynamic> json) =>
+      _$TmdbPersonCrewCreditDtoFromJson(json);
+
+  final int id;
+  final String? mediaType;
+  final String? title;
+  final String? name;
+  final String? posterPath;
+  final String? releaseDate;
+  final String? firstAirDate;
+  final double? voteAverage;
+  final String? job;
+}

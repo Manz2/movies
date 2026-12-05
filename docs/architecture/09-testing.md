@@ -1,6 +1,6 @@
 # 09 – Teststrategie
 
-> **Status:** in Umsetzung – Tests für Functions, RTDB-Rules, `core` und Router/App (Phase 1), Firestore-Rules und Backend-Integration (Phase 2a), Offline-Schreibpfade und Prefs-Übernahme (Phase 2b, [ADR-0014](../adr/0014-firestore-fake-fuer-repository-tests.md)), Repository, Fehlertexte, Router und Auth-Screens (Phase 3.1) sowie Library-Filter/Sort, Provider-Mandantentrennung und Library-Widgets (Phase 3.2) umgesetzt.
+> **Status:** in Umsetzung – Tests für Functions, RTDB-Rules, `core` und Router/App (Phase 1), Firestore-Rules und Backend-Integration (Phase 2a), Offline-Schreibpfade und Prefs-Übernahme (Phase 2b, [ADR-0014](../adr/0014-firestore-fake-fuer-repository-tests.md)), Repository, Fehlertexte, Router und Auth-Screens (Phase 3.1), Library-Filter/Sort, Provider-Mandantentrennung und Library-Widgets (Phase 3.2) sowie Discover- und Person-Mapper, Client-Endpunkte, Debounce-/UID-Wechsel-Provider und Widget-Tests (Phase 3) umgesetzt.
 
 ## Testpyramide
 | Ebene | Was | Werkzeuge | Ort |
@@ -15,7 +15,7 @@
 | Backend-Integration | RTDB → Firestore, Account-Löschung in beiden Datenbanken | Firebase Admin SDK und beide Datenbank-Emulatoren | `functions/test/emulator` |
 
 ## Konventionen
-- **Keine Live-API-Aufrufe in Tests.** TMDB-Antworten liegen als JSON-Fixtures unter `test/fixtures/tmdb/` (`movie_268_details.json`, `tv_1399_details.json` – echte `append_to_response`-Antworten, gekürzt; `movie_minimal_details.json` für fehlende Felder). Laden über `test/helpers/fixtures.dart`.
+- **Keine Live-API-Aufrufe in Tests.** TMDB-Antworten liegen als JSON-Fixtures unter `test/fixtures/tmdb/` (`movie_268_details.json`, `tv_1399_details.json`, `movie_minimal_details.json`, `search_multi.json`, `movie_popular.json`, `tv_popular.json`, `person_510_details.json`, `person_minimal_details.json`). Laden über `test/helpers/fixtures.dart`.
 - `TmdbClient`-Tests nutzen `createTmdbDio` mit `MemCacheStore`, `DioAdapter` (`UrlRequestMatcher`) und einem injizierten `sleep`, damit Retries ohne echte Wartezeit laufen.
 - Teststruktur spiegelt `lib/`: `lib/features/library/domain/library_filter.dart` → `test/features/library/domain/library_filter_test.dart`.
 - Jeder Bugfix bekommt einen Test, der den Fehler reproduziert.
@@ -26,7 +26,8 @@
 ## Pflicht-Testfälle (Auszug)
 - Filter/Sort: alle sechs `SortOption`s in beiden Richtungen inkl. Default-Sortierung aus `UserSettings`, Suche und Filter greifen nicht-kumulativ auf die vollständige Quellliste zu, Gesamtzähler basiert auf der ungefilterten Liste, fehlende optionale Migrationsfelder (`year`, `runtimeMinutes`, `fsk`, `posterPath`, `tmdbFetchedAt`) werden sauber behandelt und beim Sortieren ans Ende gestellt, Gleichstand bleibt stabil (auch bei > 32 Einträgen).
 - Library-Widgets: Ansichtswechsel zwischen lazy Liste (`w185`) und Cover-Grid (`w342`) mit Persistenz in den Geräte-Settings, leere Bibliothek, Suche ohne Treffer, Ladefehler mit Retry, Filter-Sheet (inkl. deaktiviertem Speichern der Standardsortierung ohne geladenen `UserSettings`-Snapshot) sowie Wischlöschen/Undo mit bewusst offenen Schreib-Futures, verzögertem lokalem Snapshot plus Rebuild, asynchroner `Failure`-Anzeige und UID-Wechsel bzw. Abmeldung bei offenem Undo.
-- Mapper: Movie und TV inkl. FSK-Ermittlung (DE), Regie aus `credits` bzw. `aggregate_credits`, Trailer-Auswahl, fehlende Felder.
+- Mapper: Movie und TV inkl. FSK-Ermittlung (DE), Regie aus `credits` bzw. `aggregate_credits`, Trailer-Auswahl, fehlende Felder; Multi-Search (inkl. Filterung unbekannter `media_type`), Popular und Person (`combined_credits` mit zusammengeführten Darsteller-/Regie-Duplikaten).
+- Discover & Person: 300-ms-Debounce inkl. Abbruch veralteter Suchantworten, reaktive Filmografie-Sortierung mit `libraryProvider` über UID-Wechsel A → B, `DiscoverScreen`- und `PersonScreen`-Widgets (Popular, Debounce-Suche, keine Treffer, Skeleton, Fehler + Retry, Navigation, ungültige `/person/:id`).
 - `TmdbClient`: 429 → Retry → Erfolg; 3× 429 → `TmdbFailure`.
 - Refresher: wählt Einträge > 150 Tage und ohne `tmdbFetchedAt`, max. 20, Parallelität 4.
 - Multi-Tenancy: Ohne UID wird Firestore beim Beobachten der Daten-Provider nicht initialisiert. Nach dem direkten Wechsel A → B liefern alle sechs Lese-Provider ausschließlich Daten von B, auch bei gleichen Dokument-IDs.

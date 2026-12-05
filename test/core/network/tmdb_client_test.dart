@@ -217,10 +217,86 @@ void main() {
         CacheTtlInterceptor.ttlFor('/movie/popular'),
         const Duration(hours: 1),
       );
+      expect(
+        CacheTtlInterceptor.ttlFor('/tv/popular'),
+        const Duration(hours: 1),
+      );
     });
 
     test('sonst 7 Tage', () {
       expect(CacheTtlInterceptor.ttlFor('/person/13'), const Duration(days: 7));
+      expect(
+        CacheTtlInterceptor.ttlFor('/person/510'),
+        const Duration(days: 7),
+      );
+    });
+  });
+
+  group('Discover & Person Endpunkte', () {
+    test('searchMulti sendet query/page und nutzt Cache', () async {
+      adapter.onGet(
+        '/search/multi',
+        (server) => server.replyCallback(200, (request) {
+          requests.add(request);
+          return loadJsonFixture('tmdb/search_multi.json');
+        }),
+      );
+
+      final results = await client.searchMulti('batman');
+      final cached = await client.searchMulti('batman');
+
+      expect(results, hasLength(3));
+      expect(cached, results);
+      expect(requests, hasLength(1));
+      expect(requests.single.queryParameters['query'], 'batman');
+      expect(requests.single.queryParameters['page'], 1);
+      expect(requests.single.queryParameters['language'], 'de-DE');
+    });
+
+    test('fetchPopular lädt Filme und Serien', () async {
+      adapter.onGet(
+        '/movie/popular',
+        (server) => server.replyCallback(200, (request) {
+          requests.add(request);
+          return loadJsonFixture('tmdb/movie_popular.json');
+        }),
+      );
+      adapter.onGet(
+        '/tv/popular',
+        (server) => server.replyCallback(200, (request) {
+          requests.add(request);
+          return loadJsonFixture('tmdb/tv_popular.json');
+        }),
+      );
+
+      final movies = await client.fetchPopular(MediaType.movie);
+      final tv = await client.fetchPopular(MediaType.tv);
+
+      expect(movies, hasLength(2));
+      expect(tv, hasLength(1));
+      expect(requests, hasLength(2));
+    });
+
+    test('fetchPersonDetails nutzt append_to_response=combined_credits und Cache', () async {
+      adapter.onGet(
+        '/person/510',
+        (server) => server.replyCallback(200, (request) {
+          requests.add(request);
+          return loadJsonFixture('tmdb/person_510_details.json');
+        }),
+      );
+
+      final person = await client.fetchPersonDetails(510);
+      final cached = await client.fetchPersonDetails(510);
+
+      expect(person.name, 'Tim Burton');
+      expect(person.filmography, hasLength(3));
+      expect(cached, person);
+      expect(requests, hasLength(1));
+      expect(
+        requests.single.queryParameters['append_to_response'],
+        'combined_credits',
+      );
     });
   });
 }

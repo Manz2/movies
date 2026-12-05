@@ -1,0 +1,75 @@
+{
+  "id": 510,
+  "name": "Tim Burton",
+  "profile_path": "/gU4mmINWUF294Wzi8mqRvi6peMe.jpg",
+  "biography": "Timothy Walter Burton ist ein US-amerikanischer Filmregisseur, Produzent und Autor, bekannt für düstere Fantasy-Filme.",
+  "birthday": "1958-08-25",
+  "deathday": null,
+  "known_for_department": "Directing",
+  "combined_credits": {
+    "cast": [
+      {
+        "id": 268,
+        "media_type": "movie",
+        "title": "Batman",
+        "poster_path": "/cij4dd21v2Rk2YtUQbV5kW69WB2.jpg",
+        "release_date": "1989-06-23",
+        "vote_average": 7.2,
+        "character": "Cameo"
+      },
+      {
+        "id": 268,
+        "media_type": "movie",
+        "title": "Batman",
+        "poster_path": null,
+        "release_date": "1989-06-23",
+        "vote_average": 7.2,
+        "character": "Reporter"
+      },
+      {
+        "id": 1399,
+        "media_type": "tv",
+        "name": "Wednesday",
+        "poster_path": "/9PFonBhy4cQy7Jz20NpMygczOkv.jpg",
+        "first_air_date": "2022-11-23",
+        "vote_average": 8.5,
+        "character": "Gastrolle"
+      },
+      {
+        "id": 888,
+        "media_type": "unknown",
+        "title": "Ignorieren",
+        "character": "X"
+      }
+    ],
+    "crew": [
+      {
+        "id": 268,
+        "media_type": "movie",
+        "title": "Batman",
+        "poster_path": "/cij4dd21v2Rk2YtUQbV5kW69WB2.jpg",
+        "release_date": "1989-06-23",
+        "vote_average": 7.2,
+        "job": "Director"
+      },
+      {
+        "id": 162,
+        "media_type": "movie",
+        "title": "Edward mit den Scherenhänden",
+        "poster_path": "/1RFIbuW9Z3eN9Oxw2KaQG5UBjSw.jpg",
+        "release_date": "1990-12-06",
+        "vote_average": 7.7,
+        "job": "Director"
+      },
+      {
+        "id": 9479,
+        "media_type": "movie",
+        "title": "Nightmare Before Christmas",
+        "poster_path": "/oQffRNjK8e19rF7xVYEN8ew0j7b.jpg",
+        "release_date": "1993-10-09",
+        "vote_average": 7.8,
+        "job": "Producer"
+      }
+    ]
+  }
+}

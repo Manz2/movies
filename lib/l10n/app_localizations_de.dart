@@ -405,4 +405,114 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get genreWarAndPolitics => 'War & Politics';
+
+  @override
+  String get discoverTitle => 'Entdecken';
+
+  @override
+  String get discoverOpenTooltip => 'Filme, Serien und Personen suchen';
+
+  @override
+  String get discoverSearchHint => 'Filme, Serien oder Personen suchen';
+
+  @override
+  String get discoverClearSearch => 'Suche leeren';
+
+  @override
+  String get discoverPopularHeading => 'Beliebt';
+
+  @override
+  String get discoverPopularMovies => 'Filme';
+
+  @override
+  String get discoverPopularTv => 'Serien';
+
+  @override
+  String get discoverMediaTypeMovie => 'Film';
+
+  @override
+  String get discoverMediaTypeTv => 'Serie';
+
+  @override
+  String get discoverMediaTypePerson => 'Person';
+
+  @override
+  String get discoverInLibrary => 'In Bibliothek';
+
+  @override
+  String get discoverNoResultsTitle => 'Keine Treffer';
+
+  @override
+  String discoverNoResultsBody(String query) {
+    return 'Für „$query“ wurden keine Filme, Serien oder Personen gefunden.';
+  }
+
+  @override
+  String get discoverPopularEmptyTitle => 'Keine beliebten Titel';
+
+  @override
+  String get discoverPopularEmptyBody =>
+      'Derzeit sind keine beliebten Titel verfügbar.';
+
+  @override
+  String get discoverLoadErrorTitle => 'Inhalte konnten nicht geladen werden';
+
+  @override
+  String get discoverNoImageLabel => 'Kein Bild verfügbar';
+
+  @override
+  String get personTitle => 'Person';
+
+  @override
+  String get personInvalidIdTitle => 'Person nicht gefunden';
+
+  @override
+  String get personInvalidIdBody => 'Die angegebene Personen-ID ist ungültig.';
+
+  @override
+  String get personLoadErrorTitle => 'Person konnte nicht geladen werden';
+
+  @override
+  String get personBiographyTitle => 'Biografie';
+
+  @override
+  String get personShowMore => 'Mehr anzeigen';
+
+  @override
+  String get personShowLess => 'Weniger anzeigen';
+
+  @override
+  String personBornDate(String date, int age) {
+    return 'Geboren am $date ($age Jahre)';
+  }
+
+  @override
+  String personBornDateOnly(String date) {
+    return 'Geboren am $date';
+  }
+
+  @override
+  String personDiedDate(String date, int age) {
+    return 'Verstorben am $date ($age Jahre)';
+  }
+
+  @override
+  String personDiedDateOnly(String date) {
+    return 'Verstorben am $date';
+  }
+
+  @override
+  String get personFilmographyTitle => 'Filmografie';
+
+  @override
+  String get personFilmographyEmpty => 'Keine Einträge in der Filmografie.';
+
+  @override
+  String get personRoleDirector => 'Regie';
+
+  @override
+  String get personInLibrary => 'In Bibliothek';
+
+  @override
+  String get personNoPhotoLabel => 'Kein Profilbild verfügbar';
 }

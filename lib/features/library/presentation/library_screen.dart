@@ -1,8 +1,10 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../app/router.dart';
 import '../../../core/error/app_logger.dart';
 import '../../../core/settings/device_settings.dart';
 import '../../../l10n/app_localizations.dart';
@@ -19,9 +21,10 @@ import 'library_list_view.dart';
 /// Startseite der App: lokale Suche, Filter, Sortierung, Listen-/Cover-Ansicht
 /// und Wischlöschen mit UID-gebundenem Undo.
 class LibraryScreen extends ConsumerStatefulWidget {
-  const LibraryScreen({this.onSelectEntry, super.key});
+  const LibraryScreen({this.onSelectEntry, this.onOpenDiscover, super.key});
 
   final void Function(LibraryEntry entry)? onSelectEntry;
+  final VoidCallback? onOpenDiscover;
 
   @override
   ConsumerState<LibraryScreen> createState() => _LibraryScreenState();
@@ -257,6 +260,21 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
           ],
         ),
       },
+      floatingActionButton: FloatingActionButton(
+        tooltip: l10n.discoverOpenTooltip,
+        onPressed: () {
+          final handler = widget.onOpenDiscover;
+          if (handler != null) {
+            handler();
+            return;
+          }
+          final router = GoRouter.maybeOf(context);
+          if (router != null) {
+            unawaited(router.push<void>(Routes.discover));
+          }
+        },
+        child: const Icon(Icons.add),
+      ),
     );
   }
 }

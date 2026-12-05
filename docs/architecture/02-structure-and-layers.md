@@ -1,6 +1,6 @@
 # 02 – Struktur & Schichten
 
-> **Status:** in Umsetzung – App-Fundament (Phase 1), Domain, Data und Application für Library, Watchlists, Alerts und Settings (Phase 2b), Auth-Feature (Phase 3.1) sowie Library-Feature als Startseite inkl. `TmdbGenre` und `PosterImage` (Phase 3.2) umgesetzt. Die übrigen Screens folgen in Phase 3.
+> **Status:** in Umsetzung – App-Fundament (Phase 1), Domain, Data und Application für Library, Watchlists, Alerts und Settings (Phase 2b), Auth-Feature (Phase 3.1), Library-Feature als Startseite inkl. `TmdbGenre` und `PosterImage` (Phase 3.2) sowie Discover- und Person-Feature (Phase 3) umgesetzt. Die übrigen Screens folgen in Phase 3.
 
 ## Ordnerstruktur (feature-first)
 
@@ -16,7 +16,7 @@ lib/
     placeholder_screens.dart  # Splash-Screen für den Auth-Ladezustand
   core/                     # featureübergreifende Infrastruktur, kennt keine Features
     config/                 # AppConfig aus --dart-define (TMDB-Key)
-    domain/                 # MediaRef, MediaType, ImageSize, TmdbGenre, TMDB-Titelmodelle (title.dart)
+    domain/                 # MediaRef, MediaType, ImageSize, TmdbGenre, TMDB-Modelle (title.dart, discover_result.dart, person.dart)
     error/                  # Failure (sealed), AppLogger
     firebase/               # Firestore-/Auth-SDK-Provider, Converter, Failure-Mapping
     network/                # TmdbClient, Interceptors (API-Key, Cache-TTL, Retry/429), tmdb/ (DTOs + Mapper)
@@ -42,7 +42,9 @@ Die Repositories und ihre Firestore-Converter liegen im jeweiligen `data/`-Ordne
 
 Das Auth-Feature definiert `AuthRepository` und `AuthUser` in `domain/`. `FirebaseAuthRepository` bindet das SDK in `data/` an. `application/` liefert `authStateProvider`, `currentUidProvider`, Formular-Notifier und den Verifizierungsstatus. Der Router bindet die vier Auth-Screens aus `presentation/` ein. Die App verbindet `currentUidProvider` mit Crashlytics.
 
-Das Library-Feature ergänzt `LibraryFilter` und `applyLibraryFilter` in `domain/`, `libraryFilterProvider`, `filteredLibraryProvider`, `libraryTotalCountProvider`, `effectiveLibrarySortProvider` und `LibraryActions` in `application/` sowie `LibraryScreen`, `LibraryListView`, `LibraryCoverGrid` und `LibraryFilterSheet` in `presentation/`. Der Router bindet `LibraryScreen` als Startseite (`/`) ein.
+Das Library-Feature ergänzt `LibraryFilter` und `applyLibraryFilter` in `domain/`, `libraryFilterProvider`, `filteredLibraryProvider`, `libraryTotalCountProvider`, `effectiveLibrarySortProvider` und `LibraryActions` in `application/` sowie `LibraryScreen`, `LibraryListView`, `LibraryCoverGrid` und `LibraryFilterSheet` in `presentation/`. Der Router bindet `LibraryScreen` als Startseite (`/`) ein; der FAB öffnet `/discover`.
+
+Das Discover-Feature stellt `discoverQueryProvider` (300 ms Debounce), `discoverPopularTypeProvider`, `discoverResultsProvider` und `discoverLibraryRefsProvider` in `application/` sowie `DiscoverScreen` in `presentation/` bereit. Das Person-Feature ergänzt `PersonFilmographyItem`, `buildPersonFilmography` und `calculateAge` in `domain/`, `personDetailsProvider` und `personFilmographyProvider` in `application/` sowie `PersonScreen` und `InvalidPersonScreen` in `presentation/`. Der Router bindet `/discover` und `/person/:id` ein.
 
 Features: `auth`, `library`, `title`, `discover`, `person`, `watchlists`, `alerts`, `settings`, `oscars`.
 

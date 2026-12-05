@@ -1,6 +1,6 @@
 # 04 – State & Datenfluss
 
-> **Status:** in Umsetzung – Basis-Provider (Phase 1), UID-gebundene Lese- und Repository-Provider, Alt-Prefs-Übernahme und Offline-Schreibpfade (Phase 2b), Auth-State und Auth-Formulare (Phase 3.1) sowie Library-Suche, Filter, Sortierung und Wischlöschen mit Undo (Phase 3.2) umgesetzt. Detailseiten und übrige Features folgen in Phase 3.
+> **Status:** in Umsetzung – Basis-Provider (Phase 1), UID-gebundene Lese- und Repository-Provider, Alt-Prefs-Übernahme und Offline-Schreibpfade (Phase 2b), Auth-State und Auth-Formulare (Phase 3.1), Library-Suche, Filter, Sortierung und Wischlöschen mit Undo (Phase 3.2) sowie Discover-Suche mit Debounce und Person-Filmografie mit Bibliotheksabgleich (Phase 3) umgesetzt. Übrige Features folgen in Phase 3.
 
 ## Riverpod als State und DI
 Alle Abhängigkeiten (Firestore, Auth, `TmdbClient`, Repositories) und aller Zustand werden über Riverpod-Provider bereitgestellt ([ADR-0001](../adr/0001-riverpod-als-state-management.md)). Provider werden mit `riverpod_generator` (`@riverpod`) definiert.
@@ -64,11 +64,12 @@ flowchart TB
 - **Standardsortierung speichern:** `LibraryActions.saveDefaultSort` schreibt nur, wenn ein gültiger `UserSettings`-Snapshot (`AsyncData`) vorliegt, damit `UserSettingsRepository.setSort` bestehende Felder wie `currentWatchlistId` erhält.
 - `updatedAt` wird immer mit `FieldValue.serverTimestamp()` gesetzt.
 
-## Detailseite
-1. Navigation erfolgt **sofort** mit der `MediaRef` (`/title/movie/268`); vorhandene Daten aus der Bibliothek (Titel, Poster) werden als Platzhalter angezeigt.
-2. `titleDetailsProvider(ref)` lädt mit **einem** TMDB-Request alle Abschnitte (siehe [Externe Dienste](05-external-services.md#tmdb)). Jeder Abschnitt zeigt bis dahin ein Skeleton; es gibt keinen blockierenden Lade-Dialog.
-3. Oscars kommen aus `oscarWinsProvider` (lazy geladene JSON-Map).
-4. Ist der Titel in der Bibliothek und weicht der TMDB-Auszug ab, wird er mit neuem `tmdbFetchedAt` zurückgeschrieben.
+## Detailseite, Discover & Person
+1. Navigation erfolgt **sofort** mit der `MediaRef` (`/title/movie/268`) bzw. Personen-ID (`/person/510`); vorhandene Daten aus der Bibliothek (Titel, Poster) werden als Platzhalter angezeigt.
+2. `titleDetailsProvider(ref)` und `personDetailsProvider(personId)` laden mit **einem** TMDB-Request alle Abschnitte (siehe [Externe Dienste](05-external-services.md#tmdb)). Jeder Abschnitt zeigt bis dahin ein Skeleton; es gibt keinen blockierenden Lade-Dialog.
+3. `discoverQueryProvider` entprellt Suchanfragen um 300 ms (Leeren wirkt sofort); `discoverResultsProvider` lädt ohne Suchtext beliebte Filme oder Serien (`discoverPopularTypeProvider`), sonst `/search/multi`, und verwirft veraltete Antworten bei schneller Eingabe. `discoverLibraryRefsProvider` und `personFilmographyProvider(personId)` leiten den Bibliotheksabgleich rein aus `libraryProvider` (UID-gebunden über `currentUidProvider`) ab, ohne die Quelllisten zu mutieren.
+4. Oscars kommen aus `oscarWinsProvider` (lazy geladene JSON-Map).
+5. Ist der Titel in der Bibliothek und weicht der TMDB-Auszug ab, wird er mit neuem `tmdbFetchedAt` zurückgeschrieben.
 
 ## Navigation
 - `go_router` wertet `authDestinationProvider` über `refreshListenable` neu aus. Auth-Zustand unbekannt → `/splash`. Abgemeldet → `/login`, `/register` oder `/forgot-password`. Angemeldet mit bestätigter Adresse → `/`. Eine abgeschlossene Registrierung mit unbestätigter Adresse führt zu `/verify-email`. Bei Bestandskonten bleibt der erste Hinweis überspringbar. [ADR-0017](../adr/0017-geraetelokale-email-verifizierung.md)

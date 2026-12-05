@@ -7,7 +7,9 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../features/auth/application/email_verification.dart';
 import '../features/auth/presentation/auth_form_screen.dart';
 import '../features/auth/presentation/verify_email_screen.dart';
+import '../features/discover/presentation/discover_screen.dart';
 import '../features/library/presentation/library_screen.dart';
+import '../features/person/presentation/person_screen.dart';
 import 'placeholder_screens.dart';
 
 part 'router.g.dart';
@@ -20,6 +22,10 @@ abstract final class Routes {
   static const passwordReset = '/forgot-password';
   static const verifyEmail = '/verify-email';
   static const home = '/';
+  static const discover = '/discover';
+  static const personPath = '/person/:id';
+
+  static String person(int id) => '/person/$id';
 }
 
 /// Ziel eines Redirects für den Auth-Zustand oder `null` (bleiben).
@@ -87,7 +93,23 @@ GoRouter router(Ref ref) {
       ),
       GoRoute(
         path: Routes.home,
-        builder: (_, _) => const LibraryScreen(),
+        builder: (context, _) => LibraryScreen(
+          onOpenDiscover: () => unawaited(context.push<void>(Routes.discover)),
+        ),
+      ),
+      GoRoute(
+        path: Routes.discover,
+        builder: (_, _) => const DiscoverScreen(),
+      ),
+      GoRoute(
+        path: Routes.personPath,
+        builder: (_, state) {
+          final id = int.tryParse(state.pathParameters['id'] ?? '');
+          if (id == null || id <= 0) {
+            return const InvalidPersonScreen();
+          }
+          return PersonScreen(personId: id);
+        },
       ),
     ],
   );

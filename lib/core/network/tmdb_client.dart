@@ -6,7 +6,9 @@ import 'package:path_provider/path_provider.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../config/app_config.dart';
+import '../domain/discover_result.dart';
 import '../domain/media_ref.dart';
+import '../domain/person.dart';
 import '../domain/title.dart';
 import '../error/failure.dart';
 import '../time/clock_provider.dart';
@@ -14,7 +16,9 @@ import 'dio_failure.dart';
 import 'interceptors/api_key_interceptor.dart';
 import 'interceptors/cache_ttl_interceptor.dart';
 import 'interceptors/retry_interceptor.dart';
+import 'tmdb/tmdb_discover_mapper.dart';
 import 'tmdb/tmdb_dtos.dart';
+import 'tmdb/tmdb_person_mapper.dart';
 import 'tmdb/tmdb_title_mapper.dart';
 
 part 'tmdb_client.g.dart';
@@ -34,6 +38,7 @@ class TmdbClient {
       'credits,release_dates,videos,recommendations,watch/providers,external_ids';
   static const _tvAppend =
       'aggregate_credits,content_ratings,videos,recommendations,watch/providers,external_ids';
+  static const _personAppend = 'combined_credits';
   static const _videoLanguages = 'de,en,null';
 
   /// Alle Daten der Detailseite mit **einem** Request.
@@ -61,6 +66,40 @@ class TmdbClient {
         ),
       };
     });
+  }
+
+  /// Kombinierte Suche nach Filmen, Serien und Personen (`/search/multi`).
+  Future<List<DiscoverResult>> searchMulti(String query, {int page = 1}) async {
+    final json = await _getJson(
+      '/search/multi',
+      queryParameters: {'query': query, 'page': page},
+    );
+    return _parse(
+      () => mapMultiSearchResults(TmdbMultiSearchResponseDto.fromJson(json)),
+    );
+  }
+
+  /// Beliebte Filme oder Serien (`/movie/popular` bzw. `/tv/popular`).
+  Future<List<DiscoverResult>> fetchPopular(
+    MediaType type, {
+    int page = 1,
+  }) async {
+    final json = await _getJson(
+      '/${type.name}/popular',
+      queryParameters: {'page': page},
+    );
+    return _parse(
+      () => mapPopularTitles(TmdbPopularResponseDto.fromJson(json), type),
+    );
+  }
+
+  /// Personen-Details inkl. Filmografie mit **einem** Request.
+  Future<PersonDetails> fetchPersonDetails(int personId) async {
+    final json = await _getJson(
+      '/person/$personId',
+      queryParameters: {'append_to_response': _personAppend},
+    );
+    return _parse(() => mapPersonDetails(TmdbPersonDetailsDto.fromJson(json)));
   }
 
   Future<Map<String, dynamic>> _getJson(

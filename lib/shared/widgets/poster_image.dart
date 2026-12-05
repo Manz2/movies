@@ -10,6 +10,7 @@ class PosterImage extends StatelessWidget {
     required this.posterPath,
     required this.size,
     required this.placeholderLabel,
+    this.placeholderIcon = Icons.movie_outlined,
     this.width,
     this.height,
     this.borderRadius = const BorderRadius.all(Radius.circular(8)),
@@ -20,6 +21,7 @@ class PosterImage extends StatelessWidget {
   final String? posterPath;
   final ImageSize size;
   final String placeholderLabel;
+  final IconData placeholderIcon;
   final double? width;
   final double? height;
   final BorderRadius borderRadius;
@@ -32,6 +34,7 @@ class PosterImage extends StatelessWidget {
     final child = url == null
         ? _PosterPlaceholder(
             label: placeholderLabel,
+            icon: placeholderIcon,
             width: width,
             height: height,
           )
@@ -44,11 +47,13 @@ class PosterImage extends StatelessWidget {
             errorListener: (_) {},
             placeholder: (_, _) => _PosterPlaceholder(
               label: placeholderLabel,
+              icon: placeholderIcon,
               width: width,
               height: height,
             ),
             errorWidget: (_, _, _) => _PosterPlaceholder(
               label: placeholderLabel,
+              icon: placeholderIcon,
               width: width,
               height: height,
             ),
@@ -91,11 +96,13 @@ class PosterImage extends StatelessWidget {
 class _PosterPlaceholder extends StatelessWidget {
   const _PosterPlaceholder({
     required this.label,
+    required this.icon,
     this.width,
     this.height,
   });
 
   final String label;
+  final IconData icon;
   final double? width;
   final double? height;
 
@@ -111,7 +118,7 @@ class _PosterPlaceholder extends StatelessWidget {
           height: height,
           child: Center(
             child: Icon(
-              Icons.movie_outlined,
+              icon,
               color: colorScheme.onSurfaceVariant,
             ),
           ),
