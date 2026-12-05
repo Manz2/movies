@@ -147,12 +147,6 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get librarySwitchToCoverView => 'Cover-Ansicht';
-
-  @override
-  String get librarySwitchToListView => 'Listenansicht';
-
-  @override
   String get libraryOpenFilters => 'Filter und Sortierung';
 
   @override
@@ -213,6 +207,17 @@ class AppLocalizationsDe extends AppLocalizations {
   String libraryDeletedMessage(String title) {
     return '„$title“ wurde gelöscht.';
   }
+
+  @override
+  String get libraryDeleteConfirmTitle => 'Titel löschen?';
+
+  @override
+  String libraryDeleteConfirmMessage(String title) {
+    return 'Möchtest du „$title“ wirklich löschen?';
+  }
+
+  @override
+  String get libraryDeleteCancel => 'Abbrechen';
 
   @override
   String get libraryUndo => 'Rückgängig';
@@ -301,11 +306,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get librarySortDefaultSaved => 'Standard-Sortierung gespeichert.';
 
   @override
-  String get librarySortDefaultLoading => 'Einstellungen werden geladen …';
-
-  @override
-  String get librarySortDefaultUnavailable =>
-      'Einstellungen konnten nicht geladen werden. Standard-Sortierung kann derzeit nicht gespeichert werden.';
+  String ratingStarsValue(String rating) {
+    return '$rating von 5 Sternen';
+  }
 
   @override
   String get sortOptionAdded => 'Hinzugefügt';
@@ -815,18 +818,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settingsFontSize => 'Schriftgröße';
-
-  @override
-  String get settingsLibraryView => 'Ansicht der Bibliothek';
-
-  @override
-  String get settingsLibraryViewList => 'Liste';
-
-  @override
-  String get settingsLibraryViewCover => 'Cover';
-
-  @override
-  String get settingsUserSection => 'Auf allen Geräten';
 
   @override
   String get settingsDefaultSort => 'Standardsortierung';

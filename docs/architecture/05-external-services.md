@@ -35,7 +35,7 @@ GET /3/person/{id}?append_to_response=combined_credits
 `/search/multi` bildet `movie`, `tv` und `person` auf `DiscoverResult` ab und filtert unbekannte Medientypen oder ungültige IDs heraus. `/person/{id}?append_to_response=combined_credits` lädt Personen-Details und Filmografie in einem Request (7 Tage HTTP-Cache-TTL) und führt doppelte Darsteller- und Regie-Credits (`job == 'Director'`) je `MediaRef` zusammen.
 
 ### Bilder
-URLs werden in der Presentation über `PosterImage` (`shared/widgets/poster_image.dart`) aus `posterPath` + `ImageSize` gebaut: `w92`/`w185` für Listen (`LibraryListView` nutzt `w185`), `w342` für das Cover-Grid (`LibraryCoverGrid`), `w780` für Hintergründe. `cached_network_image` nutzt eine passende `memCacheWidth` und zeigt bei fehlendem Pfad oder Ladefehler einen Platzhalter.
+URLs werden in der Presentation über `PosterImage` (`shared/widgets/poster_image.dart`) aus `posterPath` + `ImageSize` gebaut: `w92`/`w185` für Listen, `w342` für das Cover-Grid (`LibraryCoverGrid`), `w780` für Hintergründe. `cached_network_image` nutzt eine passende `memCacheWidth` und zeigt bei fehlendem Pfad oder Ladefehler einen Platzhalter.
 
 ### Rate Limits
 TMDB nennt kein festes Limit, sondern „im Bereich von ~40 Requests pro Sekunde“ pro IP und antwortet bei Überschreitung mit 429. In der App verteilen sich Requests auf die IPs der Geräte; relevant ist das Limit vor allem für die Cloud Function (alle Requests von Google-IPs) → Deduplizierung und begrenzte Parallelität.

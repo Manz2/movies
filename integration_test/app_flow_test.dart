@@ -110,7 +110,11 @@ void main() {
       await _waitFor(tester, row);
 
       // Löschen und rückgängig machen.
-      await tester.drag(row, const Offset(-800, 0));
+      await tester.longPress(row);
+      await _tap(
+        tester,
+        find.widgetWithText(FilledButton, l10n.libraryDeleteAction),
+      );
       await _waitFor(tester, find.text(l10n.libraryUndo));
       expect(row, findsNothing);
       await _tap(tester, find.text(l10n.libraryUndo));

@@ -1,6 +1,6 @@
 # 03 – Datenmodell
 
-> **Status:** in Umsetzung – `MediaRef` und TMDB-Titelmodelle (Phase 1); Firestore-Schema, Rules, Indizes und Migrationsscript (Phase 2a); Firestore-Mapping und Repositories der App inklusive Prefs-Übernahme (Phase 2b); `TmdbGenre`-Zuordnung und `LibraryFilter` (Phase 3.2); `DiscoverResult`, `PersonDetails`, `PersonFilmographyEntry` und `PersonFilmographyItem` (Phase 3).
+> **Status:** in Umsetzung – `MediaRef` und TMDB-Titelmodelle (Phase 1); Firestore-Schema, Rules, Indizes und Migrationsscript (Phase 2a); Firestore-Mapping und Repositories der App inklusive Prefs-Übernahme (Phase 2b); `TmdbGenre`-Zuordnung und `LibraryFilter` (Phase 3.2); `DiscoverResult`, `PersonDetails`, `PersonFilmographyEntry` und `PersonFilmographyItem` (Phase 3). Standardsortierung aus Firestore in die Geräte-Einstellungen verschoben ([ADR-0020](../adr/0020-standardsortierung-pro-geraet.md)); die geänderten Rules sind noch nicht in Prod.
 
 ## Grundprinzip
 **Nutzerdaten und TMDB-Daten werden getrennt.** Firestore enthält die Daten des Nutzers (Bewertung, Zeitpunkte, Listen) plus einen **schlanken TMDB-Auszug**, der für Liste, Filter und Sortierung gebraucht wird. Alles andere (Beschreibung, Cast, Trailer, Provider, Empfehlungen) wird bei Bedarf von TMDB geladen und nur im HTTP-Cache gehalten. Begründung: [ADR-0004](../adr/0004-tmdb-auszug-pro-nutzer-denormalisiert.md).
@@ -65,8 +65,6 @@ classDiagram
     DateTime createdAt
   }
   class UserSettings {
-    SortOption defaultSort
-    bool ascending
     String? currentWatchlistId
   }
   LibraryEntry --> MediaRef
@@ -83,7 +81,8 @@ Regeln:
 - `MediaType` ist ein Enum (`movie`, `tv`); keine String-Vergleiche im Code.
 - Bilder werden als **Pfad** gespeichert (`/abc.jpg`). Die URL inkl. Größe (`ImageSize.w185` …) baut die Presentation.
 - Genres werden als **TMDB-Genre-IDs** gespeichert; die bekannten IDs definiert `TmdbGenre` in `core/domain/tmdb_genres.dart`, die lokalisierten Anzeigenamen liefert die Presentation über ARB.
-- `SortOption` ist ein Enum (`added`, `title`, `runtime`, `voteAverage`, `privateRating`, `year`), keine deutschen Strings.
+- `SortOption` (`core/domain/sort_option.dart`) ist ein Enum (`added`, `title`, `runtime`, `voteAverage`, `privateRating`, `year`), keine deutschen Strings.
+- Die Standardsortierung gehört nicht zum Konto, sondern zum Gerät: `DeviceSettings.defaultSort` und `sortAscending` in `SharedPreferencesWithCache` (`device.default_sort`, `device.sort_ascending`). [ADR-0020](../adr/0020-standardsortierung-pro-geraet.md)
 
 ## Firestore-Schema
 
@@ -122,7 +121,8 @@ Eigenschaften:
 - Zeitstempel sind Firestore-`Timestamp`, beim Schreiben `FieldValue.serverTimestamp()` für `updatedAt`.
 - Mapping Firestore ↔ Domain über `withConverter` im Repository; keine `Map<String, dynamic>` außerhalb von `data/`.
 - Bibliothek, Watchlist-Items und Alerts lesen ihre `MediaRef` aus der Doc-ID und schreiben zusätzlich `type` und `tmdbId`. Die Watchlist-ID stammt aus dem Dokumentnamen. Ein noch ausstehender Server-Zeitstempel für `updatedAt` wird lokal mit `addedAt` dargestellt.
-- `settings` ist optional. Wenn die Map gesetzt ist, sind `defaultSort` (Enum-Name) und `ascending` (Bool) Pflichtfelder. `currentWatchlistId` darf fehlen oder `null` sein. Ohne gespeicherte Einstellungen gelten `added`, `false` und keine ausgewählte Watchlist. Bei Titeln dürfen die als nullable modellierten Felder fehlen oder `null` sein.
+- `settings` ist optional. Die App liest und schreibt darin nur `currentWatchlistId`; es darf fehlen oder `null` sein, dann ist keine Watchlist ausgewählt. Ältere Dokumente enthalten zusätzlich `defaultSort` (Enum-Name) und `ascending` (Bool). Die App ignoriert beide und lässt sie stehen; die Rules erlauben sie weiter. [ADR-0020](../adr/0020-standardsortierung-pro-geraet.md)
+- Bei Titeln dürfen die als nullable modellierten Felder fehlen oder `null` sein.
 - `firestore.indexes.json` definiert für `alerts.tokens` den Array-Index auf Collection- und Collection-Group-Ebene. Die geplante Abfrage der Cloud Function kann damit nach einem Token suchen.
 
 ## Was nicht gespeichert wird
@@ -149,4 +149,7 @@ Zeitangaben ohne Zeitzone (die Alt-App schrieb `DateTime.now().toIso8601String()
 
 Der Abgleich verfolgt importierte Zielpfade in `users/{uid}/_rtdbMigration`. Änderungen der Quelle aktualisieren das Ziel, entfernte Zielpfade werden bei gültigen Quelldaten gelöscht. Das Script schreibt keine Nutzereinstellungen. Die Entscheidung zur Herkunftsverfolgung und zum Umgang mit den alten Knoten steht in [ADR-0013](../adr/0013-wiederholbare-rtdb-migration.md).
 
-Die App übernimmt `current_watchlist`, `default_sort_by` und `default_accending` aus den `flutter.*`-Schlüsseln der Legacy-API. Eine leere Watchlist-ID und eine unbekannte Sortierangabe führen zu keinem Import des jeweiligen Feldes. Die Richtung wird für die bekannte Sortieroption so abgebildet, dass die sichtbare Reihenfolge erhalten bleibt. `font_size` wird lokal nach `device.font_size` kopiert. [ADR-0015](../adr/0015-alt-prefs-einmal-pro-geraet-uebernehmen.md)
+Die App übernimmt Werte aus den `flutter.*`-Schlüsseln der Legacy-API:
+- `current_watchlist` geht an das erste angemeldete Konto (`users/{uid}.settings`). Eine leere ID führt zu keinem Import. [ADR-0015](../adr/0015-alt-prefs-einmal-pro-geraet-uebernehmen.md)
+- `default_sort_by` und `default_accending` gehen in die Geräte-Einstellungen, solange dort keine Sortierung steht. Unbekannte Angaben werden ignoriert. Die Richtung wird für die bekannte Sortieroption so abgebildet, dass die sichtbare Reihenfolge erhalten bleibt. [ADR-0020](../adr/0020-standardsortierung-pro-geraet.md)
+- `font_size` wird nach `device.font_size` kopiert.

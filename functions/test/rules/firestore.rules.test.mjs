@@ -1,3 +1,4 @@
+import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { after, test } from 'node:test';
 import { assertFails, assertSucceeds, initializeTestEnvironment } from '@firebase/rules-unit-testing';
@@ -108,6 +109,23 @@ test('library rejects invalid values on create and update', async () => {
   await assertSucceeds(updateDoc(ref, { privateRating: 5, 'summary.tmdbFetchedAt': time }));
   await assertFails(updateDoc(ref, { privateRating: 6 }));
   await assertFails(updateDoc(ref, { 'summary.director': 'extra' }));
+});
+
+test('settings need no sort fields, and documents that still have them stay updatable', async () => {
+  const ref = doc(owner, userPath);
+  await assertSucceeds(setDoc(ref, { settings: {} }));
+  await assertSucceeds(deleteDoc(ref));
+  await assertSucceeds(setDoc(ref, { settings: { currentWatchlistId: 'w1' } }, { merge: true }));
+
+  // A document written before ADR-0020 keeps its sort fields through the app's merge write.
+  await env.withSecurityRulesDisabled(async (context) => {
+    await setDoc(doc(context.firestore(), userPath), { settings });
+  });
+  await assertSucceeds(setDoc(ref, { settings: { currentWatchlistId: 'w2' } }, { merge: true }));
+  await assertSucceeds(updateDoc(ref, { 'settings.currentWatchlistId': null }));
+  assert.deepEqual((await getDoc(ref)).data(), { settings: { ...settings, currentWatchlistId: null } });
+  await assertFails(updateDoc(ref, { 'settings.defaultSort': 'Titel' }));
+  await assertSucceeds(deleteDoc(ref));
 });
 
 test('settings, watchlists, items and alerts validate their own fields', async () => {

@@ -5,12 +5,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/domain/media_ref.dart';
+import '../../../core/domain/sort_option.dart';
 import '../../../core/domain/tmdb_genres.dart';
+import '../../../core/settings/device_settings.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../../shared/widgets/fsk_logo.dart';
+import '../../../shared/widgets/star_rating_input.dart';
 import '../../auth/application/auth_providers.dart';
-import '../../settings/application/user_settings_providers.dart';
-import '../../settings/domain/user_settings.dart';
-import '../application/library_actions.dart';
 import '../application/library_filter_providers.dart';
 import '../domain/library_filter.dart';
 import 'library_labels.dart';
@@ -64,16 +65,23 @@ class _LibraryFilterSheetState extends ConsumerState<LibraryFilterSheet> {
     });
   }
 
+  void _toggleFsk(String rating) {
+    final next = {..._draft.fskRatings};
+    if (!next.remove(rating)) next.add(rating);
+    setState(() => _draft = _draft.copyWith(fskRatings: next));
+  }
+
   void _apply() {
     ref.read(libraryFilterProvider.notifier).applyFilter(_draft);
     Navigator.of(context).pop();
   }
 
   void _saveAsDefault(SortOption sort, {required bool ascending}) {
-    final started = ref
-        .read(libraryActionsProvider.notifier)
-        .saveDefaultSort(sort, ascending: ascending);
-    if (!started) return;
+    unawaited(
+      ref
+          .read(deviceSettingsProvider.notifier)
+          .setDefaultSort(sort, ascending: ascending),
+    );
     setState(() {
       _draft = _draft.copyWith(sortBy: null, ascending: null);
     });
@@ -90,11 +98,9 @@ class _LibraryFilterSheetState extends ConsumerState<LibraryFilterSheet> {
     ref.listen(currentUidProvider, (_, _) {
       if (mounted) unawaited(Navigator.of(context).maybePop());
     });
-    final userSettingsState = ref.watch(userSettingsProvider);
-    final canSaveDefaultSort = userSettingsState is AsyncData<UserSettings>;
-    final userSettings = userSettingsState.value ?? const UserSettings();
-    final effectiveSort = _draft.sortBy ?? userSettings.defaultSort;
-    final effectiveAscending = _draft.ascending ?? userSettings.ascending;
+    final deviceSettings = ref.watch(deviceSettingsProvider);
+    final effectiveSort = _draft.sortBy ?? deviceSettings.defaultSort;
+    final effectiveAscending = _draft.ascending ?? deviceSettings.sortAscending;
 
     final runtimeRange = RangeValues(
       (_draft.minRuntimeMinutes ?? LibraryFilter.minRuntimeBound).toDouble(),
@@ -171,25 +177,16 @@ class _LibraryFilterSheetState extends ConsumerState<LibraryFilterSheet> {
                 const SizedBox(height: 20),
                 _SectionHeader(title: l10n.libraryFilterFsk),
                 const SizedBox(height: 8),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     for (final fsk in LibraryFilter.fskValues)
-                      FilterChip(
-                        label: Text(l10n.libraryFskBadge(fsk)),
-                        selected: _draft.fskRatings.contains(fsk),
-                        onSelected: (selected) {
-                          final next = {..._draft.fskRatings};
-                          if (selected) {
-                            next.add(fsk);
-                          } else {
-                            next.remove(fsk);
-                          }
-                          setState(() {
-                            _draft = _draft.copyWith(fskRatings: next);
-                          });
-                        },
+                      Flexible(
+                        child: _FskToggle(
+                          rating: fsk,
+                          selected: _draft.fskRatings.contains(fsk),
+                          onTap: () => _toggleFsk(fsk),
+                        ),
                       ),
                   ],
                 ),
@@ -220,14 +217,21 @@ class _LibraryFilterSheetState extends ConsumerState<LibraryFilterSheet> {
                   onChanged: (values) {
                     final min = values.start.round();
                     final max = values.end.round();
+                    final minRuntime = min <= LibraryFilter.minRuntimeBound
+                        ? null
+                        : min;
+                    final maxRuntime = max >= LibraryFilter.maxRuntimeBound
+                        ? null
+                        : max;
                     setState(() {
                       _draft = _draft.copyWith(
-                        minRuntimeMinutes: min <= LibraryFilter.minRuntimeBound
-                            ? null
-                            : min,
-                        maxRuntimeMinutes: max >= LibraryFilter.maxRuntimeBound
-                            ? null
-                            : max,
+                        minRuntimeMinutes: minRuntime,
+                        maxRuntimeMinutes: maxRuntime,
+                        // Bei Serien ist die Dauer nur die Folgenlänge: Wer die
+                        // Dauer einschränkt, sucht Filme.
+                        mediaType: minRuntime == null && maxRuntime == null
+                            ? _draft.mediaType
+                            : MediaType.movie,
                       );
                     });
                   },
@@ -253,16 +257,19 @@ class _LibraryFilterSheetState extends ConsumerState<LibraryFilterSheet> {
                     ),
                   ],
                 ),
-                Slider(
-                  value: _draft.minPrivateRating,
-                  max: 5,
-                  divisions: 10,
-                  label: _formatRating(_draft.minPrivateRating),
-                  onChanged: (value) {
-                    setState(() {
-                      _draft = _draft.copyWith(minPrivateRating: value);
-                    });
-                  },
+                const SizedBox(height: 8),
+                Center(
+                  child: StarRatingInput(
+                    value: _draft.minPrivateRating,
+                    semanticLabel: l10n.libraryFilterPrivateRating,
+                    semanticValue: (value) =>
+                        l10n.ratingStarsValue(_formatRating(value)),
+                    onChanged: (value) {
+                      setState(() {
+                        _draft = _draft.copyWith(minPrivateRating: value);
+                      });
+                    },
+                  ),
                 ),
                 const SizedBox(height: 12),
                 _SectionHeader(title: l10n.libraryFilterGenres),
@@ -399,26 +406,13 @@ class _LibraryFilterSheetState extends ConsumerState<LibraryFilterSheet> {
                 ),
                 const SizedBox(height: 12),
                 OutlinedButton.icon(
-                  onPressed: canSaveDefaultSort
-                      ? () => _saveAsDefault(
-                          effectiveSort,
-                          ascending: effectiveAscending,
-                        )
-                      : null,
+                  onPressed: () => _saveAsDefault(
+                    effectiveSort,
+                    ascending: effectiveAscending,
+                  ),
                   icon: const Icon(Icons.save_outlined),
                   label: Text(l10n.librarySortSaveDefault),
                 ),
-                if (!canSaveDefaultSort) ...[
-                  const SizedBox(height: 6),
-                  Text(
-                    userSettingsState.hasError
-                        ? l10n.librarySortDefaultUnavailable
-                        : l10n.librarySortDefaultLoading,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                ],
               ],
             ),
           ),
@@ -452,6 +446,36 @@ class _LibraryFilterSheetState extends ConsumerState<LibraryFilterSheet> {
   static String _formatRating(double value) => value == value.roundToDouble()
       ? value.toInt().toString()
       : value.toStringAsFixed(1).replaceAll('.', ',');
+}
+
+class _FskToggle extends StatelessWidget {
+  const _FskToggle({
+    required this.rating,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String rating;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    container: true,
+    button: true,
+    selected: selected,
+    label: AppLocalizations.of(context).libraryFskBadge(rating),
+    onTap: onTap,
+    excludeSemantics: true,
+    child: InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(8),
+      child: Padding(
+        padding: const EdgeInsets.all(4),
+        child: FskLogo(rating: rating, active: selected),
+      ),
+    ),
+  );
 }
 
 class _SectionHeader extends StatelessWidget {

@@ -1,9 +1,9 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../core/domain/media_ref.dart';
+import '../../../core/domain/sort_option.dart';
+import '../../../core/settings/device_settings.dart';
 import '../../auth/application/auth_providers.dart';
-import '../../settings/application/user_settings_providers.dart';
-import '../../settings/domain/user_settings.dart';
 import '../domain/library_entry.dart';
 import '../domain/library_filter.dart';
 import 'library_actions.dart';
@@ -84,14 +84,16 @@ class LibraryFilterNotifier extends _$LibraryFilterNotifier {
   }
 }
 
-/// Wirksame Sortieroption und Richtung (Filter-Auswahl vor UserSettings).
+/// Wirksame Sortieroption und Richtung (Filter-Auswahl vor Geräte-Standard).
 @riverpod
 ({SortOption sort, bool ascending}) effectiveLibrarySort(Ref ref) {
   final filter = ref.watch(libraryFilterProvider);
-  final settings = ref.watch(userSettingsProvider).value ?? const UserSettings();
+  // Der Record vergleicht nach Wert: Andere Geräte-Einstellungen sortieren
+  // nicht neu.
+  final settings = ref.watch(deviceSettingsProvider);
   return (
     sort: filter.sortBy ?? settings.defaultSort,
-    ascending: filter.ascending ?? settings.ascending,
+    ascending: filter.ascending ?? settings.sortAscending,
   );
 }
 
@@ -114,7 +116,7 @@ int libraryTotalCount(Ref ref) {
 }
 
 /// Abgeleitete Trefferliste aus [libraryProvider], [libraryFilterProvider] und
-/// [userSettingsProvider]. Greift bei jeder Änderung auf die unveränderte
+/// [effectiveLibrarySortProvider]. Greift bei jeder Änderung auf die unveränderte
 /// Quellliste zu und blendet lokal weggewischte Einträge bis zum Stream-Abgleich
 /// sofort aus.
 @riverpod

@@ -1,9 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:movies/core/domain/media_ref.dart';
+import 'package:movies/core/domain/sort_option.dart';
 import 'package:movies/core/domain/title.dart';
 import 'package:movies/features/library/domain/library_entry.dart';
 import 'package:movies/features/library/domain/library_filter.dart';
-import 'package:movies/features/settings/domain/user_settings.dart';
 
 LibraryEntry _entry({
   MediaType type = MediaType.movie,

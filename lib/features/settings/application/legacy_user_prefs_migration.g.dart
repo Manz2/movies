@@ -8,20 +8,23 @@ part of 'legacy_user_prefs_migration.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// Legacy preferences were device-wide. Claim them once so a logout or failed
-/// Firestore write cannot pass them to a different account.
+/// Legacy preferences were device-wide. Claim the current watchlist once so a
+/// logout or failed Firestore write cannot pass it to a different account. The
+/// legacy sort order becomes a device setting (`migrateLegacySort`, ADR-0020).
 
 @ProviderFor(legacyUserPrefsMigration)
 final legacyUserPrefsMigrationProvider = LegacyUserPrefsMigrationProvider._();
 
-/// Legacy preferences were device-wide. Claim them once so a logout or failed
-/// Firestore write cannot pass them to a different account.
+/// Legacy preferences were device-wide. Claim the current watchlist once so a
+/// logout or failed Firestore write cannot pass it to a different account. The
+/// legacy sort order becomes a device setting (`migrateLegacySort`, ADR-0020).
 
 final class LegacyUserPrefsMigrationProvider
     extends $FunctionalProvider<AsyncValue<void>, void, FutureOr<void>>
     with $FutureModifier<void>, $FutureProvider<void> {
-  /// Legacy preferences were device-wide. Claim them once so a logout or failed
-  /// Firestore write cannot pass them to a different account.
+  /// Legacy preferences were device-wide. Claim the current watchlist once so a
+  /// logout or failed Firestore write cannot pass it to a different account. The
+  /// legacy sort order becomes a device setting (`migrateLegacySort`, ADR-0020).
   LegacyUserPrefsMigrationProvider._()
     : super(
         from: null,
@@ -48,4 +51,4 @@ final class LegacyUserPrefsMigrationProvider
 }
 
 String _$legacyUserPrefsMigrationHash() =>
-    r'5cfdc0b3c7fb695fdf5abcf98e94ca75bc55b82d';
+    r'fa753a125155648a634e1ff6032bba2e9f54cabc';

@@ -7,8 +7,6 @@ import '../../../core/domain/media_ref.dart';
 import '../../../core/error/app_logger.dart';
 import '../../../core/error/failure.dart';
 import '../../auth/application/auth_providers.dart';
-import '../../settings/application/user_settings_providers.dart';
-import '../../settings/domain/user_settings.dart';
 import '../domain/library_entry.dart';
 import 'library_providers.dart';
 
@@ -43,7 +41,7 @@ abstract class LibraryActionsState with _$LibraryActionsState {
   }) = _LibraryActionsState;
 }
 
-/// Schreibaktionen der Bibliothek (Löschen mit Undo, Default-Sortierung, Retry).
+/// Schreibaktionen der Bibliothek (Löschen mit Undo, Retry).
 ///
 /// Direkte Firestore-Schreibvorgänge nutzen die Offline-Queue ohne Transaktion
 /// und blockieren die UI nicht. Spätere Fehler werden asynchron als [Failure]
@@ -120,29 +118,6 @@ class LibraryActions extends _$LibraryActions {
   void clearUndo(int undoId) {
     if (state.pendingUndo?.id != undoId) return;
     state = state.copyWith(pendingUndo: null);
-  }
-
-  /// Speichert die gewählte Sortierung offline-fähig in `users/{uid}.settings`.
-  ///
-  /// Startet keinen Schreibvorgang und liefert `false`, solange für das aktive
-  /// Konto kein gültiger [UserSettings]-Snapshot vorliegt, damit bestehende
-  /// Felder wie `currentWatchlistId` nicht überschrieben werden.
-  bool saveDefaultSort(SortOption sort, {required bool ascending}) {
-    final uid = ref.read(currentUidProvider);
-    final repository = ref.read(userSettingsRepositoryProvider);
-    if (uid == null || repository == null) return false;
-
-    final settings = ref.read(userSettingsProvider);
-    if (settings case AsyncData(:final value)) {
-      unawaited(
-        _trackWrite(
-          uid,
-          () => repository.setSort(sort, ascending: ascending, current: value),
-        ),
-      );
-      return true;
-    }
-    return false;
   }
 
   Future<void> _trackWrite(

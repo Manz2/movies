@@ -5,7 +5,7 @@ import 'package:movies/features/settings/domain/user_settings.dart';
 import '../../../helpers/offline_firestore.dart';
 
 void main() {
-  test('writes complete settings without a server transaction and preserves other fields', () async {
+  test('writes the current watchlist without a server transaction and preserves other fields', () async {
     final firestore = OfflineFirestore();
     final repository = UserSettingsRepository(firestore, 'a');
     final user = firestore.doc('users/a');
@@ -15,46 +15,31 @@ void main() {
     await repository.setCurrentWatchlist('list', current: defaults);
     expect((await user.get()).data(), {
       'other': 42,
-      'settings': {
-        'defaultSort': 'added',
-        'ascending': false,
-        'currentWatchlistId': 'list',
-      },
+      'settings': {'currentWatchlistId': 'list'},
     });
-    await repository.setSort(
-      SortOption.voteAverage,
-      ascending: true,
-      current: await repository.watch().first,
-    );
-    expect(
-      await repository.watch().first,
-      const UserSettings(
-        defaultSort: SortOption.voteAverage,
-        ascending: true,
-        currentWatchlistId: 'list',
-      ),
-    );
+
+    // Documents written before ADR-0020 keep their sort fields.
+    await user.set({
+      'settings': {'defaultSort': 'year', 'ascending': true},
+    });
     await repository.setCurrentWatchlist(
-      null,
+      'next',
       current: await repository.watch().first,
     );
     expect((await user.get()).data(), {
-      'other': 42,
       'settings': {
-        'defaultSort': 'voteAverage',
+        'defaultSort': 'year',
         'ascending': true,
-        'currentWatchlistId': null,
+        'currentWatchlistId': 'next',
       },
     });
+
+    // The legacy import never overwrites an existing field.
     firestore.offline = false;
-    await repository.importLegacy(
-      sort: SortOption.title,
-      ascending: false,
-      currentWatchlistId: 'legacy',
-    );
+    await repository.importLegacy(currentWatchlistId: 'legacy');
     expect(
       await repository.watch().first,
-      const UserSettings(defaultSort: SortOption.voteAverage, ascending: true),
+      const UserSettings(currentWatchlistId: 'next'),
     );
   });
 }

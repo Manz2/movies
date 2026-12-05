@@ -1,6 +1,6 @@
 # UI-Abgleich: Alt-App (1.2.0) ↔ neue App
 
-> **Status:** entschieden (2026-12-05) – Umsetzung offen, Screen für Screen – Stand `main` 2026-12-05 gegen Tag `legacy-1.2.0`. Entscheidungen: **behalten** (neu bleibt), **zurück** (Verhalten/Optik wie vorher), **anpassen** (Mischform, siehe Notiz).
+> **Status:** entschieden (2026-12-05) – Umsetzung in Arbeit, Screen für Screen; Bibliothek + Filter umgesetzt – Stand `main` 2026-12-05 gegen Tag `legacy-1.2.0`. Entscheidungen: **behalten** (neu bleibt), **zurück** (Verhalten/Optik wie vorher), **anpassen** (Mischform, siehe Notiz).
 
 Legende in „Art“: **fehlt** = Funktion der Alt-App gibt es nicht mehr · **anders** = gleiche Funktion, andere Bedienung/Optik · **neu** = gab es vorher nicht · **Pflicht** = durch TMDB/JustWatch-Regeln oder eine Architekturentscheidung vorgegeben.
 
@@ -21,10 +21,10 @@ Legende in „Art“: **fehlt** = Funktion der Alt-App gibt es nicht mehr · **a
 | B1 | anders | Titel „Movies“, Anzahl als Zahl rechts in der AppBar | Titel „Bibliothek“, darunter „N Titel“ | behalten |
 | B2 | anders | Listeneintrag: **rundes** Cover + Titel | Rechteckiges Poster, Titel, Zeile „Film · 2023 · 125 Min. · FSK 12“, eigene Bewertung als ★-Zahl rechts | entfällt (Listenansicht fällt weg, B4) |
 | B3 | anders | Cover-Ansicht: horizontales Karussell mit bildschirmhohen Covern, ohne Suche | Raster (mehrere Spalten) mit Poster, Titel, Jahr, Bewertung; Suche bleibt sichtbar | behalten, als einzige Ansicht (B4) |
-| B4 | neu | Ansicht beginnt immer als Liste | Gewählte Ansicht wird auf dem Gerät gespeichert | **anpassen:** nur noch die Raster-Ansicht mit festen 3 Titeln pro Reihe, keine Listenansicht und kein Umschalter |
-| B5 | anders | Suchfeld blendet sich beim Runterscrollen aus | Suchfeld steht fest oben, mit „×“ zum Leeren | **zurück** |
+| B4 | neu | Ansicht beginnt immer als Liste | Gewählte Ansicht wird auf dem Gerät gespeichert | **anpassen:** nur noch die Raster-Ansicht mit festen 3 Titeln pro Reihe, keine Listenansicht und kein Umschalter – **umgesetzt** |
+| B5 | anders | Suchfeld blendet sich beim Runterscrollen aus | Suchfeld steht fest oben, mit „×“ zum Leeren | **zurück** – **umgesetzt** |
 | B6 | anders | AppBar: Ansicht · Anzahl · **Auge** (öffnet direkt die aktuelle Watchlist) · Einstellungen · Filter | AppBar: **Watchlists** (Lesezeichen-Symbol) · Ansicht · Filter mit Zähler aktiver Filter · Einstellungen | behalten |
-| B7 | anders | Wischen (beide Richtungen) → **Bestätigungsdialog** → gelöscht, Snackbar mit „undo“ | Wischen nur nach links, **kein Dialog**, Snackbar mit „Rückgängig“ | **zurück** |
+| B7 | anders | Wischen (beide Richtungen) → **Bestätigungsdialog** → gelöscht, Snackbar mit „undo“ | Wischen nur nach links, **kein Dialog**, Snackbar mit „Rückgängig“ | **zurück** – **umgesetzt** |
 | B8 | fehlt | Runterziehen zum Synchronisieren | Entfällt – Firestore aktualisiert live | behalten (kein Pull-to-Refresh) |
 | B9 | neu | – | Eigene Hinweise bei leerer Bibliothek und „keine Treffer“ (mit „Filter zurücksetzen“) | behalten |
 
@@ -34,13 +34,13 @@ Legende in „Art“: **fehlt** = Funktion der Alt-App gibt es nicht mehr · **a
 |---|---|---|---|---|
 | F1 | anders | Eigene Seite mit „Anwenden“-Knopf; Zurück-Pfeil übernimmt die Änderungen ebenfalls | Bottom-Sheet; „Anwenden“ übernimmt, „×“ verwirft | behalten |
 | F2 | anders | Typ: zwei Umschalter „Filme“/„Serien“ (beide an = alle) | Segmente „Alle / Filme / Serien“ | behalten |
-| F3 | anders | **FSK als Logos** (farbig = aktiv, grau = aus) | FSK als Text-Chips „FSK 0“ … „FSK 18“ | **zurück** |
-| F4 | anders | Dauer-Regler 30–180 Min.; Verschieben schaltet automatisch auf „nur Filme“ | Gleicher Regler, ohne automatisches Umschalten | **zurück** |
-| F5 | anders | Mindestbewertung über **5 große Sterne** (halbe möglich) | Schieberegler 0–5 in 0,5-Schritten („ab 3,5“) | **zurück** |
+| F3 | anders | **FSK als Logos** (farbig = aktiv, grau = aus) | FSK als Text-Chips „FSK 0“ … „FSK 18“ | **zurück** – **umgesetzt** |
+| F4 | anders | Dauer-Regler 30–180 Min.; Verschieben schaltet automatisch auf „nur Filme“ | Gleicher Regler, ohne automatisches Umschalten | **zurück** – **umgesetzt** |
+| F5 | anders | Mindestbewertung über **5 große Sterne** (halbe möglich) | Schieberegler 0–5 in 0,5-Schritten („ab 3,5“) | **zurück** – **umgesetzt** |
 | F6 | anders | Feste deutsche Genre-Liste (15), anfangs 4 sichtbar | TMDB-Genre-Liste, Hauptgenres sichtbar, Rest über „Mehr anzeigen“ | behalten |
 | F7 | anders | Sortieroption „Standard“; „Dauer“ setzt „nur Filme“ und lässt sich nicht als Standard speichern | Sechs Optionen ohne „Standard“; jede kann Standard werden | behalten |
 | F8 | anders | Pfeil nach **unten** = aufsteigend | Pfeil nach **oben** = aufsteigend | behalten |
-| F9 | anders | „Als Standard speichern“ gilt fürs Gerät | Gilt fürs Konto (Firestore), zusätzlich in den Einstellungen änderbar | **anpassen:** Standardsortierung gilt pro Gerät (nicht pro Konto) |
+| F9 | anders | „Als Standard speichern“ gilt fürs Gerät | Gilt fürs Konto (Firestore), zusätzlich in den Einstellungen änderbar | **anpassen:** Standardsortierung gilt pro Gerät (nicht pro Konto) – **umgesetzt** |
 
 ## Suche (jetzt „Entdecken“)
 
@@ -97,7 +97,7 @@ Legende in „Art“: **fehlt** = Funktion der Alt-App gibt es nicht mehr · **a
 | # | Art | Vorher | Jetzt | Entscheidung |
 |---|---|---|---|---|
 | E1 | anders | Theme per Dropdown („System/Light/Dark Theme“) | Segmente „System / Hell / Dunkel“ | behalten |
-| E2 | neu | – | Standardansicht der Bibliothek, Standardsortierung + „aufsteigend“ | **anpassen:** Ansichts-Auswahl entfällt (B4); Standardsortierung bleibt, gilt pro Gerät (F9) |
+| E2 | neu | – | Standardansicht der Bibliothek, Standardsortierung + „aufsteigend“ | **anpassen:** Ansichts-Auswahl entfällt (B4); Standardsortierung bleibt, gilt pro Gerät (F9) – **umgesetzt** |
 | E3 | fehlt | „Sync Movies“ (Passwort „1234“), „Lokale DB löschen“, „Duplikate löschen“ | Entfallen – keine lokale DB mehr, Auszüge frischt die App selbst auf | behalten |
 | E4 | fehlt | „Notifications löschen“ (alle Alerts auf einmal) | Nur einzeln über die Detailseite | **zurück** |
 | E5 | anders | Abmelden ohne Rückfrage | Rückfrage, falls Änderungen noch nicht beim Server sind | behalten |
@@ -120,7 +120,7 @@ Legende in „Art“: **fehlt** = Funktion der Alt-App gibt es nicht mehr · **a
 - **Grünes Karussell (P3):** Die Reihenfolge „Bibliothek zuerst“ gibt es schon. Neu sind nur die Darstellung und die grüne Markierung.
 - **Rückfragen (B7, W4):** Bestätigungsdialog vor dem Wischlöschen. Rückgängig bleibt zusätzlich.
 
-- **Nur Raster (B4):** Listenansicht, Umschalter und `LibraryViewMode` (Gerät, Einstellungen) entfallen. Wischlöschen gab es bisher nur in der Liste – im Raster braucht Löschen mit Rückfrage (B7) eine eigene Geste (z. B. langes Drücken) oder bleibt auf der Detailseite. In der Bibliotheks-Session klären.
+- **Nur Raster (B4):** Listenansicht, Umschalter und `LibraryViewMode` (Gerät, Einstellungen) entfallen. Wischlöschen gab es bisher nur in der Liste – im Raster braucht Löschen mit Rückfrage (B7) eine eigene Geste (z. B. langes Drücken) oder bleibt auf der Detailseite. In der Bibliotheks-Session klären. **Geklärt:** Langes Drücken auf ein Cover öffnet die Rückfrage.
 - **Sortierung pro Gerät (F9):** `settings.defaultSort`/`ascending` liegen heute in Firestore (`users/{uid}`, Rules, Alt-Prefs-Übernahme nach ADR-0015). Der Umzug in die Geräte-Einstellungen ändert Datenmodell und Rules → ADR, Rules-Tests, Doku 03/04/06. `currentWatchlistId` bleibt im Konto.
 - **Grün einheitlich (S4, P3):** Eine gemeinsame Markierung „In Bibliothek“ in `lib/shared/widgets` statt zweier Varianten; Grün als Theme-Erweiterung, nicht als hart kodierte Farbe.
 

@@ -3,17 +3,15 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/domain/sort_option.dart';
 import '../../../core/error/failure.dart';
 import '../../../core/settings/device_settings.dart';
 import '../../../l10n/app_localizations.dart';
 import '../application/account_actions.dart';
-import '../application/settings_actions.dart';
-import '../application/user_settings_providers.dart';
-import '../domain/user_settings.dart';
 import 'about_section.dart';
 import 'delete_account_dialog.dart';
 
-/// Geräte- und Nutzer-Einstellungen, Konto-Aktionen und „Über“.
+/// Geräte-Einstellungen, Konto-Aktionen und „Über“.
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
 
@@ -21,9 +19,6 @@ class SettingsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final busy = ref.watch(accountActionsProvider);
-    ref.listen(settingsActionsProvider, (_, error) {
-      if (error != null) _showError(context, error.failure);
-    });
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.settingsTitle)),
@@ -36,8 +31,7 @@ class SettingsScreen extends ConsumerWidget {
               children: [
                 _SectionTitle(l10n.settingsDeviceSection),
                 const _DeviceSettingsSection(),
-                _SectionTitle(l10n.settingsUserSection),
-                const _UserSettingsSection(),
+                const _SortSettingsSection(),
                 _SectionTitle(l10n.settingsAccountSection),
                 ListTile(
                   leading: const Icon(Icons.logout),
@@ -214,53 +208,35 @@ class _DeviceSettingsSectionState
               setState(() => _draggedFontSize = null);
             },
           ),
-          Text(l10n.settingsLibraryView),
-          SegmentedButton<LibraryViewMode>(
-            segments: [
-              ButtonSegment(
-                value: LibraryViewMode.list,
-                label: Text(l10n.settingsLibraryViewList),
-              ),
-              ButtonSegment(
-                value: LibraryViewMode.cover,
-                label: Text(l10n.settingsLibraryViewCover),
-              ),
-            ],
-            selected: {settings.libraryViewMode},
-            onSelectionChanged: (selection) =>
-                unawaited(notifier.setLibraryViewMode(selection.single)),
-          ),
         ],
       ),
     );
   }
 }
 
-class _UserSettingsSection extends ConsumerWidget {
-  const _UserSettingsSection();
+class _SortSettingsSection extends ConsumerWidget {
+  const _SortSettingsSection();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final settings = ref.watch(userSettingsProvider);
-    final enabled = settings is AsyncData<UserSettings>;
-    final current = settings.value ?? const UserSettings();
-    void save(SortOption sort, {required bool ascending}) => ref
-        .read(settingsActionsProvider.notifier)
-        .setDefaultSort(sort, ascending: ascending);
+    final settings = ref.watch(deviceSettingsProvider);
+    void save(SortOption sort, {required bool ascending}) => unawaited(
+      ref
+          .read(deviceSettingsProvider.notifier)
+          .setDefaultSort(sort, ascending: ascending),
+    );
 
     return Column(
       children: [
         ListTile(
           title: Text(l10n.settingsDefaultSort),
           trailing: DropdownButton<SortOption>(
-            value: current.defaultSort,
-            onChanged: enabled
-                ? (sort) {
-                    if (sort == null) return;
-                    save(sort, ascending: current.ascending);
-                  }
-                : null,
+            value: settings.defaultSort,
+            onChanged: (sort) {
+              if (sort == null) return;
+              save(sort, ascending: settings.sortAscending);
+            },
             items: [
               for (final option in SortOption.values)
                 DropdownMenuItem(
@@ -272,10 +248,9 @@ class _UserSettingsSection extends ConsumerWidget {
         ),
         SwitchListTile(
           title: Text(l10n.settingsSortAscending),
-          value: current.ascending,
-          onChanged: enabled
-              ? (ascending) => save(current.defaultSort, ascending: ascending)
-              : null,
+          value: settings.sortAscending,
+          onChanged: (ascending) =>
+              save(settings.defaultSort, ascending: ascending),
         ),
       ],
     );

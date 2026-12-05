@@ -120,7 +120,7 @@ void main() {
   );
 
   test(
-    'create, rename, and delete update watchlists and advance currentWatchlistId while preserving sort settings',
+    'create, rename, and delete update watchlists and advance currentWatchlistId while preserving former sort fields',
     () async {
       final firestore = OfflineFirestore();
       await firestore.doc('users/a').set({
@@ -164,11 +164,7 @@ void main() {
       expect(container.read(activeWatchlistProvider()).requireValue, first);
       expect(
         container.read(userSettingsProvider).requireValue,
-        UserSettings(
-          defaultSort: SortOption.year,
-          ascending: true,
-          currentWatchlistId: first.id,
-        ),
+        UserSettings(currentWatchlistId: first.id),
       );
 
       // Create second watchlist; it becomes active.
@@ -207,11 +203,7 @@ void main() {
       expect(container.read(activeWatchlistProvider()).requireValue, first);
       expect(
         container.read(userSettingsProvider).requireValue,
-        UserSettings(
-          defaultSort: SortOption.year,
-          ascending: true,
-          currentWatchlistId: first.id,
-        ),
+        UserSettings(currentWatchlistId: first.id),
       );
 
       // Delete last remaining watchlist -> currentWatchlistId resets to null.
@@ -222,12 +214,16 @@ void main() {
       expect(container.read(activeWatchlistProvider()).requireValue, isNull);
       expect(
         container.read(userSettingsProvider).requireValue,
-        const UserSettings(
-          defaultSort: SortOption.year,
-          ascending: true,
-          currentWatchlistId: null,
-        ),
+        const UserSettings(),
       );
+      // The former sort fields stay in the document (ADR-0020).
+      expect((await firestore.doc('users/a').get()).data(), {
+        'settings': {
+          'defaultSort': 'year',
+          'ascending': true,
+          'currentWatchlistId': null,
+        },
+      });
     },
   );
 

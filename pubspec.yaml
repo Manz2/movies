@@ -61,5 +61,5 @@ flutter:
   generate: true
 
   assets:
-    - assets/images/tmdb.png
+    - assets/images/
     - assets/data/

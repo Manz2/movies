@@ -1,6 +1,6 @@
 # ADR-0015: Alt-Prefs einem Konto pro Gerät zuordnen
 
-- **Status:** angenommen
+- **Status:** angenommen; für die Sortierung abgelöst durch [ADR-0020](0020-standardsortierung-pro-geraet.md)
 - **Datum:** 2026-12-05
 
 ## Kontext
