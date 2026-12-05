@@ -71,6 +71,10 @@ test('library rejects invalid values on create and update', async () => {
     { ...library, type: 'tv' }, { ...library, type: 'person' }, { ...library, actor: 'extra' },
     { ...library, summary: { ...library.summary, genreIds: ['28'] } },
     { ...library, summary: { ...library.summary, genreIds: [28, 0] } },
+    { ...library, summary: { ...library.summary, genreIds: [28, 12, 16, 18, 27, 35, 36, 37, 53, 80, '99'] } },
+    { ...library, summary: { ...library.summary, genreIds: [28, 12, 16, 18, 27, 35, 36, 37, 53, 80, 99] } },
+    { ...library, summary: { ...library.summary, genreIds: [28, 12, 16, 18, 27, 35, 36, 37, 53, 28.5] } },
+    { ...library, summary: { ...library.summary, genreIds: 28 } },
     { ...library, summary: { ...library.summary, posterPath: 'https://example.test/a.jpg' } },
     { ...library, summary: { ...library.summary, tmdbFetchedAt: '2025' } },
     { ...library, summary: { ...library.summary, voteAverage: 11 } },
@@ -78,6 +82,12 @@ test('library rejects invalid values on create and update', async () => {
     { ...library, summary: { title: 'Example' } },
   ]) await assertFails(setDoc(ref, data));
   await assertFails(setDoc(doc(owner, userPath, 'library/movie_0268'), library));
+  await assertSucceeds(setDoc(ref, { ...library, privateRating: 0 }));
+  // Unknown (e.g. newly introduced) TMDB genre IDs and up to 10 genres are allowed.
+  await assertSucceeds(setDoc(ref, { ...library, summary: { ...library.summary, genreIds: [] } }));
+  await assertSucceeds(setDoc(ref, {
+    ...library, summary: { ...library.summary, genreIds: [99999, 12, 16, 18, 27, 35, 36, 37, 53, 80] },
+  }));
   await assertSucceeds(setDoc(ref, { ...library, privateRating: 0 }));
   await assertSucceeds(updateDoc(ref, { privateRating: 5, 'summary.tmdbFetchedAt': time }));
   await assertFails(updateDoc(ref, { privateRating: 6 }));

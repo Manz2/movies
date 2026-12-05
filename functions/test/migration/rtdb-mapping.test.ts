@@ -11,11 +11,23 @@ describe("RTDB mapping", () => {
     } } } } });
     expect(documents.get("users/tester/library/movie_268")).toEqual({
       type: "movie", tmdbId: 268, privateRating: 3.5,
-      addedAt: new Date("2023-02-01T10:00:00Z"), updatedAt: new Date("2023-02-01T10:00:00Z"),
+      // Local German time without offset (winter time, UTC+1).
+      addedAt: new Date("2023-02-01T09:00:00Z"), updatedAt: new Date("2023-02-01T09:00:00Z"),
       summary: { title: "Test", posterPath: "/test.jpg", year: null, runtimeMinutes: 123,
         genreIds: [80, 878], fsk: null, voteAverage: 7.2, imdbId: null },
     });
     expect(report.users.tester?.ignoredGenres).toBe(1);
+  });
+
+  it("reads timestamps without offset as Europe/Berlin and keeps explicit offsets", () => {
+    const addedAt = (value: string) => mapRtdb({ users: { tester: { movies: { a: {
+      id: 1, MediaType: "movie", title: "T", addedAt: value,
+    } } } } }).documents.get("users/tester/library/movie_1")?.addedAt;
+    expect(addedAt("2023-07-01T10:00:00.123456")).toEqual(new Date("2023-07-01T08:00:00.123Z"));
+    expect(addedAt("2023-12-31T23:30:00")).toEqual(new Date("2023-12-31T22:30:00Z"));
+    expect(addedAt("2023-10-29T03:30:00")).toEqual(new Date("2023-10-29T02:30:00Z"));
+    expect(addedAt("2023-07-01T10:00:00Z")).toEqual(new Date("2023-07-01T10:00:00Z"));
+    expect(addedAt("2023-07-01T10:00:00+05:00")).toEqual(new Date("2023-07-01T05:00:00Z"));
   });
 
   it("merges duplicates by rating, time and media type regardless of input order", () => {

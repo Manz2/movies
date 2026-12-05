@@ -42,10 +42,20 @@ service cloud.firestore {
         && nullableString(data.get('fsk', null)) && nullableString(data.get('imdbId', null))
         && (fetchedAt == null || fetchedAt is timestamp)
         && data.voteAverage is number && data.voteAverage >= 0 && data.voteAverage <= 10
-        && data.genreIds is list
-        && data.genreIds.hasOnly([12, 14, 16, 18, 27, 28, 35, 36, 37, 53, 80, 99, 878,
-                                  9648, 10402, 10749, 10751, 10752, 10759, 10762, 10763, 10764,
-                                  10765, 10766, 10767, 10768, 10770]);
+        && genreIds(data.genreIds);
+    }
+
+    // Positive int IDs, at most 10. No fixed list of known IDs: a new TMDB genre must not
+    // block writes. Rules cannot loop, so each index is checked explicitly.
+    function genreIds(ids) {
+      return ids is list && ids.size() <= 10
+        && genreIdAt(ids, 0) && genreIdAt(ids, 1) && genreIdAt(ids, 2) && genreIdAt(ids, 3)
+        && genreIdAt(ids, 4) && genreIdAt(ids, 5) && genreIdAt(ids, 6) && genreIdAt(ids, 7)
+        && genreIdAt(ids, 8) && genreIdAt(ids, 9);
+    }
+
+    function genreIdAt(ids, index) {
+      return ids.size() <= index || (ids[index] is int && ids[index] > 0);
     }
 
     function libraryEntry(data, mediaKey) {

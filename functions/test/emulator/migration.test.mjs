@@ -49,7 +49,7 @@ test('fixture migration is read-only in RTDB, idempotent and refreshes the Fires
     await run('--apply');
     const mappedFilm = (await film.get()).data();
     assert.equal(mappedFilm.privateRating, 4.5);
-    assert.equal(mappedFilm.addedAt.toDate().toISOString(), '2023-02-01T10:00:00.000Z');
+    assert.equal(mappedFilm.addedAt.toDate().toISOString(), '2023-02-01T09:00:00.000Z');
     assert.equal(mappedFilm.summary.title, 'Example Film (newer)');
     assert.equal((await watchlist.collection('items').doc('movie_268').get()).get('title'), 'Example Film');
     assert.deepEqual((await alert.get()).get('tokens'), ['fixture-token-a', 'fixture-token-b']);
