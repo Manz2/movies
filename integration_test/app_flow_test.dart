@@ -86,7 +86,7 @@ void main() {
       await _waitFor(tester, find.byType(TextFormField));
       await tester.enterText(find.byType(TextFormField).at(0), email);
       await tester.enterText(find.byType(TextFormField).at(1), password);
-      await tester.tap(find.widgetWithText(FilledButton, l10n.authLogin));
+      await _tap(tester, find.widgetWithText(FilledButton, l10n.authLogin));
       // Einmaliger Bestätigungshinweis für ein unbestätigtes Konto.
       await _tap(tester, find.text(l10n.authVerifyLater));
 

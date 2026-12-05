@@ -1,6 +1,6 @@
 # 02 – Struktur & Schichten
 
-> **Status:** umgesetzt – App-Fundament (Phase 1), Domain, Data und Application für Library, Watchlists, Alerts und Settings (Phase 2b), Auth-Feature (Phase 3.1), Library-Feature als Startseite inkl. `TmdbGenre` und `PosterImage` (Phase 3.2), Oscars-Lookup, `MessagingTokenService` und Title-Details inkl. `/title/:type/:id` (Phase 3.3), Discover- und Person-Feature, Watchlists-Feature, `StaleSummaryRefresher`, Push-Navigation und Settings-Feature (Phase 3). Altbestand entfernt (Phase 4). UI-Abgleich Bibliothek + Filter: nur noch Raster, gemeinsame Widgets `ConfirmDialog`, `FskLogo` und `StarRatingInput`. UI-Abgleich Detailseite: `HomeAppBarButton`, gemeinsamer TMDB-Formatierer und austauschbare Player-Anbindung. UI-Abgleich Person + Entdecken: gemeinsame Bibliotheksmarkierung als `LibraryMembershipBadge`.
+> **Status:** umgesetzt – App-Fundament (Phase 1), Domain, Data und Application für Library, Watchlists, Alerts und Settings (Phase 2b), Auth-Feature (Phase 3.1), Library-Feature als Startseite inkl. `TmdbGenre` und `PosterImage` (Phase 3.2), Oscars-Lookup, `MessagingTokenService` und Title-Details inkl. `/title/:type/:id` (Phase 3.3), Discover- und Person-Feature, Watchlists-Feature, `StaleSummaryRefresher`, Push-Navigation und Settings-Feature (Phase 3). Altbestand entfernt (Phase 4). UI-Abgleich Bibliothek + Filter: nur noch Raster, gemeinsame Widgets `ConfirmDialog`, `FskLogo` und `StarRatingInput`. UI-Abgleich Detailseite: `HomeAppBarButton`, gemeinsamer TMDB-Formatierer und austauschbare Player-Anbindung. UI-Abgleich Person + Entdecken: gemeinsame Bibliotheksmarkierung als `LibraryMembershipBadge`. UI-Abgleich Einstellungen + Login: Anmeldeseite mit Bild und `AlertActions`.
 
 ## Ordnerstruktur (feature-first)
 
@@ -41,7 +41,7 @@ Material-Widgets kommen aus `package:material_ui/material_ui.dart` (`package:flu
 
 Die Repositories und ihre Firestore-Converter liegen im jeweiligen `data/`-Ordner. `application/` stellt die UID-gebundenen Repository- und Lese-Provider bereit. `core/firebase/` enthält die gemeinsamen Pfade, Converter-Helfer und die Fehlerabbildung für Streams und Commands.
 
-Das Auth-Feature definiert `AuthRepository` und `AuthUser` in `domain/`. `FirebaseAuthRepository` bindet das SDK in `data/` an. `application/` liefert `authStateProvider`, `currentUidProvider`, Formular-Notifier und den Verifizierungsstatus. Der Router bindet die vier Auth-Screens aus `presentation/` ein. Die App verbindet `currentUidProvider` mit Crashlytics.
+Das Auth-Feature definiert `AuthRepository` und `AuthUser` in `domain/`. `FirebaseAuthRepository` bindet das SDK in `data/` an. `application/` liefert `authStateProvider`, `currentUidProvider`, Formular-Notifier und den Verifizierungsstatus. Der Router bindet `LoginScreen` (Anmelden und Registrieren auf einer Seite), `PasswordResetScreen` und `VerifyEmailScreen` aus `presentation/` ein. Die App verbindet `currentUidProvider` mit Crashlytics.
 
 Das Library-Feature ergänzt `LibraryFilter` und `applyLibraryFilter` in `domain/`, `libraryFilterProvider`, `filteredLibraryProvider`, `libraryTotalCountProvider`, `effectiveLibrarySortProvider` und `LibraryActions` in `application/` sowie `LibraryScreen`, `LibraryCoverGrid` und `LibraryFilterSheet` in `presentation/`. Der Router bindet `LibraryScreen` als Startseite (`/`) ein; der FAB öffnet `/discover`.
 
@@ -51,7 +51,7 @@ Das Oscars-Feature stellt `OscarWins` in `domain/` und den lazy geladenen `oscar
 
 Das Watchlists-Feature ergänzt `visibleWatchlistsProvider`, `activeWatchlistProvider`, `visibleWatchlistItemsProvider` und `WatchlistActions` in `application/` sowie `WatchlistsScreen`, `WatchlistItemsList` und Dialoge in `presentation/`. Der Router bindet `/watchlists` und `/watchlists/:id` ein; `LibraryScreen` bietet den Einstieg über die AppBar.
 
-`StaleSummaryRefresher` liegt als `staleSummaryRefresherProvider` in `title/application/`. Das Alerts-Feature ergänzt `PushNotifications` und `mediaRefFromPushData` in `domain/`, `FirebasePushNotifications` in `data/` und `pendingPushTargetProvider` in `application/`; die Navigation selbst liegt in `app/`, weil nur dort der Router bekannt ist. Das Settings-Feature ergänzt `AccountActions` in `application/` sowie `SettingsScreen` mit „Über“-Bereich in `presentation/`; der Router bindet `/settings` ein.
+`StaleSummaryRefresher` liegt als `staleSummaryRefresherProvider` in `title/application/`. Das Alerts-Feature ergänzt `PushNotifications` und `mediaRefFromPushData` in `domain/`, `FirebasePushNotifications` in `data/` und `pendingPushTargetProvider` in `application/`; die Navigation selbst liegt in `app/`, weil nur dort der Router bekannt ist. `AlertActions` in `alerts/application/` löscht alle Alerts des Kontos; die Einstellungen binden es mit `ConfirmDialog` ein. Das Settings-Feature ergänzt `AccountActions` in `application/` sowie `SettingsScreen` mit „Über“-Bereich in `presentation/`; der Router bindet `/settings` ein.
 
 Features: `auth`, `library`, `title`, `discover`, `person`, `watchlists`, `alerts`, `settings`, `oscars`.
 

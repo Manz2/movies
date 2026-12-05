@@ -38,13 +38,16 @@ class AppLocalizationsDe extends AppLocalizations {
   String get errorUnexpected => 'Etwas ist schiefgelaufen.';
 
   @override
-  String get authLoginTitle => 'Anmeldung';
+  String get authLogin => 'Einloggen';
 
   @override
-  String get authLogin => 'Anmelden';
+  String get authRegisterPrompt => 'Noch kein Konto? Registrieren';
 
   @override
-  String get authRegisterTitle => 'Konto erstellen';
+  String get authLoginPrompt => 'Schon ein Konto? Einloggen';
+
+  @override
+  String get authImageLabel => 'Movies';
 
   @override
   String get authRegister => 'Registrieren';
@@ -913,6 +916,44 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get settingsGenericError =>
       'Das hat nicht geklappt. Bitte versuche es erneut.';
+
+  @override
+  String get settingsAlertsSection => 'Benachrichtigungen';
+
+  @override
+  String get settingsDeleteAlerts => 'Alle Benachrichtigungen löschen';
+
+  @override
+  String settingsAlertCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Titel vorgemerkt',
+      one: '1 Titel vorgemerkt',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settingsNoAlerts => 'Keine Benachrichtigungen aktiv';
+
+  @override
+  String get settingsAlertsUnavailable =>
+      'Benachrichtigungen konnten nicht geladen werden';
+
+  @override
+  String get settingsDeleteAlertsTitle => 'Alle Benachrichtigungen löschen?';
+
+  @override
+  String get settingsDeleteAlertsBody =>
+      'Du wirst für keinen vorgemerkten Titel mehr benachrichtigt, auch nicht auf deinen anderen Geräten.';
+
+  @override
+  String get settingsDeleteAlertsConfirm => 'Löschen';
+
+  @override
+  String get settingsAlertsDeleted =>
+      'Alle Benachrichtigungen wurden gelöscht.';
 
   @override
   String get settingsAboutSection => 'Über';

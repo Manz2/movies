@@ -1,6 +1,6 @@
 # Refactoring-Plan „movies“
 
-> **Status:** Phase 3 läuft, Phase 4 ist so weit umgesetzt, wie es vor dem Release geht. App-Fundament, Firestore-Backend und erste Prod-Migration sind umgesetzt. Die RTDB ist für Client-Schreibzugriffe gesperrt, und der vollständige Abgleich mit Firestore war erfolgreich. `main` startet nur die neue App ([ADR-0011](adr/0011-neue-app-ersetzt-alt-app-ab-phase-1.md)). **Die Release-Sperre bleibt bis zum Ende von Phase 3 aktiv.** Offen sind der Prod-Deploy der Push-Function, die Gerätetests, das erste Release, die Konsolen-Schritte, Codemagic-Prüfungen und die Performance-Baseline aus Phase 0. Der UI-Abgleich für Bibliothek, Filter und Detailseite ist umgesetzt.
+> **Status:** Phase 3 läuft, Phase 4 ist so weit umgesetzt, wie es vor dem Release geht. App-Fundament, Firestore-Backend und erste Prod-Migration sind umgesetzt. Die RTDB ist für Client-Schreibzugriffe gesperrt, und der vollständige Abgleich mit Firestore war erfolgreich. `main` startet nur die neue App ([ADR-0011](adr/0011-neue-app-ersetzt-alt-app-ab-phase-1.md)). **Die Release-Sperre bleibt bis zum Ende von Phase 3 aktiv.** Offen sind der Prod-Deploy der Push-Function, die Gerätetests, das erste Release, die Konsolen-Schritte, Codemagic-Prüfungen und die Performance-Baseline aus Phase 0. Der UI-Abgleich mit der Alt-App ist umgesetzt, die Prüfung auf einem Gerät steht aus.
 > Dieses Dokument ist die verbindliche Quelle für den Fortschritt des Refactorings.
 > Jede Session hakt hier ab, was erledigt ist, und trägt Abweichungen unter [Entscheidungen & Abweichungen](#entscheidungen--abweichungen) ein.
 > Die **Zielarchitektur** ist nicht hier, sondern unter [`docs/architecture/`](architecture/README.md) beschrieben; Begründungen stehen in den [ADRs](adr/README.md).
@@ -118,7 +118,7 @@ Viele UI-Entscheidungen der Phase 3 waren nicht abgestimmt. Die Gegenüberstellu
 - [x] Detailseite (A3, D1, D2, D3, D4, D8, D9, D11)
 - [x] Person + Entdecken (P1, P3, A3, S3, S4)
 - [x] Watchlists (W3, W4)
-- [ ] Einstellungen + Login (E4, L1)
+- [x] Einstellungen + Login (E4, L1). Prüfung auf einem Gerät steht aus
 
 ## Tests
 Details: [Teststrategie](architecture/09-testing.md).
@@ -150,6 +150,7 @@ Neue Einträge oben anfügen. Größere Entscheidungen zusätzlich als ADR festh
 
 | Datum | Phase | Entscheidung / Abweichung | ADR |
 |---|---|---|---|
+| 2026-12-05 | UI-Abgleich (Einstellungen + Login) | „Alle Benachrichtigungen löschen“ entfernt alle Alert-Dokumente des Kontos und damit auch die Tokens anderer Geräte; die Alt-App löschte nur die des eigenen Geräts. Gelöscht wird, was der lokale Stand kennt: Auf diesem Gerät nie geladene Alerts bleiben offline erhalten. Login und Registrierung teilen sich `/login`, die Route `/register` entfällt. Der Link schaltet den Modus um, statt wie die Alt-App sofort zu registrieren. Während einer laufenden Registrierung bleibt der Router auf `/login`. Die Rules sind unverändert. | [0016](adr/0016-offline-schreibpfade.md) |
 | 2026-12-05 | UI-Abgleich (Person + Entdecken) | Das Profilfoto nutzt eine 300 px hohe Fläche über die gesamte Breite. Die Filmografie lädt Posterkarten beim horizontalen Scrollen und führt Bibliothekstitel zuerst. Etikett, Haken und Posterrahmen teilen sich die helligkeitsabhängige Palette von `LibraryMembershipBadge`. Entdecken nutzt denselben TMDB-Formatierer wie die Detailseite. | – |
 | 2026-12-05 | UI-Abgleich (Detailseite) | Watchlist-Auswahl fügt nur fehlende Einträge hinzu. Der erste Trailer startet beim Drehen ins Querformat eingebettet, beim Verlassen pausiert er. Die Orientierung ersetzt den Query-Parameter `autoplay`. | [0021](adr/0021-youtube-trailer-player.md) |
 | 2026-12-05 | UI-Abgleich (Watchlists) | Wischen öffnet eine Rückfrage. Beide Löschaktionen bieten UID-gebundenes Undo. Beim Listen-Undo wird das Eltern-Dokument vor den gespeicherten Einträgen in die Offline-Queue gestellt. Die endgültige Bereinigung wartet auf das Ende der Rückgängig-Frist. | [0016](adr/0016-offline-schreibpfade.md) |

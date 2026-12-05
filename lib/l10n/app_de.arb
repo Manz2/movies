@@ -36,9 +36,10 @@
   "@errorUnexpected": {
     "description": "Meldung bei UnexpectedFailure."
   },
-  "authLoginTitle": "Anmeldung",
-  "authLogin": "Anmelden",
-  "authRegisterTitle": "Konto erstellen",
+  "authLogin": "Einloggen",
+  "authRegisterPrompt": "Noch kein Konto? Registrieren",
+  "authLoginPrompt": "Schon ein Konto? Einloggen",
+  "authImageLabel": "Movies",
   "authRegister": "Registrieren",
   "authResetTitle": "Passwort vergessen?",
   "authReset": "Link zum Zurücksetzen anfordern",
@@ -467,6 +468,22 @@
   "settingsTooManyRequests": "Zu viele Versuche. Bitte warte kurz.",
   "settingsNetworkError": "Keine Verbindung. Bitte versuche es erneut.",
   "settingsGenericError": "Das hat nicht geklappt. Bitte versuche es erneut.",
+  "settingsAlertsSection": "Benachrichtigungen",
+  "settingsDeleteAlerts": "Alle Benachrichtigungen löschen",
+  "settingsAlertCount": "{count, plural, =1{1 Titel vorgemerkt} other{{count} Titel vorgemerkt}}",
+  "@settingsAlertCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsNoAlerts": "Keine Benachrichtigungen aktiv",
+  "settingsAlertsUnavailable": "Benachrichtigungen konnten nicht geladen werden",
+  "settingsDeleteAlertsTitle": "Alle Benachrichtigungen löschen?",
+  "settingsDeleteAlertsBody": "Du wirst für keinen vorgemerkten Titel mehr benachrichtigt, auch nicht auf deinen anderen Geräten.",
+  "settingsDeleteAlertsConfirm": "Löschen",
+  "settingsAlertsDeleted": "Alle Benachrichtigungen wurden gelöscht.",
   "settingsAboutSection": "Über",
   "aboutTmdbLogoLabel": "TMDB-Logo",
   "aboutTmdbNotice": "This product uses the TMDB API but is not endorsed or certified by TMDB.",

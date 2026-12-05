@@ -6,59 +6,48 @@ import '../application/auth_actions.dart';
 import 'auth_error_message.dart';
 import 'auth_scaffold.dart';
 
+/// Anmeldung und Registrierung auf einer Seite; der Link unter dem Knopf
+/// schaltet um, die Eingaben bleiben stehen.
 class LoginScreen extends StatelessWidget {
-  const LoginScreen({
-    required this.onRegister,
-    required this.onResetPassword,
-    super.key,
-  });
+  const LoginScreen({required this.onResetPassword, super.key});
 
-  final VoidCallback onRegister;
+  static const image = 'assets/images/login.png';
+
   final VoidCallback onResetPassword;
 
   @override
-  Widget build(BuildContext context) => _AuthFormScreen(
-    kind: AuthFormKind.login,
-    onRegister: onRegister,
-    onResetPassword: onResetPassword,
-  );
-}
-
-class RegistrationScreen extends StatelessWidget {
-  const RegistrationScreen({super.key});
-
-  @override
   Widget build(BuildContext context) =>
-      const _AuthFormScreen(kind: AuthFormKind.registration);
+      _AuthForm(onResetPassword: onResetPassword);
 }
 
 class PasswordResetScreen extends StatelessWidget {
   const PasswordResetScreen({super.key});
 
   @override
-  Widget build(BuildContext context) =>
-      const _AuthFormScreen(kind: AuthFormKind.passwordReset);
+  Widget build(BuildContext context) => const _AuthForm();
 }
 
-class _AuthFormScreen extends ConsumerStatefulWidget {
-  const _AuthFormScreen({
-    required this.kind,
-    this.onRegister,
-    this.onResetPassword,
-  });
+/// Mit [onResetPassword] die Anmeldeseite, sonst das Zurücksetzen.
+class _AuthForm extends ConsumerStatefulWidget {
+  const _AuthForm({this.onResetPassword});
 
-  final AuthFormKind kind;
-  final VoidCallback? onRegister;
   final VoidCallback? onResetPassword;
 
   @override
-  ConsumerState<_AuthFormScreen> createState() => _AuthFormScreenState();
+  ConsumerState<_AuthForm> createState() => _AuthFormState();
 }
 
-class _AuthFormScreenState extends ConsumerState<_AuthFormScreen> {
+class _AuthFormState extends ConsumerState<_AuthForm> {
   final _form = GlobalKey<FormState>();
   final _email = TextEditingController();
   final _password = TextEditingController();
+  var _registering = false;
+
+  AuthFormKind get _kind => switch (widget.onResetPassword) {
+    null => AuthFormKind.passwordReset,
+    _ when _registering => AuthFormKind.registration,
+    _ => AuthFormKind.login,
+  };
 
   @override
   void dispose() {
@@ -67,8 +56,10 @@ class _AuthFormScreenState extends ConsumerState<_AuthFormScreen> {
     super.dispose();
   }
 
+  void _toggleMode() => setState(() => _registering = !_registering);
+
   Future<void> _submit() async {
-    final provider = authFormActionsProvider(widget.kind);
+    final provider = authFormActionsProvider(_kind);
     if (ref.read(provider).isLoading || !_form.currentState!.validate()) return;
     FocusScope.of(context).unfocus();
     await ref
@@ -79,15 +70,16 @@ class _AuthFormScreenState extends ConsumerState<_AuthFormScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final action = ref.watch(authFormActionsProvider(widget.kind));
+    final kind = _kind;
+    final action = ref.watch(authFormActionsProvider(kind));
     final sessionBusy = ref.watch(authSessionSubmissionProvider);
-    final isReset = widget.kind == AuthFormKind.passwordReset;
-    final isRegistration = widget.kind == AuthFormKind.registration;
+    final isReset = kind == AuthFormKind.passwordReset;
+    final isRegistration = kind == AuthFormKind.registration;
     final isBusy = action.isLoading || (!isReset && sessionBusy);
-    final (title, submitLabel) = switch (widget.kind) {
-      AuthFormKind.login => (l10n.authLoginTitle, l10n.authLogin),
-      AuthFormKind.registration => (l10n.authRegisterTitle, l10n.authRegister),
-      AuthFormKind.passwordReset => (l10n.authResetTitle, l10n.authReset),
+    final submitLabel = switch (kind) {
+      AuthFormKind.login => l10n.authLogin,
+      AuthFormKind.registration => l10n.authRegister,
+      AuthFormKind.passwordReset => l10n.authReset,
     };
     final message = switch (action) {
       AsyncError(:final error) => authErrorMessage(l10n, error),
@@ -96,7 +88,7 @@ class _AuthFormScreenState extends ConsumerState<_AuthFormScreen> {
     };
 
     return AuthScaffold(
-      title: title,
+      title: isReset ? l10n.authResetTitle : null,
       child: AutofillGroup(
         onDisposeAction: AutofillContextAction.cancel,
         child: Form(
@@ -104,6 +96,10 @@ class _AuthFormScreenState extends ConsumerState<_AuthFormScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              if (!isReset) ...[
+                const _LoginImage(),
+                const SizedBox(height: 32),
+              ],
               TextFormField(
                 controller: _email,
                 enabled: !isBusy,
@@ -148,20 +144,53 @@ class _AuthFormScreenState extends ConsumerState<_AuthFormScreen> {
                 child: Text(submitLabel),
               ),
               if (isBusy) LinearProgressIndicator(semanticsLabel: l10n.loading),
-              if (widget.onResetPassword case final onResetPassword?)
+              if (widget.onResetPassword case final onResetPassword?) ...[
+                const SizedBox(height: 12),
                 TextButton(
-                  onPressed: isBusy ? null : onResetPassword,
-                  child: Text(l10n.authResetTitle),
+                  onPressed: isBusy ? null : _toggleMode,
+                  child: Text(
+                    isRegistration
+                        ? l10n.authLoginPrompt
+                        : l10n.authRegisterPrompt,
+                    textAlign: TextAlign.center,
+                  ),
                 ),
-              if (widget.onRegister case final onRegister?)
-                TextButton(
-                  onPressed: isBusy ? null : onRegister,
-                  child: Text(l10n.authRegisterTitle),
-                ),
+                if (!isRegistration)
+                  TextButton(
+                    onPressed: isBusy ? null : onResetPassword,
+                    child: Text(
+                      l10n.authResetTitle,
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
+              ],
             ],
           ),
         ),
       ),
     );
   }
+}
+
+class _LoginImage extends StatelessWidget {
+  const _LoginImage();
+
+  @override
+  Widget build(BuildContext context) => ClipRRect(
+    borderRadius: BorderRadius.circular(16),
+    // Feste Fläche, damit das Formular beim Laden nicht springt.
+    child: AspectRatio(
+      aspectRatio: 1,
+      child: LayoutBuilder(
+        builder: (context, constraints) => Image.asset(
+          LoginScreen.image,
+          fit: BoxFit.cover,
+          semanticLabel: AppLocalizations.of(context).authImageLabel,
+          cacheWidth:
+              (constraints.maxWidth * MediaQuery.devicePixelRatioOf(context))
+                  .round(),
+        ),
+      ),
+    ),
+  );
 }

@@ -145,23 +145,29 @@ abstract class AppLocalizations {
   /// **'Etwas ist schiefgelaufen.'**
   String get errorUnexpected;
 
-  /// No description provided for @authLoginTitle.
-  ///
-  /// In de, this message translates to:
-  /// **'Anmeldung'**
-  String get authLoginTitle;
-
   /// No description provided for @authLogin.
   ///
   /// In de, this message translates to:
-  /// **'Anmelden'**
+  /// **'Einloggen'**
   String get authLogin;
 
-  /// No description provided for @authRegisterTitle.
+  /// No description provided for @authRegisterPrompt.
   ///
   /// In de, this message translates to:
-  /// **'Konto erstellen'**
-  String get authRegisterTitle;
+  /// **'Noch kein Konto? Registrieren'**
+  String get authRegisterPrompt;
+
+  /// No description provided for @authLoginPrompt.
+  ///
+  /// In de, this message translates to:
+  /// **'Schon ein Konto? Einloggen'**
+  String get authLoginPrompt;
+
+  /// No description provided for @authImageLabel.
+  ///
+  /// In de, this message translates to:
+  /// **'Movies'**
+  String get authImageLabel;
 
   /// No description provided for @authRegister.
   ///
@@ -1692,6 +1698,60 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Das hat nicht geklappt. Bitte versuche es erneut.'**
   String get settingsGenericError;
+
+  /// No description provided for @settingsAlertsSection.
+  ///
+  /// In de, this message translates to:
+  /// **'Benachrichtigungen'**
+  String get settingsAlertsSection;
+
+  /// No description provided for @settingsDeleteAlerts.
+  ///
+  /// In de, this message translates to:
+  /// **'Alle Benachrichtigungen löschen'**
+  String get settingsDeleteAlerts;
+
+  /// No description provided for @settingsAlertCount.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =1{1 Titel vorgemerkt} other{{count} Titel vorgemerkt}}'**
+  String settingsAlertCount(int count);
+
+  /// No description provided for @settingsNoAlerts.
+  ///
+  /// In de, this message translates to:
+  /// **'Keine Benachrichtigungen aktiv'**
+  String get settingsNoAlerts;
+
+  /// No description provided for @settingsAlertsUnavailable.
+  ///
+  /// In de, this message translates to:
+  /// **'Benachrichtigungen konnten nicht geladen werden'**
+  String get settingsAlertsUnavailable;
+
+  /// No description provided for @settingsDeleteAlertsTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Alle Benachrichtigungen löschen?'**
+  String get settingsDeleteAlertsTitle;
+
+  /// No description provided for @settingsDeleteAlertsBody.
+  ///
+  /// In de, this message translates to:
+  /// **'Du wirst für keinen vorgemerkten Titel mehr benachrichtigt, auch nicht auf deinen anderen Geräten.'**
+  String get settingsDeleteAlertsBody;
+
+  /// No description provided for @settingsDeleteAlertsConfirm.
+  ///
+  /// In de, this message translates to:
+  /// **'Löschen'**
+  String get settingsDeleteAlertsConfirm;
+
+  /// No description provided for @settingsAlertsDeleted.
+  ///
+  /// In de, this message translates to:
+  /// **'Alle Benachrichtigungen wurden gelöscht.'**
+  String get settingsAlertsDeleted;
 
   /// No description provided for @settingsAboutSection.
   ///

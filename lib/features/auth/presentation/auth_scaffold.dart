@@ -1,26 +1,32 @@
 import 'package:material_ui/material_ui.dart';
 
+/// Scrollbare, zentrierte Seite der Auth-Formulare. Ohne [title] gibt es keine
+/// AppBar.
 class AuthScaffold extends StatelessWidget {
-  const AuthScaffold({required this.title, required this.child, super.key});
+  const AuthScaffold({required this.child, this.title, super.key});
 
-  final String title;
+  final String? title;
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text(title)),
-    body: SafeArea(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.all(24),
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 420),
-            child: child,
-          ),
+  Widget build(BuildContext context) {
+    final content = SingleChildScrollView(
+      padding: const EdgeInsets.all(24),
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 420),
+          child: child,
         ),
       ),
-    ),
-  );
+    );
+    return Scaffold(
+      appBar: switch (title) {
+        final title? => AppBar(title: Text(title)),
+        null => null,
+      },
+      body: SafeArea(child: title == null ? Center(child: content) : content),
+    );
+  }
 }
 
 class AuthFeedback extends StatelessWidget {

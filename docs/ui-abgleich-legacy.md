@@ -1,6 +1,6 @@
 # UI-Abgleich: Alt-App (1.2.0) ↔ neue App
 
-> **Status:** entschieden (2026-12-05) – Umsetzung in Arbeit, Screen für Screen; Bibliothek + Filter sowie Detailseite (A3, D1, D2, D3, D4, D8, D9, D11) sowie Person + Entdecken (P1, P3, A3, S3, S4) umgesetzt – Stand 2026-12-05 gegen Tag `legacy-1.2.0`. Entscheidungen: **behalten** (neu bleibt), **zurück** (Verhalten/Optik wie vorher), **anpassen** (Mischform, siehe Notiz).
+> **Status:** entschieden (2026-12-05) – Umsetzung in Arbeit, Screen für Screen; Bibliothek + Filter sowie Detailseite (A3, D1, D2, D3, D4, D8, D9, D11) Person + Entdecken (P1, P3, A3, S3, S4) sowie Einstellungen + Login (E4, L1) umgesetzt – Stand 2026-12-05 gegen Tag `legacy-1.2.0`. Entscheidungen: **behalten** (neu bleibt), **zurück** (Verhalten/Optik wie vorher), **anpassen** (Mischform, siehe Notiz).
 
 Legende in „Art“: **fehlt** = Funktion der Alt-App gibt es nicht mehr · **anders** = gleiche Funktion, andere Bedienung/Optik · **neu** = gab es vorher nicht · **Pflicht** = durch TMDB/JustWatch-Regeln oder eine Architekturentscheidung vorgegeben.
 
@@ -99,7 +99,7 @@ Legende in „Art“: **fehlt** = Funktion der Alt-App gibt es nicht mehr · **a
 | E1 | anders | Theme per Dropdown („System/Light/Dark Theme“) | Segmente „System / Hell / Dunkel“ | behalten |
 | E2 | neu | – | Standardansicht der Bibliothek, Standardsortierung + „aufsteigend“ | **anpassen:** Ansichts-Auswahl entfällt (B4); Standardsortierung bleibt, gilt pro Gerät (F9) – **umgesetzt** |
 | E3 | fehlt | „Sync Movies“ (Passwort „1234“), „Lokale DB löschen“, „Duplikate löschen“ | Entfallen – keine lokale DB mehr, Auszüge frischt die App selbst auf | behalten |
-| E4 | fehlt | „Notifications löschen“ (alle Alerts auf einmal) | Nur einzeln über die Detailseite | **zurück** |
+| E4 | fehlt | „Notifications löschen“ (alle Alerts auf einmal) | Nur einzeln über die Detailseite | **zurück** – **umgesetzt**. Mit Rückfrage. Gelöscht werden alle Alerts des Kontos, also auch für andere Geräte; die Alt-App entfernte nur die des eigenen Geräts. |
 | E5 | anders | Abmelden ohne Rückfrage | Rückfrage, falls Änderungen noch nicht beim Server sind | behalten |
 | E6 | anders | Account löschen: nur Bestätigung | Passwort-Abfrage (Re-Auth) | behalten |
 | E7 | anders | Credits: TMDB-Logo + Hinweis, Oscar-Daten | „Über“: TMDB, **JustWatch**, Oscar-Daten | Pflicht (Attribution) |
@@ -108,7 +108,7 @@ Legende in „Art“: **fehlt** = Funktion der Alt-App gibt es nicht mehr · **a
 
 | # | Art | Vorher | Jetzt | Entscheidung |
 |---|---|---|---|---|
-| L1 | anders | Eine Seite mit **Bild** oben, E-Mail, Passwort, „Einloggen“, „Noch kein Konto? Registrieren“ | Getrennte Seiten Anmelden / Registrieren / Passwort vergessen, ohne Bild | **zurück** |
+| L1 | anders | Eine Seite mit **Bild** oben, E-Mail, Passwort, „Einloggen“, „Noch kein Konto? Registrieren“ | Getrennte Seiten Anmelden / Registrieren / Passwort vergessen, ohne Bild | **zurück** – **umgesetzt**. Der Link schaltet dieselbe Seite auf „Registrieren“ um (die Alt-App registrierte beim Antippen sofort). Passwort vergessen bleibt eine eigene Seite. |
 | L2 | neu | – | Passwort-Zurücksetzen, E-Mail-Bestätigung nach Registrierung | behalten |
 
 ## Hinweise zur Umsetzung der „zurück“-Punkte

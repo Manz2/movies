@@ -49,13 +49,19 @@ class _NoPush implements PushNotifications {
   Stream<Map<String, Object?>> taps() => const Stream.empty();
 }
 
+Future<void> _tapVisible(WidgetTester tester, Finder finder) async {
+  await tester.ensureVisible(finder);
+  await tester.pumpAndSettle();
+  await tester.tap(finder);
+}
+
 void main() {
   setUpAll(() {
     registerFallbackValue(MediaType.movie);
   });
 
   test('signed-out form routes are public, verification is protected', () {
-    expect(authRedirect(AuthDestination.signedOut, Routes.register), isNull);
+    expect(authRedirect(AuthDestination.signedOut, Routes.login), isNull);
     expect(
       authRedirect(AuthDestination.signedOut, Routes.passwordReset),
       isNull,
@@ -63,6 +69,12 @@ void main() {
     expect(
       authRedirect(AuthDestination.signedOut, Routes.verifyEmail),
       Routes.login,
+    );
+    expect(authRedirect(AuthDestination.signedOut, Routes.home), Routes.login);
+    expect(authRedirect(AuthDestination.registering, Routes.login), isNull);
+    expect(
+      authRedirect(AuthDestination.registering, Routes.passwordReset),
+      Routes.splash,
     );
     expect(
       authRedirect(AuthDestination.verifyRequired, Routes.home),
@@ -160,12 +172,11 @@ void main() {
         await start(tester);
         auth.add(null);
         await tester.pumpAndSettle();
-        await tester.tap(find.text('Konto erstellen'));
+        await _tapVisible(tester, find.text('Noch kein Konto? Registrieren'));
         await tester.pumpAndSettle();
-        expect(find.byType(RegistrationScreen), findsOneWidget);
         await tester.enterText(find.byType(EditableText).at(0), email);
         await tester.enterText(find.byType(EditableText).at(1), password);
-        await tester.tap(find.text('Registrieren'));
+        await _tapVisible(tester, find.text('Registrieren'));
         await tester.pump();
         expect(find.byType(VerifyEmailScreen), findsNothing);
         expect(values, isEmpty);
@@ -188,65 +199,48 @@ void main() {
       },
     );
 
-    testWidgets('back from a pending registration cannot start a login', (
+    testWidgets('a pending registration stays on a locked login page', (
       tester,
     ) async {
       final registration = Completer<String>();
-      const loginEmail = 'existing@example.invalid';
-      const registrationEmail = 'new@example.invalid';
+      const email = 'new@example.invalid';
       const password = 'a test password';
-      when(() => repository.signIn(email: loginEmail, password: password))
-          .thenAnswer(
-            (_) async => auth.add(existing.copyWith(emailVerified: true)),
-          );
-      when(
-        () => repository.register(email: registrationEmail, password: password),
-      ).thenAnswer((_) async {
-        final uid = await registration.future;
-        auth.add(newUser);
-        return uid;
-      });
+      when(() => repository.register(email: email, password: password))
+          .thenAnswer((_) {
+            auth.add(newUser);
+            return registration.future;
+          });
       when(() => repository.sendVerificationEmail(newUser.uid))
           .thenAnswer((_) async {});
 
       await start(tester);
       auth.add(null);
       await tester.pumpAndSettle();
-      final container = ProviderScope.containerOf(
-        tester.element(find.byType(LoginScreen)),
-      );
-      await tester.enterText(find.byType(EditableText).at(0), loginEmail);
-      await tester.enterText(find.byType(EditableText).at(1), password);
-      await tester.tap(find.text('Konto erstellen'));
+      await _tapVisible(tester, find.text('Noch kein Konto? Registrieren'));
       await tester.pumpAndSettle();
-      await tester.enterText(
-        find.byType(EditableText).at(0),
-        registrationEmail,
-      );
+      await tester.enterText(find.byType(EditableText).at(0), email);
       await tester.enterText(find.byType(EditableText).at(1), password);
-      await tester.tap(find.text('Registrieren'));
+      await _tapVisible(tester, find.text('Registrieren'));
+      await tester.pump();
       await tester.pump();
 
-      await tester.tap(find.byType(BackButton));
-      await tester.pump();
-      await tester.pump(const Duration(seconds: 1));
-      await tester.pump();
-      expect(find.byType(RegistrationScreen), findsNothing);
       expect(find.byType(LoginScreen), findsOneWidget);
-
-      final signIn = find.widgetWithText(FilledButton, 'Anmelden');
-      await tester.tap(signIn);
-      await tester.pump();
-      verifyNever(
-        () => repository.signIn(email: loginEmail, password: password),
+      expect(find.byType(SplashScreen), findsNothing);
+      expect(
+        tester.widget<FilledButton>(find.byType(FilledButton)).onPressed,
+        isNull,
       );
-      expect(tester.widget<FilledButton>(signIn).onPressed, isNull);
-      expect(container.read(currentUidProvider), isNull);
+      for (final button in tester.widgetList<TextButton>(
+        find.byType(TextButton),
+      )) {
+        expect(button.onPressed, isNull);
+      }
 
       registration.complete(newUser.uid);
       await tester.pumpAndSettle();
-      expect(container.read(currentUidProvider), newUser.uid);
       expect(find.byType(VerifyEmailScreen), findsOneWidget);
+      verify(() => repository.register(email: email, password: password))
+          .called(1);
     });
 
     testWidgets(
