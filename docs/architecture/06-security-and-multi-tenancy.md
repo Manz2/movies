@@ -14,7 +14,7 @@ Jeder Nutzer ist ein Mandant. Alle Daten liegen unter `users/{uid}/…`; es gibt
 ## Security Rules (Firestore)
 [`firestore.rules`](../../firestore.rules) erlaubt Zugriff auf `users/{uid}`, `library`, `watchlists`, `watchlists/{id}/items` und `alerts` nur bei `isOwner(uid)`. Unbekannte Pfade einschließlich `_rtdbMigration` sind für Clients gesperrt. Collection-Abfragen bleiben auf die eigene UID begrenzt.
 
-Beim Anlegen und Ändern prüfen die Rules Pflichtfelder, erlaubte Felder und deren Typen gemäß [Datenmodell](03-data-model.md#firestore-schema). `privateRating` liegt zwischen 0 und 5. Die Titel-Doc-ID muss zu `type` und `tmdbId` passen. `genreIds` akzeptiert die bekannten TMDB-Film- und Seriengenre-IDs. `tokens` akzeptiert nicht-leere Strings ohne Leerraum und erlaubt als Ergebnis eines Token-Entfernens auch eine leere Liste.
+Beim Anlegen und Ändern prüfen die Rules Pflichtfelder, erlaubte Felder und deren Typen gemäß [Datenmodell](03-data-model.md#firestore-schema). `privateRating` liegt zwischen 0 und 5. Die Titel-Doc-ID muss zu `type` und `tmdbId` passen. `genreIds` ist eine Liste aus höchstens 10 positiven Ganzzahlen. Eine feste Liste bekannter TMDB-Genre-IDs gibt es bewusst nicht, damit ein neues TMDB-Genre keine Schreibzugriffe blockiert. `tokens` akzeptiert nicht-leere Strings ohne Leerraum und erlaubt als Ergebnis eines Token-Entfernens auch eine leere Liste.
 
 Die [Teststrategie](09-testing.md#ausführen) beschreibt die Emulator-Tests. Der erste Deploy setzt zusätzlich einen Vergleich mit den aktiven Prod-Rules voraus. Siehe [Umgebung und CI](08-environments-config-ci.md#deploy-der-firestore-rules).
 

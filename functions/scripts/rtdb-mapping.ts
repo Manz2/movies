@@ -52,10 +52,31 @@ function media(type: unknown, id: unknown) {
   return { type, tmdbId, key: `${type}_${tmdbId}` };
 }
 
+const legacyTimeZone = new Intl.DateTimeFormat("en-US", {
+  timeZone: "Europe/Berlin", hourCycle: "h23",
+  year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric", second: "numeric",
+});
+
+/** Offset of Europe/Berlin from UTC at the given instant, in milliseconds. */
+function berlinOffset(millis: number): number {
+  const parts = Object.fromEntries(legacyTimeZone.formatToParts(new Date(millis))
+    .map(({ type, value }) => [type, Number(value)]));
+  const wallClock = Date.UTC(parts.year ?? 0, (parts.month ?? 1) - 1, parts.day ?? 1,
+    parts.hour ?? 0, parts.minute ?? 0, parts.second ?? 0);
+  return wallClock - (millis - (millis % 1000 + 1000) % 1000);
+}
+
 function date(value: unknown): Date | undefined {
   if (typeof value !== "string" || !/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d+)?(Z|[+-]\d\d:\d\d)?$/.test(value)) return;
-  const millis = Date.parse(/(Z|[+-]\d\d:\d\d)$/.test(value) ? value : `${value}Z`);
-  return Number.isFinite(millis) ? new Date(millis) : undefined;
+  if (/(Z|[+-]\d\d:\d\d)$/.test(value)) {
+    const millis = Date.parse(value);
+    return Number.isFinite(millis) ? new Date(millis) : undefined;
+  }
+  // The legacy app wrote DateTime.now().toIso8601String(): German wall-clock time without offset.
+  const wallClock = Date.parse(`${value}Z`);
+  if (!Number.isFinite(wallClock)) return;
+  const guess = wallClock - berlinOffset(wallClock);
+  return new Date(wallClock - berlinOffset(guess));
 }
 
 function pushDate(key: string): Date | undefined {
@@ -144,7 +165,8 @@ function mapUser(uid: string, user: RecordData, documents: Map<string, RecordDat
     const summary = {
       title, posterPath: poster(row.image), year: positiveInt(row.year),
       runtimeMinutes: ref.type === "movie" ? positiveInt(row.duration) : null,
-      genreIds: [...genreIds].sort((a, b) => a - b), fsk: text(row.fsk) ?? null,
+      // firestore.rules allows at most 10 genre IDs.
+      genreIds: [...genreIds].sort((a, b) => a - b).slice(0, 10), fsk: text(row.fsk) ?? null,
       voteAverage: rating >= 0 && rating <= 100 ? rating / 10 : 0, imdbId: text(row.imdbId) ?? null,
     };
     if (existing) counts.duplicates++;

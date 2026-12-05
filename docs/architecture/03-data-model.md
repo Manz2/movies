@@ -135,7 +135,7 @@ Das wiederholbare Admin-Script `functions/scripts/migrate-rtdb-to-firestore.ts` 
 | `users/{uid}/movies/{pushId}` | `users/{uid}/library/{type}_{id}` | Höchstes `privateRating`, ältestes `addedAt`, neuestes `addedAt` als `updatedAt` und für die Auswahl des Auszugs. Bei Zeitgleichheit entscheidet der lexikografisch letzte RTDB-Schlüssel. |
 | `MediaType`, `id` (String oder Zahl) | `type`, `tmdbId` (int) | `movie` oder `tv`, positive ganzzahlige ID |
 | `image` (volle URL) | `summary.posterPath` | Pfad aus URL extrahieren |
-| `genre` (Namen) | `summary.genreIds` | über Genre-Map; unbekannte Namen verwerfen |
+| `genre` (Namen) | `summary.genreIds` | über Genre-Map; unbekannte Namen verwerfen; höchstens 10 IDs (Grenze der Rules) |
 | `rating`, `duration` | `summary.voteAverage`, `summary.runtimeMinutes` | Prozentwert durch 10 teilen. Bei Serien ist `duration` eine Staffelzahl und die Laufzeit bleibt leer. |
 | `actors`, `director`, `description`, `popularity` | – | verwerfen |
 | – | `summary.tmdbFetchedAt` | leer lassen → [Refresher](05-external-services.md#tmdb-nutzungsbedingungen) frischt nach |
@@ -144,7 +144,7 @@ Das wiederholbare Admin-Script `functions/scripts/migrate-rtdb-to-firestore.ts` 
 | `users/{uid}/junk` | – | Knoten im Bericht zählen und in der RTDB belassen. |
 | Top-Level `junk`, `movies`, `watchlists` | – | Direkte Kinder je Knoten im Bericht zählen und Daten mit der RTDB in Phase 4 entfernen. |
 
-Zeitangaben ohne Zeitzone werden deterministisch als UTC interpretiert. Fehlt ein gültiges Datum, nutzt das Script die Zeit aus dem RTDB-Push-Key oder als letzten Rückfall den Unix-Epoch-Start. Es zählt solche Ersatzwerte im Bericht. Pflichtdaten wie eine gültige MediaRef und ein Titel werden geprüft. Ungültige Datensätze erscheinen als Anzahl im Bericht, zusammen mit zusammengeführten Duplikaten und verworfenen Genre-Namen.
+Zeitangaben ohne Zeitzone (die Alt-App schrieb `DateTime.now().toIso8601String()`, also deutsche Ortszeit) werden als `Europe/Berlin` gelesen, inklusive Sommer- und Winterzeit; Angaben mit `Z` oder Offset bleiben unverändert. Fehlt ein gültiges Datum, nutzt das Script die Zeit aus dem RTDB-Push-Key oder als letzten Rückfall den Unix-Epoch-Start. Es zählt solche Ersatzwerte im Bericht. Pflichtdaten wie eine gültige MediaRef und ein Titel werden geprüft. Ungültige Datensätze erscheinen als Anzahl im Bericht, zusammen mit zusammengeführten Duplikaten und verworfenen Genre-Namen.
 
 Der Abgleich verfolgt importierte Zielpfade in `users/{uid}/_rtdbMigration`. Änderungen der Quelle aktualisieren das Ziel, entfernte Zielpfade werden bei gültigen Quelldaten gelöscht. Das Script schreibt keine Nutzereinstellungen. Die Entscheidung zur Herkunftsverfolgung und zum Umgang mit den alten Knoten steht in [ADR-0013](../adr/0013-wiederholbare-rtdb-migration.md).
 
