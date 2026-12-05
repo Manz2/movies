@@ -3,30 +3,77 @@ import * as logger from "firebase-functions/logger";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import * as functions from "../../src";
+import {
+  runCheckAvailability,
+  runWithConcurrency,
+} from "../../src/alerts/checkAvailability";
 
 // vi.mock wird vor die Importe gezogen, deshalb vi.hoisted.
-const { mockOnce, mockRef, mockSend } = vi.hoisted(() => {
-  const once = vi.fn();
-  return { mockOnce: once, mockRef: vi.fn(() => ({ once })), mockSend: vi.fn() };
+const {
+  mockCollectionGroup,
+  mockGet,
+  mockSendEach,
+  mockArrayRemove,
+} = vi.hoisted(() => {
+  const get = vi.fn();
+  const collectionGroup = vi.fn(() => ({ get }));
+  const sendEach = vi.fn();
+  const arrayRemove = vi.fn((...elements: unknown[]) => ({
+    __op: "arrayRemove",
+    elements,
+  }));
+  return {
+    mockCollectionGroup: collectionGroup,
+    mockGet: get,
+    mockSendEach: sendEach,
+    mockArrayRemove: arrayRemove,
+  };
 });
 
 vi.mock("firebase-admin/app", () => ({ initializeApp: vi.fn() }));
-vi.mock("firebase-admin/database", () => ({
-  getDatabase: () => ({ ref: mockRef }),
+vi.mock("firebase-admin/firestore", () => ({
+  getFirestore: () => ({ collectionGroup: mockCollectionGroup }),
+  FieldValue: { arrayRemove: mockArrayRemove },
 }));
 vi.mock("firebase-admin/messaging", () => ({
-  getMessaging: () => ({ send: mockSend }),
+  getMessaging: () => ({ sendEach: mockSendEach }),
 }));
 vi.mock("firebase-functions/logger", () => ({
   info: vi.fn(),
   error: vi.fn(),
 }));
 
+interface MockAlertDoc {
+  id: string;
+  data: () => Record<string, unknown>;
+  ref: {
+    delete: ReturnType<typeof vi.fn<() => Promise<void>>>;
+    update: ReturnType<typeof vi.fn<(data: Record<string, unknown>) => Promise<void>>>;
+  };
+}
+
 const testEnv = functionsTest();
 const fetchMock = vi.spyOn(globalThis, "fetch");
+const noSleep = vi.fn<(ms: number) => Promise<void>>().mockResolvedValue(undefined);
 
-function givenUsers(users: unknown): void {
-  mockOnce.mockResolvedValue({ val: () => users });
+function createAlertDoc(
+  id: string,
+  fields: Record<string, unknown>,
+): MockAlertDoc {
+  return {
+    id,
+    data: () => fields,
+    ref: {
+      delete: vi.fn<() => Promise<void>>().mockResolvedValue(undefined),
+      update: vi
+        .fn<(data: Record<string, unknown>) => Promise<void>>()
+        .mockResolvedValue(undefined),
+    },
+  };
+}
+
+function givenAlerts(docs: MockAlertDoc[]): void {
+  mockGet.mockResolvedValue({ docs });
 }
 
 function providers(...names: string[]): Response {
@@ -35,21 +82,38 @@ function providers(...names: string[]): Response {
   });
 }
 
+function multicastSuccess(count: number): {
+  responses: { success: boolean; messageId: string }[];
+  successCount: number;
+  failureCount: number;
+} {
+  return {
+    responses: Array.from({ length: count }, (_, idx) => ({
+      success: true,
+      messageId: `msg-${idx}`,
+    })),
+    successCount: count,
+    failureCount: 0,
+  };
+}
+
 function requestedUrls(): string[] {
   return fetchMock.mock.calls.map(([input]) => (input as URL).href);
 }
 
-async function run(): Promise<void> {
-  await functions.checkAvailability.run({ scheduleTime: new Date().toISOString() });
-}
-
 beforeAll(() => {
-  process.env.TMDB_API_KEY = "test-key";
+  process.env.TMDB_API_KEY = "test-secret-api-key";
 });
 
 beforeEach(() => {
   fetchMock.mockReset();
-  mockSend.mockReset().mockResolvedValue("message-id");
+  noSleep.mockClear();
+  mockCollectionGroup.mockClear();
+  mockGet.mockReset().mockResolvedValue({ docs: [] });
+  mockArrayRemove.mockClear();
+  mockSendEach.mockReset().mockImplementation(
+    (messages: unknown[]) => Promise.resolve(multicastSuccess(messages.length)),
+  );
 });
 
 afterAll(() => {
@@ -67,126 +131,465 @@ describe("checkAvailability", () => {
     });
   });
 
-  it("liest users aus der Realtime Database und benachrichtigt bei Flatrate in DE", async () => {
-    givenUsers({
-      alice: { notifications: { "token-a": { "268_movie": { title: "Batman" } } } },
-    });
-    fetchMock.mockResolvedValue(providers("Netflix", "", "WOW"));
+  it("bricht ohne TMDB_API_KEY ab, bevor Firestore oder TMDB angefragt werden", async () => {
+    vi.stubEnv("TMDB_API_KEY", "");
+    try {
+      givenAlerts([
+        createAlertDoc("movie_268", {
+          type: "movie",
+          tmdbId: 268,
+          title: "Batman",
+          tokens: ["fcm-token-alpha-1234567890"],
+        }),
+      ]);
 
-    await run();
+      await functions.checkAvailability.run({
+        scheduleTime: new Date().toISOString(),
+      });
 
-    expect(mockRef).toHaveBeenCalledWith("users");
-    expect(requestedUrls()).toEqual([
-      "https://api.themoviedb.org/3/movie/268/watch/providers?api_key=test-key",
-    ]);
-    expect(mockSend).toHaveBeenCalledWith({
-      token: "token-a",
-      data: { id: "268", mediaType: "movie", click_action: "FLUTTER_NOTIFICATION_CLICK" },
-      notification: {
-        title: "Batman jetzt verfügbar!",
-        body: "Ab sofort zum Streamen bei Netflix, WOW verfügbar! 🎉",
-      },
-    });
+      expect(logger.error).toHaveBeenCalledWith(
+        "TMDB_API_KEY fehlt (functions/.env) – Lauf abgebrochen",
+      );
+      expect(mockCollectionGroup).not.toHaveBeenCalled();
+      expect(fetchMock).not.toHaveBeenCalled();
+      expect(mockSendEach).not.toHaveBeenCalled();
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
 
-  it("nutzt den Text ohne Anbieter, wenn TMDB keine Namen liefert", async () => {
-    givenUsers({
-      alice: { notifications: { "token-a": { "1399_tv": { title: "GoT" } } } },
+  it("dedupliziert über mehrere Nutzer, sendet JustWatch-Text + { type, id } und löscht erledigte Alerts", async () => {
+    const aliceAlert = createAlertDoc("movie_268", {
+      type: "movie",
+      tmdbId: 268,
+      title: "Batman",
+      tokens: ["token-alice-1-abcdefghij", "token-alice-2-abcdefghij"],
     });
-    fetchMock.mockResolvedValue(providers(""));
+    const bobAlert = createAlertDoc("movie_268", {
+      type: "movie",
+      tmdbId: 268,
+      title: "Batman",
+      tokens: ["token-bob-1-abcdefghijkl"],
+    });
+    givenAlerts([aliceAlert, bobAlert]);
+    fetchMock.mockResolvedValueOnce(providers("Netflix", "", "WOW"));
 
-    await run();
+    const summary = await runCheckAvailability({
+      tmdbOptions: { sleep: noSleep },
+    });
 
-    expect(mockSend).toHaveBeenCalledWith(
-      expect.objectContaining({
+    expect(mockCollectionGroup).toHaveBeenCalledWith("alerts");
+    expect(requestedUrls()).toEqual([
+      "https://api.themoviedb.org/3/movie/268/watch/providers?api_key=test-secret-api-key",
+    ]);
+
+    expect(mockSendEach).toHaveBeenCalledTimes(2);
+    expect(mockSendEach).toHaveBeenNthCalledWith(1, [
+      {
+        token: "token-alice-1-abcdefghij",
+        data: { type: "movie", id: "268" },
         notification: {
-          title: "GoT jetzt verfügbar!",
-          body: "Ab sofort zum Streamen verfügbar! 🎉",
+          title: "Batman jetzt verfügbar!",
+          body: "Ab sofort zum Streamen bei Netflix, WOW verfügbar! (Daten: JustWatch)",
         },
-      }),
+      },
+      {
+        token: "token-alice-2-abcdefghij",
+        data: { type: "movie", id: "268" },
+        notification: {
+          title: "Batman jetzt verfügbar!",
+          body: "Ab sofort zum Streamen bei Netflix, WOW verfügbar! (Daten: JustWatch)",
+        },
+      },
+    ]);
+    expect(mockSendEach).toHaveBeenNthCalledWith(2, [
+      {
+        token: "token-bob-1-abcdefghijkl",
+        data: { type: "movie", id: "268" },
+        notification: {
+          title: "Batman jetzt verfügbar!",
+          body: "Ab sofort zum Streamen bei Netflix, WOW verfügbar! (Daten: JustWatch)",
+        },
+      },
+    ]);
+
+    expect(aliceAlert.ref.delete).toHaveBeenCalledTimes(1);
+    expect(bobAlert.ref.delete).toHaveBeenCalledTimes(1);
+    expect(summary).toEqual({
+      uniqueTitlesChecked: 1,
+      alertsChecked: 2,
+      sentPushes: 3,
+      removedInvalidTokens: 0,
+      deletedAlerts: 2,
+      cleanedEmptyAlerts: 0,
+      errors: 0,
+    });
+    expect(logger.info).toHaveBeenCalledWith(
+      "checkAvailability abgeschlossen",
+      summary,
     );
+  });
+
+  it("nutzt JustWatch-Attribution auch ohne Anbieternamen und parst MediaRef aus der Doc-ID als Fallback", async () => {
+    const alert = createAlertDoc("tv_1399", {
+      title: "Game of Thrones",
+      tokens: ["token-series-1234567890"],
+    });
+    givenAlerts([alert]);
+    fetchMock.mockResolvedValueOnce(providers(""));
+
+    await runCheckAvailability({ tmdbOptions: { sleep: noSleep } });
+
+    expect(requestedUrls()).toEqual([
+      "https://api.themoviedb.org/3/tv/1399/watch/providers?api_key=test-secret-api-key",
+    ]);
+    expect(mockSendEach).toHaveBeenCalledWith([
+      {
+        token: "token-series-1234567890",
+        data: { type: "tv", id: "1399" },
+        notification: {
+          title: "Game of Thrones jetzt verfügbar!",
+          body: "Ab sofort zum Streamen verfügbar! (Daten: JustWatch)",
+        },
+      },
+    ]);
+    expect(alert.ref.delete).toHaveBeenCalledTimes(1);
+  });
+
+  it("überspringt und bereinigt Alerts mit leerem tokens-Array ohne TMDB-Aufruf", async () => {
+    const emptyAlert = createAlertDoc("movie_268", {
+      type: "movie",
+      tmdbId: 268,
+      title: "Batman",
+      tokens: [],
+    });
+    const whitespaceOnlyAlert = createAlertDoc("tv_42", {
+      type: "tv",
+      tmdbId: 42,
+      title: "Serie",
+      tokens: ["   "],
+    });
+    givenAlerts([emptyAlert, whitespaceOnlyAlert]);
+
+    const summary = await runCheckAvailability({
+      tmdbOptions: { sleep: noSleep },
+    });
+
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(mockSendEach).not.toHaveBeenCalled();
+    expect(emptyAlert.ref.delete).toHaveBeenCalledTimes(1);
+    expect(whitespaceOnlyAlert.ref.delete).toHaveBeenCalledTimes(1);
+    expect(summary).toEqual({
+      uniqueTitlesChecked: 0,
+      alertsChecked: 0,
+      sentPushes: 0,
+      removedInvalidTokens: 0,
+      deletedAlerts: 0,
+      cleanedEmptyAlerts: 2,
+      errors: 0,
+    });
   });
 
   it.each([
     ["ohne Ergebnisse", {}],
     ["nur in einem anderen Land", { results: { US: { flatrate: [{ provider_name: "Hulu" }] } } }],
     ["nur als Leihtitel", { results: { DE: { rent: [{ provider_name: "Apple TV" }] } } }],
-  ])("sendet nichts: %s", async (_name, body) => {
-    givenUsers({
-      alice: { notifications: { "token-a": { "268_movie": { title: "Batman" } } } },
+  ])("sendet nichts und behält den Alert: %s", async (_label, body) => {
+    const alert = createAlertDoc("movie_268", {
+      type: "movie",
+      tmdbId: 268,
+      title: "Batman",
+      tokens: ["token-alice-1234567890"],
     });
-    fetchMock.mockResolvedValue(Response.json(body));
+    givenAlerts([alert]);
+    fetchMock.mockResolvedValueOnce(Response.json(body));
 
-    await run();
+    const summary = await runCheckAvailability({
+      tmdbOptions: { sleep: noSleep },
+    });
 
-    expect(mockSend).not.toHaveBeenCalled();
+    expect(mockSendEach).not.toHaveBeenCalled();
+    expect(alert.ref.delete).not.toHaveBeenCalled();
+    expect(alert.ref.update).not.toHaveBeenCalled();
+    expect(summary).toMatchObject({
+      uniqueTitlesChecked: 1,
+      alertsChecked: 1,
+      sentPushes: 0,
+      deletedAlerts: 0,
+      errors: 0,
+    });
   });
 
-  it.each([
-    ["keine Nutzer", null],
-    ["Nutzer ohne Benachrichtigungen", { alice: { movies: {} } }],
-  ])("ruft TMDB nicht auf: %s", async (_name, users) => {
-    givenUsers(users);
+  it("begrenzt parallele TMDB-Anfragen über den Promise-Pool", async () => {
+    const docs = Array.from({ length: 12 }, (_, idx) =>
+      createAlertDoc(`movie_${idx + 1}`, {
+        type: "movie",
+        tmdbId: idx + 1,
+        title: `Film ${idx + 1}`,
+        tokens: [`token-${idx + 1}-1234567890`],
+      }),
+    );
+    givenAlerts(docs);
 
-    await run();
-
-    expect(fetchMock).not.toHaveBeenCalled();
-    expect(mockSend).not.toHaveBeenCalled();
-  });
-
-  it("bricht ohne TMDB_API_KEY ab, bevor RTDB oder TMDB angefragt werden", async () => {
-    vi.stubEnv("TMDB_API_KEY", "");
-    try {
-      givenUsers({
-        alice: { notifications: { "token-a": { "268_movie": { title: "Batman" } } } },
+    let inFlight = 0;
+    let maxInFlight = 0;
+    fetchMock.mockImplementation(async () => {
+      inFlight += 1;
+      maxInFlight = Math.max(maxInFlight, inFlight);
+      await new Promise((resolve) => {
+        setTimeout(resolve, 10);
       });
+      inFlight -= 1;
+      return Response.json({});
+    });
 
-      await run();
+    const summary = await runCheckAvailability({
+      concurrency: 4,
+      tmdbOptions: { sleep: noSleep },
+    });
 
-      expect(logger.error).toHaveBeenCalledWith(
-        "TMDB_API_KEY fehlt (functions/.env) – Lauf abgebrochen",
-      );
-      expect(mockOnce).not.toHaveBeenCalled();
-      expect(fetchMock).not.toHaveBeenCalled();
-      expect(mockSend).not.toHaveBeenCalled();
-    } finally {
-      vi.unstubAllEnvs();
-    }
+    expect(maxInFlight).toBe(4);
+    expect(fetchMock).toHaveBeenCalledTimes(12);
+    expect(summary?.uniqueTitlesChecked).toBe(12);
   });
 
-  it("macht nach einem TMDB-Fehler weiter und loggt den API-Key nicht", async () => {
-    givenUsers({
-      alice: {
-        notifications: {
-          "token-a": { "1_movie": { title: "A" }, "2_movie": { title: "B" } },
-        },
+  it("wiederholt 429 mit Retry-After und macht nach Backoff-Abbruch beim nächsten Titel weiter ohne API-Key zu loggen", async () => {
+    const alertRetrySuccess = createAlertDoc("movie_1", {
+      type: "movie",
+      tmdbId: 1,
+      title: "Film Eins",
+      tokens: ["token-user-1-1234567890"],
+    });
+    const alertExhausted = createAlertDoc("movie_2", {
+      type: "movie",
+      tmdbId: 2,
+      title: "Film Zwei",
+      tokens: ["token-user-2-1234567890"],
+    });
+    const alertHealthy = createAlertDoc("movie_3", {
+      type: "movie",
+      tmdbId: 3,
+      title: "Film Drei",
+      tokens: ["token-user-3-1234567890"],
+    });
+    givenAlerts([alertRetrySuccess, alertExhausted, alertHealthy]);
+
+    let movie1Calls = 0;
+    fetchMock.mockImplementation((input) => {
+      const href = (input as URL).href;
+      if (href.includes("/movie/1/")) {
+        movie1Calls += 1;
+        if (movie1Calls === 1) {
+          return Promise.resolve(
+            new Response("", { status: 429, headers: { "Retry-After": "2" } }),
+          );
+        }
+        return Promise.resolve(providers("Netflix"));
+      }
+      if (href.includes("/movie/2/")) {
+        return Promise.resolve(new Response("", { status: 429 }));
+      }
+      return Promise.resolve(providers("Prime Video"));
+    });
+
+    const summary = await runCheckAvailability({
+      concurrency: 1,
+      tmdbOptions: {
+        maxAttempts: 3,
+        baseDelayMs: 500,
+        sleep: noSleep,
+        random: () => 0,
       },
     });
-    fetchMock
-      .mockResolvedValueOnce(new Response("", { status: 429 }))
-      .mockResolvedValueOnce(providers("Netflix"));
 
-    await run();
+    expect(noSleep.mock.calls).toEqual([[2000], [500], [1000]]);
+    expect(alertRetrySuccess.ref.delete).toHaveBeenCalledTimes(1);
+    expect(alertExhausted.ref.delete).not.toHaveBeenCalled();
+    expect(alertHealthy.ref.delete).toHaveBeenCalledTimes(1);
+    expect(summary).toEqual({
+      uniqueTitlesChecked: 3,
+      alertsChecked: 3,
+      sentPushes: 2,
+      removedInvalidTokens: 0,
+      deletedAlerts: 2,
+      cleanedEmptyAlerts: 0,
+      errors: 1,
+    });
 
-    expect(mockSend).toHaveBeenCalledTimes(1);
-    expect(logger.error).toHaveBeenCalledWith(
-      "Fehler bei Titel 1 (movie)",
-      new Error("TMDB /3/movie/1/watch/providers antwortete mit HTTP 429"),
-    );
-    expect(JSON.stringify(vi.mocked(logger.error).mock.calls)).not.toContain("test-key");
+    const allLogCalls = JSON.stringify([
+      ...vi.mocked(logger.info).mock.calls,
+      ...vi.mocked(logger.error).mock.calls,
+    ]);
+    expect(allLogCalls).not.toContain("test-secret-api-key");
   });
 
-  it("macht nach einem fehlgeschlagenen Versand beim nächsten Nutzer weiter", async () => {
-    givenUsers({
-      alice: { notifications: { "token-a": { "268_movie": { title: "Batman" } } } },
-      bob: { notifications: { "token-b": { "268_movie": { title: "Batman" } } } },
+  it("entfernt ungültige Tokens aus tokens und behält den Alert bei vorübergehendem Fehler der übrigen Tokens", async () => {
+    const deadToken1 = "dead-token-one-1234567890";
+    const deadToken2 = "dead-token-two-1234567890";
+    const transientToken = "live-token-three-1234567890";
+    const alert = createAlertDoc("movie_268", {
+      type: "movie",
+      tmdbId: 268,
+      title: "Batman",
+      tokens: [deadToken1, deadToken2, transientToken],
     });
-    fetchMock.mockImplementation(() => Promise.resolve(providers("Netflix")));
-    mockSend.mockRejectedValueOnce(new Error("token ungültig"));
+    givenAlerts([alert]);
+    fetchMock.mockResolvedValueOnce(providers("Netflix"));
+    mockSendEach.mockResolvedValueOnce({
+      responses: [
+        {
+          success: false,
+          error: {
+            code: "messaging/registration-token-not-registered",
+            message: "Requested entity was not found.",
+          },
+        },
+        {
+          success: false,
+          error: {
+            code: "messaging/invalid-registration-token",
+            message: "Invalid registration token.",
+          },
+        },
+        {
+          success: false,
+          error: {
+            code: "messaging/internal-error",
+            message: "Temporary FCM error",
+          },
+        },
+      ],
+      successCount: 0,
+      failureCount: 3,
+    });
 
-    await run();
+    const summary = await runCheckAvailability({
+      tmdbOptions: { sleep: noSleep },
+    });
 
-    expect(mockSend).toHaveBeenCalledTimes(2);
-    expect(mockSend).toHaveBeenLastCalledWith(expect.objectContaining({ token: "token-b" }));
+    expect(alert.ref.delete).not.toHaveBeenCalled();
+    expect(mockArrayRemove).toHaveBeenCalledWith(deadToken1, deadToken2);
+    expect(alert.ref.update).toHaveBeenCalledWith({
+      tokens: {
+        __op: "arrayRemove",
+        elements: [deadToken1, deadToken2],
+      },
+    });
+    expect(summary).toEqual({
+      uniqueTitlesChecked: 1,
+      alertsChecked: 1,
+      sentPushes: 0,
+      removedInvalidTokens: 2,
+      deletedAlerts: 0,
+      cleanedEmptyAlerts: 0,
+      errors: 1,
+    });
+
+    const allLogs = JSON.stringify([
+      ...vi.mocked(logger.info).mock.calls,
+      ...vi.mocked(logger.error).mock.calls,
+    ]);
+    expect(allLogs).not.toContain(deadToken1);
+    expect(allLogs).not.toContain(deadToken2);
+    expect(allLogs).not.toContain(transientToken);
+  });
+
+  it("löscht den Alert bei mindestens einem erfolgreichen Push auch wenn ein weiteres Token ungültig ist", async () => {
+    const validToken = "valid-token-one-1234567890";
+    const deadToken = "dead-token-two-1234567890";
+    const alert = createAlertDoc("movie_268", {
+      type: "movie",
+      tmdbId: 268,
+      title: "Batman",
+      tokens: [validToken, deadToken],
+    });
+    givenAlerts([alert]);
+    fetchMock.mockResolvedValueOnce(providers("Netflix"));
+    mockSendEach.mockResolvedValueOnce({
+      responses: [
+        { success: true, messageId: "msg-1" },
+        {
+          success: false,
+          error: {
+            code: "messaging/registration-token-not-registered",
+            message: "Not registered",
+          },
+        },
+      ],
+      successCount: 1,
+      failureCount: 1,
+    });
+
+    const summary = await runCheckAvailability({
+      tmdbOptions: { sleep: noSleep },
+    });
+
+    expect(alert.ref.delete).toHaveBeenCalledTimes(1);
+    expect(alert.ref.update).not.toHaveBeenCalled();
+    expect(summary).toEqual({
+      uniqueTitlesChecked: 1,
+      alertsChecked: 1,
+      sentPushes: 1,
+      removedInvalidTokens: 1,
+      deletedAlerts: 1,
+      cleanedEmptyAlerts: 0,
+      errors: 0,
+    });
+  });
+
+  it("behält den Alert bei komplett fehlgeschlagenem FCM-Multicast und macht mit dem nächsten Nutzer weiter", async () => {
+    const aliceAlert = createAlertDoc("movie_268", {
+      type: "movie",
+      tmdbId: 268,
+      title: "Batman",
+      tokens: ["token-alice-short"],
+    });
+    const bobAlert = createAlertDoc("movie_268", {
+      type: "movie",
+      tmdbId: 268,
+      title: "Batman",
+      tokens: ["token-bob-1234567890"],
+    });
+    givenAlerts([aliceAlert, bobAlert]);
+    fetchMock.mockResolvedValueOnce(providers("Netflix"));
+    mockSendEach
+      .mockRejectedValueOnce(new Error("FCM unavailable"))
+      .mockResolvedValueOnce(multicastSuccess(1));
+
+    const summary = await runCheckAvailability({
+      tmdbOptions: { sleep: noSleep },
+    });
+
+    expect(aliceAlert.ref.delete).not.toHaveBeenCalled();
+    expect(bobAlert.ref.delete).toHaveBeenCalledTimes(1);
+    expect(summary).toEqual({
+      uniqueTitlesChecked: 1,
+      alertsChecked: 2,
+      sentPushes: 1,
+      removedInvalidTokens: 0,
+      deletedAlerts: 1,
+      cleanedEmptyAlerts: 0,
+      errors: 1,
+    });
+  });
+});
+
+describe("runWithConcurrency", () => {
+  it("verarbeitet alle Einträge ohne das Parallelitätslimit zu überschreiten", async () => {
+    const items = [1, 2, 3, 4, 5, 6];
+    const seen: number[] = [];
+    let active = 0;
+    let peak = 0;
+
+    await runWithConcurrency(items, 2, async (item) => {
+      active += 1;
+      peak = Math.max(peak, active);
+      await Promise.resolve();
+      seen.push(item);
+      active -= 1;
+    });
+
+    expect(peak).toBe(2);
+    expect(seen.sort((a, b) => a - b)).toEqual(items);
   });
 });
