@@ -2,7 +2,10 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { after, test } from 'node:test';
 import { assertFails, assertSucceeds, initializeTestEnvironment } from '@firebase/rules-unit-testing';
-import { collection, deleteDoc, doc, getDoc, getDocs, setDoc, Timestamp, updateDoc } from 'firebase/firestore';
+import {
+  collection, deleteDoc, disableNetwork, doc, enableNetwork, getDoc, getDocFromCache,
+  getDocs, setDoc, Timestamp, updateDoc, writeBatch,
+} from 'firebase/firestore';
 
 const env = await initializeTestEnvironment({
   projectId: 'demo-movies',
@@ -61,6 +64,50 @@ test('watchlist item writes require an existing parent, and orphan cleanup is al
   await assertFails(updateDoc(ref, { title: 'Orphan' }));
   await assertSucceeds(getDoc(ref));
   await assertSucceeds(deleteDoc(ref));
+});
+
+test('watchlist undo queues the parent before a separate batch of items', async () => {
+  const db = env.authenticatedContext('restore-owner').firestore();
+  const parent = doc(db, 'users/restore-owner/watchlists/restored');
+  const entries = Array.from({ length: 25 }, (_, index) => {
+    const tmdbId = index + 1;
+    return [doc(parent, 'items', `movie_${tmdbId}`), { ...item, tmdbId }];
+  });
+  const combined = writeBatch(db);
+  combined.set(parent, watchlist);
+  combined.set(...entries[0]);
+  await assertFails(combined.commit());
+  assert.equal((await getDoc(parent)).exists(), false);
+
+  await setDoc(parent, watchlist);
+  const original = writeBatch(db);
+  for (const [ref, data] of entries) original.set(ref, data);
+  const uncached = doc(parent, 'items', 'movie_42');
+  const uncachedData = { ...item, tmdbId: 42 };
+  original.set(uncached, uncachedData);
+  await original.commit();
+
+  await disableNetwork(db);
+  const writes = [];
+  try {
+    const deletion = writeBatch(db).delete(parent);
+    for (const [ref] of entries) deletion.delete(ref);
+    writes.push(deletion.commit());
+    assert.equal((await getDocFromCache(parent)).exists(), false);
+
+    writes.push(setDoc(parent, watchlist));
+    const restoreItems = writeBatch(db);
+    for (const [ref, data] of entries) restoreItems.set(ref, data);
+    writes.push(restoreItems.commit());
+    assert.deepEqual((await getDocFromCache(parent)).data(), watchlist);
+    assert.deepEqual((await getDocFromCache(entries[0][0])).data(), entries[0][1]);
+  } finally {
+    await enableNetwork(db);
+    await Promise.all(writes);
+  }
+  assert.deepEqual((await getDoc(parent)).data(), watchlist);
+  assert.equal((await getDocs(collection(parent, 'items'))).size, entries.length + 1);
+  assert.deepEqual((await getDoc(uncached)).data(), uncachedData);
 });
 
 test('collection queries stay inside the owner subtree', async () => {

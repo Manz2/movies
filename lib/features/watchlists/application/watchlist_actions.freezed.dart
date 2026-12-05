@@ -589,6 +589,306 @@ $WatchlistItemCopyWith<$Res> get item {
 }
 
 /// @nodoc
+mixin _$PendingWatchlistDeleteUndo {
+
+ String get uid; Watchlist get watchlist; List<WatchlistItem> get items; bool get wasCurrent; int get id;
+/// Create a copy of PendingWatchlistDeleteUndo
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$PendingWatchlistDeleteUndoCopyWith<PendingWatchlistDeleteUndo> get copyWith => _$PendingWatchlistDeleteUndoCopyWithImpl<PendingWatchlistDeleteUndo>(this as PendingWatchlistDeleteUndo, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as PendingWatchlistDeleteUndo;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is PendingWatchlistDeleteUndo&&(identical(other.uid, _this.uid) || other.uid == _this.uid)&&(identical(other.watchlist, _this.watchlist) || other.watchlist == _this.watchlist)&&const DeepCollectionEquality().equals(other.items, _this.items)&&(identical(other.wasCurrent, _this.wasCurrent) || other.wasCurrent == _this.wasCurrent)&&(identical(other.id, _this.id) || other.id == _this.id));
+}
+
+
+@override
+int get hashCode {
+  final _this = this as PendingWatchlistDeleteUndo;
+  return Object.hash(runtimeType,_this.uid,_this.watchlist,const DeepCollectionEquality().hash(_this.items),_this.wasCurrent,_this.id);
+}
+
+@override
+String toString() {
+  final _this = this as PendingWatchlistDeleteUndo;
+  return 'PendingWatchlistDeleteUndo(uid: ${_this.uid}, watchlist: ${_this.watchlist}, items: ${_this.items}, wasCurrent: ${_this.wasCurrent}, id: ${_this.id})';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $PendingWatchlistDeleteUndoCopyWith<$Res>  {
+  factory $PendingWatchlistDeleteUndoCopyWith(PendingWatchlistDeleteUndo value, $Res Function(PendingWatchlistDeleteUndo) _then) = _$PendingWatchlistDeleteUndoCopyWithImpl;
+@useResult
+$Res call({
+ String uid, Watchlist watchlist, List<WatchlistItem> items, bool wasCurrent, int id
+});
+
+
+$WatchlistCopyWith<$Res> get watchlist;
+
+}
+/// @nodoc
+class _$PendingWatchlistDeleteUndoCopyWithImpl<$Res>
+    implements $PendingWatchlistDeleteUndoCopyWith<$Res> {
+  _$PendingWatchlistDeleteUndoCopyWithImpl(this._self, this._then);
+
+  final PendingWatchlistDeleteUndo _self;
+  final $Res Function(PendingWatchlistDeleteUndo) _then;
+
+/// Create a copy of PendingWatchlistDeleteUndo
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? uid = null,Object? watchlist = null,Object? items = null,Object? wasCurrent = null,Object? id = null,}) {
+  return _then(PendingWatchlistDeleteUndo(
+uid: null == uid ? _self.uid : uid // ignore: cast_nullable_to_non_nullable
+as String,watchlist: null == watchlist ? _self.watchlist : watchlist // ignore: cast_nullable_to_non_nullable
+as Watchlist,items: null == items ? _self.items : items // ignore: cast_nullable_to_non_nullable
+as List<WatchlistItem>,wasCurrent: null == wasCurrent ? _self.wasCurrent : wasCurrent // ignore: cast_nullable_to_non_nullable
+as bool,id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as int,
+  ));
+}
+/// Create a copy of PendingWatchlistDeleteUndo
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$WatchlistCopyWith<$Res> get watchlist {
+  
+  return $WatchlistCopyWith<$Res>(_self.watchlist, (value) {
+    return _then(_self.copyWith(watchlist: value));
+  });
+}
+}
+
+
+/// Adds pattern-matching-related methods to [PendingWatchlistDeleteUndo].
+extension PendingWatchlistDeleteUndoPatterns on PendingWatchlistDeleteUndo {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _PendingWatchlistDeleteUndo value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _PendingWatchlistDeleteUndo() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _PendingWatchlistDeleteUndo value)  $default,){
+final _that = this;
+switch (_that) {
+case _PendingWatchlistDeleteUndo():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _PendingWatchlistDeleteUndo value)?  $default,){
+final _that = this;
+switch (_that) {
+case _PendingWatchlistDeleteUndo() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String uid,  Watchlist watchlist,  List<WatchlistItem> items,  bool wasCurrent,  int id)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _PendingWatchlistDeleteUndo() when $default != null:
+return $default(_that.uid,_that.watchlist,_that.items,_that.wasCurrent,_that.id);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String uid,  Watchlist watchlist,  List<WatchlistItem> items,  bool wasCurrent,  int id)  $default,) {final _that = this;
+switch (_that) {
+case _PendingWatchlistDeleteUndo():
+return $default(_that.uid,_that.watchlist,_that.items,_that.wasCurrent,_that.id);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String uid,  Watchlist watchlist,  List<WatchlistItem> items,  bool wasCurrent,  int id)?  $default,) {final _that = this;
+switch (_that) {
+case _PendingWatchlistDeleteUndo() when $default != null:
+return $default(_that.uid,_that.watchlist,_that.items,_that.wasCurrent,_that.id);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+
+
+class _PendingWatchlistDeleteUndo implements PendingWatchlistDeleteUndo {
+  const _PendingWatchlistDeleteUndo({required this.uid, required this.watchlist, required  List<WatchlistItem> items, required this.wasCurrent, required this.id}): _items = items;
+  
+
+@override final  String uid;
+@override final  Watchlist watchlist;
+ final  List<WatchlistItem> _items;
+@override List<WatchlistItem> get items {
+  if (_items is EqualUnmodifiableListView) return _items;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_items);
+}
+
+@override final  bool wasCurrent;
+@override final  int id;
+
+/// Create a copy of PendingWatchlistDeleteUndo
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$PendingWatchlistDeleteUndoCopyWith<_PendingWatchlistDeleteUndo> get copyWith => __$PendingWatchlistDeleteUndoCopyWithImpl<_PendingWatchlistDeleteUndo>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PendingWatchlistDeleteUndo&&(identical(other.uid, uid) || other.uid == uid)&&(identical(other.watchlist, watchlist) || other.watchlist == watchlist)&&const DeepCollectionEquality().equals(other.items, _items)&&(identical(other.wasCurrent, wasCurrent) || other.wasCurrent == wasCurrent)&&(identical(other.id, id) || other.id == id));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,uid,watchlist,const DeepCollectionEquality().hash(_items),wasCurrent,id);
+}
+
+@override
+String toString() {
+    return 'PendingWatchlistDeleteUndo(uid: $uid, watchlist: $watchlist, items: $items, wasCurrent: $wasCurrent, id: $id)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$PendingWatchlistDeleteUndoCopyWith<$Res> implements $PendingWatchlistDeleteUndoCopyWith<$Res> {
+  factory _$PendingWatchlistDeleteUndoCopyWith(_PendingWatchlistDeleteUndo value, $Res Function(_PendingWatchlistDeleteUndo) _then) = __$PendingWatchlistDeleteUndoCopyWithImpl;
+@override @useResult
+$Res call({
+ String uid, Watchlist watchlist, List<WatchlistItem> items, bool wasCurrent, int id
+});
+
+
+@override $WatchlistCopyWith<$Res> get watchlist;
+
+}
+/// @nodoc
+class __$PendingWatchlistDeleteUndoCopyWithImpl<$Res>
+    implements _$PendingWatchlistDeleteUndoCopyWith<$Res> {
+  __$PendingWatchlistDeleteUndoCopyWithImpl(this._self, this._then);
+
+  final _PendingWatchlistDeleteUndo _self;
+  final $Res Function(_PendingWatchlistDeleteUndo) _then;
+
+/// Create a copy of PendingWatchlistDeleteUndo
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? uid = null,Object? watchlist = null,Object? items = null,Object? wasCurrent = null,Object? id = null,}) {
+  return _then(_PendingWatchlistDeleteUndo(
+uid: null == uid ? _self.uid : uid // ignore: cast_nullable_to_non_nullable
+as String,watchlist: null == watchlist ? _self.watchlist : watchlist // ignore: cast_nullable_to_non_nullable
+as Watchlist,items: null == items ? _self._items : items // ignore: cast_nullable_to_non_nullable
+as List<WatchlistItem>,wasCurrent: null == wasCurrent ? _self.wasCurrent : wasCurrent // ignore: cast_nullable_to_non_nullable
+as bool,id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
+as int,
+  ));
+}
+
+/// Create a copy of PendingWatchlistDeleteUndo
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$WatchlistCopyWith<$Res> get watchlist {
+  
+  return $WatchlistCopyWith<$Res>(_self.watchlist, (value) {
+    return _then(_self.copyWith(watchlist: value));
+  });
+}
+}
+
+/// @nodoc
 mixin _$WatchlistCommandError {
 
  Failure get failure; int get id;
@@ -876,7 +1176,7 @@ $FailureCopyWith<$Res> get failure {
 /// @nodoc
 mixin _$WatchlistActionsState {
 
- String? get selectedWatchlistId; PendingWatchlistItemUndo? get pendingUndo; WatchlistCommandError? get lastError; Set<String> get pendingDeletedWatchlistIds; Set<WatchlistItemKey> get pendingRemovedItems;
+ String? get selectedWatchlistId; PendingWatchlistItemUndo? get pendingUndo; PendingWatchlistDeleteUndo? get pendingDeleteUndo; WatchlistCommandError? get lastError; Set<String> get pendingDeletedWatchlistIds; Set<WatchlistItemKey> get pendingRemovedItems;
 /// Create a copy of WatchlistActionsState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -888,20 +1188,20 @@ $WatchlistActionsStateCopyWith<WatchlistActionsState> get copyWith => _$Watchlis
 @override
 bool operator ==(Object other) {
   final _this = this as WatchlistActionsState;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is WatchlistActionsState&&(identical(other.selectedWatchlistId, _this.selectedWatchlistId) || other.selectedWatchlistId == _this.selectedWatchlistId)&&(identical(other.pendingUndo, _this.pendingUndo) || other.pendingUndo == _this.pendingUndo)&&(identical(other.lastError, _this.lastError) || other.lastError == _this.lastError)&&const DeepCollectionEquality().equals(other.pendingDeletedWatchlistIds, _this.pendingDeletedWatchlistIds)&&const DeepCollectionEquality().equals(other.pendingRemovedItems, _this.pendingRemovedItems));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is WatchlistActionsState&&(identical(other.selectedWatchlistId, _this.selectedWatchlistId) || other.selectedWatchlistId == _this.selectedWatchlistId)&&(identical(other.pendingUndo, _this.pendingUndo) || other.pendingUndo == _this.pendingUndo)&&(identical(other.pendingDeleteUndo, _this.pendingDeleteUndo) || other.pendingDeleteUndo == _this.pendingDeleteUndo)&&(identical(other.lastError, _this.lastError) || other.lastError == _this.lastError)&&const DeepCollectionEquality().equals(other.pendingDeletedWatchlistIds, _this.pendingDeletedWatchlistIds)&&const DeepCollectionEquality().equals(other.pendingRemovedItems, _this.pendingRemovedItems));
 }
 
 
 @override
 int get hashCode {
   final _this = this as WatchlistActionsState;
-  return Object.hash(runtimeType,_this.selectedWatchlistId,_this.pendingUndo,_this.lastError,const DeepCollectionEquality().hash(_this.pendingDeletedWatchlistIds),const DeepCollectionEquality().hash(_this.pendingRemovedItems));
+  return Object.hash(runtimeType,_this.selectedWatchlistId,_this.pendingUndo,_this.pendingDeleteUndo,_this.lastError,const DeepCollectionEquality().hash(_this.pendingDeletedWatchlistIds),const DeepCollectionEquality().hash(_this.pendingRemovedItems));
 }
 
 @override
 String toString() {
   final _this = this as WatchlistActionsState;
-  return 'WatchlistActionsState(selectedWatchlistId: ${_this.selectedWatchlistId}, pendingUndo: ${_this.pendingUndo}, lastError: ${_this.lastError}, pendingDeletedWatchlistIds: ${_this.pendingDeletedWatchlistIds}, pendingRemovedItems: ${_this.pendingRemovedItems})';
+  return 'WatchlistActionsState(selectedWatchlistId: ${_this.selectedWatchlistId}, pendingUndo: ${_this.pendingUndo}, pendingDeleteUndo: ${_this.pendingDeleteUndo}, lastError: ${_this.lastError}, pendingDeletedWatchlistIds: ${_this.pendingDeletedWatchlistIds}, pendingRemovedItems: ${_this.pendingRemovedItems})';
 }
 
 
@@ -912,11 +1212,11 @@ abstract mixin class $WatchlistActionsStateCopyWith<$Res>  {
   factory $WatchlistActionsStateCopyWith(WatchlistActionsState value, $Res Function(WatchlistActionsState) _then) = _$WatchlistActionsStateCopyWithImpl;
 @useResult
 $Res call({
- String? selectedWatchlistId, PendingWatchlistItemUndo? pendingUndo, WatchlistCommandError? lastError, Set<String> pendingDeletedWatchlistIds, Set<WatchlistItemKey> pendingRemovedItems
+ String? selectedWatchlistId, PendingWatchlistItemUndo? pendingUndo, PendingWatchlistDeleteUndo? pendingDeleteUndo, WatchlistCommandError? lastError, Set<String> pendingDeletedWatchlistIds, Set<WatchlistItemKey> pendingRemovedItems
 });
 
 
-$PendingWatchlistItemUndoCopyWith<$Res>? get pendingUndo;$WatchlistCommandErrorCopyWith<$Res>? get lastError;
+$PendingWatchlistItemUndoCopyWith<$Res>? get pendingUndo;$PendingWatchlistDeleteUndoCopyWith<$Res>? get pendingDeleteUndo;$WatchlistCommandErrorCopyWith<$Res>? get lastError;
 
 }
 /// @nodoc
@@ -929,11 +1229,12 @@ class _$WatchlistActionsStateCopyWithImpl<$Res>
 
 /// Create a copy of WatchlistActionsState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? selectedWatchlistId = freezed,Object? pendingUndo = freezed,Object? lastError = freezed,Object? pendingDeletedWatchlistIds = null,Object? pendingRemovedItems = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? selectedWatchlistId = freezed,Object? pendingUndo = freezed,Object? pendingDeleteUndo = freezed,Object? lastError = freezed,Object? pendingDeletedWatchlistIds = null,Object? pendingRemovedItems = null,}) {
   return _then(WatchlistActionsState(
 selectedWatchlistId: freezed == selectedWatchlistId ? _self.selectedWatchlistId : selectedWatchlistId // ignore: cast_nullable_to_non_nullable
 as String?,pendingUndo: freezed == pendingUndo ? _self.pendingUndo : pendingUndo // ignore: cast_nullable_to_non_nullable
-as PendingWatchlistItemUndo?,lastError: freezed == lastError ? _self.lastError : lastError // ignore: cast_nullable_to_non_nullable
+as PendingWatchlistItemUndo?,pendingDeleteUndo: freezed == pendingDeleteUndo ? _self.pendingDeleteUndo : pendingDeleteUndo // ignore: cast_nullable_to_non_nullable
+as PendingWatchlistDeleteUndo?,lastError: freezed == lastError ? _self.lastError : lastError // ignore: cast_nullable_to_non_nullable
 as WatchlistCommandError?,pendingDeletedWatchlistIds: null == pendingDeletedWatchlistIds ? _self.pendingDeletedWatchlistIds : pendingDeletedWatchlistIds // ignore: cast_nullable_to_non_nullable
 as Set<String>,pendingRemovedItems: null == pendingRemovedItems ? _self.pendingRemovedItems : pendingRemovedItems // ignore: cast_nullable_to_non_nullable
 as Set<WatchlistItemKey>,
@@ -950,6 +1251,18 @@ $PendingWatchlistItemUndoCopyWith<$Res>? get pendingUndo {
 
   return $PendingWatchlistItemUndoCopyWith<$Res>(_self.pendingUndo!, (value) {
     return _then(_self.copyWith(pendingUndo: value));
+  });
+}/// Create a copy of WatchlistActionsState
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$PendingWatchlistDeleteUndoCopyWith<$Res>? get pendingDeleteUndo {
+    if (_self.pendingDeleteUndo == null) {
+    return null;
+  }
+
+  return $PendingWatchlistDeleteUndoCopyWith<$Res>(_self.pendingDeleteUndo!, (value) {
+    return _then(_self.copyWith(pendingDeleteUndo: value));
   });
 }/// Create a copy of WatchlistActionsState
 /// with the given fields replaced by the non-null parameter values.
@@ -1045,10 +1358,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String? selectedWatchlistId,  PendingWatchlistItemUndo? pendingUndo,  WatchlistCommandError? lastError,  Set<String> pendingDeletedWatchlistIds,  Set<WatchlistItemKey> pendingRemovedItems)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String? selectedWatchlistId,  PendingWatchlistItemUndo? pendingUndo,  PendingWatchlistDeleteUndo? pendingDeleteUndo,  WatchlistCommandError? lastError,  Set<String> pendingDeletedWatchlistIds,  Set<WatchlistItemKey> pendingRemovedItems)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _WatchlistActionsState() when $default != null:
-return $default(_that.selectedWatchlistId,_that.pendingUndo,_that.lastError,_that.pendingDeletedWatchlistIds,_that.pendingRemovedItems);case _:
+return $default(_that.selectedWatchlistId,_that.pendingUndo,_that.pendingDeleteUndo,_that.lastError,_that.pendingDeletedWatchlistIds,_that.pendingRemovedItems);case _:
   return orElse();
 
 }
@@ -1066,10 +1379,10 @@ return $default(_that.selectedWatchlistId,_that.pendingUndo,_that.lastError,_tha
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String? selectedWatchlistId,  PendingWatchlistItemUndo? pendingUndo,  WatchlistCommandError? lastError,  Set<String> pendingDeletedWatchlistIds,  Set<WatchlistItemKey> pendingRemovedItems)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String? selectedWatchlistId,  PendingWatchlistItemUndo? pendingUndo,  PendingWatchlistDeleteUndo? pendingDeleteUndo,  WatchlistCommandError? lastError,  Set<String> pendingDeletedWatchlistIds,  Set<WatchlistItemKey> pendingRemovedItems)  $default,) {final _that = this;
 switch (_that) {
 case _WatchlistActionsState():
-return $default(_that.selectedWatchlistId,_that.pendingUndo,_that.lastError,_that.pendingDeletedWatchlistIds,_that.pendingRemovedItems);case _:
+return $default(_that.selectedWatchlistId,_that.pendingUndo,_that.pendingDeleteUndo,_that.lastError,_that.pendingDeletedWatchlistIds,_that.pendingRemovedItems);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -1086,10 +1399,10 @@ return $default(_that.selectedWatchlistId,_that.pendingUndo,_that.lastError,_tha
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String? selectedWatchlistId,  PendingWatchlistItemUndo? pendingUndo,  WatchlistCommandError? lastError,  Set<String> pendingDeletedWatchlistIds,  Set<WatchlistItemKey> pendingRemovedItems)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String? selectedWatchlistId,  PendingWatchlistItemUndo? pendingUndo,  PendingWatchlistDeleteUndo? pendingDeleteUndo,  WatchlistCommandError? lastError,  Set<String> pendingDeletedWatchlistIds,  Set<WatchlistItemKey> pendingRemovedItems)?  $default,) {final _that = this;
 switch (_that) {
 case _WatchlistActionsState() when $default != null:
-return $default(_that.selectedWatchlistId,_that.pendingUndo,_that.lastError,_that.pendingDeletedWatchlistIds,_that.pendingRemovedItems);case _:
+return $default(_that.selectedWatchlistId,_that.pendingUndo,_that.pendingDeleteUndo,_that.lastError,_that.pendingDeletedWatchlistIds,_that.pendingRemovedItems);case _:
   return null;
 
 }
@@ -1101,11 +1414,12 @@ return $default(_that.selectedWatchlistId,_that.pendingUndo,_that.lastError,_tha
 
 
 class _WatchlistActionsState implements WatchlistActionsState {
-  const _WatchlistActionsState({this.selectedWatchlistId, this.pendingUndo, this.lastError,  Set<String> pendingDeletedWatchlistIds = const <String>{},  Set<WatchlistItemKey> pendingRemovedItems = const <WatchlistItemKey>{}}): _pendingDeletedWatchlistIds = pendingDeletedWatchlistIds,_pendingRemovedItems = pendingRemovedItems;
+  const _WatchlistActionsState({this.selectedWatchlistId, this.pendingUndo, this.pendingDeleteUndo, this.lastError,  Set<String> pendingDeletedWatchlistIds = const <String>{},  Set<WatchlistItemKey> pendingRemovedItems = const <WatchlistItemKey>{}}): _pendingDeletedWatchlistIds = pendingDeletedWatchlistIds,_pendingRemovedItems = pendingRemovedItems;
   
 
 @override final  String? selectedWatchlistId;
 @override final  PendingWatchlistItemUndo? pendingUndo;
+@override final  PendingWatchlistDeleteUndo? pendingDeleteUndo;
 @override final  WatchlistCommandError? lastError;
  final  Set<String> _pendingDeletedWatchlistIds;
 @override@JsonKey() Set<String> get pendingDeletedWatchlistIds {
@@ -1132,18 +1446,18 @@ _$WatchlistActionsStateCopyWith<_WatchlistActionsState> get copyWith => __$Watch
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _WatchlistActionsState&&(identical(other.selectedWatchlistId, selectedWatchlistId) || other.selectedWatchlistId == selectedWatchlistId)&&(identical(other.pendingUndo, pendingUndo) || other.pendingUndo == pendingUndo)&&(identical(other.lastError, lastError) || other.lastError == lastError)&&const DeepCollectionEquality().equals(other.pendingDeletedWatchlistIds, _pendingDeletedWatchlistIds)&&const DeepCollectionEquality().equals(other.pendingRemovedItems, _pendingRemovedItems));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _WatchlistActionsState&&(identical(other.selectedWatchlistId, selectedWatchlistId) || other.selectedWatchlistId == selectedWatchlistId)&&(identical(other.pendingUndo, pendingUndo) || other.pendingUndo == pendingUndo)&&(identical(other.pendingDeleteUndo, pendingDeleteUndo) || other.pendingDeleteUndo == pendingDeleteUndo)&&(identical(other.lastError, lastError) || other.lastError == lastError)&&const DeepCollectionEquality().equals(other.pendingDeletedWatchlistIds, _pendingDeletedWatchlistIds)&&const DeepCollectionEquality().equals(other.pendingRemovedItems, _pendingRemovedItems));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,selectedWatchlistId,pendingUndo,lastError,const DeepCollectionEquality().hash(_pendingDeletedWatchlistIds),const DeepCollectionEquality().hash(_pendingRemovedItems));
+    return Object.hash(runtimeType,selectedWatchlistId,pendingUndo,pendingDeleteUndo,lastError,const DeepCollectionEquality().hash(_pendingDeletedWatchlistIds),const DeepCollectionEquality().hash(_pendingRemovedItems));
 }
 
 @override
 String toString() {
-    return 'WatchlistActionsState(selectedWatchlistId: $selectedWatchlistId, pendingUndo: $pendingUndo, lastError: $lastError, pendingDeletedWatchlistIds: $pendingDeletedWatchlistIds, pendingRemovedItems: $pendingRemovedItems)';
+    return 'WatchlistActionsState(selectedWatchlistId: $selectedWatchlistId, pendingUndo: $pendingUndo, pendingDeleteUndo: $pendingDeleteUndo, lastError: $lastError, pendingDeletedWatchlistIds: $pendingDeletedWatchlistIds, pendingRemovedItems: $pendingRemovedItems)';
 }
 
 
@@ -1154,11 +1468,11 @@ abstract mixin class _$WatchlistActionsStateCopyWith<$Res> implements $Watchlist
   factory _$WatchlistActionsStateCopyWith(_WatchlistActionsState value, $Res Function(_WatchlistActionsState) _then) = __$WatchlistActionsStateCopyWithImpl;
 @override @useResult
 $Res call({
- String? selectedWatchlistId, PendingWatchlistItemUndo? pendingUndo, WatchlistCommandError? lastError, Set<String> pendingDeletedWatchlistIds, Set<WatchlistItemKey> pendingRemovedItems
+ String? selectedWatchlistId, PendingWatchlistItemUndo? pendingUndo, PendingWatchlistDeleteUndo? pendingDeleteUndo, WatchlistCommandError? lastError, Set<String> pendingDeletedWatchlistIds, Set<WatchlistItemKey> pendingRemovedItems
 });
 
 
-@override $PendingWatchlistItemUndoCopyWith<$Res>? get pendingUndo;@override $WatchlistCommandErrorCopyWith<$Res>? get lastError;
+@override $PendingWatchlistItemUndoCopyWith<$Res>? get pendingUndo;@override $PendingWatchlistDeleteUndoCopyWith<$Res>? get pendingDeleteUndo;@override $WatchlistCommandErrorCopyWith<$Res>? get lastError;
 
 }
 /// @nodoc
@@ -1171,11 +1485,12 @@ class __$WatchlistActionsStateCopyWithImpl<$Res>
 
 /// Create a copy of WatchlistActionsState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? selectedWatchlistId = freezed,Object? pendingUndo = freezed,Object? lastError = freezed,Object? pendingDeletedWatchlistIds = null,Object? pendingRemovedItems = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? selectedWatchlistId = freezed,Object? pendingUndo = freezed,Object? pendingDeleteUndo = freezed,Object? lastError = freezed,Object? pendingDeletedWatchlistIds = null,Object? pendingRemovedItems = null,}) {
   return _then(_WatchlistActionsState(
 selectedWatchlistId: freezed == selectedWatchlistId ? _self.selectedWatchlistId : selectedWatchlistId // ignore: cast_nullable_to_non_nullable
 as String?,pendingUndo: freezed == pendingUndo ? _self.pendingUndo : pendingUndo // ignore: cast_nullable_to_non_nullable
-as PendingWatchlistItemUndo?,lastError: freezed == lastError ? _self.lastError : lastError // ignore: cast_nullable_to_non_nullable
+as PendingWatchlistItemUndo?,pendingDeleteUndo: freezed == pendingDeleteUndo ? _self.pendingDeleteUndo : pendingDeleteUndo // ignore: cast_nullable_to_non_nullable
+as PendingWatchlistDeleteUndo?,lastError: freezed == lastError ? _self.lastError : lastError // ignore: cast_nullable_to_non_nullable
 as WatchlistCommandError?,pendingDeletedWatchlistIds: null == pendingDeletedWatchlistIds ? _self._pendingDeletedWatchlistIds : pendingDeletedWatchlistIds // ignore: cast_nullable_to_non_nullable
 as Set<String>,pendingRemovedItems: null == pendingRemovedItems ? _self._pendingRemovedItems : pendingRemovedItems // ignore: cast_nullable_to_non_nullable
 as Set<WatchlistItemKey>,
@@ -1193,6 +1508,18 @@ $PendingWatchlistItemUndoCopyWith<$Res>? get pendingUndo {
 
   return $PendingWatchlistItemUndoCopyWith<$Res>(_self.pendingUndo!, (value) {
     return _then(_self.copyWith(pendingUndo: value));
+  });
+}/// Create a copy of WatchlistActionsState
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$PendingWatchlistDeleteUndoCopyWith<$Res>? get pendingDeleteUndo {
+    if (_self.pendingDeleteUndo == null) {
+    return null;
+  }
+
+  return $PendingWatchlistDeleteUndoCopyWith<$Res>(_self.pendingDeleteUndo!, (value) {
+    return _then(_self.copyWith(pendingDeleteUndo: value));
   });
 }/// Create a copy of WatchlistActionsState
 /// with the given fields replaced by the non-null parameter values.

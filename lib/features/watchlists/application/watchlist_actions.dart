@@ -10,6 +10,7 @@ import '../../../core/error/failure.dart';
 import '../../../core/time/clock_provider.dart';
 import '../../auth/application/auth_providers.dart';
 import '../../settings/application/user_settings_providers.dart';
+import '../../settings/domain/user_settings.dart';
 import '../data/watchlist_repository.dart';
 import '../domain/watchlist.dart';
 import 'watchlist_providers.dart';
@@ -37,6 +38,18 @@ abstract class PendingWatchlistItemUndo with _$PendingWatchlistItemUndo {
   }) = _PendingWatchlistItemUndo;
 }
 
+/// UID-gebundenes Undo für eine gelöschte Liste.
+@freezed
+abstract class PendingWatchlistDeleteUndo with _$PendingWatchlistDeleteUndo {
+  const factory PendingWatchlistDeleteUndo({
+    required String uid,
+    required Watchlist watchlist,
+    required List<WatchlistItem> items,
+    required bool wasCurrent,
+    required int id,
+  }) = _PendingWatchlistDeleteUndo;
+}
+
 /// Asynchroner Schreibfehler aus der Offline-Queue.
 @freezed
 abstract class WatchlistCommandError with _$WatchlistCommandError {
@@ -51,6 +64,7 @@ abstract class WatchlistActionsState with _$WatchlistActionsState {
   const factory WatchlistActionsState({
     String? selectedWatchlistId,
     PendingWatchlistItemUndo? pendingUndo,
+    PendingWatchlistDeleteUndo? pendingDeleteUndo,
     WatchlistCommandError? lastError,
     @Default(<String>{}) Set<String> pendingDeletedWatchlistIds,
     @Default(<WatchlistItemKey>{}) Set<WatchlistItemKey> pendingRemovedItems,
@@ -114,17 +128,24 @@ AsyncValue<List<WatchlistItem>> visibleWatchlistItems(
   final pendingRemoved = ref.watch(
     watchlistActionsProvider.select((s) => s.pendingRemovedItems),
   );
-  return raw.whenData((items) {
-    final visible = [
-      for (final item in items)
-        if (!pendingRemoved.contains(
-          WatchlistItemKey(watchlistId: watchlistId, ref: item.ref),
-        ))
-          item,
-    ]..sort(_compareItems);
-    return List<WatchlistItem>.unmodifiable(visible);
-  });
+  return raw.whenData(
+    (items) => _visibleItems(watchlistId, items, pendingRemoved),
+  );
 }
+
+List<WatchlistItem> _visibleItems(
+  String watchlistId,
+  List<WatchlistItem> items,
+  Set<WatchlistItemKey> pendingRemoved,
+) => List.unmodifiable(
+  <WatchlistItem>[
+    for (final item in items)
+      if (!pendingRemoved.contains(
+        WatchlistItemKey(watchlistId: watchlistId, ref: item.ref),
+      ))
+        item,
+  ]..sort(_compareItems),
+);
 
 /// Schreibaktionen für Watchlists (Auswahl, Anlegen, Umbenennen, Löschen,
 /// Item-Entfernen mit UID-gebundenem Undo, Retry).
@@ -136,11 +157,13 @@ AsyncValue<List<WatchlistItem>> visibleWatchlistItems(
 class WatchlistActions extends _$WatchlistActions {
   var _nextEventId = 0;
   final List<String> _pendingCreatedNames = <String>[];
+  Completer<bool>? _deleteCleanup;
 
   @override
   WatchlistActionsState build() {
     ref.watch(currentUidProvider);
     _pendingCreatedNames.clear();
+    ref.onDispose(() => _finishDeleteUndo(cleanUp: true));
 
     ref.listen(watchlistsProvider, (previous, next) {
       final lists = next.value;
@@ -230,9 +253,27 @@ class WatchlistActions extends _$WatchlistActions {
   /// Löscht [watchlist] und rückt `currentWatchlistId` auf die nächste
   /// verbleibende Liste nach (oder `null`, falls keine mehr existiert).
   void deleteWatchlist(Watchlist watchlist, {String? activeWatchlistId}) {
+    _deleteWatchlist(watchlist, activeWatchlistId: activeWatchlistId);
+  }
+
+  /// Löscht die Liste und bietet sofort ein Undo an, auch offline.
+  void deleteWatchlistWithUndo(Watchlist watchlist) {
+    _deleteWatchlist(
+      watchlist,
+      activeWatchlistId: watchlist.id,
+      undoable: true,
+    );
+  }
+
+  void _deleteWatchlist(
+    Watchlist watchlist, {
+    String? activeWatchlistId,
+    bool undoable = false,
+  }) {
     final uid = ref.read(currentUidProvider);
     final repository = ref.read(watchlistRepositoryProvider);
     if (uid == null || repository == null) return;
+    if (state.pendingDeletedWatchlistIds.contains(watchlist.id)) return;
 
     final rawLists = ref.read(watchlistsProvider).value ?? const <Watchlist>[];
     final nextDeleted = {...state.pendingDeletedWatchlistIds, watchlist.id};
@@ -247,27 +288,84 @@ class WatchlistActions extends _$WatchlistActions {
         activeWatchlistId == watchlist.id ||
         savedId == watchlist.id;
 
-    final nextUndo = state.pendingUndo?.watchlistId == watchlist.id
+    final nextUndo = undoable || state.pendingUndo?.watchlistId == watchlist.id
         ? null
         : state.pendingUndo;
+    final undo = undoable
+        ? PendingWatchlistDeleteUndo(
+            uid: uid,
+            watchlist: watchlist,
+            items: _visibleItems(
+              watchlist.id,
+              ref.read(watchlistItemsProvider(watchlist.id)).value ?? const [],
+              state.pendingRemovedItems,
+            ),
+            wasCurrent: wasActive,
+            id: ++_nextEventId,
+          )
+        : null;
+    final cleanup = undo == null ? null : Completer<bool>();
+    if (cleanup != null) {
+      _finishDeleteUndo(cleanUp: true);
+      _deleteCleanup = cleanup;
+    }
 
     state = state.copyWith(
       selectedWatchlistId: wasActive ? nextId : state.selectedWatchlistId,
       pendingUndo: nextUndo,
+      pendingDeleteUndo: undo ?? state.pendingDeleteUndo,
       pendingDeletedWatchlistIds: nextDeleted,
     );
 
     if (wasActive) {
-      _persistCurrentWatchlist(uid, nextId);
+      _persistCurrentWatchlist(uid, nextId, force: undoable);
     }
 
     unawaited(
       _trackWrite(
         uid,
-        () => repository.delete(watchlist.id),
+        () => undo == null || cleanup == null
+            ? repository.delete(watchlist.id)
+            : repository.deleteWithUndo(
+                watchlist.id,
+                undo.items,
+                cleanUp: cleanup.future,
+              ),
         rollbackDeletedWatchlistId: watchlist.id,
+        failedUndoId: undo?.id,
       ),
     );
+  }
+
+  /// Stellt dieselbe Liste und ihre Einträge über die Offline-Queue wieder her.
+  void undoDeleteWatchlist(PendingWatchlistDeleteUndo undo) {
+    if (ref.read(currentUidProvider) != undo.uid ||
+        state.pendingDeleteUndo?.id != undo.id) {
+      return;
+    }
+    final repository = ref.read(watchlistRepositoryProvider);
+    if (repository == null) return;
+
+    final container = ref.container;
+    _finishDeleteUndo(cleanUp: false);
+    final id = undo.watchlist.id;
+    state = state.copyWith(
+      pendingDeleteUndo: null,
+      pendingDeletedWatchlistIds: {...state.pendingDeletedWatchlistIds}
+        ..remove(id),
+      selectedWatchlistId: undo.wasCurrent ? id : state.selectedWatchlistId,
+    );
+    unawaited(
+      _trackWrite(
+        undo.uid,
+        () => repository.restore(
+          undo.watchlist,
+          undo.items,
+          canStart: () => container.read(currentUidProvider) == undo.uid,
+        ),
+      ),
+    );
+    if (undo.wasCurrent) _persistCurrentWatchlist(undo.uid, id, force: true);
   }
 
   /// Entfernt [item] aus [watchlistId] über die Offline-Queue, blendet die
@@ -284,8 +382,10 @@ class WatchlistActions extends _$WatchlistActions {
       item: item,
       id: ++_nextEventId,
     );
+    _finishDeleteUndo(cleanUp: true);
     state = state.copyWith(
       pendingUndo: undo,
+      pendingDeleteUndo: null,
       pendingRemovedItems: {...state.pendingRemovedItems, key},
     );
     unawaited(
@@ -324,23 +424,39 @@ class WatchlistActions extends _$WatchlistActions {
   }
 
   void clearUndo(int undoId) {
-    if (state.pendingUndo?.id != undoId) return;
-    state = state.copyWith(pendingUndo: null);
+    if (state.pendingUndo?.id == undoId) {
+      state = state.copyWith(pendingUndo: null);
+    } else if (state.pendingDeleteUndo?.id == undoId) {
+      _finishDeleteUndo(cleanUp: true);
+      state = state.copyWith(pendingDeleteUndo: null);
+    }
   }
 
-  void _persistCurrentWatchlist(String uid, String? watchlistId) {
+  void _finishDeleteUndo({required bool cleanUp}) {
+    _deleteCleanup?.complete(cleanUp);
+    _deleteCleanup = null;
+  }
+
+  void _persistCurrentWatchlist(
+    String uid,
+    String? watchlistId, {
+    bool force = false,
+  }) {
     final settingsRepo = ref.read(userSettingsRepositoryProvider);
     if (settingsRepo == null) return;
     final settings = ref.read(userSettingsProvider);
-    if (settings case AsyncData(:final value)) {
-      if (value.currentWatchlistId == watchlistId) return;
-      unawaited(
-        _trackWrite(
-          uid,
-          () => settingsRepo.setCurrentWatchlist(watchlistId, current: value),
-        ),
-      );
+    if (!force &&
+        (settings is! AsyncData ||
+            settings.value?.currentWatchlistId == watchlistId)) {
+      return;
     }
+    final current = settings.value ?? const UserSettings();
+    unawaited(
+      _trackWrite(
+        uid,
+        () => settingsRepo.setCurrentWatchlist(watchlistId, current: current),
+      ),
+    );
   }
 
   Future<void> _createWatchlist(
@@ -437,7 +553,8 @@ class WatchlistActions extends _$WatchlistActions {
     }
 
     var nextRemoved = state.pendingRemovedItems;
-    if (rollbackRemovedItem != null && nextRemoved.contains(rollbackRemovedItem)) {
+    if (rollbackRemovedItem != null &&
+        nextRemoved.contains(rollbackRemovedItem)) {
       nextRemoved = {...nextRemoved}..remove(rollbackRemovedItem);
     }
 
@@ -445,9 +562,14 @@ class WatchlistActions extends _$WatchlistActions {
         failedUndoId != null && state.pendingUndo?.id == failedUndoId
         ? null
         : state.pendingUndo;
+    final deleteUndo = state.pendingDeleteUndo;
+    final deleteUndoFailed =
+        deleteUndo != null && deleteUndo.id == failedUndoId;
+    if (deleteUndoFailed) _finishDeleteUndo(cleanUp: false);
 
     state = state.copyWith(
       pendingUndo: nextUndo,
+      pendingDeleteUndo: deleteUndoFailed ? null : deleteUndo,
       pendingDeletedWatchlistIds: nextDeleted,
       pendingRemovedItems: nextRemoved,
       lastError: WatchlistCommandError(failure: failure, id: ++_nextEventId),

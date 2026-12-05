@@ -19,6 +19,10 @@ class WatchlistRepository {
   final FirebaseFirestore _firestore;
   final String _uid;
   final CollectionReference<Watchlist> _watchlists;
+  final _localWrites = <String, Completer<void>>{};
+  // Leave one batch slot for the parent. Remaining items stay in Firestore
+  // through the undo window, just like items missing from the local cache.
+  static const _undoItemLimit = 399;
 
   CollectionReference<WatchlistItem> _items(String watchlistId) =>
       typedCollection(
@@ -94,6 +98,120 @@ class WatchlistRepository {
   /// The ID can be used to retry cleanup after an interrupted delete.
   Future<void> delete(String watchlistId) => firestoreCommand(() async {
     await _watchlists.doc(watchlistId).delete();
+    await _deleteOrphanedItems(watchlistId);
+  });
+
+  /// Queues deletion of the parent and up to [_undoItemLimit] visible items.
+  /// Remaining items are cleaned up once undo is no longer offered.
+  Future<void> deleteWithUndo(
+    String watchlistId,
+    List<WatchlistItem> items, {
+    required Future<bool> cleanUp,
+  }) => _sequenceLocalWrite(watchlistId, (locallyApplied) async {
+    final parent = _watchlists.doc(watchlistId);
+    final children = _items(watchlistId);
+    final batch = _firestore.batch()..delete(parent);
+    for (final item in items.take(_undoItemLimit)) {
+      batch.delete(children.doc(item.ref.key));
+    }
+    final commit = batch.commit();
+    await _waitForLocalSnapshot(
+      commit,
+      parent.snapshots().where((snapshot) => !snapshot.exists),
+    );
+    locallyApplied();
+    await commit;
+    if (await cleanUp) await _deleteOrphanedItems(watchlistId);
+  });
+
+  /// Enqueues the parent before the items. The rules check its existence before
+  /// each commit, so the parent and items require separate commits.
+  Future<void> restore(
+    Watchlist watchlist,
+    List<WatchlistItem> items, {
+    bool Function()? canStart,
+  }) => _sequenceLocalWrite(watchlist.id, (locallyApplied) async {
+    if (canStart?.call() == false) return;
+    final parent = _watchlists.doc(watchlist.id);
+    final parentWrite = parent.set(watchlist);
+    await _waitForLocalSnapshot(
+      parentWrite,
+      parent.snapshots().where((snapshot) => snapshot.exists),
+    );
+    if (items.isEmpty) {
+      locallyApplied();
+      await parentWrite;
+      return;
+    }
+
+    final children = _items(watchlist.id);
+    final batch = _firestore.batch();
+    final keys = <String>{};
+    for (final item in items.take(_undoItemLimit)) {
+      keys.add(item.ref.key);
+      batch.set(children.doc(item.ref.key), item);
+    }
+    final itemWrite = batch.commit();
+    final committed = Future.wait<void>([parentWrite, itemWrite]);
+    await _waitForLocalSnapshot(
+      committed,
+      children.snapshots().where(
+        (snapshot) =>
+            keys.difference({for (final doc in snapshot.docs) doc.id}).isEmpty,
+      ),
+    );
+    locallyApplied();
+    await committed;
+  });
+
+  // FlutterFire can dispatch writes on different native threads. Wait for the
+  // preceding local effect so rapid delete/undo calls cannot reorder writes.
+  Future<void> _sequenceLocalWrite(
+    String watchlistId,
+    Future<void> Function(void Function() locallyApplied) operation,
+  ) {
+    final previous = _localWrites[watchlistId];
+    final local = Completer<void>();
+    _localWrites[watchlistId] = local;
+
+    void locallyApplied() {
+      if (local.isCompleted) return;
+      if (_localWrites[watchlistId] == local) {
+        _localWrites.remove(watchlistId);
+      }
+      local.complete();
+    }
+
+    return firestoreCommand(() async {
+      try {
+        if (previous != null) await previous.future;
+        await operation(locallyApplied);
+      } finally {
+        locallyApplied();
+      }
+    });
+  }
+
+  Future<void> _waitForLocalSnapshot<T>(
+    Future<void> commit,
+    Stream<T> matchingSnapshots,
+  ) async {
+    final local = Completer<void>();
+    final subscription = matchingSnapshots
+        .take(1)
+        .listen(
+          (_) => local.complete(),
+          onError: local.completeError,
+          cancelOnError: true,
+        );
+    try {
+      await Future.any([commit, local.future]);
+    } finally {
+      await subscription.cancel();
+    }
+  }
+
+  Future<void> _deleteOrphanedItems(String watchlistId) async {
     final items = _items(watchlistId).limit(400);
     while (true) {
       final page = await items.get(const GetOptions(source: Source.server));
@@ -104,7 +222,7 @@ class WatchlistRepository {
       }
       await batch.commit();
     }
-  });
+  }
 
   Future<void> putItem(String watchlistId, WatchlistItem item) =>
       firestoreCommand(() => _items(watchlistId).doc(item.ref.key).set(item));

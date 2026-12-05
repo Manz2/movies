@@ -384,6 +384,61 @@ void main() {
   );
 
   test(
+    'changing accounts invalidates watchlist undo and prevents restoration',
+    () async {
+      final firestore = OfflineFirestore();
+      final auth = StreamController<AuthUser?>.broadcast();
+      addTearDown(auth.close);
+      final repo = WatchlistRepository(firestore, 'a');
+      final list = await repo.create('Liste A', DateTime.utc(2026));
+      final item = _sampleItem(
+        id: 1,
+        title: 'Film A',
+        addedAt: DateTime.utc(2026).toLocal(),
+      );
+      await repo.putItem(list.id, item);
+      final container = ProviderContainer.test(
+        overrides: [
+          authStateProvider.overrideWith((_) => auth.stream),
+          firestoreProvider.overrideWithValue(firestore),
+        ],
+      );
+      container.listen(watchlistActionsProvider, (_, _) {});
+      container.listen(visibleWatchlistItemsProvider(list.id), (_, _) {});
+      container.listen(userSettingsProvider, (_, _) {});
+
+      auth.add(const AuthUser(uid: 'a', emailVerified: true));
+      await _settle(container);
+      container
+          .read(watchlistActionsProvider.notifier)
+          .deleteWatchlistWithUndo(list);
+      final undo = container.read(watchlistActionsProvider).pendingDeleteUndo!;
+      expect(undo.items, [item]);
+
+      auth.add(const AuthUser(uid: 'b', emailVerified: true));
+      await _settle(container);
+      expect(
+        container.read(watchlistActionsProvider).pendingDeleteUndo,
+        isNull,
+      );
+      container
+          .read(watchlistActionsProvider.notifier)
+          .undoDeleteWatchlist(undo);
+      await _settle(container);
+
+      expect(await repo.watchAll().first, isEmpty);
+      expect(
+        await WatchlistRepository(firestore, 'b').watchAll().first,
+        isEmpty,
+      );
+      expect(
+        container.read(userSettingsProvider).requireValue.currentWatchlistId,
+        isNull,
+      );
+    },
+  );
+
+  test(
     'async write failure from UID A after switching to UID B is not surfaced to B',
     () async {
       final auth = StreamController<AuthUser?>.broadcast();

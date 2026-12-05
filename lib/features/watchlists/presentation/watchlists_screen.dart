@@ -68,15 +68,25 @@ class _WatchlistsScreenState extends ConsumerState<WatchlistsScreen> {
         .renameWatchlist(watchlist.id, name);
   }
 
-  Future<void> _onDeleteWatchlist(Watchlist watchlist) async {
+  Future<void> _onDeleteWatchlist(Watchlist watchlist, String? uid) async {
+    if (uid == null || ref.read(currentUidProvider) != uid) return;
     final confirmed = await showDeleteWatchlistDialog(
       context,
       watchlistName: watchlist.name,
     );
-    if (!mounted || !confirmed) return;
+    if (!mounted || !confirmed || ref.read(currentUidProvider) != uid) return;
     ref
         .read(watchlistActionsProvider.notifier)
-        .deleteWatchlist(watchlist, activeWatchlistId: watchlist.id);
+        .deleteWatchlistWithUndo(watchlist);
+  }
+
+  Future<bool> _confirmRemoveItem(WatchlistItem item, String? uid) async {
+    if (uid == null || ref.read(currentUidProvider) != uid) return false;
+    final confirmed = await showRemoveWatchlistItemDialog(
+      context,
+      itemTitle: item.title,
+    );
+    return mounted && confirmed && ref.read(currentUidProvider) == uid;
   }
 
   void _onSelectItem(WatchlistItem item) {
@@ -84,27 +94,30 @@ class _WatchlistsScreenState extends ConsumerState<WatchlistsScreen> {
       callback(item);
       return;
     }
-    unawaited(context.push<void>('/title/${item.ref.type.name}/${item.ref.tmdbId}'));
+    unawaited(
+      context.push<void>('/title/${item.ref.type.name}/${item.ref.tmdbId}'),
+    );
   }
 
-  void _showUndoSnackBar(PendingWatchlistItemUndo undo) {
+  void _showUndoSnackBar(int undoId, String message, VoidCallback onUndo) {
     final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
-    messenger.hideCurrentSnackBar();
+    messenger.removeCurrentSnackBar();
     final controller = messenger.showSnackBar(
       SnackBar(
-        content: Text(l10n.watchlistsItemRemovedMessage(undo.item.title)),
+        content: Text(message),
         action: SnackBarAction(
           label: l10n.watchlistsUndo,
-          onPressed: () =>
-              ref.read(watchlistActionsProvider.notifier).undoRemoveItem(undo),
+          onPressed: () {
+            if (mounted) onUndo();
+          },
         ),
       ),
     );
     unawaited(
       controller.closed.then((reason) {
         if (!mounted || reason == SnackBarClosedReason.action) return;
-        ref.read(watchlistActionsProvider.notifier).clearUndo(undo.id);
+        ref.read(watchlistActionsProvider.notifier).clearUndo(undoId);
       }),
     );
   }
@@ -124,32 +137,48 @@ class _WatchlistsScreenState extends ConsumerState<WatchlistsScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final uid = ref.watch(currentUidProvider);
 
     ref.listen(currentUidProvider, (_, _) {
-      ScaffoldMessenger.maybeOf(context)?.hideCurrentSnackBar();
+      ScaffoldMessenger.maybeOf(context)?.removeCurrentSnackBar();
     });
     ref.listen(
-      watchlistActionsProvider.select((state) => state.pendingUndo),
+      watchlistActionsProvider.select(
+        (state) => (state.pendingUndo, state.pendingDeleteUndo),
+      ),
       (previous, next) {
-        if (next == null) {
-          if (previous != null) {
+        switch (next) {
+          case (final item?, _):
+            _showUndoSnackBar(
+              item.id,
+              l10n.watchlistsItemRemovedMessage(item.item.title),
+              () => ref
+                  .read(watchlistActionsProvider.notifier)
+                  .undoRemoveItem(item),
+            );
+          case (_, final list?):
+            _showUndoSnackBar(
+              list.id,
+              l10n.watchlistsDeletedMessage(list.watchlist.name),
+              () => ref
+                  .read(watchlistActionsProvider.notifier)
+                  .undoDeleteWatchlist(list),
+            );
+          case (null, null) when previous != (null, null):
             ScaffoldMessenger.maybeOf(context)?.hideCurrentSnackBar();
-          }
-          return;
-        }
-        if (next.id != previous?.id) {
-          _showUndoSnackBar(next);
+          case (null, null):
+            break;
         }
       },
     );
-    ref.listen(
-      watchlistActionsProvider.select((state) => state.lastError),
-      (previous, next) {
-        if (next != null && next.id != previous?.id) {
-          _showErrorSnackBar(next);
-        }
-      },
-    );
+    ref.listen(watchlistActionsProvider.select((state) => state.lastError), (
+      previous,
+      next,
+    ) {
+      if (next != null && next.id != previous?.id) {
+        _showErrorSnackBar(next);
+      }
+    });
 
     final listsAsync = ref.watch(visibleWatchlistsProvider);
     final activeAsync = ref.watch(
@@ -192,7 +221,7 @@ class _WatchlistsScreenState extends ConsumerState<WatchlistsScreen> {
             IconButton(
               tooltip: l10n.watchlistsDeleteAction,
               icon: const Icon(Icons.delete_outline),
-              onPressed: () => unawaited(_onDeleteWatchlist(active)),
+              onPressed: () => unawaited(_onDeleteWatchlist(active, uid)),
             ),
           ],
         ],
@@ -224,8 +253,9 @@ class _WatchlistsScreenState extends ConsumerState<WatchlistsScreen> {
             _WatchlistSelectorBar(
               watchlists: value,
               activeId: active?.id,
-              onSelect: (id) =>
-                  ref.read(watchlistActionsProvider.notifier).selectWatchlist(id),
+              onSelect: (id) => ref
+                  .read(watchlistActionsProvider.notifier)
+                  .selectWatchlist(id),
             ),
             const Divider(height: 1),
             Expanded(
@@ -252,11 +282,16 @@ class _WatchlistsScreenState extends ConsumerState<WatchlistsScreen> {
                     body: l10n.watchlistsEmptyListBody,
                   ),
                 AsyncData(:final value) => WatchlistItemsList(
-                  watchlistId: active!.id,
+                  key: ValueKey((uid, active!.id)),
+                  watchlistId: active.id,
                   items: value,
-                  onRemove: (item) => ref
-                      .read(watchlistActionsProvider.notifier)
-                      .removeItem(active.id, item),
+                  confirmRemove: (item) => _confirmRemoveItem(item, uid),
+                  onRemove: (item) {
+                    if (ref.read(currentUidProvider) != uid) return;
+                    ref
+                        .read(watchlistActionsProvider.notifier)
+                        .removeItem(active.id, item);
+                  },
                   onSelectItem: _onSelectItem,
                 ),
               },
