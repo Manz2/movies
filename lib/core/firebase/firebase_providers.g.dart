@@ -199,4 +199,4 @@ final class CurrentUidProvider
   }
 }
 
-String _$currentUidHash() => r'273859ab432628b4565d554a7b7a1acc27fa90bf';
+String _$currentUidHash() => r'84e30b0d83d72db0d7d95100d06564fdf8f55d3a';

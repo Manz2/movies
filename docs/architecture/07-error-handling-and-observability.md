@@ -1,6 +1,6 @@
 # 07 – Fehlerbehandlung & Observability
 
-> **Status:** in Umsetzung – `Failure`, Failure-Mapping (Dio, Firebase), `AppLogger`, Crashlytics-Handler und Crashlytics-User-ID umgesetzt (Phase 1); dSYM-Upload konfiguriert, wird beim ersten Release geprüft
+> **Status:** in Umsetzung – `Failure`, Failure-Mapping (Dio, Firebase), `AppLogger`, Crashlytics-Handler und Crashlytics-User-ID umgesetzt (Phase 1). Firestore-Repositories und Alt-Prefs-Import verwenden `Failure` (Phase 2b). dSYM-Upload wird beim ersten Release geprüft.
 
 ## Fehlertypen
 `Failure` ist eine `sealed class` in `core/error/`:
@@ -18,6 +18,8 @@ Regeln:
 - `Failure` ist eine `freezed`-Union und implementiert `Exception`; Repositories/Clients **werfen** sie, Provider liefern sie als `AsyncError`.
 - Mapping: `failureFromDio` (`core/network/dio_failure.dart`) und `failureFromFirebase` (`core/firebase/firebase_failure.dart`). HTTP-Fehler von TMDB → `TmdbFailure(statusCode)`; Timeouts/Verbindungsfehler → `NetworkFailure`; Firestore `permission-denied`/`unauthenticated` → `PermissionFailure`, `not-found` → `NotFoundFailure`, `unavailable`/`deadline-exceeded` → `NetworkFailure`; `FirebaseAuthException` → `AuthFailure(code)` (außer `network-request-failed` → `NetworkFailure`).
 - Repositories übersetzen technische Exceptions (Dio, Firebase) in `Failure`. Höhere Schichten fangen keine Paket-Exceptions.
+- Firestore-Commands und Snapshot-Streams verwenden `firestoreCommand` und `firestoreStream`. Firebase-Fehler gehen durch `failureFromFirebase`. Fehler beim Dekodieren eines Snapshots werden mit Stacktrace als `UnexpectedFailure` weitergegeben.
+- Die App loggt fehlgeschlagene Versuche des Nutzer-Prefs-Imports über `AppLogger` ohne UID, Watchlist-ID oder Einstellungswerte. Der Abschluss wird erst nach erfolgreicher Firestore-Transaktion lokal gespeichert.
 - Provider liefern `AsyncValue`; Widgets behandeln `loading`, `error`, `data` explizit (`switch` auf `AsyncValue`).
 - **Kein `catch (_) {}`.** Ein Fehler wird entweder als `Failure` an die UI gereicht oder bewusst über den `AppLogger` geloggt – nie stillschweigend verworfen.
 - Nutzersichtbare Texte kommen aus den ARB-Dateien, nicht aus Exception-Messages.

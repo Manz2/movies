@@ -73,11 +73,15 @@ Siehe [Struktur & Schichten](architecture/02-structure-and-layers.md), [State & 
 Siehe [Datenmodell](architecture/03-data-model.md), [Sicherheit & Multi-Tenancy](architecture/06-security-and-multi-tenancy.md).
 - [x] Phase 2a: `firestore.rules`, `firestore.indexes.json` und `firebase.json`; Firestore- und RTDB-Rules-Tests über `test:rules` in CI.
 - [x] Phase 2a: Wiederholbares Migrationsscript `functions/scripts/migrate-rtdb-to-firestore.ts` mit Dry-Run, Mapping-Tests und Emulatorlauf mit anonymisierter Fixture. [Datenmodell und Mapping](architecture/03-data-model.md#migration-aus-der-realtime-database)
-- [ ] Repositories für Library, Watchlists, Alerts, UserSettings (Streams + Commands), alle auf `currentUidProvider` aufgebaut.
+- [x] Phase 2b: Repositories für Library, Watchlists und Items, Alerts und UserSettings mit Streams und Commands. UID-Wechsel A → B im Provider-Test mit Fake Firestore geprüft.
 - [x] Phase 2a: Cloud Function `onUserDeleted` in `europe-west3`; rekursive Firestore- und RTDB-Löschung mit Unit- und Emulator-Tests.
+- [ ] Offline-Fix aus dem Review von Phase 2b (eigener Branch `refactor/phase-2-offline-writes`):
+  - `WatchlistRepository.putItem` ohne Transaktion (einfaches `set`); dass die Watchlist existiert, prüfen die Rules per `exists()` auf das Eltern-Dokument, mit Rules-Test.
+  - `UserSettingsRepository.setSort`/`setCurrentWatchlist` ohne Transaktion: vollständige `settings`-Map per `set(..., merge)` schreiben. Nur `importLegacy` bleibt eine Transaktion.
+  - In [State & Datenfluss](architecture/04-state-and-data-flow.md) festhalten: Schreib-Futures von Firestore werden offline erst bei Server-Bestätigung fertig; die UI wartet nicht auf sie.
 - [ ] Prod-Schritte nach Freigabe: aktive Firestore-Rules auslesen und den Diff vorlegen, Rules und Functions einzeln deployen. Vor der Migration Backup, Emulatorlauf mit dem Backup und Prod-Dry-Run abstimmen. [Deploy und Migration](architecture/08-environments-config-ci.md#deploy-der-firestore-rules)
 - [ ] App Check in der Firebase-Konsole registrieren (Monitoring-Modus). Apps sind bereits registriert (Android: Play Integrity, iOS: App Attest, Stand 2026-12-05); offen: im Tab *APIs* bestätigen, dass kein Dienst erzwungen wird – die App-Store-Version sendet keine App-Check-Tokens.
-- [ ] Einmalige Übernahme lokaler Prefs (`current_watchlist`, Default-Sort) nach `users/{uid}.settings` beim ersten Start der neuen Version; dabei auch `font_size` der Alt-App nach `device.font_size` (Geräte-Settings) übernehmen. Achtung: Die Alt-App nutzt die Legacy-API von `shared_preferences` (Schlüssel mit Präfix `flutter.`).
+- [x] Phase 2b: Alt-Prefs beim ersten Start übernehmen. `current_watchlist` und Default-Sort gehen an das erste angemeldete Konto, `font_size` nach `device.font_size`. [ADR-0015](adr/0015-alt-prefs-einmal-pro-geraet-uebernehmen.md)
 
 ### Phase 3 – Features portieren
 Je Feature: Domain → Data → Provider → Screen → Tests → Doku. Die Features ersetzen die Platzhalter-Screens aus Phase 1.
@@ -115,7 +119,7 @@ Details: [Teststrategie](architecture/09-testing.md).
 2. App startet mit `env/app.json` (kein `secrets.dart` mehr); Test-Crash aus einem Release-Build erscheint symbolisiert in Crashlytics; Firestore-Standort = `europe-west3`/`eur3`.
 3. Migration: Backup vorhanden, Testlauf im Emulator und Dry-Run-Bericht gegen Prod plausibel (Anzahl Filme/Watchlists pro Nutzer), dann echter Lauf und Stichprobenvergleich in der Konsole.
 4. Rules-Tests: fremde UID und unauthentifiziert → denied (inkl. Subcollections).
-5. Manuell: Account A → Logout → Account B zeigt keine Daten von A; B löschen → `users/{B}` leer.
+5. Provider-Test mit Fake Firestore: UID A → B zeigt keine Daten von A. Account-Löschung separat im Emulator prüfen.
 6. Performance gegen Baseline: Liste < 300 ms nach erstem Frame aus dem Cache (auch im Flugmodus), Detailseite sofort sichtbar, Inhalte mit 1 Request (0 bei Cache-Hit).
 7. Push: Test-Alert, Function triggern, Tap öffnet die richtige Detailseite (kalt + warm).
 
@@ -131,6 +135,9 @@ Neue Einträge oben anfügen. Größere Entscheidungen zusätzlich als ADR festh
 
 | Datum | Phase | Entscheidung / Abweichung | ADR |
 |---|---|---|---|
+| 2026-12-05 | 2b | Settings-Änderungen und Watchlist-Item-Schreibvorgänge mit Elternprüfung nutzen Transaktionen. Watchlist-Löschen entfernt das Eltern-Dokument und räumt Items in wiederholbaren Batches auf. Review: Transaktionen brauchen eine Serververbindung und widersprechen Offline-first; Umbau als offener Punkt in Phase 2 eingetragen. | – |
+| 2026-12-05 | 2b | Firestore-Repositories und Mandantenwechsel werden im Flutter-Testlauf mit `fake_cloud_firestore` geprüft. | [0014](adr/0014-firestore-fake-fuer-repository-tests.md) |
+| 2026-12-05 | 2b | Alt-Prefs werden einem Konto pro Gerät zugeordnet; der Import ergänzt fehlende Felder. Die Abbildung der Sortierrichtung erhält die Reihenfolge der Alt-App. | [0015](adr/0015-alt-prefs-einmal-pro-geraet-uebernehmen.md) |
 | 2026-12-05 | 2a | Review: Zeitangaben der Alt-App ohne Offset werden als `Europe/Berlin` gelesen (nicht UTC). Die Rules prüfen `genreIds` nur noch auf höchstens 10 positive Ganzzahlen statt auf eine feste Liste bekannter TMDB-Genres, damit neue Genres keine Schreibzugriffe blockieren; die Migration kappt auf 10. | – |
 | 2026-12-05 | 2a | Wiederholbare RTDB-Migration mit Herkunftsnachweis für Löschungen und Bericht für alte Top-Level-Knoten. `junk`, `movies` und `watchlists` auf oberster Ebene verbleiben bis Phase 4 in der RTDB. Phase 2a belegt ADR-0013; Phase 2b zählt ab ADR-0014. | [0013](adr/0013-wiederholbare-rtdb-migration.md) |
 | 2026-12-05 | 2a | `onUserDeleted` nutzt den Auth-Trigger der 1. Generation mit Wiederholung bei Fehlern. Der Emulator-Test ruft den Handler mit Firestore und RTDB auf. | – |

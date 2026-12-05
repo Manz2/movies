@@ -10,6 +10,7 @@ import 'package:movies/app/router.dart';
 import 'package:movies/core/firebase/crashlytics_user.dart';
 import 'package:movies/core/firebase/firebase_providers.dart';
 import 'package:movies/core/settings/device_settings.dart';
+import 'package:movies/features/settings/application/legacy_user_prefs_migration.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class _MockUser extends Mock implements User {}
@@ -61,6 +62,7 @@ void main() {
             authStateProvider.overrideWith((ref) => auth.stream),
             sharedPreferencesProvider.overrideWithValue(prefs),
             crashlyticsUserSyncProvider.overrideWith((ref) {}),
+            legacyUserPrefsMigrationProvider.overrideWith((ref) {}),
           ],
           child: const App(),
         ),

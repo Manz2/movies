@@ -34,4 +34,7 @@ Stream<User?> authState(Ref ref) =>
 /// sich die UID, werden alle abhängigen Provider neu aufgebaut
 /// (docs/architecture/06-security-and-multi-tenancy.md).
 @Riverpod(keepAlive: true)
-String? currentUid(Ref ref) => ref.watch(authStateProvider).value?.uid;
+String? currentUid(Ref ref) {
+  final auth = ref.watch(authStateProvider);
+  return auth.isLoading ? null : auth.asData?.value?.uid;
+}

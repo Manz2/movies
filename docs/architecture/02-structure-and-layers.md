@@ -1,6 +1,6 @@
 # 02 – Struktur & Schichten
 
-> **Status:** in Umsetzung – `bootstrap.dart`, `app/` und `core/` stehen (Phase 1); `features/` und `shared/` folgen in Phase 3
+> **Status:** in Umsetzung – App-Fundament umgesetzt (Phase 1). Domain, Data und Application für Library, Watchlists, Alerts und Settings umgesetzt (Phase 2b). Screens und gemeinsame Widgets folgen in Phase 3.
 
 ## Ordnerstruktur (feature-first)
 
@@ -36,6 +36,8 @@ lib/
 TMDB-Titelmodelle (`TitleSummary`, `TitleDetails` …) liegen in `core/domain`, weil `TmdbClient` sie liefert und mehrere Features (Library, Title, Watchlists) sie nutzen. Die TMDB-DTOs liegen in `core/network/tmdb/` und werden außerhalb von `core/network` nicht importiert.
 
 Material-Widgets kommen aus `package:material_ui/material_ui.dart` (`package:flutter/material.dart` ist seit Flutter 3.47 abgekündigt).
+
+Die Repositories und ihre Firestore-Converter liegen im jeweiligen `data/`-Ordner. `application/` stellt die UID-gebundenen Repository- und Lese-Provider bereit. `core/firebase/` enthält die gemeinsamen Pfade, Converter-Helfer und die Fehlerabbildung für Streams und Commands.
 
 Features: `auth`, `library`, `title`, `discover`, `person`, `watchlists`, `alerts`, `settings`, `oscars`.
 
