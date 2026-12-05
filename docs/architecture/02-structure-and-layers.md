@@ -1,6 +1,6 @@
 # 02 – Struktur & Schichten
 
-> **Status:** in Umsetzung – App-Fundament (Phase 1), Domain, Data und Application für Library, Watchlists, Alerts und Settings (Phase 2b) sowie das Auth-Feature (Phase 3.1) umgesetzt. Die übrigen Screens folgen in Phase 3.
+> **Status:** in Umsetzung – App-Fundament (Phase 1), Domain, Data und Application für Library, Watchlists, Alerts und Settings (Phase 2b), Auth-Feature (Phase 3.1) sowie Library-Feature als Startseite inkl. `TmdbGenre` und `PosterImage` (Phase 3.2) umgesetzt. Die übrigen Screens folgen in Phase 3.
 
 ## Ordnerstruktur (feature-first)
 
@@ -13,10 +13,10 @@ lib/
     router.dart             # go_router, Auth-Redirect, Deep-Links
     theme.dart
     crashlytics_user.dart     # synchronisiert Crashlytics-User-ID mit der Sitzung
-    placeholder_screens.dart  # Splash und Home-Platzhalter
+    placeholder_screens.dart  # Splash-Screen für den Auth-Ladezustand
   core/                     # featureübergreifende Infrastruktur, kennt keine Features
     config/                 # AppConfig aus --dart-define (TMDB-Key)
-    domain/                 # MediaRef, MediaType, ImageSize, Genre-Map, TMDB-Titelmodelle (title.dart)
+    domain/                 # MediaRef, MediaType, ImageSize, TmdbGenre, TMDB-Titelmodelle (title.dart)
     error/                  # Failure (sealed), AppLogger
     firebase/               # Firestore-/Auth-SDK-Provider, Converter, Failure-Mapping
     network/                # TmdbClient, Interceptors (API-Key, Cache-TTL, Retry/429), tmdb/ (DTOs + Mapper)
@@ -29,7 +29,7 @@ lib/
       application/          # Riverpod-Provider/Notifier (Use-Case-Logik), optional
       presentation/         # Screens, Widgets, UI-State
   shared/
-    widgets/                # wiederverwendbare, featurefreie Widgets
+    widgets/                # wiederverwendbare, featurefreie Widgets (z. B. PosterImage)
   l10n/                     # app_de.arb + generierte AppLocalizations
   src/                      # Altbestand, nur Nachschlagewerk bis Phase 4 (ADR-0011)
 ```
@@ -41,6 +41,8 @@ Material-Widgets kommen aus `package:material_ui/material_ui.dart` (`package:flu
 Die Repositories und ihre Firestore-Converter liegen im jeweiligen `data/`-Ordner. `application/` stellt die UID-gebundenen Repository- und Lese-Provider bereit. `core/firebase/` enthält die gemeinsamen Pfade, Converter-Helfer und die Fehlerabbildung für Streams und Commands.
 
 Das Auth-Feature definiert `AuthRepository` und `AuthUser` in `domain/`. `FirebaseAuthRepository` bindet das SDK in `data/` an. `application/` liefert `authStateProvider`, `currentUidProvider`, Formular-Notifier und den Verifizierungsstatus. Der Router bindet die vier Auth-Screens aus `presentation/` ein. Die App verbindet `currentUidProvider` mit Crashlytics.
+
+Das Library-Feature ergänzt `LibraryFilter` und `applyLibraryFilter` in `domain/`, `libraryFilterProvider`, `filteredLibraryProvider`, `libraryTotalCountProvider`, `effectiveLibrarySortProvider` und `LibraryActions` in `application/` sowie `LibraryScreen`, `LibraryListView`, `LibraryCoverGrid` und `LibraryFilterSheet` in `presentation/`. Der Router bindet `LibraryScreen` als Startseite (`/`) ein.
 
 Features: `auth`, `library`, `title`, `discover`, `person`, `watchlists`, `alerts`, `settings`, `oscars`.
 

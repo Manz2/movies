@@ -1,0 +1,122 @@
+import 'package:cached_network_image/cached_network_image.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../core/domain/image_size.dart';
+
+/// Zeigt ein TMDB-Poster in der passenden [ImageSize] mit [memCacheWidth] und
+/// einem Platzhalter bei fehlendem Pfad oder Ladefehler.
+class PosterImage extends StatelessWidget {
+  const PosterImage({
+    required this.posterPath,
+    required this.size,
+    required this.placeholderLabel,
+    this.width,
+    this.height,
+    this.borderRadius = const BorderRadius.all(Radius.circular(8)),
+    this.fit = BoxFit.cover,
+    super.key,
+  });
+
+  final String? posterPath;
+  final ImageSize size;
+  final String placeholderLabel;
+  final double? width;
+  final double? height;
+  final BorderRadius borderRadius;
+  final BoxFit fit;
+
+  @override
+  Widget build(BuildContext context) {
+    final url = size.url(posterPath);
+    final memCacheWidth = _memCacheWidth(context);
+    final child = url == null
+        ? _PosterPlaceholder(
+            label: placeholderLabel,
+            width: width,
+            height: height,
+          )
+        : CachedNetworkImage(
+            imageUrl: url,
+            width: width,
+            height: height,
+            fit: fit,
+            memCacheWidth: memCacheWidth,
+            errorListener: (_) {},
+            placeholder: (_, _) => _PosterPlaceholder(
+              label: placeholderLabel,
+              width: width,
+              height: height,
+            ),
+            errorWidget: (_, _, _) => _PosterPlaceholder(
+              label: placeholderLabel,
+              width: width,
+              height: height,
+            ),
+          );
+
+    return ClipRRect(borderRadius: borderRadius, child: child);
+  }
+
+  int _memCacheWidth(BuildContext context) {
+    final dpr = MediaQuery.devicePixelRatioOf(context);
+    final configuredWidth = width;
+    final logicalWidth = configuredWidth != null && configuredWidth.isFinite
+        ? configuredWidth
+        : _fallbackLogicalWidth(size);
+    final pixels = (logicalWidth * dpr).round();
+    final maxWidth = _maxWidthForSize(size);
+    if (pixels <= 0) return maxWidth;
+    return pixels > maxWidth ? maxWidth : pixels;
+  }
+
+  static double _fallbackLogicalWidth(ImageSize size) => switch (size) {
+    ImageSize.w92 => 92,
+    ImageSize.w185 => 185,
+    ImageSize.w342 => 180,
+    ImageSize.w500 => 250,
+    ImageSize.w780 => 390,
+    ImageSize.original => 500,
+  };
+
+  static int _maxWidthForSize(ImageSize size) => switch (size) {
+    ImageSize.w92 => 92,
+    ImageSize.w185 => 185,
+    ImageSize.w342 => 342,
+    ImageSize.w500 => 500,
+    ImageSize.w780 => 780,
+    ImageSize.original => 1000,
+  };
+}
+
+class _PosterPlaceholder extends StatelessWidget {
+  const _PosterPlaceholder({
+    required this.label,
+    this.width,
+    this.height,
+  });
+
+  final String label;
+  final double? width;
+  final double? height;
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    return Semantics(
+      label: label,
+      child: ColoredBox(
+        color: colorScheme.surfaceContainerHighest,
+        child: SizedBox(
+          width: width,
+          height: height,
+          child: Center(
+            child: Icon(
+              Icons.movie_outlined,
+              color: colorScheme.onSurfaceVariant,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

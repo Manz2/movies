@@ -40,3 +40,10 @@ Stream<LibraryEntry?> _libraryEntryForUid(Ref ref, String uid, MediaRef media) {
   if (uid != ref.watch(currentUidProvider)) return const Stream.empty();
   return ref.watch(libraryRepositoryProvider)!.watchEntry(media);
 }
+
+/// Invalidiert den aktiven Bibliotheks-Stream (z. B. für Retry nach Ladefehler).
+void invalidateLibraryStream(Ref ref) {
+  final uid = ref.read(currentUidProvider);
+  if (uid == null) return;
+  ref.invalidate(_libraryForUidProvider(uid));
+}

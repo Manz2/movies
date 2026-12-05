@@ -1,6 +1,6 @@
 # 06 – Sicherheit & Multi-Tenancy
 
-> **Status:** in Umsetzung – RTDB-Rules (Phase 0), App Check und Crashlytics-User-ID (Phase 1), Firestore-Rules und serverseitige Account-Löschung lokal (Phase 2a), Mandantentrennung und Rules-Prüfung der Eltern-Watchlist (Phase 2b) sowie Auth-Screens, Re-Auth und `signOut()` (Phase 3.1) umgesetzt. Deploys sowie der vollständige Logout- und Löschablauf stehen aus.
+> **Status:** in Umsetzung – RTDB-Rules (Phase 0) und RTDB-Schreibschutz in Prod, App Check und Crashlytics-User-ID (Phase 1), Firestore-Rules und serverseitige Account-Löschung in Prod (Phase 2a), Mandantentrennung und Rules-Prüfung der Eltern-Watchlist (Phase 2b), Auth-Screens, Re-Auth und `signOut()` (Phase 3.1) sowie UID-gebundener Library-Filter- und Undo-Zustand (Phase 3.2) umgesetzt. Der vollständige Logout- und Löschablauf in Settings steht aus.
 
 ## Mandantentrennung
 Jeder Nutzer ist ein Mandant. Alle Daten liegen unter `users/{uid}/…`; es gibt keine geteilten Collections, in die Clients schreiben. Die Trennung wird auf drei Ebenen durchgesetzt:
@@ -11,7 +11,7 @@ Jeder Nutzer ist ein Mandant. Alle Daten liegen unter `users/{uid}/…`; es gibt
 | Client-State | Alle nutzerbezogenen Provider hängen von `currentUidProvider` ab. Ohne UID gibt es keine Firestore-Listener. Streams sind pro UID instanziiert. |
 | Gerät | Logout leert den Firestore-Offline-Cache (`clearPersistence()`) |
 
-Der Flutter-Provider-Test wechselt bei laufenden Abonnements von A direkt zu B. Bibliothek, Bibliothekseintrag, Watchlists, Items, Alerts und Settings liefern B ausschließlich B-Daten. Die App bindet den Alt-Prefs-Import lokal an das erste Konto mit importierbaren Werten. [ADR-0015](../adr/0015-alt-prefs-einmal-pro-geraet-uebernehmen.md)
+Der Flutter-Provider-Test wechselt bei laufenden Abonnements von A direkt zu B. Bibliothek, Bibliothekseintrag, Watchlists, Items, Alerts und Settings liefern B ausschließlich B-Daten. Auch Such-, Filter-, Sortier- und offene Undo-Zustände der Bibliothek hängen an `currentUidProvider` und werden bei Abmeldung oder Kontowechsel verworfen, sodass ein offenes Undo nach dem Wechsel keinen Schreibvorgang für das neue Konto auslöst. Die App bindet den Alt-Prefs-Import lokal an das erste Konto mit importierbaren Werten. [ADR-0015](../adr/0015-alt-prefs-einmal-pro-geraet-uebernehmen.md)
 
 ## Security Rules (Firestore)
 [`firestore.rules`](../../firestore.rules) erlaubt Zugriff auf `users/{uid}`, `library`, `watchlists`, `watchlists/{id}/items` und `alerts` nur bei `isOwner(uid)`. Unbekannte Pfade einschließlich `_rtdbMigration` sind für Clients gesperrt. Collection-Abfragen bleiben auf die eigene UID begrenzt.

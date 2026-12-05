@@ -8,13 +8,9 @@
   "@loading": {
     "description": "Hinweis, während Daten geladen werden."
   },
-  "placeholderHomeTitle": "Neue App im Aufbau",
-  "@placeholderHomeTitle": {
-    "description": "Überschrift des Platzhalter-Startscreens bis Phase 3."
-  },
-  "placeholderHomeBody": "Bibliothek, Suche und Watchlists werden gerade neu gebaut.",
-  "@placeholderHomeBody": {
-    "description": "Text des Platzhalter-Startscreens bis Phase 3."
+  "retry": "Erneut versuchen",
+  "@retry": {
+    "description": "Button zum Wiederholen nach einem Ladefehler."
   },
   "errorNetwork": "Keine Verbindung. Bitte später erneut versuchen.",
   "@errorNetwork": {
@@ -67,5 +63,148 @@
   "authErrorTooManyRequests": "Zu viele Versuche. Bitte warte etwas, bevor du es erneut versuchst.",
   "authErrorUserDisabled": "Dieses Konto wurde deaktiviert.",
   "authErrorSession": "Deine Sitzung ist abgelaufen. Melde dich erneut an.",
-  "authErrorOperationNotAllowed": "Diese Aktion ist derzeit nicht verfügbar."
+  "authErrorOperationNotAllowed": "Diese Aktion ist derzeit nicht verfügbar.",
+  "libraryTitle": "Bibliothek",
+  "libraryTotalCount": "{count, plural, =0{0 Titel} =1{1 Titel} other{{count} Titel}}",
+  "@libraryTotalCount": {
+    "description": "Gesamtzahl der gespeicherten Titel in der Bibliothek.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "librarySwitchToCoverView": "Cover-Ansicht",
+  "librarySwitchToListView": "Listenansicht",
+  "libraryOpenFilters": "Filter und Sortierung",
+  "librarySearchHint": "In Bibliothek suchen",
+  "libraryClearSearch": "Suche leeren",
+  "libraryEmptyTitle": "Deine Bibliothek ist noch leer",
+  "libraryEmptyBody": "Gespeicherte Filme und Serien erscheinen hier.",
+  "libraryNoMatchesTitle": "Keine Treffer",
+  "libraryNoMatchesBody": "Keine Titel passen zu deiner aktuellen Suche oder den Filtern.",
+  "libraryResetFilters": "Filter zurücksetzen",
+  "libraryLoadErrorTitle": "Bibliothek konnte nicht geladen werden",
+  "libraryMediaTypeAll": "Alle",
+  "libraryMediaTypeMovie": "Film",
+  "libraryMediaTypeTv": "Serie",
+  "libraryMediaTypeMoviesPlural": "Filme",
+  "libraryMediaTypeTvPlural": "Serien",
+  "libraryRuntimeMinutes": "{minutes} Min.",
+  "@libraryRuntimeMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "libraryFskBadge": "FSK {rating}",
+  "@libraryFskBadge": {
+    "placeholders": {
+      "rating": {
+        "type": "String"
+      }
+    }
+  },
+  "libraryDeleteAction": "Löschen",
+  "libraryDeletedMessage": "„{title}“ wurde gelöscht.",
+  "@libraryDeletedMessage": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "libraryUndo": "Rückgängig",
+  "libraryNoPosterLabel": "Kein Poster verfügbar",
+  "libraryFilterTitle": "Filter & Sortierung",
+  "libraryFilterApply": "Anwenden",
+  "libraryFilterReset": "Zurücksetzen",
+  "libraryFilterMediaType": "Typ",
+  "libraryFilterFsk": "FSK",
+  "libraryFilterRuntime": "Laufzeit",
+  "libraryFilterRuntimeAny": "Beliebig",
+  "libraryFilterRuntimeRange": "{min}–{max} Min.",
+  "@libraryFilterRuntimeRange": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "libraryFilterRuntimeFrom": "Ab {min} Min.",
+  "@libraryFilterRuntimeFrom": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      }
+    }
+  },
+  "libraryFilterRuntimeTo": "Bis {max} Min.",
+  "@libraryFilterRuntimeTo": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "libraryFilterPrivateRating": "Mindestbewertung",
+  "libraryFilterPrivateRatingAny": "Alle Bewertungen",
+  "libraryFilterPrivateRatingFrom": "Ab {rating} ★",
+  "@libraryFilterPrivateRatingFrom": {
+    "placeholders": {
+      "rating": {
+        "type": "String"
+      }
+    }
+  },
+  "libraryFilterGenres": "Genres",
+  "libraryFilterShowMoreGenres": "Mehr anzeigen",
+  "libraryFilterShowFewerGenres": "Weniger anzeigen",
+  "libraryFilterYear": "Erscheinungsjahr",
+  "libraryFilterYearFrom": "Von",
+  "libraryFilterYearTo": "Bis",
+  "libraryFilterSort": "Sortierung",
+  "librarySortAscending": "Aufsteigend",
+  "librarySortDescending": "Absteigend",
+  "librarySortSaveDefault": "Sortierung als Standard speichern",
+  "librarySortDefaultSaved": "Standard-Sortierung gespeichert.",
+  "librarySortDefaultLoading": "Einstellungen werden geladen …",
+  "librarySortDefaultUnavailable": "Einstellungen konnten nicht geladen werden. Standard-Sortierung kann derzeit nicht gespeichert werden.",
+  "sortOptionAdded": "Hinzugefügt",
+  "sortOptionTitle": "Alphabetisch",
+  "sortOptionRuntime": "Laufzeit",
+  "sortOptionVoteAverage": "TMDB-Bewertung",
+  "sortOptionPrivateRating": "Eigene Bewertung",
+  "sortOptionYear": "Jahr",
+  "genreAction": "Action",
+  "genreComedy": "Komödie",
+  "genreDrama": "Drama",
+  "genreThriller": "Thriller",
+  "genreAdventure": "Abenteuer",
+  "genreAnimation": "Animation",
+  "genreCrime": "Krimi",
+  "genreDocumentary": "Dokumentarfilm",
+  "genreFamily": "Familie",
+  "genreFantasy": "Fantasy",
+  "genreHistory": "Historie",
+  "genreHorror": "Horror",
+  "genreMusic": "Musik",
+  "genreMystery": "Mystery",
+  "genreRomance": "Liebesfilm",
+  "genreScienceFiction": "Science Fiction",
+  "genreTvMovie": "TV-Film",
+  "genreWar": "Kriegsfilm",
+  "genreWestern": "Western",
+  "genreActionAndAdventure": "Action & Adventure",
+  "genreKids": "Kids",
+  "genreNews": "News",
+  "genreReality": "Reality",
+  "genreSciFiAndFantasy": "Sci-Fi & Fantasy",
+  "genreSoap": "Soap",
+  "genreTalk": "Talk",
+  "genreWarAndPolitics": "War & Politics"
 }

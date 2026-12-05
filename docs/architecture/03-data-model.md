@@ -1,6 +1,6 @@
 # 03 – Datenmodell
 
-> **Status:** in Umsetzung – `MediaRef` und TMDB-Titelmodelle (Phase 1); Firestore-Schema, Rules, Indizes und Migrationsscript (Phase 2a); Firestore-Mapping und Repositories der App inklusive Prefs-Übernahme (Phase 2b).
+> **Status:** in Umsetzung – `MediaRef` und TMDB-Titelmodelle (Phase 1); Firestore-Schema, Rules, Indizes und Migrationsscript (Phase 2a); Firestore-Mapping und Repositories der App inklusive Prefs-Übernahme (Phase 2b); `TmdbGenre`-Zuordnung und `LibraryFilter` (Phase 3.2).
 
 ## Grundprinzip
 **Nutzerdaten und TMDB-Daten werden getrennt.** Firestore enthält die Daten des Nutzers (Bewertung, Zeitpunkte, Listen) plus einen **schlanken TMDB-Auszug**, der für Liste, Filter und Sortierung gebraucht wird. Alles andere (Beschreibung, Cast, Trailer, Provider, Empfehlungen) wird bei Bedarf von TMDB geladen und nur im HTTP-Cache gehalten. Begründung: [ADR-0004](../adr/0004-tmdb-auszug-pro-nutzer-denormalisiert.md).
@@ -82,7 +82,7 @@ Regeln:
 - Alle Modelle sind **immutable** (`freezed`), Änderungen über `copyWith`.
 - `MediaType` ist ein Enum (`movie`, `tv`); keine String-Vergleiche im Code.
 - Bilder werden als **Pfad** gespeichert (`/abc.jpg`). Die URL inkl. Größe (`ImageSize.w185` …) baut die Presentation.
-- Genres werden als **TMDB-Genre-IDs** gespeichert; die Anzeigenamen kommen aus einer lokalen Map (sprachunabhängig).
+- Genres werden als **TMDB-Genre-IDs** gespeichert; die bekannten IDs definiert `TmdbGenre` in `core/domain/tmdb_genres.dart`, die lokalisierten Anzeigenamen liefert die Presentation über ARB.
 - `SortOption` ist ein Enum (`added`, `title`, `runtime`, `voteAverage`, `privateRating`, `year`), keine deutschen Strings.
 
 ## Firestore-Schema

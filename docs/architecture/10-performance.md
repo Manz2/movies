@@ -1,6 +1,6 @@
 # 10 – Performance
 
-> **Status:** geplant. Ausgangswerte werden in Phase 0 in `docs/perf-baseline.md` erfasst.
+> **Status:** in Umsetzung – Offline-first-Lesepfad, schlanke Dokumente, `TmdbClient`-HTTP-Cache, Oscar-JSON-Map sowie lazy Library-Liste (`itemExtent`), lazy Cover-Grid, `PosterImage` mit `ImageSize`/`memCacheWidth` und abgeleiteter Filter-/Sort-Provider (Phase 3.2) umgesetzt. Ausgangswerte und Profile-Build-Messung auf einem Testgerät (`docs/perf-baseline.md`) stehen aus.
 
 ## Budgets
 Gemessen im Profile-Build auf einem realen Gerät.
@@ -23,7 +23,7 @@ Gemessen im Profile-Build auf einem realen Gerät.
 | Oscar-Lookup als JSON-Map | O(1) statt Full-Table-Scan | [ADR-0006](../adr/0006-oscar-daten-als-json-map.md) |
 | Filter/Sort als reine Funktion in eigenem Provider | einmal pro Änderung, nicht pro Build | |
 | Passende Bildgrößen + `memCacheWidth` | weniger Download und Speicher | |
-| `select`, `const`-Widgets, `ListView.builder` mit `itemExtent` | weniger Rebuilds/Layout | |
+| `select`, `const`-Widgets, `ListView.builder` mit `itemExtent` und `GridView.builder` | weniger Rebuilds/Layout, lazy Aufbau in Liste und Cover-Grid | |
 | Suche mit 300 ms Debounce | weniger Requests | |
 
 ## Messung

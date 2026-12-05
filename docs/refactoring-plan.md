@@ -90,7 +90,7 @@ Je Feature: Domain → Data → Provider → Screen → Tests → Doku. Die Feat
 
 **Bis zum Ende von Phase 3 kein Release von `main`:** `ios-testflight` nicht von `main` starten (der Workflow bricht dort ab). Notfall-Hotfixes der App-Store-Version auf einem Branch vom Tag `legacy-1.2.0` ([ADR-0011](adr/0011-neue-app-ersetzt-alt-app-ab-phase-1.md)).
 - [x] **Auth (Phase 3.1):** Login, Registrierung, Passwort-Reset, E-Mail-Bestätigung mit einmaligem überspringbarem Hinweis für Bestandsnutzer, lokalisierte Auth-Fehler, Re-Auth-Schnittstelle für die Account-Löschung und `signOut()` für Settings. Repository-, Router- und Widget-Tests mit Mocks. [ADR-0017](adr/0017-geraetelokale-email-verifizierung.md)
-- [ ] **Library:** Liste + Cover-Ansicht, Suche, Filter-Sheet, Swipe-to-delete mit Undo.
+- [x] **Library (Phase 3.2):** Startseite statt Home-Platzhalter; lazy Liste (`w185`) + Cover-Grid (`w342`) über `LibraryViewMode`, lokale Suche, Filter-Sheet, alle sechs `SortOption`s inkl. Default-Sortierung aus `userSettingsProvider`, Umgang mit fehlenden Migrationsfeldern und Wischlöschen mit UID-gebundenem Undo.
 - [ ] **Title-Details:** eine View (Autoplay als Parameter); Rating, Hinzufügen, Watchlist-Dialog, Alert-Toggle, Oscars, JustWatch-Attribution, Auszug-Abgleich (`tmdbFetchedAt`).
 - [ ] **StaleSummaryRefresher** (siehe [Externe Dienste › TMDB-Compliance](architecture/05-external-services.md#tmdb-nutzungsbedingungen)).
 - [ ] **Discover** (Suche mit Debounce, Popular) + **Person**.
@@ -139,6 +139,7 @@ Neue Einträge oben anfügen. Größere Entscheidungen zusätzlich als ADR festh
 
 | Datum | Phase | Entscheidung / Abweichung | ADR |
 |---|---|---|---|
+| 2026-12-05 | 3.2 | Fehlende optionale Migrationsfelder (`year`, `runtimeMinutes`, `fsk`) bleiben bei inaktivem Filter erhalten, werden bei aktivem Filter ausgeschlossen und beim Sortieren nach Jahr/Laufzeit unabhängig von der Richtung ans Ende gestellt; Gleichstand bleibt stabil in Quellreihenfolge. Die Cover-Ansicht nutzt ein lazy `GridView.builder` (`w342`) statt des alten horizontalen Carousels. Filterzustand und offene Undo-Tokens hängen an `currentUidProvider` und werden bei Abmeldung oder UID-Wechsel verworfen. | – |
 | 2026-12-05 | 3 | RTDB-Client-Schreibschutz bereits während Phase 3 aktiviert. Der vollständige anschließende Prod-Abgleich ergab 929 übereinstimmende Zieldokumente und Migrationsmarker. Für diesen Stand entfällt ein weiterer Migrations-Schreibdurchlauf. | – |
 | 2026-12-05 | 3.1 | Die App unterscheidet lokal registrierte Konten und Bestandskonten pro UID und Installation. Sie speichert Registrierungs- und Hinweismarker in den Geräte-Settings. Auth stellt `signOut()` und Re-Auth für Settings bereit. | [0017](adr/0017-geraetelokale-email-verifizierung.md) |
 | 2026-12-05 | 2 | `.gitattributes` erzwingt LF in allen Arbeitskopien. Windows-Checkouts mit `core.autocrlf=true` zeigten generierte Dateien sonst nach jedem Codegen-Lauf als geändert. | – |
