@@ -1,12 +1,12 @@
 # 04 – State & Datenfluss
 
-> **Status:** in Umsetzung – Basis-Provider (`authStateProvider`, `currentUidProvider`, `firestoreProvider`, `tmdbClientProvider`, `deviceSettingsProvider`, `routerProvider`) stehen (Phase 1); Feature-Provider folgen ab Phase 2
+> **Status:** in Umsetzung – Basis-Provider umgesetzt (Phase 1). UID-gebundene Lese- und Repository-Provider sowie Alt-Prefs-Übernahme umgesetzt (Phase 2b). Filter, Screen-State und Detailseiten folgen in Phase 3.
 
 ## Riverpod als State und DI
 Alle Abhängigkeiten (Firestore, Auth, `TmdbClient`, Repositories) und aller Zustand werden über Riverpod-Provider bereitgestellt ([ADR-0001](../adr/0001-riverpod-als-state-management.md)). Provider werden mit `riverpod_generator` (`@riverpod`) definiert.
 
 Faustregeln:
-- **Streams** aus Firestore → `StreamProvider` (generiert: Funktion, die `Stream<T>` liefert).
+- **Streams** aus Firestore → private, generierte `StreamProvider`-Families mit der UID als Teil des Schlüssels. Öffentliche Lese-Provider liefern `AsyncValue<T>`.
 - **Einmalige Ladevorgänge** (TMDB) → `FutureProvider` mit Parametern (Family), `keepAlive` nur wo begründet.
 - **Aktionen mit Zustand** (z. B. Formular, Filter) → `Notifier`/`AsyncNotifier`.
 - **Abgeleiteter Zustand** (Filter, Sortierung, Zähler) → eigener Provider, der andere `watch`t; nie im Widget berechnen.
@@ -20,27 +20,33 @@ flowchart TB
   uid --> libRepo[libraryRepositoryProvider]
   uid --> wlRepo[watchlistRepositoryProvider]
   uid --> alertRepo[alertRepositoryProvider]
-  uid --> userSettings[userSettingsProvider]
-  libRepo --> library[libraryProvider<br/>Stream&lt;List&lt;LibraryEntry&gt;&gt;]
+  uid --> settingsRepo[userSettingsRepositoryProvider]
+  settingsRepo --> userSettings[userSettingsProvider]
+  settingsRepo --> legacy[legacyUserPrefsMigrationProvider]
+  wlRepo --> lists[watchlistsProvider und watchlistItemsProvider]
+  alertRepo --> alerts[alertsProvider]
+  libRepo --> library[libraryProvider<br/>AsyncValue&lt;List&lt;LibraryEntry&gt;&gt;]
+  libRepo --> entry[libraryEntryProvider&#40;MediaRef&#41;]
   library --> filtered[filteredLibraryProvider<br/>Filter · Sort · Suche]
   filter[libraryFilterProvider<br/>Notifier] --> filtered
   userSettings --> filtered
   tmdb[tmdbClientProvider] --> details[titleDetailsProvider&#40;MediaRef&#41;]
-  library --> entry[libraryEntryProvider&#40;MediaRef&#41;]
   details --> refresher[staleSummaryRefresher]
   library --> refresher
 ```
 
-**Mandantenregel:** Jeder nutzerbezogene Provider hängt (direkt oder indirekt) von `currentUidProvider` ab. Ändert sich die UID (Logout/Login), werden alle abhängigen Provider verworfen und neu aufgebaut – Daten eines vorherigen Nutzers können nicht sichtbar bleiben. Details: [Sicherheit & Multi-Tenancy](06-security-and-multi-tenancy.md).
+**Mandantenregel:** Jeder nutzerbezogene Provider hängt von `currentUidProvider` ab. Ohne UID liefern die Lese-Provider sofort leere Listen, `null` für einen Bibliothekseintrag oder die Standard-Settings. Bei einem Wechsel verwendet der öffentliche Provider die Stream-Instanz der neuen UID. Der Ladezustand dieser Instanz enthält keine vorherigen Daten der alten UID. [Sicherheit & Multi-Tenancy](06-security-and-multi-tenancy.md)
 
 ## Lesepfad Bibliothek (offline-first)
 1. `libraryProvider` öffnet einen Snapshot-Listener auf `users/{uid}/library`.
-2. Die **erste Emission kommt aus dem Firestore-Offline-Cache** – die Liste ist ohne Netz sofort da.
+2. Firestore liefert zwischengespeicherte Daten, sobald sie lokal verfügbar sind, und aktualisiert sie bei Verbindung zum Server.
 3. Danach liefert Firestore nur Änderungen (Deltas). Es gibt **keinen eigenen Sync-Code** ([ADR-0003](../adr/0003-keine-eigene-lokale-datenbank.md)).
-4. `filteredLibraryProvider` filtert, sortiert und durchsucht die immutable Liste im Speicher (ein Durchlauf, < 5 ms bei ~1000 Einträgen). Der Gesamtzähler kommt aus der ungefilterten Liste.
+4. In Phase 3 filtert, sortiert und durchsucht `filteredLibraryProvider` die immutable Liste im Speicher (ein Durchlauf, Ziel < 5 ms bei ~1000 Einträgen). Der Gesamtzähler kommt aus der ungefilterten Liste.
 
 ## Schreibpfad
-- Schreiben geht direkt an Firestore. Durch Latency-Compensation erscheint die Änderung sofort im Stream; die Offline-Queue von Firestore übernimmt das erneute Senden.
+- Direkte Schreiboperationen nutzen die Latency-Compensation und Offline-Queue des Firestore-SDKs. Teiländerungen an Settings und das Hinzufügen von Watchlist-Items nutzen Transaktionen und benötigen eine Verbindung. Beim Hinzufügen liest die Transaktion das Eltern-Dokument und verweigert das Schreiben, wenn die Watchlist fehlt.
+- Beim Löschen einer Watchlist entfernt das Repository das Eltern-Dokument zuerst und leert die Subcollection anschließend in Batches. Nach einem Abbruch kann der Löschbefehl mit derselben ID wiederholt werden.
+- Alert-Commands ändern Tokens atomar per `arrayUnion` und `arrayRemove`. Das Alert-Dokument wird mit dem eigenen Löschbefehl entfernt.
 - **Löschen mit Undo:** `delete` auf das Dokument; der Screen hält das gelöschte `LibraryEntry` und schreibt es bei „Rückgängig“ per `set` mit derselben Doc-ID zurück.
 - `updatedAt` wird immer mit `FieldValue.serverTimestamp()` gesetzt.
 
@@ -62,3 +68,5 @@ flowchart TB
 | Gerätebezogen | Theme, Schriftgröße, Listen-/Cover-Ansicht | `SharedPreferencesWithCache` (Schlüssel `device.*`, Allowlist) | `deviceSettingsProvider` |
 
 `SharedPreferencesWithCache` wird in `bootstrap()` geladen und per Override in `sharedPreferencesProvider` gegeben, damit Theme und Schriftgröße ab dem ersten Frame gelten.
+
+Beim Laden wird die Legacy-Schriftgröße übernommen, falls der Geräteschlüssel fehlt. `App` aktiviert `legacyUserPrefsMigrationProvider` beim Start. Der Import wartet auf die erste UID und ergänzt nur fehlende Firestore-Felder. [ADR-0015](../adr/0015-alt-prefs-einmal-pro-geraet-uebernehmen.md)

@@ -1,6 +1,6 @@
 # 03 – Datenmodell
 
-> **Status:** in Umsetzung – `MediaRef` und die TMDB-Titelmodelle stehen (Phase 1, `core/domain`); Firestore-Schema und Repositories folgen in Phase 2
+> **Status:** in Umsetzung – `MediaRef` und TMDB-Titelmodelle umgesetzt (Phase 1). Firestore-Mapping und Repositories für die App umgesetzt (Phase 2b).
 
 ## Grundprinzip
 **Nutzerdaten und TMDB-Daten werden getrennt.** Firestore enthält die Daten des Nutzers (Bewertung, Zeitpunkte, Listen) plus einen **schlanken TMDB-Auszug**, der für Liste, Filter und Sortierung gebraucht wird. Alles andere (Beschreibung, Cast, Trailer, Provider, Empfehlungen) wird bei Bedarf von TMDB geladen und nur im HTTP-Cache gehalten. Begründung: [ADR-0004](../adr/0004-tmdb-auszug-pro-nutzer-denormalisiert.md).
@@ -121,6 +121,8 @@ Eigenschaften:
 - **Deterministische Doc-IDs** (`movie_268`) machen Duplikate strukturell unmöglich und erlauben Undo per erneutem `set`.
 - Zeitstempel sind Firestore-`Timestamp`, beim Schreiben `FieldValue.serverTimestamp()` für `updatedAt`.
 - Mapping Firestore ↔ Domain über `withConverter` im Repository; keine `Map<String, dynamic>` außerhalb von `data/`.
+- Bibliothek, Watchlist-Items und Alerts lesen ihre `MediaRef` aus der Doc-ID und schreiben zusätzlich `type` und `tmdbId`. Die Watchlist-ID stammt aus dem Dokumentnamen. Ein noch ausstehender Server-Zeitstempel für `updatedAt` wird lokal mit `addedAt` dargestellt.
+- Das Feld `settings` enthält `defaultSort` als Enum-Namen und `ascending` als Bool. `currentWatchlistId` ist optional und kann durch `null` zurückgesetzt werden. Ohne gespeicherte Einstellungen gelten `added`, `false` und keine ausgewählte Watchlist.
 - Indizes: für die Collection-Group-Abfrage `alerts` (Cloud Function) in `firestore.indexes.json`.
 
 ## Was nicht gespeichert wird
@@ -141,4 +143,4 @@ Einmaliges Admin-Script `functions/scripts/migrate-rtdb-to-firestore.ts`. Da es 
 | `users/{uid}/notifications/{token}/{id_type}` | `alerts/{type}_{id}` mit `tokens[]` | Tokens je Titel zusammenführen |
 | `users/{uid}/junk` | – | verwerfen |
 
-Lokale Einstellungen (`current_watchlist`, Default-Sortierung) liegen nur in `SharedPreferences` und werden beim ersten Start der neuen App-Version nach `users/{uid}.settings` übertragen.
+Die App übernimmt `current_watchlist`, `default_sort_by` und `default_accending` aus den `flutter.*`-Schlüsseln der Legacy-API. Eine leere Watchlist-ID und eine unbekannte Sortierangabe führen zu keinem Import des jeweiligen Feldes. Die Richtung wird für die bekannte Sortieroption so abgebildet, dass die sichtbare Reihenfolge erhalten bleibt. `font_size` wird lokal nach `device.font_size` kopiert. [ADR-0015](../adr/0015-alt-prefs-einmal-pro-geraet-uebernehmen.md)

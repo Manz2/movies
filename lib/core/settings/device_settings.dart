@@ -36,12 +36,24 @@ abstract final class DeviceSettingsKeys {
 SharedPreferencesWithCache sharedPreferences(Ref ref) =>
     throw UnimplementedError('sharedPreferencesProvider in bootstrap() setzen');
 
-Future<SharedPreferencesWithCache> createSharedPreferences() =>
-    SharedPreferencesWithCache.create(
-      cacheOptions: const SharedPreferencesWithCacheOptions(
-        allowList: DeviceSettingsKeys.all,
-      ),
-    );
+Future<SharedPreferencesWithCache> createSharedPreferences() async {
+  final prefs = await SharedPreferencesWithCache.create(
+    cacheOptions: const SharedPreferencesWithCacheOptions(
+      allowList: DeviceSettingsKeys.all,
+    ),
+  );
+  await migrateLegacyFontSize(prefs);
+  return prefs;
+}
+
+Future<void> migrateLegacyFontSize(SharedPreferencesWithCache prefs) async {
+  if (prefs.containsKey(DeviceSettingsKeys.fontSize)) return;
+  final legacy = await SharedPreferences.getInstance();
+  final fontSize = legacy.getDouble('font_size');
+  if (fontSize != null) {
+    await prefs.setDouble(DeviceSettingsKeys.fontSize, fontSize);
+  }
+}
 
 @Riverpod(keepAlive: true)
 class DeviceSettingsNotifier extends _$DeviceSettingsNotifier {

@@ -1,13 +1,13 @@
 # 09 – Teststrategie
 
-> **Status:** in Umsetzung – Functions-Tests für `checkAvailability`, RTDB-Rules-Tests, Unit-/Repository-Tests für `core` (Mapper, `TmdbClient`, `MediaRef`, Failure-Mapping, Retry) und ein Widget-Test für Router/App (Phase 1).
+> **Status:** in Umsetzung – Tests für Functions, RTDB-Rules, `core` und Router/App umgesetzt (Phase 1). Repository-, Provider- und Prefs-Tests für Firestore hinzugefügt (Phase 2b). [ADR-0014](../adr/0014-firestore-fake-fuer-repository-tests.md)
 
 ## Testpyramide
 | Ebene | Was | Werkzeuge | Ort |
 |---|---|---|---|
 | Unit | Domain-Logik, Mapper, Filter/Sort, Oscar-Lookup, Refresher-Auswahl, Retry-Logik | `flutter_test`, `mocktail` | `test/<feature>/domain`, `test/core` |
-| Repository | Firestore-Repositories, `TmdbClient` | `fake_cloud_firestore`, `http_mock_adapter` | `test/<feature>/data` |
-| Provider | Zusammenspiel der Provider, UID-Wechsel | `ProviderContainer` mit Overrides | `test/<feature>/application` |
+| Repository | Firestore-Repositories, `TmdbClient` | `fake_cloud_firestore`, `http_mock_adapter` | `test/features/<feature>/data`, `test/core/network` |
+| Provider | Zusammenspiel der Provider, UID-Wechsel, Nutzer-Prefs-Import | `ProviderContainer` mit Overrides | `test/features/<feature>/application` |
 | Widget | Screens mit überschriebenen Providern | `flutter_test`, `ProviderScope(overrides: …)` | `test/<feature>/presentation` |
 | Integration | End-to-End-Flows gegen Emulator | `integration_test` | `integration_test/` |
 | Rules | Firestore Security Rules | `@firebase/rules-unit-testing` | `functions/test/rules` |
@@ -27,7 +27,9 @@ Functions-Tests mocken `firebase-admin` und `fetch` (kein Emulator, keine Live-A
 - Mapper: Movie und TV inkl. FSK-Ermittlung (DE), Regie aus `credits` bzw. `aggregate_credits`, Trailer-Auswahl, fehlende Felder.
 - `TmdbClient`: 429 → Retry → Erfolg; 3× 429 → `TmdbFailure`.
 - Refresher: wählt Einträge > 150 Tage und ohne `tmdbFetchedAt`, max. 20, Parallelität 4.
-- Multi-Tenancy: UID A → B, `libraryProvider` liefert keine Einträge von A.
+- Multi-Tenancy: Ohne UID wird Firestore beim Beobachten der Daten-Provider nicht initialisiert. Nach dem direkten Wechsel A → B liefern alle sechs Lese-Provider ausschließlich Daten von B, auch bei gleichen Dokument-IDs.
+- Firestore-Mapping: Dokumentfelder, fehlende optionale Felder, ausstehende Server-Zeitstempel sowie Fehlerabbildung bei Streams und Commands.
+- Alt-Prefs: Legacy-Schlüssel mit `flutter.`-Präfix, bestehende Zielwerte, kontogebundener Retry nach einem simulierten Netzfehler, Wiederholung nach Abschluss und geräteweite Schriftgröße.
 - Rules: fremde UID und unauthentifiziert → abgelehnt, inkl. Subcollections.
 - Attribution: Provider-Abschnitt zeigt JustWatch, „Über“ zeigt TMDB-Hinweis.
 - Integration: Login → suchen → hinzufügen → in Bibliothek sichtbar → bewerten → löschen → Undo.

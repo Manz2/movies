@@ -73,10 +73,10 @@ Siehe [Struktur & Schichten](architecture/02-structure-and-layers.md), [State & 
 Siehe [Datenmodell](architecture/03-data-model.md), [Sicherheit & Multi-Tenancy](architecture/06-security-and-multi-tenancy.md).
 - [ ] `firestore.rules`, `firestore.indexes.json`, `firebase.json` erweitern; Rules-Tests mit `@firebase/rules-unit-testing`.
 - [ ] Migrationsscript `functions/scripts/migrate-rtdb-to-firestore.ts` (Mapping siehe [Datenmodell › Migration](architecture/03-data-model.md#migration-aus-der-realtime-database)). Ablauf gegen Prod: RTDB-Backup ziehen → Testlauf mit dem Backup im lokalen Emulator → `--dry-run` gegen Prod (nur lesen, Bericht) → echter Lauf. Die RTDB bleibt dabei unverändert und ist bis Phase 4 das Sicherheitsnetz. **Das Script muss wiederholbar (idempotent) sein:** Die App-Store-Version (Tag `legacy-1.2.0`) schreibt bis zum ersten Release der neuen App weiter in die RTDB; direkt vor diesem Release läuft die Migration ein letztes Mal ([ADR-0011](adr/0011-neue-app-ersetzt-alt-app-ab-phase-1.md)).
-- [ ] Repositories für Library, Watchlists, Alerts, UserSettings (Streams + Commands), alle auf `currentUidProvider` aufgebaut.
+- [x] Phase 2b: Repositories für Library, Watchlists und Items, Alerts und UserSettings mit Streams und Commands. UID-Wechsel A → B im Provider-Test mit Fake Firestore geprüft.
 - [ ] Cloud Function `onUserDeleted` (`recursiveDelete`).
 - [ ] App Check in der Firebase-Konsole registrieren (Monitoring-Modus). Apps sind bereits registriert (Android: Play Integrity, iOS: App Attest, Stand 2026-12-05); offen: im Tab *APIs* bestätigen, dass kein Dienst erzwungen wird – die App-Store-Version sendet keine App-Check-Tokens.
-- [ ] Einmalige Übernahme lokaler Prefs (`current_watchlist`, Default-Sort) nach `users/{uid}.settings` beim ersten Start der neuen Version; dabei auch `font_size` der Alt-App nach `device.font_size` (Geräte-Settings) übernehmen. Achtung: Die Alt-App nutzt die Legacy-API von `shared_preferences` (Schlüssel mit Präfix `flutter.`).
+- [x] Phase 2b: Alt-Prefs beim ersten Start übernehmen. `current_watchlist` und Default-Sort gehen an das erste angemeldete Konto, `font_size` nach `device.font_size`. [ADR-0015](adr/0015-alt-prefs-einmal-pro-geraet-uebernehmen.md)
 
 ### Phase 3 – Features portieren
 Je Feature: Domain → Data → Provider → Screen → Tests → Doku. Die Features ersetzen die Platzhalter-Screens aus Phase 1.
@@ -114,7 +114,7 @@ Details: [Teststrategie](architecture/09-testing.md).
 2. App startet mit `env/app.json` (kein `secrets.dart` mehr); Test-Crash aus einem Release-Build erscheint symbolisiert in Crashlytics; Firestore-Standort = `europe-west3`/`eur3`.
 3. Migration: Backup vorhanden, Testlauf im Emulator und Dry-Run-Bericht gegen Prod plausibel (Anzahl Filme/Watchlists pro Nutzer), dann echter Lauf und Stichprobenvergleich in der Konsole.
 4. Rules-Tests: fremde UID und unauthentifiziert → denied (inkl. Subcollections).
-5. Manuell: Account A → Logout → Account B zeigt keine Daten von A; B löschen → `users/{B}` leer.
+5. Provider-Test mit Fake Firestore: UID A → B zeigt keine Daten von A. Account-Löschung separat im Emulator prüfen.
 6. Performance gegen Baseline: Liste < 300 ms nach erstem Frame aus dem Cache (auch im Flugmodus), Detailseite sofort sichtbar, Inhalte mit 1 Request (0 bei Cache-Hit).
 7. Push: Test-Alert, Function triggern, Tap öffnet die richtige Detailseite (kalt + warm).
 
@@ -130,6 +130,9 @@ Neue Einträge oben anfügen. Größere Entscheidungen zusätzlich als ADR festh
 
 | Datum | Phase | Entscheidung / Abweichung | ADR |
 |---|---|---|---|
+| 2026-12-05 | 2b | Firestore-Repositories und Mandantenwechsel werden im Flutter-Testlauf mit `fake_cloud_firestore` geprüft. | [0014](adr/0014-firestore-fake-fuer-repository-tests.md) |
+| 2026-12-05 | 2b | Alt-Prefs werden einem Konto pro Gerät zugeordnet; der Import ergänzt fehlende Felder. Die Abbildung der Sortierrichtung erhält die Reihenfolge der Alt-App. | [0015](adr/0015-alt-prefs-einmal-pro-geraet-uebernehmen.md) |
+| 2026-12-05 | 2b | Settings-Änderungen und Watchlist-Item-Schreibvorgänge mit Elternprüfung nutzen Transaktionen. Watchlist-Löschen entfernt das Eltern-Dokument und räumt Items in wiederholbaren Batches auf. | – |
 | 2026-12-05 | 1 | **Alt-App wird nicht mehr gestartet** (Entscheidung des Nutzers statt „Alter Code bleibt lauffähig“): `main` startet nur die neue App mit Platzhalter-Screens; keine Releases von `main` bis Ende Phase 3; Tag `legacy-1.2.0` für Notfall-Hotfixes; Migration in Phase 2 wiederholbar, letzter Lauf vor dem ersten Release. `lib/src/` ist aus der Analyse ausgeschlossen und kompiliert nicht mehr (`globalAppContext` aus `main.dart` entfernt). Alt-Tests (`tmdb_service_test`, `widget_test`) und ihre Fixtures entfernt. `ios-testflight` bricht auf `main` ab (`ALLOW_MAIN_RELEASE=true` hebt das auf). | 0011 |
 | 2026-12-05 | 1 | App- und Functions-Teil von Phase 1 liefen parallel auf zwei Branches; ADR-0010 kam aus dem Functions-Branch, die ADRs des App-Teils beginnen bei 0011. | – |
 | 2026-12-05 | 1 | TMDB-Titelmodelle (`TitleSummary`, `TitleDetails`, `CastMember`, `PersonCredit`, `WatchProviders`, `RecommendedTitle`) liegen in `core/domain/title.dart`, DTOs und Mapper in `core/network/tmdb/`, weil `TmdbClient` (core) sie liefert und mehrere Features sie nutzen; `core` darf keine Features importieren. `TitleDetails` hat zusätzlich `ref` und `backdropPath`; Empfehlungen sind `RecommendedTitle` (Ref + Auszug) statt reiner `TitleSummary`, damit sie navigierbar sind. | – |

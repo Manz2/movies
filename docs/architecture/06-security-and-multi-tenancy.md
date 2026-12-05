@@ -1,6 +1,6 @@
 # 06 – Sicherheit & Multi-Tenancy
 
-> **Status:** in Umsetzung – RTDB-Rules umgesetzt (Phase 0); App Check aktiviert, `currentUidProvider` und Crashlytics-User-ID stehen (Phase 1); Firestore-Rules, Logout-Ablauf und Account-Löschung geplant
+> **Status:** in Umsetzung – RTDB-Rules umgesetzt (Phase 0). App Check, `currentUidProvider` und Crashlytics-User-ID umgesetzt (Phase 1). App-seitige Firestore-Mandantentrennung getestet (Phase 2b). Der vollständige Logout-Ablauf folgt in Phase 3.
 
 ## Mandantentrennung
 Jeder Nutzer ist ein Mandant. Alle Daten liegen unter `users/{uid}/…`; es gibt keine geteilten Collections, in die Clients schreiben. Die Trennung wird auf drei Ebenen durchgesetzt:
@@ -8,8 +8,10 @@ Jeder Nutzer ist ein Mandant. Alle Daten liegen unter `users/{uid}/…`; es gibt
 | Ebene | Mechanismus |
 |---|---|
 | Server | Firestore Security Rules: Zugriff nur bei `request.auth.uid == uid` |
-| Client-State | Alle nutzerbezogenen Provider hängen von `currentUidProvider` ab und werden bei UID-Wechsel neu aufgebaut |
+| Client-State | Alle nutzerbezogenen Provider hängen von `currentUidProvider` ab. Ohne UID gibt es keine Firestore-Listener. Streams sind pro UID instanziiert. |
 | Gerät | Logout leert den Firestore-Offline-Cache (`clearPersistence()`) |
+
+Der Flutter-Provider-Test wechselt bei laufenden Abonnements von A direkt zu B. Bibliothek, Bibliothekseintrag, Watchlists, Items, Alerts und Settings liefern B ausschließlich B-Daten. Die App bindet den Alt-Prefs-Import lokal an das erste Konto mit importierbaren Werten. [ADR-0015](../adr/0015-alt-prefs-einmal-pro-geraet-uebernehmen.md)
 
 ## Security Rules (Firestore)
 Grundgerüst (`firestore.rules`):
