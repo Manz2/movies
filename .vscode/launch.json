@@ -1,0 +1,30 @@
+{
+  // Startkonfigurationen für F5. Der TMDB-Key kommt aus env/app.json (gitignored),
+  // ohne --dart-define-from-file bricht bootstrap.dart mit einem Assert ab.
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "movies (debug)",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main.dart",
+      "toolArgs": ["--dart-define-from-file=env/app.json"]
+    },
+    {
+      "name": "movies (profile)",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main.dart",
+      "flutterMode": "profile",
+      "toolArgs": ["--dart-define-from-file=env/app.json"]
+    },
+    {
+      "name": "movies (release)",
+      "request": "launch",
+      "type": "dart",
+      "program": "lib/main.dart",
+      "flutterMode": "release",
+      "toolArgs": ["--dart-define-from-file=env/app.json"]
+    }
+  ]
+}
