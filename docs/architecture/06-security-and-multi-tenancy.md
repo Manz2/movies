@@ -1,6 +1,6 @@
 # 06 – Sicherheit & Multi-Tenancy
 
-> **Status:** in Umsetzung – RTDB-Rules umgesetzt (Phase 0), alles andere geplant
+> **Status:** in Umsetzung – RTDB-Rules umgesetzt (Phase 0); App Check aktiviert, `currentUidProvider` und Crashlytics-User-ID stehen (Phase 1); Firestore-Rules, Logout-Ablauf und Account-Löschung geplant
 
 ## Mandantentrennung
 Jeder Nutzer ist ein Mandant. Alle Daten liegen unter `users/{uid}/…`; es gibt keine geteilten Collections, in die Clients schreiben. Die Trennung wird auf drei Ebenen durchgesetzt:
