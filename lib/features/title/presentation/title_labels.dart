@@ -1,3 +1,5 @@
+import 'package:intl/intl.dart';
+
 import '../../../core/domain/media_ref.dart';
 import '../../../core/domain/tmdb_genres.dart';
 import '../../../core/error/failure.dart';
@@ -61,7 +63,5 @@ String titleFskDescription(AppLocalizations l10n, String fsk) => switch (fsk) {
   _ => l10n.titleFskDescriptionUnknown,
 };
 
-String formatDecimalRating(double value) =>
-    value == value.roundToDouble()
-        ? value.toStringAsFixed(0)
-        : value.toStringAsFixed(1);
+String formatDecimalRating(AppLocalizations l10n, double value) =>
+    NumberFormat('0.#', l10n.localeName).format(value);

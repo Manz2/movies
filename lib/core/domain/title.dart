@@ -32,6 +32,7 @@ abstract class TitleDetails with _$TitleDetails {
     required TitleSummary summary,
     @Default('') String overview,
     String? backdropPath,
+    int? numberOfSeasons,
     @Default(<CastMember>[]) List<CastMember> cast,
     PersonCredit? director,
     @Default(<String>[]) List<String> youtubeTrailerKeys,

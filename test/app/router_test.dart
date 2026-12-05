@@ -316,10 +316,9 @@ void main() {
       expect(find.byType(InvalidPersonScreen), findsOneWidget);
     });
 
-    test('Routes.title builds paths with optional autoplay query parameter', () {
+    test('Routes.title builds the canonical detail path', () {
       const ref = MediaRef(type: MediaType.movie, tmdbId: 268);
       expect(Routes.title(ref), '/title/movie/268');
-      expect(Routes.title(ref, autoplay: true), '/title/movie/268?autoplay=true');
     });
 
     testWidgets('tapping a library entry opens TitleDetailsScreen and invalid title params show fallback', (

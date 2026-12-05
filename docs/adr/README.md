@@ -30,3 +30,4 @@ Architecture Decision Records halten fest, **warum** eine Entscheidung getroffen
 | [0018](0018-abmelden-nur-nach-serverabgleich.md) | Abmelden erst nach Serverabgleich, sonst nur auf Bestätigung | angenommen |
 | [0019](0019-integrationstests-gegen-emulator.md) | Integrationstests gegen den Emulator mit eigener Firebase-App | angenommen |
 | [0020](0020-standardsortierung-pro-geraet.md) | Standardsortierung pro Gerät speichern | angenommen |
+| [0021](0021-youtube-trailer-player.md) | YouTube-Trailer im Querformat einbetten | angenommen |

@@ -65,6 +65,7 @@
   "authErrorSession": "Deine Sitzung ist abgelaufen. Melde dich erneut an.",
   "authErrorOperationNotAllowed": "Diese Aktion ist derzeit nicht verfügbar.",
   "libraryTitle": "Bibliothek",
+  "backToLibrary": "Zur Bibliothek",
   "libraryTotalCount": "{count, plural, =0{0 Titel} =1{1 Titel} other{{count} Titel}}",
   "@libraryTotalCount": {
     "description": "Gesamtzahl der gespeicherten Titel in der Bibliothek.",
@@ -239,14 +240,6 @@
       }
     }
   },
-  "titlePrivateRatingStarSemantic": "{stars} Sterne",
-  "@titlePrivateRatingStarSemantic": {
-    "placeholders": {
-      "stars": {
-        "type": "String"
-      }
-    }
-  },
   "titleTmdbRating": "TMDB {rating}",
   "@titleTmdbRating": {
     "placeholders": {
@@ -255,7 +248,15 @@
       }
     }
   },
+  "titleSeasonCount": "{count, plural, =1{1 Staffel} other{{count} Staffeln}}",
+  "@titleSeasonCount": {
+    "placeholders": {
+      "count": {"type": "int"}
+    }
+  },
   "titleWatchlistButton": "Watchlist",
+  "titleWatchlistAdded": "Zur Watchlist hinzugefügt.",
+  "titleWatchlistAlreadyAdded": "Bereits in dieser Watchlist",
   "titleWatchlistDialogTitle": "Watchlists",
   "titleWatchlistEmpty": "Noch keine Watchlists vorhanden.",
   "titleWatchlistNewButton": "Neue Liste",
@@ -274,6 +275,7 @@
   "titleOverviewShowMore": "Mehr anzeigen",
   "titleOverviewShowLess": "Weniger anzeigen",
   "titleTrailerHeading": "Trailer",
+  "titleTrailerRotateDevice": "Gerät drehen, um den Trailer im Vollbild abzuspielen.",
   "titleTrailerOpenYoutube": "Trailer auf YouTube öffnen",
   "titleDirectorLabel": "Regie",
   "titleCastHeading": "Besetzung",
