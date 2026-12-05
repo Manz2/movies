@@ -1,6 +1,6 @@
 # Refactoring-Plan „movies“
 
-> **Status:** in Umsetzung – Phase 1 umgesetzt: App-Fundament (`main` startet nur noch die neue App, [ADR-0011](adr/0011-neue-app-ersetzt-alt-app-ab-phase-1.md); **keine Releases von `main` bis zum Ende von Phase 3**), Functions modernisiert und Oscar-JSON erzeugt. Offen: Deploy der Functions, Konsolen-Schritte (Crashlytics, App-Check-Debug-Token, App Attest im Apple-Portal), Codemagic-Läufe, Performance-Baseline aus Phase 0.
+> **Status:** Phase 3 läuft. App-Fundament, Firestore-Backend und erste Prod-Migration sind umgesetzt. Die RTDB ist für Client-Schreibzugriffe gesperrt, und der vollständige Abgleich mit Firestore war erfolgreich. `main` startet nur die neue App ([ADR-0011](adr/0011-neue-app-ersetzt-alt-app-ab-phase-1.md)). **Die Release-Sperre bleibt bis zum Ende von Phase 3 aktiv.** Offen sind die übrigen Features, die Konsolen-Schritte, Codemagic-Prüfungen und die Performance-Baseline aus Phase 0.
 > Dieses Dokument ist die verbindliche Quelle für den Fortschritt des Refactorings.
 > Jede Session hakt hier ab, was erledigt ist, und trägt Abweichungen unter [Entscheidungen & Abweichungen](#entscheidungen--abweichungen) ein.
 > Die **Zielarchitektur** ist nicht hier, sondern unter [`docs/architecture/`](architecture/README.md) beschrieben; Begründungen stehen in den [ADRs](adr/README.md).
@@ -45,7 +45,7 @@ Jede Phase läuft in einer eigenen Session und auf einem eigenen Branch (`refact
 
 ### Phase 0.5 – Konfiguration, Repo & CI
 Siehe [Umgebung, Konfiguration & CI](architecture/08-environments-config-ci.md). Es gibt **nur Prod** (`movies-1430c`), keine Dev-Umgebung ([ADR-0009](adr/0009-nur-prod-umgebung.md)).
-- [x] Firebase Emulator Suite (Auth, Firestore, RTDB, Functions) in `firebase.json` – nur für automatisierte Tests, nicht als Entwicklungsumgebung. Bisher nur der RTDB-Emulator genutzt (`test:rules`); die übrigen wurden noch nicht gestartet.
+- [x] Firebase Emulator Suite (Auth, Firestore, RTDB, Functions) in `firebase.json` – nur für automatisierte Tests, nicht als Entwicklungsumgebung. `test:rules` nutzt den RTDB- und den Firestore-Emulator für Regel- und Backend-Integrationstests.
 - [x] Konfiguration über `--dart-define-from-file=env/app.json` (gitignored, Vorlage `env/example.json`); `lib/src/secrets.dart` und base64-Restore in Codemagic entfernen.
 - [x] Firestore-Datenbank in `movies-1430c` in `europe-west3` (bzw. `eur3`) anlegen – **nicht mehr änderbar**. Existierte bereits in `europe-west3`.
 - [x] Repo-Hygiene: `Placeholder.docx`, `oscars/build/`, `.idx/` entfernen und ignorieren; `flutter_launcher_icons` nach `dev_dependencies`; `custom_lint` + `riverpod_lint`.
@@ -67,7 +67,7 @@ Siehe [Struktur & Schichten](architecture/02-structure-and-layers.md), [State & 
 - [ ] Codemagic `checks` mit `build_runner`-Prüfung einmal grün laufen lassen (nach dem Push). dSYM-Upload wird beim ersten Release der neuen App geprüft (Test-Crash symbolisiert in Crashlytics).
 - [x] Oscar-Preprocessing-Script (`oscars/build_oscar_wins.py`) → `assets/data/oscar_wins.json`. Für alle 5264 IMDb-IDs gegen die alte SQLite-Abfrage verglichen: keine Abweichung.
 - [x] Cloud Functions modernisieren: aktuelle `firebase-admin`/`firebase-functions`, `fetch` statt `axios`, `strict` TS, ESLint, Struktur `functions/src/{alerts,users,lib}/`, Region `europe-west3`, Tests ([ADR-0010](adr/0010-functions-toolchain.md)).
-- [ ] Cloud Function in `europe-west3` deployen und die alte in `us-central1` löschen (nur auf ausdrückliche Anweisung, siehe [Deploy der Functions](architecture/08-environments-config-ci.md#deploy-der-functions)).
+- [x] `checkAvailability` am 2026-12-05 in `europe-west3` deployt und die alte Instanz samt Scheduler-Job in `us-central1` gelöscht. Der Scheduler in `europe-west3` läuft täglich um 09:00 Uhr (Europe/Berlin). Der einmalig freigegebene manuelle Lauf endete mit HTTP 200. Bei fünf von acht Push-Versuchen meldete FCM nicht mehr registrierte Geräte-Tokens. [Deploy der Functions](architecture/08-environments-config-ci.md#deploy-der-functions)
 
 ### Phase 2 – Firestore & Migration
 Siehe [Datenmodell](architecture/03-data-model.md), [Sicherheit & Multi-Tenancy](architecture/06-security-and-multi-tenancy.md).
@@ -79,7 +79,9 @@ Siehe [Datenmodell](architecture/03-data-model.md), [Sicherheit & Multi-Tenancy]
   - `WatchlistRepository.putItem` ohne Transaktion (einfaches `set`); dass die Watchlist existiert, prüfen die Rules per `exists()` auf das Eltern-Dokument, mit Rules-Test.
   - `UserSettingsRepository.setSort`/`setCurrentWatchlist` ohne Transaktion: vollständige `settings`-Map per `set(..., merge)` schreiben. Nur `importLegacy` bleibt eine Transaktion.
   - [State & Datenfluss](architecture/04-state-and-data-flow.md#schreibpfad) beschreibt die ausstehende Server-Bestätigung und die lokale Anzeige der Änderungen.
-- [ ] Prod-Schritte nach Freigabe: aktive Firestore-Rules auslesen und den Diff vorlegen, Rules und Functions einzeln deployen. Vor der Migration Backup, Emulatorlauf mit dem Backup und Prod-Dry-Run abstimmen. [Deploy und Migration](architecture/08-environments-config-ci.md#deploy-der-firestore-rules)
+- [x] Prod-Firestore-Rules am 2026-12-05 ausgelesen, Diff geprüft und deployt. Aktiven Regelsatz mit der Repository-Datei abgeglichen. Die separat deployten Array-Indizes für `alerts.tokens` sind für Collection- und Collection-Group-Abfragen bereit. [Deploy der Firestore-Rules](architecture/08-environments-config-ci.md#deploy-der-firestore-rules)
+- [x] `onUserDeleted` in Prod in `europe-west3` deployt. Aktiven Firebase-Auth-Löschtrigger und Wiederholungen bei Fehlern verifiziert. [Deploy der Functions](architecture/08-environments-config-ci.md#deploy-der-functions)
+- [x] Erste Prod-Migration am 2026-12-05 nach lokalem RTDB-Backup, Emulatorlauf mit dem Backup und Prod-Dry-Run ausgeführt. Der Lauf schrieb für 5 Konten 929 Dokumente samt Migrationsmarkern. Es gab 0 Löschungen, 0 ungültige Datensätze, 0 zurückgehaltene Löschungen und 9 Ersatzzeitstempel. Markerzahl und 20 Firestore-Stichproben verifiziert. Backup und Laufberichte liegen lokal in `local-backups/`. [RTDB-Migration](architecture/08-environments-config-ci.md#rtdb-migration)
 - [ ] App Check in der Firebase-Konsole registrieren (Monitoring-Modus). Apps sind bereits registriert (Android: Play Integrity, iOS: App Attest, Stand 2026-12-05); offen: im Tab *APIs* bestätigen, dass kein Dienst erzwungen wird – die App-Store-Version sendet keine App-Check-Tokens.
 - [x] Phase 2b: Alt-Prefs beim ersten Start übernehmen. `current_watchlist` und Default-Sort gehen an das erste angemeldete Konto, `font_size` nach `device.font_size`. [ADR-0015](adr/0015-alt-prefs-einmal-pro-geraet-uebernehmen.md)
 
@@ -137,6 +139,7 @@ Neue Einträge oben anfügen. Größere Entscheidungen zusätzlich als ADR festh
 
 | Datum | Phase | Entscheidung / Abweichung | ADR |
 |---|---|---|---|
+| 2026-12-05 | 3 | RTDB-Client-Schreibschutz bereits während Phase 3 aktiviert. Der vollständige anschließende Prod-Abgleich ergab 929 übereinstimmende Zieldokumente und Migrationsmarker. Für diesen Stand entfällt ein weiterer Migrations-Schreibdurchlauf. | – |
 | 2026-12-05 | 3.1 | Die App unterscheidet lokal registrierte Konten und Bestandskonten pro UID und Installation. Sie speichert Registrierungs- und Hinweismarker in den Geräte-Settings. Auth stellt `signOut()` und Re-Auth für Settings bereit. | [0017](adr/0017-geraetelokale-email-verifizierung.md) |
 | 2026-12-05 | 2 | `.gitattributes` erzwingt LF in allen Arbeitskopien. Windows-Checkouts mit `core.autocrlf=true` zeigten generierte Dateien sonst nach jedem Codegen-Lauf als geändert. | – |
 | 2026-12-05 | 2b | Review-Fix: Watchlist-Items und vollständige Settings-Maps gehen per `set` in die Firestore-Offline-Queue. Settings-Commands erhalten den aktuellen lokalen Stand vom Aufrufer. Die Rules prüfen die Eltern-Watchlist, der Alt-Prefs-Import bleibt transaktional. | [0016](adr/0016-offline-schreibpfade.md) |
