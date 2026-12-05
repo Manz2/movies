@@ -54,4 +54,4 @@ final class TrailerPlayerProvider
   }
 }
 
-String _$trailerPlayerHash() => r'4fe17edcb38eb92a168633c6592a34cbad228468';
+String _$trailerPlayerHash() => r'e84d7cc64198b44de163595026bb26122217e514';

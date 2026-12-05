@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:clock/clock.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -94,10 +95,19 @@ void main() {
     List<Uri>? launchedUrls,
     MediaRef mediaRef = media,
     TrailerPlayerBuilder? playerBuilder,
+    List<bool>? immersiveCalls,
     GoRouter? router,
     ValueChanged<int>? onOpenPerson,
     ValueChanged<MediaRef>? onOpenTitle,
   }) {
+    const channel = MethodChannel('movies/trailer_fullscreen');
+    final messenger = tester.binding.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(channel, (call) async {
+      expect(call.method, 'setImmersive');
+      immersiveCalls?.add(call.arguments as bool);
+      return null;
+    });
+    addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(600, 900);
     addTearDown(tester.view.reset);
@@ -106,7 +116,8 @@ void main() {
         overrides: [
           firestoreProvider.overrideWithValue(firestore),
           trailerPlayerProvider.overrideWithValue(
-            playerBuilder ?? (_, _) => throw StateError('Unexpected playback'),
+            playerBuilder ??
+                (_, _, _) => throw StateError('Unexpected playback'),
           ),
           authStateProvider.overrideWith(
             (ref) => Stream.value(
@@ -309,6 +320,8 @@ void main() {
       );
       final launchedUrls = <Uri>[];
       final playback = <(String, bool)>[];
+      final immersiveCalls = <bool>[];
+      late ValueChanged<TrailerPlaybackStatus> updatePlaybackStatus;
       final router = GoRouter(
         initialLocation: Routes.title(media),
         routes: [
@@ -335,19 +348,29 @@ void main() {
         tokenService: _MockMessagingTokenService(),
         launchedUrls: launchedUrls,
         router: router,
-        playerBuilder: (id, playing) {
+        immersiveCalls: immersiveCalls,
+        playerBuilder: (id, playing, onStatusChanged) {
+          updatePlaybackStatus = onStatusChanged;
           playback.add((id, playing));
-          return const SizedBox.expand(key: ValueKey('fake-trailer'));
+          return const AspectRatio(
+            key: ValueKey('fake-trailer'),
+            aspectRatio: 16 / 9,
+          );
         },
       );
       await tester.pumpAndSettle();
       expect(playback, isEmpty);
       expect(launchedUrls, isEmpty);
+      expect(immersiveCalls, isEmpty);
 
-      tester.view.physicalSize = const Size(900, 600);
+      tester.view.padding = const FakeViewPadding(left: 30, top: 24);
+      tester.view.physicalSize = const Size(1200, 540);
+      await tester.pump();
+      expect(find.text('Trailer wird geladen …'), findsOneWidget);
+      updatePlaybackStatus(TrailerPlaybackStatus.started);
       await tester.pumpAndSettle();
       final player = find.byKey(const ValueKey('fake-trailer'));
-      expect(tester.getSize(player), const Size(900, 600));
+      expect(tester.getRect(player), const Rect.fromLTWH(0, 0, 1200, 540));
       expect(find.byType(AppBar), findsNothing);
       expect(playback.last, ('dgC9Q0uhX70', true));
 
@@ -363,8 +386,62 @@ void main() {
       unawaited(router.push<void>('/cover'));
       await tester.pumpAndSettle();
       expect(playback.last, ('dgC9Q0uhX70', false));
+      expect(immersiveCalls, [true, false, true, false]);
     },
   );
+
+  testWidgets('a stalled trailer can be retried or opened on YouTube', (
+    tester,
+  ) async {
+    final tmdb = _MockTmdbClient();
+    when(() => tmdb.fetchTitleDetails(media))
+        .thenAnswer((_) async => fullDetails);
+    final launchedUrls = <Uri>[];
+    late ValueChanged<TrailerPlaybackStatus> updatePlaybackStatus;
+
+    await pumpScreen(
+      tester,
+      firestore: FakeFirebaseFirestore(),
+      tmdbClient: tmdb,
+      tokenService: _MockMessagingTokenService(),
+      launchedUrls: launchedUrls,
+      playerBuilder: (_, _, onStatusChanged) {
+        updatePlaybackStatus = onStatusChanged;
+        return const SizedBox.expand();
+      },
+    );
+    await tester.pumpAndSettle();
+
+    tester.view.physicalSize = const Size(900, 600);
+    await tester.pump();
+    expect(find.text('Trailer wird geladen …'), findsOneWidget);
+    final staleCallback = updatePlaybackStatus;
+    await tester.pump(const Duration(seconds: 15));
+    expect(
+      find.text('Der Trailer konnte hier nicht gestartet werden.'),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.text('Erneut versuchen'));
+    await tester.pump();
+    staleCallback(TrailerPlaybackStatus.failed);
+    await tester.pump();
+    expect(find.text('Trailer wird geladen …'), findsOneWidget);
+
+    updatePlaybackStatus(TrailerPlaybackStatus.autoplayBlocked);
+    await tester.pump();
+    expect(
+      find.text('Tippe auf Wiedergabe, um den Trailer zu starten.'),
+      findsOneWidget,
+    );
+    updatePlaybackStatus(TrailerPlaybackStatus.failed);
+    await tester.pump();
+    await tester.tap(find.text('Trailer auf YouTube öffnen'));
+    await tester.pump();
+    expect(launchedUrls, [
+      Uri.parse('https://www.youtube.com/watch?v=dgC9Q0uhX70'),
+    ]);
+  });
 
   testWidgets('poster keeps its geometry while TV details load', (
     tester,

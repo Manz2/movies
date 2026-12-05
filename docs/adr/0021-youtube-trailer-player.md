@@ -21,3 +21,7 @@ D11 im [UI-Abgleich](../ui-abgleich-legacy.md#detailseite-filmserie) verlangt ei
 ## Konsequenzen
 
 - Flutter 3.50 und Swift Package Manager sind Voraussetzungen für den iOS-Build. Die native Wiedergabe benötigt ein einbettbares Video und eine Verbindung zu YouTube. Die Widget-Tests verwenden einen Ersatzplayer ohne Netzwerk. [iOS-Abhängigkeiten](../architecture/08-environments-config-ci.md#ios-abhängigkeiten)
+
+## Nachtrag zur Darstellung
+
+Die Beschreibung oben hält die ursprüngliche Entscheidung fest. Die aktuelle Detailseite versucht den Start mit Ton und verwendet den gesamten Viewport für den Player. Die YouTube-Bedienelemente sind über `controls=0` ausgeblendet. [Aktuelles Verhalten](../architecture/05-external-services.md#youtube)

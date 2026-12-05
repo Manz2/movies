@@ -537,6 +537,17 @@ class AppLocalizationsDe extends AppLocalizations {
   String get titleTrailerOpenYoutube => 'Trailer auf YouTube öffnen';
 
   @override
+  String get titleTrailerLoading => 'Trailer wird geladen …';
+
+  @override
+  String get titleTrailerPlaybackError =>
+      'Der Trailer konnte hier nicht gestartet werden.';
+
+  @override
+  String get titleTrailerTapToPlay =>
+      'Tippe auf Wiedergabe, um den Trailer zu starten.';
+
+  @override
   String get titleDirectorLabel => 'Regie';
 
   @override

@@ -312,6 +312,7 @@ class _TitleDetailsScreenState extends ConsumerState<TitleDetailsScreen> {
             videoId: trailerId,
             fullscreen: showTrailer,
             playing: showTrailer && isCurrent,
+            onOpenYoutube: () => unawaited(_openTrailer(trailerId)),
           ),
       ],
     );
