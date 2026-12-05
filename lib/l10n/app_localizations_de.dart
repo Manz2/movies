@@ -407,6 +407,279 @@ class AppLocalizationsDe extends AppLocalizations {
   String get genreWarAndPolitics => 'War & Politics';
 
   @override
+  String get titleInvalidRouteTitle => 'Titel nicht gefunden';
+
+  @override
+  String get titleInvalidRouteBody => 'Der angeforderte Link ist ungültig.';
+
+  @override
+  String get titleBackToLibrary => 'Zur Bibliothek';
+
+  @override
+  String get titleLoadErrorTitle => 'Details konnten nicht geladen werden';
+
+  @override
+  String get titleAddToLibrary => 'Zur Bibliothek hinzufügen';
+
+  @override
+  String get titleRemoveFromLibrary => 'Aus Bibliothek entfernen';
+
+  @override
+  String get titleInLibrary => 'In der Bibliothek';
+
+  @override
+  String get titleAddedToLibrary => 'Zur Bibliothek hinzugefügt.';
+
+  @override
+  String get titleRemovedFromLibrary => 'Aus der Bibliothek entfernt.';
+
+  @override
+  String get titlePrivateRatingLabel => 'Eigene Bewertung';
+
+  @override
+  String titlePrivateRatingValue(String rating) {
+    return '$rating / 5';
+  }
+
+  @override
+  String titlePrivateRatingStarSemantic(String stars) {
+    return '$stars Sterne';
+  }
+
+  @override
+  String titleTmdbRating(String rating) {
+    return 'TMDB $rating';
+  }
+
+  @override
+  String get titleWatchlistButton => 'Watchlist';
+
+  @override
+  String get titleWatchlistDialogTitle => 'Watchlists';
+
+  @override
+  String get titleWatchlistEmpty => 'Noch keine Watchlists vorhanden.';
+
+  @override
+  String get titleWatchlistNewButton => 'Neue Liste';
+
+  @override
+  String get titleWatchlistCreateTitle => 'Neue Watchlist erstellen';
+
+  @override
+  String get titleWatchlistNameLabel => 'Name der Watchlist';
+
+  @override
+  String get titleWatchlistCreateAction => 'Erstellen';
+
+  @override
+  String get titleDialogCancel => 'Abbrechen';
+
+  @override
+  String get titleDialogClose => 'Schließen';
+
+  @override
+  String get titleAlertEnable => 'Benachrichtigen';
+
+  @override
+  String get titleAlertDisable => 'Benachrichtigung aktiv';
+
+  @override
+  String get titleAlertEnabledMessage =>
+      'Verfügbarkeits-Benachrichtigung aktiviert.';
+
+  @override
+  String get titleAlertDisabledMessage =>
+      'Verfügbarkeits-Benachrichtigung deaktiviert.';
+
+  @override
+  String get titleAlertPermissionDenied =>
+      'Benachrichtigungen sind auf diesem Gerät nicht erlaubt.';
+
+  @override
+  String get titleOverviewHeading => 'Beschreibung';
+
+  @override
+  String get titleOverviewEmpty => 'Keine Beschreibung verfügbar.';
+
+  @override
+  String get titleOverviewShowMore => 'Mehr anzeigen';
+
+  @override
+  String get titleOverviewShowLess => 'Weniger anzeigen';
+
+  @override
+  String get titleTrailerHeading => 'Trailer';
+
+  @override
+  String get titleTrailerOpenYoutube => 'Trailer auf YouTube öffnen';
+
+  @override
+  String get titleDirectorLabel => 'Regie';
+
+  @override
+  String get titleCastHeading => 'Besetzung';
+
+  @override
+  String get titleProvidersHeading => 'Streaming & Kauf (DE)';
+
+  @override
+  String get titleProvidersFlatrate => 'Flatrate';
+
+  @override
+  String get titleProvidersRent => 'Leihen';
+
+  @override
+  String get titleProvidersBuy => 'Kaufen';
+
+  @override
+  String get titleProvidersEmpty =>
+      'Aktuell keine Streaming-Anbieter in Deutschland gefunden.';
+
+  @override
+  String get titleProvidersAttribution => 'Streaming-Daten: JustWatch';
+
+  @override
+  String get titleProvidersOpenLink =>
+      'Alle Angebote bei TMDB / JustWatch ansehen';
+
+  @override
+  String get titleRecommendationsHeading => 'Ähnliche Titel';
+
+  @override
+  String get titleExternalLinkError => 'Link konnte nicht geöffnet werden.';
+
+  @override
+  String get titleFskDescription0 => 'Keine Altersbeschränkung.';
+
+  @override
+  String get titleFskDescription6 => 'Freigegeben ab 6 Jahren.';
+
+  @override
+  String get titleFskDescription12 => 'Freigegeben ab 12 Jahren.';
+
+  @override
+  String get titleFskDescription16 => 'Freigegeben ab 16 Jahren.';
+
+  @override
+  String get titleFskDescription18 => 'Keine Jugendfreigabe.';
+
+  @override
+  String get titleFskDescriptionUnknown => 'Keine FSK-Information verfügbar.';
+
+  @override
+  String oscarWinsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Oscars',
+      one: '1 Oscar',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get watchlistsTitle => 'Watchlists';
+
+  @override
+  String get watchlistsOpenAction => 'Watchlists öffnen';
+
+  @override
+  String watchlistsItemCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Titel',
+      one: '1 Titel',
+      zero: '0 Titel',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get watchlistsCreateAction => 'Neue Watchlist';
+
+  @override
+  String get watchlistsCreateTitle => 'Neue Watchlist anlegen';
+
+  @override
+  String get watchlistsRenameAction => 'Watchlist umbenennen';
+
+  @override
+  String get watchlistsRenameTitle => 'Watchlist umbenennen';
+
+  @override
+  String get watchlistsDeleteAction => 'Watchlist löschen';
+
+  @override
+  String get watchlistsDeleteConfirmTitle => 'Watchlist löschen?';
+
+  @override
+  String watchlistsDeleteConfirmBody(String name) {
+    return 'Möchtest du „$name“ wirklich löschen? Alle enthaltenen Einträge werden entfernt.';
+  }
+
+  @override
+  String get watchlistsNameLabel => 'Name der Watchlist';
+
+  @override
+  String get watchlistsNameRequired => 'Bitte gib einen Namen ein.';
+
+  @override
+  String get watchlistsCancel => 'Abbrechen';
+
+  @override
+  String get watchlistsSave => 'Speichern';
+
+  @override
+  String get watchlistsCreate => 'Anlegen';
+
+  @override
+  String get watchlistsDelete => 'Löschen';
+
+  @override
+  String get watchlistsEmptyNoListsTitle => 'Noch keine Watchlist angelegt';
+
+  @override
+  String get watchlistsEmptyNoListsBody =>
+      'Lege eine Watchlist an, um Filme und Serien für später zu merken.';
+
+  @override
+  String get watchlistsEmptyListTitle => 'Diese Watchlist ist leer';
+
+  @override
+  String get watchlistsEmptyListBody =>
+      'Füge Filme oder Serien über die Detailseite hinzu.';
+
+  @override
+  String get watchlistsLoadErrorTitle =>
+      'Watchlists konnten nicht geladen werden';
+
+  @override
+  String get watchlistsItemsLoadErrorTitle =>
+      'Einträge konnten nicht geladen werden';
+
+  @override
+  String get watchlistsRemoveItemAction => 'Entfernen';
+
+  @override
+  String watchlistsItemRemovedMessage(String title) {
+    return '„$title“ wurde entfernt.';
+  }
+
+  @override
+  String get watchlistsUndo => 'Rückgängig';
+
+  @override
+  String get watchlistsNoPosterLabel => 'Kein Poster verfügbar';
+
+  @override
+  String get watchlistsMediaTypeMovie => 'Film';
+
+  @override
+  String get watchlistsMediaTypeTv => 'Serie';
+
+  @override
   String get discoverTitle => 'Entdecken';
 
   @override

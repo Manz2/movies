@@ -1,6 +1,6 @@
 # 05 – Externe Dienste
 
-> **Status:** in Umsetzung – Oscar-JSON erzeugt, Functions modernisiert und in `europe-west3` deployt, `TmdbClient` mit Interceptors, DTOs und Mapper für Detailseite (Phase 1) sowie Suche, Popular und Person (`combined_credits`, Phase 3) umgesetzt, `onUserDeleted` in `europe-west3` deployt (Phase 2a) sowie `PosterImage` mit passenden TMDB-Bildgrößen eingebunden; Umbau von `checkAvailability` auf Firestore und `StaleSummaryRefresher` folgen in Phase 3.
+> **Status:** in Umsetzung – Oscar-JSON erzeugt, Functions modernisiert und in `europe-west3` deployt, `TmdbClient` mit Interceptors, DTOs und Mapper für Detailseite (Phase 1) sowie Suche, Popular und Person (`combined_credits`, Phase 3) umgesetzt, `onUserDeleted` in `europe-west3` deployt (Phase 2a), `PosterImage` mit passenden TMDB-Bildgrößen eingebunden (Phase 3.2), `oscarWinsProvider`, Detailseiten-Abruf, JustWatch-Attribution und `MessagingTokenService` umgesetzt (Phase 3.3) sowie `checkAvailability` im Code auf Firestore umgestellt (Phase 3; Prod-Deploy und App-FCM stehen noch aus); `StaleSummaryRefresher` folgt in Phase 3.
 
 ## TMDB
 
@@ -54,29 +54,26 @@ Quellen: [API Terms of Use](https://www.themoviedb.org/api-terms-of-use), [Devel
 ## Oscar-Daten
 - Quelle: Datensatz unter `oscars/` (Lizenz: `assets/data/LICENSE_OSCAR_DATA`).
 - [`oscars/build_oscar_wins.py`](../../oscars/build_oscar_wins.py) erzeugt aus der nicht eingecheckten `oscars/oscars.csv` die Datei `assets/data/oscar_wins.json` mit `{ "<imdbId>": <Anzahl gewonnener Oscars> }` (nur Gewinner, ~20 KB). Eine Gewinner-Zeile zählt für jeden Film, den sie nennt.
-- Bis Phase 4 nutzt die App weiterhin `oscars_data.db`; Provider und Lookup folgen.
-- `oscarWinsProvider` lädt die Map einmal lazy und hält sie (`keepAlive`); Lookup ist O(1). Die frühere SQLite-Datei und `sqflite` entfallen ([ADR-0006](../adr/0006-oscar-daten-als-json-map.md)).
+- `oscarWinsProvider` (`lib/features/oscars/application/oscar_providers.dart`) lädt die Map einmal lazy und hält sie (`keepAlive: true`); Lookup ist O(1). Die frühere SQLite-Datei `oscars_data.db` und `sqflite` entfallen in Phase 4 ([ADR-0006](../adr/0006-oscar-daten-als-json-map.md)).
 
 ## Push-Benachrichtigungen & Cloud Functions
 
-### Aktueller Stand (bis Phase 3)
-`checkAvailability` liest den Knoten `users` der **Realtime Database** und prüft seriell je Token und Titel (`notifications/{token}/{id}_{mediaType}`) die Flatrate-Anbieter in DE. Es gibt weder Deduplizierung noch 429-Backoff, Alerts und ungültige Tokens bleiben bestehen, und der Push-Text nennt JustWatch noch nicht. Die folgenden Abschnitte beschreiben das Ziel.
-
 ### `checkAvailability` (täglich 09:00 Europe/Berlin)
-1. `collectionGroup('alerts')` lesen (statt des gesamten `users`-Baums).
-2. Nach `MediaRef` deduplizieren – ein TMDB-Request pro Titel, egal wie viele Nutzer ihn beobachten.
-3. TMDB `watch/providers` mit Promise-Pool (5–10 parallel) und 429-Backoff abfragen.
-4. Bei Flatrate-Verfügbarkeit in DE: Multicast an alle Tokens des Alerts; Text nennt Anbieter und „(Daten: JustWatch)“; Daten-Payload `{ type, id }` für den Deep-Link.
-5. Ungültige Tokens (`messaging/registration-token-not-registered`) aus `tokens` entfernen; Alert nach erfolgreicher Benachrichtigung entfernen bzw. als erledigt markieren.
+Im Repository umgesetzt (Prod-Deploy erfolgt nach Abnahme gemeinsam mit dem App-FCM-Teil):
+1. `collectionGroup('alerts')` in Firestore lesen (statt des gesamten RTDB-`users`-Baums). Alerts mit leerem `tokens`-Array werden für TMDB übersprungen und direkt bereinigt.
+2. Nach `MediaRef` (`{type}_{tmdbId}`) deduplizieren – genau ein TMDB-Request pro eindeutigem Titel, egal wie viele Nutzer ihn beobachten.
+3. TMDB `watch/providers` (Region `DE`, Flatrate) über einen Promise-Pool (Standard: 8 parallel) und 429-Backoff (`Retry-After` in Sekunden, sonst exponentieller Backoff ab 500 ms mit Jitter, max. 10 s, max. 3 Versuche) abfragen; Fehlermeldungen enthalten niemals den API-Key.
+4. Bei Flatrate-Verfügbarkeit in DE: Batch-Versand über `Messaging.sendEach` (max. 500 Nachrichten pro Batch) an alle eindeutigen Tokens des Alerts; Text nennt die Anbieter und endet mit „(Daten: JustWatch)“; Daten-Payload `{ type, id }` (Strings) für den Deep-Link `/title/:type/:id`.
+5. Token- & Alert-Hygiene: Ungültige Tokens (`messaging/registration-token-not-registered`, `messaging/invalid-registration-token`) werden per `FieldValue.arrayRemove` aus `tokens` entfernt. Erfolgreich zugestellte Alerts (mindestens ein erfolgreicher Push) werden gelöscht; schlägt der Versand für alle gültigen Tokens vorübergehend fehl, bleibt der Alert für den nächsten Lauf erhalten.
 
 ### `onUserDeleted` (Auth-Trigger)
 Löscht `users/{uid}` rekursiv (`firestore.recursiveDelete`), während der Übergangszeit auch die RTDB-Altdaten. Details: [Sicherheit](06-security-and-multi-tenancy.md#account-löschung).
 
 ### Technik
-TypeScript `strict`, Node 22, `firebase-admin` 14, `firebase-functions` 7, natives `fetch`, ESLint, Region `europe-west3` (`setGlobalOptions` in `src/lib/options.ts`, deployt ist noch `us-central1`), Struktur `functions/src/{alerts,users,lib}/`, Tests mit `firebase-functions-test`, Vitest und Emulator ([ADR-0010](../adr/0010-functions-toolchain.md)).
+TypeScript `strict`, Node 22, `firebase-admin` 14, `firebase-functions` 7, natives `fetch`, ESLint, Region `europe-west3` (`setGlobalOptions` in `src/lib/options.ts`), Struktur `functions/src/{alerts,users,lib}/`, Tests mit `firebase-functions-test`, Vitest und Emulator ([ADR-0010](../adr/0010-functions-toolchain.md)).
 
 ### App-Seite
 `firebase_messaging` + `flutter_local_notifications` (Vordergrund-Anzeige). Tap auf eine Benachrichtigung – egal ob App kalt gestartet, im Hintergrund oder im Vordergrund – navigiert über den Router zu `/title/:type/:id`.
 
 ## YouTube
-Trailer werden über die YouTube-Keys aus der TMDB-Antwort abgespielt (aktuell `youtube_player_flutter`; Wechsel auf `youtube_player_iframe` oder externes Öffnen ist als optionaler Punkt im Plan vermerkt).
+Trailer werden über die YouTube-Keys aus der TMDB-Antwort extern per `url_launcher` geöffnet (`https://www.youtube.com/watch?v=<key>`); bei `autoplayTrailer: true` öffnet der erste Trailer einmalig automatisch nach dem Laden der Detaildaten.

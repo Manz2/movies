@@ -10,8 +10,10 @@ import 'package:movies/app/crashlytics_user.dart';
 import 'package:movies/app/placeholder_screens.dart';
 import 'package:movies/app/router.dart';
 import 'package:movies/core/domain/media_ref.dart';
+import 'package:movies/core/domain/title.dart';
 import 'package:movies/core/error/failure.dart';
 import 'package:movies/core/firebase/firebase_providers.dart';
+import 'package:movies/core/firebase/messaging_token_service.dart';
 import 'package:movies/core/network/tmdb_client.dart';
 import 'package:movies/core/settings/device_settings.dart';
 import 'package:movies/features/auth/application/auth_providers.dart';
@@ -21,16 +23,24 @@ import 'package:movies/features/auth/domain/auth_user.dart';
 import 'package:movies/features/auth/presentation/auth_form_screen.dart';
 import 'package:movies/features/auth/presentation/verify_email_screen.dart';
 import 'package:movies/features/discover/presentation/discover_screen.dart';
+import 'package:movies/features/library/data/library_repository.dart';
+import 'package:movies/features/library/domain/library_entry.dart';
 import 'package:movies/features/library/presentation/library_screen.dart';
+import 'package:movies/features/oscars/application/oscar_providers.dart';
+import 'package:movies/features/oscars/domain/oscar_wins.dart';
 import 'package:movies/features/person/presentation/person_screen.dart';
 import 'package:movies/features/settings/application/legacy_user_prefs_migration.dart';
+import 'package:movies/features/title/presentation/title_details_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class _Repository extends Mock implements AuthRepository {}
 
 class _Prefs extends Mock implements SharedPreferencesWithCache {}
 
-class _TmdbClient extends Mock implements TmdbClient {}
+class _MockTmdbClient extends Mock implements TmdbClient {}
+
+class _MockMessagingTokenService extends Mock
+    implements MessagingTokenService {}
 
 void main() {
   setUpAll(() {
@@ -64,14 +74,14 @@ void main() {
     late StreamController<AuthUser?> auth;
     late _Prefs prefs;
     late _Repository repository;
-    late _TmdbClient tmdbClient;
+    late _MockTmdbClient tmdbClient;
     late Map<String, List<String>> values;
 
     setUp(() {
       auth = StreamController<AuthUser?>.broadcast();
       prefs = _Prefs();
       repository = _Repository();
-      tmdbClient = _TmdbClient();
+      tmdbClient = _MockTmdbClient();
       values = {};
       when(
         () => prefs.getStringList(any()),
@@ -296,6 +306,71 @@ void main() {
       container.read(routerProvider).go('/person/ungueltig');
       await tester.pumpAndSettle();
       expect(find.byType(InvalidPersonScreen), findsOneWidget);
+    });
+
+    test('Routes.title builds paths with optional autoplay query parameter', () {
+      const ref = MediaRef(type: MediaType.movie, tmdbId: 268);
+      expect(Routes.title(ref), '/title/movie/268');
+      expect(Routes.title(ref, autoplay: true), '/title/movie/268?autoplay=true');
+    });
+
+    testWidgets('tapping a library entry opens TitleDetailsScreen and invalid title params show fallback', (
+      tester,
+    ) async {
+      const media = MediaRef(type: MediaType.movie, tmdbId: 268);
+      final firestore = FakeFirebaseFirestore();
+      final now = DateTime.utc(2026, 12, 5);
+      final summary = TitleSummary(
+        title: 'Batman',
+        year: 1989,
+        tmdbFetchedAt: now,
+      );
+      await LibraryRepository(firestore, newUser.uid).put(
+        LibraryEntry(
+          ref: media,
+          privateRating: 4,
+          addedAt: now,
+          updatedAt: now,
+          summary: summary,
+        ),
+      );
+      final tmdb = _MockTmdbClient();
+      when(() => tmdb.fetchTitleDetails(media)).thenAnswer(
+        (_) async => TitleDetails(ref: media, summary: summary),
+      );
+      final tokenService = _MockMessagingTokenService();
+      when(tokenService.getToken).thenAnswer((_) async => null);
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            authRepositoryProvider.overrideWithValue(repository),
+            firestoreProvider.overrideWithValue(firestore),
+            sharedPreferencesProvider.overrideWithValue(prefs),
+            crashlyticsUserSyncProvider.overrideWith((ref) {}),
+            legacyUserPrefsMigrationProvider.overrideWith((ref) {}),
+            tmdbClientProvider.overrideWith((ref) async => tmdb),
+            messagingTokenServiceProvider.overrideWithValue(tokenService),
+            oscarWinsProvider.overrideWith((ref) async => OscarWins.empty),
+          ],
+          child: const App(),
+        ),
+      );
+
+      auth.add(newUser.copyWith(emailVerified: true));
+      await tester.pumpAndSettle();
+      expect(find.byType(LibraryScreen), findsOneWidget);
+
+      await tester.tap(find.text('Batman'));
+      await tester.pumpAndSettle();
+      expect(find.byType(TitleDetailsScreen), findsOneWidget);
+
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(TitleDetailsScreen)),
+      );
+      container.read(routerProvider).go('/title/invalid/abc');
+      await tester.pumpAndSettle();
+      expect(find.byType(InvalidTitleRouteScreen), findsOneWidget);
     });
   });
 }

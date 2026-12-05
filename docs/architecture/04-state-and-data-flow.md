@@ -1,6 +1,6 @@
 # 04 – State & Datenfluss
 
-> **Status:** in Umsetzung – Basis-Provider (Phase 1), UID-gebundene Lese- und Repository-Provider, Alt-Prefs-Übernahme und Offline-Schreibpfade (Phase 2b), Auth-State und Auth-Formulare (Phase 3.1), Library-Suche, Filter, Sortierung und Wischlöschen mit Undo (Phase 3.2) sowie Discover-Suche mit Debounce und Person-Filmografie mit Bibliotheksabgleich (Phase 3) umgesetzt. Übrige Features folgen in Phase 3.
+> **Status:** in Umsetzung – Basis-Provider (Phase 1), UID-gebundene Lese- und Repository-Provider, Alt-Prefs-Übernahme und Offline-Schreibpfade (Phase 2b), Auth-State und Auth-Formulare (Phase 3.1), Library-Suche, Filter, Sortierung und Wischlöschen mit Undo (Phase 3.2), Oscars-Lookup, Title-Details, Auszug-Abgleich und Alert-Toggle (Phase 3.3), Discover-Suche mit Debounce und Person-Filmografie mit Bibliotheksabgleich sowie Watchlists-Verwaltung und Item-Undo (Phase 3) umgesetzt. Übrige Features folgen in Phase 3.
 
 ## Riverpod als State und DI
 Alle Abhängigkeiten (Firestore, Auth, `TmdbClient`, Repositories) und aller Zustand werden über Riverpod-Provider bereitgestellt ([ADR-0001](../adr/0001-riverpod-als-state-management.md)). Provider werden mit `riverpod_generator` (`@riverpod`) definiert.
@@ -31,6 +31,11 @@ flowchart TB
   settingsRepo --> userSettings[userSettingsProvider]
   settingsRepo --> legacy[legacyUserPrefsMigrationProvider]
   wlRepo --> lists[watchlistsProvider und watchlistItemsProvider]
+  wlRepo --> wlActions[watchlistActionsProvider<br/>CRUD · Auswahl · Item-Undo]
+  settingsRepo --> wlActions
+  lists --> activeWl[visibleWatchlistsProvider · activeWatchlistProvider · visibleWatchlistItemsProvider]
+  userSettings --> activeWl
+  wlActions --> activeWl
   alertRepo --> alerts[alertsProvider]
   libRepo --> library[libraryProvider<br/>AsyncValue&lt;List&lt;LibraryEntry&gt;&gt;]
   libRepo --> entry[libraryEntryProvider&#40;MediaRef&#41;]
@@ -62,14 +67,16 @@ flowchart TB
 - Alert-Commands ändern Tokens atomar per `arrayUnion` und `arrayRemove`. Das Alert-Dokument wird mit dem eigenen Löschbefehl entfernt.
 - **Löschen mit Undo:** `LibraryActions.deleteEntry` ruft `LibraryRepository.delete` direkt über die Offline-Queue auf, merkt sich die weggewischte `MediaRef` (`pendingDeletionRefs`) bis zum nächsten abgleichenden Firestore-Snapshot und veröffentlicht sofort ein UID-gebundenes `PendingLibraryUndo` – auch solange das Schreib-Future noch offen ist. Dadurch bleibt die Liste bei Rebuilds vor dem nächsten lokalen Snapshot konsistent. „Rückgängig“ prüft aktive UID und Token-ID, hebt die lokale Ausblendung auf und schreibt den ursprünglichen `LibraryEntry` über `LibraryRepository.put` unter derselben `MediaRef.key` zurück. Spätere Schreibfehler heben die lokale Ausblendung ebenfalls auf, werden asynchron als `Failure` gemeldet und nur angezeigt, solange dieselbe UID aktiv ist.
 - **Standardsortierung speichern:** `LibraryActions.saveDefaultSort` schreibt nur, wenn ein gültiger `UserSettings`-Snapshot (`AsyncData`) vorliegt, damit `UserSettingsRepository.setSort` bestehende Felder wie `currentWatchlistId` erhält.
+- **Watchlists (offline-first):** `WatchlistActions` kapselt Auswahl (`setCurrentWatchlist`), Anlegen (mit `clockProvider` und automatischer Aktivierung), Umbenennen, Löschen (mit Nachrücken bzw. Zurücksetzen von `currentWatchlistId`) sowie Item-Wischlöschen mit UID-gebundenem `PendingWatchlistItemUndo` und Rückgängig per `putItem`. Alle Schreibvorgänge laufen ohne Blockieren der UI oder Dialoge; lokal gelöschte Listen/Items werden bis zum nächsten Firestore-Snapshot ausgeblendet und bei asynchronen Schreibfehlern auf derselben UID zurückgerollt. `activeWatchlistProvider` priorisiert lokale Auswahl → Deep-Link-ID (`/watchlists/:id`) → `userSettingsProvider.currentWatchlistId` → erste vorhandene Watchlist.
 - `updatedAt` wird immer mit `FieldValue.serverTimestamp()` gesetzt.
 
 ## Detailseite, Discover & Person
-1. Navigation erfolgt **sofort** mit der `MediaRef` (`/title/movie/268`) bzw. Personen-ID (`/person/510`); vorhandene Daten aus der Bibliothek (Titel, Poster) werden als Platzhalter angezeigt.
-2. `titleDetailsProvider(ref)` und `personDetailsProvider(personId)` laden mit **einem** TMDB-Request alle Abschnitte (siehe [Externe Dienste](05-external-services.md#tmdb)). Jeder Abschnitt zeigt bis dahin ein Skeleton; es gibt keinen blockierenden Lade-Dialog.
+1. Navigation erfolgt **sofort** mit der `MediaRef` (`/title/movie/268`, optional `?autoplay=true`) bzw. Personen-ID (`/person/510`); vorhandene Daten aus `libraryEntryProvider(ref)` (Titel, Poster, Meta, Rating) werden sofort angezeigt.
+2. `titleDetailsProvider(ref)` und `personDetailsProvider(personId)` laden mit **einem** TMDB-Request alle Abschnitte (siehe [Externe Dienste](05-external-services.md#tmdb)) und deaktivieren automatische Riverpod-Retries (`retry: _noRetry`), weil `TmdbClient` Retries bereits behandelt. Bis dahin zeigen nachladende Abschnitte Skeletons, bei Fehlern erscheint ein lokalisierter Fehlerzustand mit Retry; es gibt keinen blockierenden Lade-Dialog.
 3. `discoverQueryProvider` entprellt Suchanfragen um 300 ms (Leeren wirkt sofort); `discoverResultsProvider` lädt ohne Suchtext beliebte Filme oder Serien (`discoverPopularTypeProvider`), sonst `/search/multi`, und verwirft veraltete Antworten bei schneller Eingabe. `discoverLibraryRefsProvider` und `personFilmographyProvider(personId)` leiten den Bibliotheksabgleich rein aus `libraryProvider` (UID-gebunden über `currentUidProvider`) ab, ohne die Quelllisten zu mutieren.
-4. Oscars kommen aus `oscarWinsProvider` (lazy geladene JSON-Map).
-5. Ist der Titel in der Bibliothek und weicht der TMDB-Auszug ab, wird er mit neuem `tmdbFetchedAt` zurückgeschrieben.
+4. Oscars kommen aus `oscarWinsProvider` (`keepAlive: true`, lazy geladene JSON-Map) bzw. `oscarWinsForImdbProvider(imdbId)`.
+5. Ist der Titel in der Bibliothek und weicht der TMDB-Auszug inhaltlich ab oder fehlt/altert `tmdbFetchedAt` (≥ 150 Tage), schreibt `TitleActions.reconcileSummaryIfNeeded` über `reconcileLibraryEntrySummary` den aktualisierten `LibraryEntry` (unter Beibehaltung von `privateRating` und `addedAt`) UID-gebunden per `LibraryRepository.put` zurück.
+6. Bibliotheks-, Bewertungs-, Watchlist- und Alert-Aktionen laufen ohne `BuildContext` über `TitleActions`, blockieren nicht auf offene Server-Bestätigungen ([ADR-0016](../adr/0016-offline-schreibpfade.md)) und melden asynchrone `Failure`s nur solange dieselbe UID aktiv ist. Der Alert-Toggle bezieht Berechtigung und Geräte-Token über `messagingTokenServiceProvider`.
 
 ## Navigation
 - `go_router` wertet `authDestinationProvider` über `refreshListenable` neu aus. Auth-Zustand unbekannt → `/splash`. Abgemeldet → `/login`, `/register` oder `/forgot-password`. Angemeldet mit bestätigter Adresse → `/`. Eine abgeschlossene Registrierung mit unbestätigter Adresse führt zu `/verify-email`. Bei Bestandskonten bleibt der erste Hinweis überspringbar. [ADR-0017](../adr/0017-geraetelokale-email-verifizierung.md)

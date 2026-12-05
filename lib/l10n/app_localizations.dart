@@ -811,6 +811,480 @@ abstract class AppLocalizations {
   /// **'War & Politics'**
   String get genreWarAndPolitics;
 
+  /// No description provided for @titleInvalidRouteTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Titel nicht gefunden'**
+  String get titleInvalidRouteTitle;
+
+  /// No description provided for @titleInvalidRouteBody.
+  ///
+  /// In de, this message translates to:
+  /// **'Der angeforderte Link ist ungültig.'**
+  String get titleInvalidRouteBody;
+
+  /// No description provided for @titleBackToLibrary.
+  ///
+  /// In de, this message translates to:
+  /// **'Zur Bibliothek'**
+  String get titleBackToLibrary;
+
+  /// No description provided for @titleLoadErrorTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Details konnten nicht geladen werden'**
+  String get titleLoadErrorTitle;
+
+  /// No description provided for @titleAddToLibrary.
+  ///
+  /// In de, this message translates to:
+  /// **'Zur Bibliothek hinzufügen'**
+  String get titleAddToLibrary;
+
+  /// No description provided for @titleRemoveFromLibrary.
+  ///
+  /// In de, this message translates to:
+  /// **'Aus Bibliothek entfernen'**
+  String get titleRemoveFromLibrary;
+
+  /// No description provided for @titleInLibrary.
+  ///
+  /// In de, this message translates to:
+  /// **'In der Bibliothek'**
+  String get titleInLibrary;
+
+  /// No description provided for @titleAddedToLibrary.
+  ///
+  /// In de, this message translates to:
+  /// **'Zur Bibliothek hinzugefügt.'**
+  String get titleAddedToLibrary;
+
+  /// No description provided for @titleRemovedFromLibrary.
+  ///
+  /// In de, this message translates to:
+  /// **'Aus der Bibliothek entfernt.'**
+  String get titleRemovedFromLibrary;
+
+  /// No description provided for @titlePrivateRatingLabel.
+  ///
+  /// In de, this message translates to:
+  /// **'Eigene Bewertung'**
+  String get titlePrivateRatingLabel;
+
+  /// No description provided for @titlePrivateRatingValue.
+  ///
+  /// In de, this message translates to:
+  /// **'{rating} / 5'**
+  String titlePrivateRatingValue(String rating);
+
+  /// No description provided for @titlePrivateRatingStarSemantic.
+  ///
+  /// In de, this message translates to:
+  /// **'{stars} Sterne'**
+  String titlePrivateRatingStarSemantic(String stars);
+
+  /// No description provided for @titleTmdbRating.
+  ///
+  /// In de, this message translates to:
+  /// **'TMDB {rating}'**
+  String titleTmdbRating(String rating);
+
+  /// No description provided for @titleWatchlistButton.
+  ///
+  /// In de, this message translates to:
+  /// **'Watchlist'**
+  String get titleWatchlistButton;
+
+  /// No description provided for @titleWatchlistDialogTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Watchlists'**
+  String get titleWatchlistDialogTitle;
+
+  /// No description provided for @titleWatchlistEmpty.
+  ///
+  /// In de, this message translates to:
+  /// **'Noch keine Watchlists vorhanden.'**
+  String get titleWatchlistEmpty;
+
+  /// No description provided for @titleWatchlistNewButton.
+  ///
+  /// In de, this message translates to:
+  /// **'Neue Liste'**
+  String get titleWatchlistNewButton;
+
+  /// No description provided for @titleWatchlistCreateTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Neue Watchlist erstellen'**
+  String get titleWatchlistCreateTitle;
+
+  /// No description provided for @titleWatchlistNameLabel.
+  ///
+  /// In de, this message translates to:
+  /// **'Name der Watchlist'**
+  String get titleWatchlistNameLabel;
+
+  /// No description provided for @titleWatchlistCreateAction.
+  ///
+  /// In de, this message translates to:
+  /// **'Erstellen'**
+  String get titleWatchlistCreateAction;
+
+  /// No description provided for @titleDialogCancel.
+  ///
+  /// In de, this message translates to:
+  /// **'Abbrechen'**
+  String get titleDialogCancel;
+
+  /// No description provided for @titleDialogClose.
+  ///
+  /// In de, this message translates to:
+  /// **'Schließen'**
+  String get titleDialogClose;
+
+  /// No description provided for @titleAlertEnable.
+  ///
+  /// In de, this message translates to:
+  /// **'Benachrichtigen'**
+  String get titleAlertEnable;
+
+  /// No description provided for @titleAlertDisable.
+  ///
+  /// In de, this message translates to:
+  /// **'Benachrichtigung aktiv'**
+  String get titleAlertDisable;
+
+  /// No description provided for @titleAlertEnabledMessage.
+  ///
+  /// In de, this message translates to:
+  /// **'Verfügbarkeits-Benachrichtigung aktiviert.'**
+  String get titleAlertEnabledMessage;
+
+  /// No description provided for @titleAlertDisabledMessage.
+  ///
+  /// In de, this message translates to:
+  /// **'Verfügbarkeits-Benachrichtigung deaktiviert.'**
+  String get titleAlertDisabledMessage;
+
+  /// No description provided for @titleAlertPermissionDenied.
+  ///
+  /// In de, this message translates to:
+  /// **'Benachrichtigungen sind auf diesem Gerät nicht erlaubt.'**
+  String get titleAlertPermissionDenied;
+
+  /// No description provided for @titleOverviewHeading.
+  ///
+  /// In de, this message translates to:
+  /// **'Beschreibung'**
+  String get titleOverviewHeading;
+
+  /// No description provided for @titleOverviewEmpty.
+  ///
+  /// In de, this message translates to:
+  /// **'Keine Beschreibung verfügbar.'**
+  String get titleOverviewEmpty;
+
+  /// No description provided for @titleOverviewShowMore.
+  ///
+  /// In de, this message translates to:
+  /// **'Mehr anzeigen'**
+  String get titleOverviewShowMore;
+
+  /// No description provided for @titleOverviewShowLess.
+  ///
+  /// In de, this message translates to:
+  /// **'Weniger anzeigen'**
+  String get titleOverviewShowLess;
+
+  /// No description provided for @titleTrailerHeading.
+  ///
+  /// In de, this message translates to:
+  /// **'Trailer'**
+  String get titleTrailerHeading;
+
+  /// No description provided for @titleTrailerOpenYoutube.
+  ///
+  /// In de, this message translates to:
+  /// **'Trailer auf YouTube öffnen'**
+  String get titleTrailerOpenYoutube;
+
+  /// No description provided for @titleDirectorLabel.
+  ///
+  /// In de, this message translates to:
+  /// **'Regie'**
+  String get titleDirectorLabel;
+
+  /// No description provided for @titleCastHeading.
+  ///
+  /// In de, this message translates to:
+  /// **'Besetzung'**
+  String get titleCastHeading;
+
+  /// No description provided for @titleProvidersHeading.
+  ///
+  /// In de, this message translates to:
+  /// **'Streaming & Kauf (DE)'**
+  String get titleProvidersHeading;
+
+  /// No description provided for @titleProvidersFlatrate.
+  ///
+  /// In de, this message translates to:
+  /// **'Flatrate'**
+  String get titleProvidersFlatrate;
+
+  /// No description provided for @titleProvidersRent.
+  ///
+  /// In de, this message translates to:
+  /// **'Leihen'**
+  String get titleProvidersRent;
+
+  /// No description provided for @titleProvidersBuy.
+  ///
+  /// In de, this message translates to:
+  /// **'Kaufen'**
+  String get titleProvidersBuy;
+
+  /// No description provided for @titleProvidersEmpty.
+  ///
+  /// In de, this message translates to:
+  /// **'Aktuell keine Streaming-Anbieter in Deutschland gefunden.'**
+  String get titleProvidersEmpty;
+
+  /// No description provided for @titleProvidersAttribution.
+  ///
+  /// In de, this message translates to:
+  /// **'Streaming-Daten: JustWatch'**
+  String get titleProvidersAttribution;
+
+  /// No description provided for @titleProvidersOpenLink.
+  ///
+  /// In de, this message translates to:
+  /// **'Alle Angebote bei TMDB / JustWatch ansehen'**
+  String get titleProvidersOpenLink;
+
+  /// No description provided for @titleRecommendationsHeading.
+  ///
+  /// In de, this message translates to:
+  /// **'Ähnliche Titel'**
+  String get titleRecommendationsHeading;
+
+  /// No description provided for @titleExternalLinkError.
+  ///
+  /// In de, this message translates to:
+  /// **'Link konnte nicht geöffnet werden.'**
+  String get titleExternalLinkError;
+
+  /// No description provided for @titleFskDescription0.
+  ///
+  /// In de, this message translates to:
+  /// **'Keine Altersbeschränkung.'**
+  String get titleFskDescription0;
+
+  /// No description provided for @titleFskDescription6.
+  ///
+  /// In de, this message translates to:
+  /// **'Freigegeben ab 6 Jahren.'**
+  String get titleFskDescription6;
+
+  /// No description provided for @titleFskDescription12.
+  ///
+  /// In de, this message translates to:
+  /// **'Freigegeben ab 12 Jahren.'**
+  String get titleFskDescription12;
+
+  /// No description provided for @titleFskDescription16.
+  ///
+  /// In de, this message translates to:
+  /// **'Freigegeben ab 16 Jahren.'**
+  String get titleFskDescription16;
+
+  /// No description provided for @titleFskDescription18.
+  ///
+  /// In de, this message translates to:
+  /// **'Keine Jugendfreigabe.'**
+  String get titleFskDescription18;
+
+  /// No description provided for @titleFskDescriptionUnknown.
+  ///
+  /// In de, this message translates to:
+  /// **'Keine FSK-Information verfügbar.'**
+  String get titleFskDescriptionUnknown;
+
+  /// No description provided for @oscarWinsCount.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =1{1 Oscar} other{{count} Oscars}}'**
+  String oscarWinsCount(int count);
+
+  /// No description provided for @watchlistsTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Watchlists'**
+  String get watchlistsTitle;
+
+  /// No description provided for @watchlistsOpenAction.
+  ///
+  /// In de, this message translates to:
+  /// **'Watchlists öffnen'**
+  String get watchlistsOpenAction;
+
+  /// Anzahl der Titel in der aktiven Watchlist.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =0{0 Titel} =1{1 Titel} other{{count} Titel}}'**
+  String watchlistsItemCount(int count);
+
+  /// No description provided for @watchlistsCreateAction.
+  ///
+  /// In de, this message translates to:
+  /// **'Neue Watchlist'**
+  String get watchlistsCreateAction;
+
+  /// No description provided for @watchlistsCreateTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Neue Watchlist anlegen'**
+  String get watchlistsCreateTitle;
+
+  /// No description provided for @watchlistsRenameAction.
+  ///
+  /// In de, this message translates to:
+  /// **'Watchlist umbenennen'**
+  String get watchlistsRenameAction;
+
+  /// No description provided for @watchlistsRenameTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Watchlist umbenennen'**
+  String get watchlistsRenameTitle;
+
+  /// No description provided for @watchlistsDeleteAction.
+  ///
+  /// In de, this message translates to:
+  /// **'Watchlist löschen'**
+  String get watchlistsDeleteAction;
+
+  /// No description provided for @watchlistsDeleteConfirmTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Watchlist löschen?'**
+  String get watchlistsDeleteConfirmTitle;
+
+  /// No description provided for @watchlistsDeleteConfirmBody.
+  ///
+  /// In de, this message translates to:
+  /// **'Möchtest du „{name}“ wirklich löschen? Alle enthaltenen Einträge werden entfernt.'**
+  String watchlistsDeleteConfirmBody(String name);
+
+  /// No description provided for @watchlistsNameLabel.
+  ///
+  /// In de, this message translates to:
+  /// **'Name der Watchlist'**
+  String get watchlistsNameLabel;
+
+  /// No description provided for @watchlistsNameRequired.
+  ///
+  /// In de, this message translates to:
+  /// **'Bitte gib einen Namen ein.'**
+  String get watchlistsNameRequired;
+
+  /// No description provided for @watchlistsCancel.
+  ///
+  /// In de, this message translates to:
+  /// **'Abbrechen'**
+  String get watchlistsCancel;
+
+  /// No description provided for @watchlistsSave.
+  ///
+  /// In de, this message translates to:
+  /// **'Speichern'**
+  String get watchlistsSave;
+
+  /// No description provided for @watchlistsCreate.
+  ///
+  /// In de, this message translates to:
+  /// **'Anlegen'**
+  String get watchlistsCreate;
+
+  /// No description provided for @watchlistsDelete.
+  ///
+  /// In de, this message translates to:
+  /// **'Löschen'**
+  String get watchlistsDelete;
+
+  /// No description provided for @watchlistsEmptyNoListsTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Noch keine Watchlist angelegt'**
+  String get watchlistsEmptyNoListsTitle;
+
+  /// No description provided for @watchlistsEmptyNoListsBody.
+  ///
+  /// In de, this message translates to:
+  /// **'Lege eine Watchlist an, um Filme und Serien für später zu merken.'**
+  String get watchlistsEmptyNoListsBody;
+
+  /// No description provided for @watchlistsEmptyListTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Diese Watchlist ist leer'**
+  String get watchlistsEmptyListTitle;
+
+  /// No description provided for @watchlistsEmptyListBody.
+  ///
+  /// In de, this message translates to:
+  /// **'Füge Filme oder Serien über die Detailseite hinzu.'**
+  String get watchlistsEmptyListBody;
+
+  /// No description provided for @watchlistsLoadErrorTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Watchlists konnten nicht geladen werden'**
+  String get watchlistsLoadErrorTitle;
+
+  /// No description provided for @watchlistsItemsLoadErrorTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Einträge konnten nicht geladen werden'**
+  String get watchlistsItemsLoadErrorTitle;
+
+  /// No description provided for @watchlistsRemoveItemAction.
+  ///
+  /// In de, this message translates to:
+  /// **'Entfernen'**
+  String get watchlistsRemoveItemAction;
+
+  /// No description provided for @watchlistsItemRemovedMessage.
+  ///
+  /// In de, this message translates to:
+  /// **'„{title}“ wurde entfernt.'**
+  String watchlistsItemRemovedMessage(String title);
+
+  /// No description provided for @watchlistsUndo.
+  ///
+  /// In de, this message translates to:
+  /// **'Rückgängig'**
+  String get watchlistsUndo;
+
+  /// No description provided for @watchlistsNoPosterLabel.
+  ///
+  /// In de, this message translates to:
+  /// **'Kein Poster verfügbar'**
+  String get watchlistsNoPosterLabel;
+
+  /// No description provided for @watchlistsMediaTypeMovie.
+  ///
+  /// In de, this message translates to:
+  /// **'Film'**
+  String get watchlistsMediaTypeMovie;
+
+  /// No description provided for @watchlistsMediaTypeTv.
+  ///
+  /// In de, this message translates to:
+  /// **'Serie'**
+  String get watchlistsMediaTypeTv;
+
   /// No description provided for @discoverTitle.
   ///
   /// In de, this message translates to:

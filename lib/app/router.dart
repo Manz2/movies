@@ -4,12 +4,15 @@ import 'package:flutter/foundation.dart';
 import 'package:go_router/go_router.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+import '../core/domain/media_ref.dart';
 import '../features/auth/application/email_verification.dart';
 import '../features/auth/presentation/auth_form_screen.dart';
 import '../features/auth/presentation/verify_email_screen.dart';
 import '../features/discover/presentation/discover_screen.dart';
 import '../features/library/presentation/library_screen.dart';
 import '../features/person/presentation/person_screen.dart';
+import '../features/title/presentation/title_details_screen.dart';
+import '../features/watchlists/presentation/watchlists_screen.dart';
 import 'placeholder_screens.dart';
 
 part 'router.g.dart';
@@ -24,8 +27,19 @@ abstract final class Routes {
   static const home = '/';
   static const discover = '/discover';
   static const personPath = '/person/:id';
+  static const titlePattern = '/title/:type/:id';
+  static const watchlists = '/watchlists';
+  static const watchlistPath = '/watchlists/:id';
 
   static String person(int id) => '/person/$id';
+
+  /// Baut die Detail-Route für [ref] (optional mit `autoplay=true`).
+  static String title(MediaRef ref, {bool autoplay = false}) {
+    final base = '/title/${ref.type.name}/${ref.tmdbId}';
+    return autoplay ? '$base?autoplay=true' : base;
+  }
+
+  static String watchlist(String id) => '/watchlists/$id';
 }
 
 /// Ziel eines Redirects für den Auth-Zustand oder `null` (bleiben).
@@ -94,7 +108,10 @@ GoRouter router(Ref ref) {
       GoRoute(
         path: Routes.home,
         builder: (context, _) => LibraryScreen(
+          onSelectEntry: (entry) =>
+              unawaited(context.push<void>(Routes.title(entry.ref))),
           onOpenDiscover: () => unawaited(context.push<void>(Routes.discover)),
+          onOpenWatchlists: () => unawaited(context.push<void>(Routes.watchlists)),
         ),
       ),
       GoRoute(
@@ -110,6 +127,29 @@ GoRouter router(Ref ref) {
           }
           return PersonScreen(personId: id);
         },
+      ),
+      GoRoute(
+        path: Routes.titlePattern,
+        builder: (_, state) {
+          final type = state.pathParameters['type'] ?? '';
+          final id = state.pathParameters['id'] ?? '';
+          final mediaRef = MediaRef.tryFromParts(type, id);
+          if (mediaRef == null) return const InvalidTitleRouteScreen();
+          final autoplay = state.uri.queryParameters['autoplay'] == 'true';
+          return TitleDetailsScreen(
+            mediaRef: mediaRef,
+            autoplayTrailer: autoplay,
+          );
+        },
+      ),
+      GoRoute(
+        path: Routes.watchlists,
+        builder: (_, _) => const WatchlistsScreen(),
+      ),
+      GoRoute(
+        path: Routes.watchlistPath,
+        builder: (_, state) =>
+            WatchlistsScreen(initialWatchlistId: state.pathParameters['id']),
       ),
     ],
   );

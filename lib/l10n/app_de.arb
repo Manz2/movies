@@ -207,6 +207,135 @@
   "genreSoap": "Soap",
   "genreTalk": "Talk",
   "genreWarAndPolitics": "War & Politics",
+  "titleInvalidRouteTitle": "Titel nicht gefunden",
+  "titleInvalidRouteBody": "Der angeforderte Link ist ungültig.",
+  "titleBackToLibrary": "Zur Bibliothek",
+  "titleLoadErrorTitle": "Details konnten nicht geladen werden",
+  "titleAddToLibrary": "Zur Bibliothek hinzufügen",
+  "titleRemoveFromLibrary": "Aus Bibliothek entfernen",
+  "titleInLibrary": "In der Bibliothek",
+  "titleAddedToLibrary": "Zur Bibliothek hinzugefügt.",
+  "titleRemovedFromLibrary": "Aus der Bibliothek entfernt.",
+  "titlePrivateRatingLabel": "Eigene Bewertung",
+  "titlePrivateRatingValue": "{rating} / 5",
+  "@titlePrivateRatingValue": {
+    "placeholders": {
+      "rating": {
+        "type": "String"
+      }
+    }
+  },
+  "titlePrivateRatingStarSemantic": "{stars} Sterne",
+  "@titlePrivateRatingStarSemantic": {
+    "placeholders": {
+      "stars": {
+        "type": "String"
+      }
+    }
+  },
+  "titleTmdbRating": "TMDB {rating}",
+  "@titleTmdbRating": {
+    "placeholders": {
+      "rating": {
+        "type": "String"
+      }
+    }
+  },
+  "titleWatchlistButton": "Watchlist",
+  "titleWatchlistDialogTitle": "Watchlists",
+  "titleWatchlistEmpty": "Noch keine Watchlists vorhanden.",
+  "titleWatchlistNewButton": "Neue Liste",
+  "titleWatchlistCreateTitle": "Neue Watchlist erstellen",
+  "titleWatchlistNameLabel": "Name der Watchlist",
+  "titleWatchlistCreateAction": "Erstellen",
+  "titleDialogCancel": "Abbrechen",
+  "titleDialogClose": "Schließen",
+  "titleAlertEnable": "Benachrichtigen",
+  "titleAlertDisable": "Benachrichtigung aktiv",
+  "titleAlertEnabledMessage": "Verfügbarkeits-Benachrichtigung aktiviert.",
+  "titleAlertDisabledMessage": "Verfügbarkeits-Benachrichtigung deaktiviert.",
+  "titleAlertPermissionDenied": "Benachrichtigungen sind auf diesem Gerät nicht erlaubt.",
+  "titleOverviewHeading": "Beschreibung",
+  "titleOverviewEmpty": "Keine Beschreibung verfügbar.",
+  "titleOverviewShowMore": "Mehr anzeigen",
+  "titleOverviewShowLess": "Weniger anzeigen",
+  "titleTrailerHeading": "Trailer",
+  "titleTrailerOpenYoutube": "Trailer auf YouTube öffnen",
+  "titleDirectorLabel": "Regie",
+  "titleCastHeading": "Besetzung",
+  "titleProvidersHeading": "Streaming & Kauf (DE)",
+  "titleProvidersFlatrate": "Flatrate",
+  "titleProvidersRent": "Leihen",
+  "titleProvidersBuy": "Kaufen",
+  "titleProvidersEmpty": "Aktuell keine Streaming-Anbieter in Deutschland gefunden.",
+  "titleProvidersAttribution": "Streaming-Daten: JustWatch",
+  "titleProvidersOpenLink": "Alle Angebote bei TMDB / JustWatch ansehen",
+  "titleRecommendationsHeading": "Ähnliche Titel",
+  "titleExternalLinkError": "Link konnte nicht geöffnet werden.",
+  "titleFskDescription0": "Keine Altersbeschränkung.",
+  "titleFskDescription6": "Freigegeben ab 6 Jahren.",
+  "titleFskDescription12": "Freigegeben ab 12 Jahren.",
+  "titleFskDescription16": "Freigegeben ab 16 Jahren.",
+  "titleFskDescription18": "Keine Jugendfreigabe.",
+  "titleFskDescriptionUnknown": "Keine FSK-Information verfügbar.",
+  "oscarWinsCount": "{count, plural, =1{1 Oscar} other{{count} Oscars}}",
+  "@oscarWinsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "watchlistsTitle": "Watchlists",
+  "watchlistsOpenAction": "Watchlists öffnen",
+  "watchlistsItemCount": "{count, plural, =0{0 Titel} =1{1 Titel} other{{count} Titel}}",
+  "@watchlistsItemCount": {
+    "description": "Anzahl der Titel in der aktiven Watchlist.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "watchlistsCreateAction": "Neue Watchlist",
+  "watchlistsCreateTitle": "Neue Watchlist anlegen",
+  "watchlistsRenameAction": "Watchlist umbenennen",
+  "watchlistsRenameTitle": "Watchlist umbenennen",
+  "watchlistsDeleteAction": "Watchlist löschen",
+  "watchlistsDeleteConfirmTitle": "Watchlist löschen?",
+  "watchlistsDeleteConfirmBody": "Möchtest du „{name}“ wirklich löschen? Alle enthaltenen Einträge werden entfernt.",
+  "@watchlistsDeleteConfirmBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "watchlistsNameLabel": "Name der Watchlist",
+  "watchlistsNameRequired": "Bitte gib einen Namen ein.",
+  "watchlistsCancel": "Abbrechen",
+  "watchlistsSave": "Speichern",
+  "watchlistsCreate": "Anlegen",
+  "watchlistsDelete": "Löschen",
+  "watchlistsEmptyNoListsTitle": "Noch keine Watchlist angelegt",
+  "watchlistsEmptyNoListsBody": "Lege eine Watchlist an, um Filme und Serien für später zu merken.",
+  "watchlistsEmptyListTitle": "Diese Watchlist ist leer",
+  "watchlistsEmptyListBody": "Füge Filme oder Serien über die Detailseite hinzu.",
+  "watchlistsLoadErrorTitle": "Watchlists konnten nicht geladen werden",
+  "watchlistsItemsLoadErrorTitle": "Einträge konnten nicht geladen werden",
+  "watchlistsRemoveItemAction": "Entfernen",
+  "watchlistsItemRemovedMessage": "„{title}“ wurde entfernt.",
+  "@watchlistsItemRemovedMessage": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "watchlistsUndo": "Rückgängig",
+  "watchlistsNoPosterLabel": "Kein Poster verfügbar",
+  "watchlistsMediaTypeMovie": "Film",
+  "watchlistsMediaTypeTv": "Serie",
   "discoverTitle": "Entdecken",
   "discoverOpenTooltip": "Filme, Serien und Personen suchen",
   "discoverSearchHint": "Filme, Serien oder Personen suchen",
