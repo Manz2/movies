@@ -35,11 +35,7 @@ abstract final class Routes {
 
   static String person(int id) => '/person/$id';
 
-  /// Baut die Detail-Route für [ref] (optional mit `autoplay=true`).
-  static String title(MediaRef ref, {bool autoplay = false}) {
-    final base = '/title/${ref.type.name}/${ref.tmdbId}';
-    return autoplay ? '$base?autoplay=true' : base;
-  }
+  static String title(MediaRef ref) => '/title/${ref.type.name}/${ref.tmdbId}';
 
   static String watchlist(String id) => '/watchlists/$id';
 }
@@ -113,14 +109,12 @@ GoRouter router(Ref ref) {
           onSelectEntry: (entry) =>
               unawaited(context.push<void>(Routes.title(entry.ref))),
           onOpenDiscover: () => unawaited(context.push<void>(Routes.discover)),
-          onOpenWatchlists: () => unawaited(context.push<void>(Routes.watchlists)),
+          onOpenWatchlists: () =>
+              unawaited(context.push<void>(Routes.watchlists)),
           onOpenSettings: () => unawaited(context.push<void>(Routes.settings)),
         ),
       ),
-      GoRoute(
-        path: Routes.discover,
-        builder: (_, _) => const DiscoverScreen(),
-      ),
+      GoRoute(path: Routes.discover, builder: (_, _) => const DiscoverScreen()),
       GoRoute(
         path: Routes.personPath,
         builder: (_, state) {
@@ -138,11 +132,7 @@ GoRouter router(Ref ref) {
           final id = state.pathParameters['id'] ?? '';
           final mediaRef = MediaRef.tryFromParts(type, id);
           if (mediaRef == null) return const InvalidTitleRouteScreen();
-          final autoplay = state.uri.queryParameters['autoplay'] == 'true';
-          return TitleDetailsScreen(
-            mediaRef: mediaRef,
-            autoplayTrailer: autoplay,
-          );
+          return TitleDetailsScreen(mediaRef: mediaRef);
         },
       ),
       GoRoute(path: Routes.settings, builder: (_, _) => const SettingsScreen()),

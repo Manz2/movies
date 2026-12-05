@@ -39,7 +39,7 @@ class _SilentLogger implements AppLogger {
 
 /// Fake-Repository mit lokalem Stream (Latency Compensation) und bewusst
 /// offenen Schreib-Futures (Offline-Verhalten nach ADR-0016).
-class _FakeWatchlistRepository implements WatchlistRepository {
+class _FakeWatchlistRepository extends Fake implements WatchlistRepository {
   _FakeWatchlistRepository({
     List<Watchlist> initialLists = const [],
     Map<String, List<WatchlistItem>> initialItems = const {},

@@ -182,7 +182,15 @@ workflows:
             echo "Keine dSYMs gefunden unter $DSYM_DIR" >&2
             exit 1
           fi
-          find "$DSYM_DIR" -name "*.dSYM" -print0 | xargs -0 -I{}             "$CM_BUILD_DIR/ios/Pods/FirebaseCrashlytics/upload-symbols"             -gsp "$CM_BUILD_DIR/ios/Runner/GoogleService-Info.plist"             -p ios {}
+          BUILD_DIR=$(xcodebuild -showBuildSettings -workspace ios/Runner.xcworkspace \
+            -scheme Runner -configuration Release -sdk iphoneos \
+            | sed -n 's/^ *BUILD_DIR = //p' | head -n 1)
+          UPLOAD_SYMBOLS="${BUILD_DIR%/Build/*}/SourcePackages/checkouts/firebase-ios-sdk/Crashlytics/upload-symbols"
+          if [ ! -x "$UPLOAD_SYMBOLS" ]; then
+            UPLOAD_SYMBOLS="$CM_BUILD_DIR/ios/Pods/FirebaseCrashlytics/upload-symbols"
+          fi
+          find "$DSYM_DIR" -name "*.dSYM" -print0 | xargs -0 -I{} "$UPLOAD_SYMBOLS" \
+            -gsp "$CM_BUILD_DIR/ios/Runner/GoogleService-Info.plist" -p ios {}
 
     artifacts:
       - build/ios/ipa/*.ipa

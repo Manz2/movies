@@ -1,6 +1,6 @@
 # 05 – Externe Dienste
 
-> **Status:** in Umsetzung – Oscar-JSON erzeugt, Functions modernisiert und in `europe-west3` deployt, `TmdbClient` mit Interceptors, DTOs und Mapper für Detailseite (Phase 1) sowie Suche, Popular und Person (`combined_credits`, Phase 3) umgesetzt, `onUserDeleted` in `europe-west3` deployt (Phase 2a), `PosterImage` mit passenden TMDB-Bildgrößen eingebunden (Phase 3.2), `oscarWinsProvider`, Detailseiten-Abruf, JustWatch-Attribution und `MessagingTokenService` umgesetzt (Phase 3.3) `checkAvailability` im Code auf Firestore umgestellt, `StaleSummaryRefresher`, App-FCM und „Über“-Attribution (Phase 3) umgesetzt. Der Prod-Deploy der neuen Function und die Prüfung auf einem Gerät stehen aus.
+> **Status:** in Umsetzung – Oscar-JSON erzeugt, Functions modernisiert und in `europe-west3` deployt, `TmdbClient` mit Interceptors, DTOs und Mapper für Detailseite (Phase 1) sowie Suche, Popular und Person (`combined_credits`, Phase 3) umgesetzt, `onUserDeleted` in `europe-west3` deployt (Phase 2a), `PosterImage` mit passenden TMDB-Bildgrößen eingebunden (Phase 3.2), `oscarWinsProvider`, Detailseiten-Abruf, JustWatch-Attribution und `MessagingTokenService` umgesetzt (Phase 3.3) `checkAvailability` im Code auf Firestore umgestellt, `StaleSummaryRefresher`, App-FCM und „Über“-Attribution (Phase 3) umgesetzt. Der Prod-Deploy der neuen Function und die Prüfung auf einem Gerät stehen aus. Der Detailseiten-Abgleich ergänzt Serien-Staffelzahlen und eingebettete YouTube-Trailer.
 
 ## TMDB
 
@@ -21,7 +21,7 @@ GET /3/movie/{id}?append_to_response=credits,release_dates,videos,recommendation
 GET /3/tv/{id}?append_to_response=aggregate_credits,content_ratings,videos,recommendations,watch/providers,external_ids
     &include_video_language=de,en,null
 ```
-Aus dieser einen Antwort werden Cast, Regie, FSK (DE), Trailer (YouTube), Provider (DE) und Empfehlungen gemappt. Früher waren dafür bis zu 9 Requests nötig.
+Aus dieser einen Antwort werden Cast, Regie, FSK (DE), Trailer (YouTube), Provider (DE) und Empfehlungen gemappt. Bei Serien liefert `number_of_seasons` die Staffelzahl für `TitleDetails`. Die Anzeige der TMDB-Wertung skaliert auf 0–100, der gespeicherte Auszug verwendet weiterhin 0–10. Früher waren dafür bis zu 9 Requests nötig.
 
 Mapping-Regeln: FSK aus dem deutschen Kinostart (Typ 3), sonst der ersten deutschen Freigabe bzw. `content_ratings` DE; Regie bei Filmen aus `credits.crew` (`Director`), bei Serien die Person mit den meisten Folgen als `Director` in `aggregate_credits`; Trailer nur YouTube, Typ `Trailer` (ohne Trailer: `Teaser`), Deutsch vor Englisch vor Rest; max. 20 Darsteller; Provider nach `display_priority`; `tmdbFetchedAt` = Abrufzeit aus `clockProvider`.
 
@@ -35,7 +35,7 @@ GET /3/person/{id}?append_to_response=combined_credits
 `/search/multi` bildet `movie`, `tv` und `person` auf `DiscoverResult` ab und filtert unbekannte Medientypen oder ungültige IDs heraus. `/person/{id}?append_to_response=combined_credits` lädt Personen-Details und Filmografie in einem Request (7 Tage HTTP-Cache-TTL) und führt doppelte Darsteller- und Regie-Credits (`job == 'Director'`) je `MediaRef` zusammen.
 
 ### Bilder
-URLs werden in der Presentation über `PosterImage` (`shared/widgets/poster_image.dart`) aus `posterPath` + `ImageSize` gebaut: `w92`/`w185` für Listen, `w342` für das Cover-Grid (`LibraryCoverGrid`), `w780` für Hintergründe. `cached_network_image` nutzt eine passende `memCacheWidth` und zeigt bei fehlendem Pfad oder Ladefehler einen Platzhalter.
+URLs werden in der Presentation über `PosterImage` (`shared/widgets/poster_image.dart`) aus `posterPath` + `ImageSize` gebaut: `w92`/`w185` für Listen, `w342` für das Cover-Grid (`LibraryCoverGrid`), `w780` für das große Titelposter. `cached_network_image` nutzt eine passende `memCacheWidth` und zeigt bei fehlendem Pfad oder Ladefehler einen Platzhalter.
 
 ### Rate Limits
 TMDB nennt kein festes Limit, sondern „im Bereich von ~40 Requests pro Sekunde“ pro IP und antwortet bei Überschreitung mit 429. In der App verteilen sich Requests auf die IPs der Geräte; relevant ist das Limit vor allem für die Cloud Function (alle Requests von Google-IPs) → Deduplizierung und begrenzte Parallelität.
@@ -78,4 +78,4 @@ TypeScript `strict`, Node 22, `firebase-admin` 14, `firebase-functions` 7, nativ
 `FirebasePushNotifications` (`features/alerts/data/`) liefert die Payloads angetippter Benachrichtigungen. Im Vordergrund zeigt iOS die Nachricht selbst an (`setForegroundNotificationPresentationOptions`), Android nutzt `flutter_local_notifications` im Kanal `default_channel`. Tap auf eine Benachrichtigung – egal ob App kalt gestartet, im Hintergrund oder im Vordergrund – navigiert über den Router zu `/title/:type/:id`. Payloads ohne gültiges `{ type, id }` werden ignoriert. Die Berechtigung fragt die App erst beim Aktivieren eines Alerts an. Alerts arbeiten mit FCM-Tokens (`getToken()`); ein Token-Wechsel aktualisiert bestehende Alerts nicht.
 
 ## YouTube
-Trailer werden über die YouTube-Keys aus der TMDB-Antwort extern per `url_launcher` geöffnet (`https://www.youtube.com/watch?v=<key>`); bei `autoplayTrailer: true` öffnet der erste Trailer einmalig automatisch nach dem Laden der Detaildaten.
+Im Hochformat zeigt die Detailseite den Drehhinweis und öffnet den ersten Trailer auf Wunsch extern per `url_launcher` (`https://www.youtube.com/watch?v=<key>`). Im Querformat lädt `youtube_player` den ersten YouTube-Key aus der TMDB-Antwort und startet den Trailer stumm im Vollbild der App. Beim Zurückdrehen und beim Navigieren von der Route pausiert die Wiedergabe. Die Player-Anbindung liegt in der Presentation und ist über `trailerPlayerProvider` in Tests austauschbar. [ADR-0021](../adr/0021-youtube-trailer-player.md)

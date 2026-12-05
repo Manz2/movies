@@ -311,7 +311,7 @@ as DateTime?,
 /// @nodoc
 mixin _$TitleDetails {
 
- MediaRef get ref; TitleSummary get summary; String get overview; String? get backdropPath; List<CastMember> get cast; PersonCredit? get director; List<String> get youtubeTrailerKeys; WatchProviders get providers; List<RecommendedTitle> get recommendations;
+ MediaRef get ref; TitleSummary get summary; String get overview; String? get backdropPath; int? get numberOfSeasons; List<CastMember> get cast; PersonCredit? get director; List<String> get youtubeTrailerKeys; WatchProviders get providers; List<RecommendedTitle> get recommendations;
 /// Create a copy of TitleDetails
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -323,20 +323,20 @@ $TitleDetailsCopyWith<TitleDetails> get copyWith => _$TitleDetailsCopyWithImpl<T
 @override
 bool operator ==(Object other) {
   final _this = this as TitleDetails;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is TitleDetails&&(identical(other.ref, _this.ref) || other.ref == _this.ref)&&(identical(other.summary, _this.summary) || other.summary == _this.summary)&&(identical(other.overview, _this.overview) || other.overview == _this.overview)&&(identical(other.backdropPath, _this.backdropPath) || other.backdropPath == _this.backdropPath)&&const DeepCollectionEquality().equals(other.cast, _this.cast)&&(identical(other.director, _this.director) || other.director == _this.director)&&const DeepCollectionEquality().equals(other.youtubeTrailerKeys, _this.youtubeTrailerKeys)&&(identical(other.providers, _this.providers) || other.providers == _this.providers)&&const DeepCollectionEquality().equals(other.recommendations, _this.recommendations));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is TitleDetails&&(identical(other.ref, _this.ref) || other.ref == _this.ref)&&(identical(other.summary, _this.summary) || other.summary == _this.summary)&&(identical(other.overview, _this.overview) || other.overview == _this.overview)&&(identical(other.backdropPath, _this.backdropPath) || other.backdropPath == _this.backdropPath)&&(identical(other.numberOfSeasons, _this.numberOfSeasons) || other.numberOfSeasons == _this.numberOfSeasons)&&const DeepCollectionEquality().equals(other.cast, _this.cast)&&(identical(other.director, _this.director) || other.director == _this.director)&&const DeepCollectionEquality().equals(other.youtubeTrailerKeys, _this.youtubeTrailerKeys)&&(identical(other.providers, _this.providers) || other.providers == _this.providers)&&const DeepCollectionEquality().equals(other.recommendations, _this.recommendations));
 }
 
 
 @override
 int get hashCode {
   final _this = this as TitleDetails;
-  return Object.hash(runtimeType,_this.ref,_this.summary,_this.overview,_this.backdropPath,const DeepCollectionEquality().hash(_this.cast),_this.director,const DeepCollectionEquality().hash(_this.youtubeTrailerKeys),_this.providers,const DeepCollectionEquality().hash(_this.recommendations));
+  return Object.hash(runtimeType,_this.ref,_this.summary,_this.overview,_this.backdropPath,_this.numberOfSeasons,const DeepCollectionEquality().hash(_this.cast),_this.director,const DeepCollectionEquality().hash(_this.youtubeTrailerKeys),_this.providers,const DeepCollectionEquality().hash(_this.recommendations));
 }
 
 @override
 String toString() {
   final _this = this as TitleDetails;
-  return 'TitleDetails(ref: ${_this.ref}, summary: ${_this.summary}, overview: ${_this.overview}, backdropPath: ${_this.backdropPath}, cast: ${_this.cast}, director: ${_this.director}, youtubeTrailerKeys: ${_this.youtubeTrailerKeys}, providers: ${_this.providers}, recommendations: ${_this.recommendations})';
+  return 'TitleDetails(ref: ${_this.ref}, summary: ${_this.summary}, overview: ${_this.overview}, backdropPath: ${_this.backdropPath}, numberOfSeasons: ${_this.numberOfSeasons}, cast: ${_this.cast}, director: ${_this.director}, youtubeTrailerKeys: ${_this.youtubeTrailerKeys}, providers: ${_this.providers}, recommendations: ${_this.recommendations})';
 }
 
 
@@ -347,7 +347,7 @@ abstract mixin class $TitleDetailsCopyWith<$Res>  {
   factory $TitleDetailsCopyWith(TitleDetails value, $Res Function(TitleDetails) _then) = _$TitleDetailsCopyWithImpl;
 @useResult
 $Res call({
- MediaRef ref, TitleSummary summary, String overview, String? backdropPath, List<CastMember> cast, PersonCredit? director, List<String> youtubeTrailerKeys, WatchProviders providers, List<RecommendedTitle> recommendations
+ MediaRef ref, TitleSummary summary, String overview, String? backdropPath, int? numberOfSeasons, List<CastMember> cast, PersonCredit? director, List<String> youtubeTrailerKeys, WatchProviders providers, List<RecommendedTitle> recommendations
 });
 
 
@@ -364,13 +364,14 @@ class _$TitleDetailsCopyWithImpl<$Res>
 
 /// Create a copy of TitleDetails
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? ref = null,Object? summary = null,Object? overview = null,Object? backdropPath = freezed,Object? cast = null,Object? director = freezed,Object? youtubeTrailerKeys = null,Object? providers = null,Object? recommendations = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? ref = null,Object? summary = null,Object? overview = null,Object? backdropPath = freezed,Object? numberOfSeasons = freezed,Object? cast = null,Object? director = freezed,Object? youtubeTrailerKeys = null,Object? providers = null,Object? recommendations = null,}) {
   return _then(TitleDetails(
 ref: null == ref ? _self.ref : ref // ignore: cast_nullable_to_non_nullable
 as MediaRef,summary: null == summary ? _self.summary : summary // ignore: cast_nullable_to_non_nullable
 as TitleSummary,overview: null == overview ? _self.overview : overview // ignore: cast_nullable_to_non_nullable
 as String,backdropPath: freezed == backdropPath ? _self.backdropPath : backdropPath // ignore: cast_nullable_to_non_nullable
-as String?,cast: null == cast ? _self.cast : cast // ignore: cast_nullable_to_non_nullable
+as String?,numberOfSeasons: freezed == numberOfSeasons ? _self.numberOfSeasons : numberOfSeasons // ignore: cast_nullable_to_non_nullable
+as int?,cast: null == cast ? _self.cast : cast // ignore: cast_nullable_to_non_nullable
 as List<CastMember>,director: freezed == director ? _self.director : director // ignore: cast_nullable_to_non_nullable
 as PersonCredit?,youtubeTrailerKeys: null == youtubeTrailerKeys ? _self.youtubeTrailerKeys : youtubeTrailerKeys // ignore: cast_nullable_to_non_nullable
 as List<String>,providers: null == providers ? _self.providers : providers // ignore: cast_nullable_to_non_nullable
@@ -499,10 +500,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( MediaRef ref,  TitleSummary summary,  String overview,  String? backdropPath,  List<CastMember> cast,  PersonCredit? director,  List<String> youtubeTrailerKeys,  WatchProviders providers,  List<RecommendedTitle> recommendations)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( MediaRef ref,  TitleSummary summary,  String overview,  String? backdropPath,  int? numberOfSeasons,  List<CastMember> cast,  PersonCredit? director,  List<String> youtubeTrailerKeys,  WatchProviders providers,  List<RecommendedTitle> recommendations)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _TitleDetails() when $default != null:
-return $default(_that.ref,_that.summary,_that.overview,_that.backdropPath,_that.cast,_that.director,_that.youtubeTrailerKeys,_that.providers,_that.recommendations);case _:
+return $default(_that.ref,_that.summary,_that.overview,_that.backdropPath,_that.numberOfSeasons,_that.cast,_that.director,_that.youtubeTrailerKeys,_that.providers,_that.recommendations);case _:
   return orElse();
 
 }
@@ -520,10 +521,10 @@ return $default(_that.ref,_that.summary,_that.overview,_that.backdropPath,_that.
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( MediaRef ref,  TitleSummary summary,  String overview,  String? backdropPath,  List<CastMember> cast,  PersonCredit? director,  List<String> youtubeTrailerKeys,  WatchProviders providers,  List<RecommendedTitle> recommendations)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( MediaRef ref,  TitleSummary summary,  String overview,  String? backdropPath,  int? numberOfSeasons,  List<CastMember> cast,  PersonCredit? director,  List<String> youtubeTrailerKeys,  WatchProviders providers,  List<RecommendedTitle> recommendations)  $default,) {final _that = this;
 switch (_that) {
 case _TitleDetails():
-return $default(_that.ref,_that.summary,_that.overview,_that.backdropPath,_that.cast,_that.director,_that.youtubeTrailerKeys,_that.providers,_that.recommendations);case _:
+return $default(_that.ref,_that.summary,_that.overview,_that.backdropPath,_that.numberOfSeasons,_that.cast,_that.director,_that.youtubeTrailerKeys,_that.providers,_that.recommendations);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -540,10 +541,10 @@ return $default(_that.ref,_that.summary,_that.overview,_that.backdropPath,_that.
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( MediaRef ref,  TitleSummary summary,  String overview,  String? backdropPath,  List<CastMember> cast,  PersonCredit? director,  List<String> youtubeTrailerKeys,  WatchProviders providers,  List<RecommendedTitle> recommendations)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( MediaRef ref,  TitleSummary summary,  String overview,  String? backdropPath,  int? numberOfSeasons,  List<CastMember> cast,  PersonCredit? director,  List<String> youtubeTrailerKeys,  WatchProviders providers,  List<RecommendedTitle> recommendations)?  $default,) {final _that = this;
 switch (_that) {
 case _TitleDetails() when $default != null:
-return $default(_that.ref,_that.summary,_that.overview,_that.backdropPath,_that.cast,_that.director,_that.youtubeTrailerKeys,_that.providers,_that.recommendations);case _:
+return $default(_that.ref,_that.summary,_that.overview,_that.backdropPath,_that.numberOfSeasons,_that.cast,_that.director,_that.youtubeTrailerKeys,_that.providers,_that.recommendations);case _:
   return null;
 
 }
@@ -555,13 +556,14 @@ return $default(_that.ref,_that.summary,_that.overview,_that.backdropPath,_that.
 
 
 class _TitleDetails implements TitleDetails {
-  const _TitleDetails({required this.ref, required this.summary, this.overview = '', this.backdropPath,  List<CastMember> cast = const <CastMember>[], this.director,  List<String> youtubeTrailerKeys = const <String>[], this.providers = const WatchProviders(),  List<RecommendedTitle> recommendations = const <RecommendedTitle>[]}): _cast = cast,_youtubeTrailerKeys = youtubeTrailerKeys,_recommendations = recommendations;
+  const _TitleDetails({required this.ref, required this.summary, this.overview = '', this.backdropPath, this.numberOfSeasons,  List<CastMember> cast = const <CastMember>[], this.director,  List<String> youtubeTrailerKeys = const <String>[], this.providers = const WatchProviders(),  List<RecommendedTitle> recommendations = const <RecommendedTitle>[]}): _cast = cast,_youtubeTrailerKeys = youtubeTrailerKeys,_recommendations = recommendations;
   
 
 @override final  MediaRef ref;
 @override final  TitleSummary summary;
 @override@JsonKey() final  String overview;
 @override final  String? backdropPath;
+@override final  int? numberOfSeasons;
  final  List<CastMember> _cast;
 @override@JsonKey() List<CastMember> get cast {
   if (_cast is EqualUnmodifiableListView) return _cast;
@@ -596,18 +598,18 @@ _$TitleDetailsCopyWith<_TitleDetails> get copyWith => __$TitleDetailsCopyWithImp
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _TitleDetails&&(identical(other.ref, ref) || other.ref == ref)&&(identical(other.summary, summary) || other.summary == summary)&&(identical(other.overview, overview) || other.overview == overview)&&(identical(other.backdropPath, backdropPath) || other.backdropPath == backdropPath)&&const DeepCollectionEquality().equals(other.cast, _cast)&&(identical(other.director, director) || other.director == director)&&const DeepCollectionEquality().equals(other.youtubeTrailerKeys, _youtubeTrailerKeys)&&(identical(other.providers, providers) || other.providers == providers)&&const DeepCollectionEquality().equals(other.recommendations, _recommendations));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _TitleDetails&&(identical(other.ref, ref) || other.ref == ref)&&(identical(other.summary, summary) || other.summary == summary)&&(identical(other.overview, overview) || other.overview == overview)&&(identical(other.backdropPath, backdropPath) || other.backdropPath == backdropPath)&&(identical(other.numberOfSeasons, numberOfSeasons) || other.numberOfSeasons == numberOfSeasons)&&const DeepCollectionEquality().equals(other.cast, _cast)&&(identical(other.director, director) || other.director == director)&&const DeepCollectionEquality().equals(other.youtubeTrailerKeys, _youtubeTrailerKeys)&&(identical(other.providers, providers) || other.providers == providers)&&const DeepCollectionEquality().equals(other.recommendations, _recommendations));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,ref,summary,overview,backdropPath,const DeepCollectionEquality().hash(_cast),director,const DeepCollectionEquality().hash(_youtubeTrailerKeys),providers,const DeepCollectionEquality().hash(_recommendations));
+    return Object.hash(runtimeType,ref,summary,overview,backdropPath,numberOfSeasons,const DeepCollectionEquality().hash(_cast),director,const DeepCollectionEquality().hash(_youtubeTrailerKeys),providers,const DeepCollectionEquality().hash(_recommendations));
 }
 
 @override
 String toString() {
-    return 'TitleDetails(ref: $ref, summary: $summary, overview: $overview, backdropPath: $backdropPath, cast: $cast, director: $director, youtubeTrailerKeys: $youtubeTrailerKeys, providers: $providers, recommendations: $recommendations)';
+    return 'TitleDetails(ref: $ref, summary: $summary, overview: $overview, backdropPath: $backdropPath, numberOfSeasons: $numberOfSeasons, cast: $cast, director: $director, youtubeTrailerKeys: $youtubeTrailerKeys, providers: $providers, recommendations: $recommendations)';
 }
 
 
@@ -618,7 +620,7 @@ abstract mixin class _$TitleDetailsCopyWith<$Res> implements $TitleDetailsCopyWi
   factory _$TitleDetailsCopyWith(_TitleDetails value, $Res Function(_TitleDetails) _then) = __$TitleDetailsCopyWithImpl;
 @override @useResult
 $Res call({
- MediaRef ref, TitleSummary summary, String overview, String? backdropPath, List<CastMember> cast, PersonCredit? director, List<String> youtubeTrailerKeys, WatchProviders providers, List<RecommendedTitle> recommendations
+ MediaRef ref, TitleSummary summary, String overview, String? backdropPath, int? numberOfSeasons, List<CastMember> cast, PersonCredit? director, List<String> youtubeTrailerKeys, WatchProviders providers, List<RecommendedTitle> recommendations
 });
 
 
@@ -635,13 +637,14 @@ class __$TitleDetailsCopyWithImpl<$Res>
 
 /// Create a copy of TitleDetails
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? ref = null,Object? summary = null,Object? overview = null,Object? backdropPath = freezed,Object? cast = null,Object? director = freezed,Object? youtubeTrailerKeys = null,Object? providers = null,Object? recommendations = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? ref = null,Object? summary = null,Object? overview = null,Object? backdropPath = freezed,Object? numberOfSeasons = freezed,Object? cast = null,Object? director = freezed,Object? youtubeTrailerKeys = null,Object? providers = null,Object? recommendations = null,}) {
   return _then(_TitleDetails(
 ref: null == ref ? _self.ref : ref // ignore: cast_nullable_to_non_nullable
 as MediaRef,summary: null == summary ? _self.summary : summary // ignore: cast_nullable_to_non_nullable
 as TitleSummary,overview: null == overview ? _self.overview : overview // ignore: cast_nullable_to_non_nullable
 as String,backdropPath: freezed == backdropPath ? _self.backdropPath : backdropPath // ignore: cast_nullable_to_non_nullable
-as String?,cast: null == cast ? _self._cast : cast // ignore: cast_nullable_to_non_nullable
+as String?,numberOfSeasons: freezed == numberOfSeasons ? _self.numberOfSeasons : numberOfSeasons // ignore: cast_nullable_to_non_nullable
+as int?,cast: null == cast ? _self._cast : cast // ignore: cast_nullable_to_non_nullable
 as List<CastMember>,director: freezed == director ? _self.director : director // ignore: cast_nullable_to_non_nullable
 as PersonCredit?,youtubeTrailerKeys: null == youtubeTrailerKeys ? _self._youtubeTrailerKeys : youtubeTrailerKeys // ignore: cast_nullable_to_non_nullable
 as List<String>,providers: null == providers ? _self.providers : providers // ignore: cast_nullable_to_non_nullable

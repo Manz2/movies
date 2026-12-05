@@ -319,6 +319,12 @@ abstract class AppLocalizations {
   /// **'Bibliothek'**
   String get libraryTitle;
 
+  /// No description provided for @backToLibrary.
+  ///
+  /// In de, this message translates to:
+  /// **'Zur Bibliothek'**
+  String get backToLibrary;
+
   /// Gesamtzahl der gespeicherten Titel in der Bibliothek.
   ///
   /// In de, this message translates to:
@@ -877,23 +883,35 @@ abstract class AppLocalizations {
   /// **'{rating} / 5'**
   String titlePrivateRatingValue(String rating);
 
-  /// No description provided for @titlePrivateRatingStarSemantic.
-  ///
-  /// In de, this message translates to:
-  /// **'{stars} Sterne'**
-  String titlePrivateRatingStarSemantic(String stars);
-
   /// No description provided for @titleTmdbRating.
   ///
   /// In de, this message translates to:
   /// **'TMDB {rating}'**
   String titleTmdbRating(String rating);
 
+  /// No description provided for @titleSeasonCount.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =1{1 Staffel} other{{count} Staffeln}}'**
+  String titleSeasonCount(int count);
+
   /// No description provided for @titleWatchlistButton.
   ///
   /// In de, this message translates to:
   /// **'Watchlist'**
   String get titleWatchlistButton;
+
+  /// No description provided for @titleWatchlistAdded.
+  ///
+  /// In de, this message translates to:
+  /// **'Zur Watchlist hinzugefügt.'**
+  String get titleWatchlistAdded;
+
+  /// No description provided for @titleWatchlistAlreadyAdded.
+  ///
+  /// In de, this message translates to:
+  /// **'Bereits in dieser Watchlist'**
+  String get titleWatchlistAlreadyAdded;
 
   /// No description provided for @titleWatchlistDialogTitle.
   ///
@@ -1002,6 +1020,12 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Trailer'**
   String get titleTrailerHeading;
+
+  /// No description provided for @titleTrailerRotateDevice.
+  ///
+  /// In de, this message translates to:
+  /// **'Gerät drehen, um den Trailer im Vollbild abzuspielen.'**
+  String get titleTrailerRotateDevice;
 
   /// No description provided for @titleTrailerOpenYoutube.
   ///

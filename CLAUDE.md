@@ -58,6 +58,8 @@ Details: [`docs/architecture/02-structure-and-layers.md`](docs/architecture/02-s
 - Security Rules ändern nur mit passenden Rules-Tests.
 
 ## Befehle
+Für iOS-Builds mit dem Trailer-Player wird Flutter ab 3.50 mit aktiviertem Swift Package Manager benötigt. [iOS-Abhängigkeiten](docs/architecture/08-environments-config-ci.md#ios-abhängigkeiten)
+
 Konfiguration: `env/example.json` nach `env/app.json` kopieren und den TMDB-Key eintragen (optional `APP_CHECK_DEBUG_TOKEN`). Generierte Dateien (`*.g.dart`, `*.freezed.dart`, `lib/l10n/app_localizations*.dart`) werden eingecheckt; CI prüft, dass sie aktuell sind (Details: [`docs/architecture/08-environments-config-ci.md`](docs/architecture/08-environments-config-ci.md)):
 
 ```powershell

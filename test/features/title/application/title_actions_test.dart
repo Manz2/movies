@@ -23,10 +23,14 @@ import 'package:movies/features/library/domain/library_entry.dart';
 import 'package:movies/features/title/application/title_actions.dart';
 import 'package:movies/features/title/application/title_providers.dart';
 import 'package:movies/features/watchlists/application/watchlist_providers.dart';
+import 'package:movies/features/watchlists/data/watchlist_repository.dart';
+import 'package:movies/features/watchlists/domain/watchlist.dart';
 
 class _MockTmdbClient extends Mock implements TmdbClient {}
 
 class _MockLibraryRepository extends Mock implements LibraryRepository {}
+
+class _MockWatchlistRepository extends Mock implements WatchlistRepository {}
 
 class _MockAlertRepository extends Mock implements AlertRepository {}
 
@@ -58,6 +62,9 @@ void main() {
 
   setUpAll(() {
     registerFallbackValue(media);
+    registerFallbackValue(
+      WatchlistItem(ref: media, title: 'Batman', addedAt: fixedNow),
+    );
     registerFallbackValue(
       LibraryEntry(
         ref: media,
@@ -172,48 +179,56 @@ void main() {
       expect(updated.summary.tmdbFetchedAt?.toUtc(), fixedNow);
     });
 
-    test('watchlist add, remove, and createWatchlistAndAddTitle write to Firestore', () async {
-      final firestore = FakeFirebaseFirestore();
-      final container = ProviderContainer(
-        overrides: [
-          firestoreProvider.overrideWithValue(firestore),
-          currentUidProvider.overrideWithValue('user-a'),
-          clockProvider.overrideWithValue(Clock.fixed(fixedNow)),
-        ],
-      );
-      addTearDown(container.dispose);
+    test(
+      'watchlist commands provide feedback while writes are pending',
+      () async {
+        final repository = _MockWatchlistRepository();
+        final add = Completer<void>();
+        final create = Completer<void>();
+        when(() => repository.putItem('existing', any()))
+            .thenAnswer((_) => add.future);
+        when(() => repository.createWithItem('Abendprogramm', any()))
+            .thenAnswer((_) => create.future);
+        final container = ProviderContainer(
+          overrides: [
+            watchlistRepositoryProvider.overrideWithValue(repository),
+            currentUidProvider.overrideWithValue('user-a'),
+            clockProvider.overrideWithValue(Clock.fixed(fixedNow)),
+          ],
+        );
+        addTearDown(container.dispose);
+        final sub = container.listen(titleActionsProvider, (_, _) {});
+        addTearDown(sub.close);
+        final actions = container.read(titleActionsProvider.notifier);
 
-      final sub = container.listen(titleActionsProvider, (_, _) {});
-      addTearDown(sub.close);
+        actions.addToWatchlist('existing', media: media, title: 'Batman');
+        final feedback = sub.read().lastFeedback;
+        expect(feedback?.kind, TitleActionFeedbackKind.addedToWatchlist);
+        actions.createWatchlistAndAddTitle(
+          ' Abendprogramm ',
+          media: media,
+          title: 'Batman',
+        );
+        expect(
+          sub.read().lastFeedback?.kind,
+          TitleActionFeedbackKind.addedToWatchlist,
+        );
+        expect(sub.read().lastFeedback?.id, isNot(feedback?.id));
 
-      final created = await container
-          .read(titleActionsProvider.notifier)
-          .createWatchlistAndAddTitle(
-            'Abendprogramm',
-            media: media,
-            title: 'Batman',
-            posterPath: '/batman.jpg',
-          );
-      expect(created, isNotNull);
-      expect(created!.name, 'Abendprogramm');
-
-      await Future<void>.delayed(Duration.zero);
-      final items = await container
-          .read(watchlistRepositoryProvider)!
-          .watchItems(created.id)
-          .first;
-      expect(items.map((e) => e.ref), [media]);
-
-      container
-          .read(titleActionsProvider.notifier)
-          .removeFromWatchlist(created.id, media);
-      await Future<void>.delayed(Duration.zero);
-      final afterRemove = await container
-          .read(watchlistRepositoryProvider)!
-          .watchItems(created.id)
-          .first;
-      expect(afterRemove, isEmpty);
-    });
+        final item = WatchlistItem(
+          ref: media,
+          title: 'Batman',
+          addedAt: fixedNow,
+        );
+        verify(() => repository.putItem('existing', item)).called(1);
+        verify(() => repository.createWithItem('Abendprogramm', item))
+            .called(1);
+        add.complete();
+        create.completeError(const Failure.permission());
+        await Future<void>.delayed(Duration.zero);
+        expect(sub.read().lastError?.failure, const Failure.permission());
+      },
+    );
   });
 
   group('TitleActions alert toggle & multi-tenancy', () {

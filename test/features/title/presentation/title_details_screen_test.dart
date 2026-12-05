@@ -4,8 +4,10 @@ import 'package:clock/clock.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:movies/app/router.dart';
 import 'package:movies/core/domain/media_ref.dart';
 import 'package:movies/core/domain/title.dart';
 import 'package:movies/core/error/failure.dart';
@@ -22,8 +24,11 @@ import 'package:movies/features/oscars/domain/oscar_wins.dart';
 import 'package:movies/features/title/presentation/title_details_screen.dart';
 import 'package:movies/features/title/presentation/title_external_launcher.dart';
 import 'package:movies/features/title/presentation/title_sections.dart';
+import 'package:movies/features/title/presentation/title_trailer_playback.dart';
 import 'package:movies/features/watchlists/data/watchlist_repository.dart';
 import 'package:movies/l10n/app_localizations.dart';
+import 'package:movies/shared/widgets/fsk_logo.dart';
+import 'package:movies/shared/widgets/star_rating_input.dart';
 
 class _MockTmdbClient extends Mock implements TmdbClient {}
 
@@ -32,6 +37,7 @@ class _MockMessagingTokenService extends Mock
 
 void main() {
   const media = MediaRef(type: MediaType.movie, tmdbId: 268);
+  const tv = MediaRef(type: MediaType.tv, tmdbId: 1399);
   const recMedia = MediaRef(type: MediaType.movie, tmdbId: 364);
   final fixedNow = DateTime.utc(2026, 12, 5, 12);
   final addedAt = DateTime.utc(2025, 6, 1);
@@ -86,42 +92,58 @@ void main() {
     required TmdbClient tmdbClient,
     required MessagingTokenService tokenService,
     List<Uri>? launchedUrls,
-    bool autoplayTrailer = false,
+    MediaRef mediaRef = media,
+    TrailerPlayerBuilder? playerBuilder,
+    GoRouter? router,
     ValueChanged<int>? onOpenPerson,
     ValueChanged<MediaRef>? onOpenTitle,
-  }) => tester.pumpWidget(
-    ProviderScope(
-      overrides: [
-        firestoreProvider.overrideWithValue(firestore),
-        authStateProvider.overrideWith(
-          (ref) => Stream.value(
-            const AuthUser(uid: 'user-a', emailVerified: true),
+  }) {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(600, 900);
+    addTearDown(tester.view.reset);
+    return tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          firestoreProvider.overrideWithValue(firestore),
+          trailerPlayerProvider.overrideWithValue(
+            playerBuilder ?? (_, _) => throw StateError('Unexpected playback'),
           ),
-        ),
-        tmdbClientProvider.overrideWith((ref) async => tmdbClient),
-        messagingTokenServiceProvider.overrideWithValue(tokenService),
-        oscarWinsProvider.overrideWith(
-          (ref) async => OscarWins(const {'tt0096895': 1}),
-        ),
-        clockProvider.overrideWithValue(Clock.fixed(fixedNow)),
-        externalUrlLauncherProvider.overrideWithValue((uri) async {
-          launchedUrls?.add(uri);
-          return true;
-        }),
-      ],
-      child: MaterialApp(
-        locale: const Locale('de'),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: TitleDetailsScreen(
-          mediaRef: media,
-          autoplayTrailer: autoplayTrailer,
-          onOpenPerson: onOpenPerson,
-          onOpenTitle: onOpenTitle,
-        ),
+          authStateProvider.overrideWith(
+            (ref) => Stream.value(
+              const AuthUser(uid: 'user-a', emailVerified: true),
+            ),
+          ),
+          tmdbClientProvider.overrideWith((ref) async => tmdbClient),
+          messagingTokenServiceProvider.overrideWithValue(tokenService),
+          oscarWinsProvider.overrideWith(
+            (ref) async => OscarWins(const {'tt0096895': 1}),
+          ),
+          clockProvider.overrideWithValue(Clock.fixed(fixedNow)),
+          externalUrlLauncherProvider.overrideWithValue((uri) async {
+            launchedUrls?.add(uri);
+            return true;
+          }),
+        ],
+        child: router != null
+            ? MaterialApp.router(
+                locale: const Locale('de'),
+                localizationsDelegates: AppLocalizations.localizationsDelegates,
+                supportedLocales: AppLocalizations.supportedLocales,
+                routerConfig: router,
+              )
+            : MaterialApp(
+                locale: const Locale('de'),
+                localizationsDelegates: AppLocalizations.localizationsDelegates,
+                supportedLocales: AppLocalizations.supportedLocales,
+                home: TitleDetailsScreen(
+                  mediaRef: mediaRef,
+                  onOpenPerson: onOpenPerson,
+                  onOpenTitle: onOpenTitle,
+                ),
+              ),
       ),
-    ),
-  );
+    );
+  }
 
   Future<void> scrollTo(
     WidgetTester tester,
@@ -137,154 +159,275 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('shows library data immediately while TMDB is loading without blocking dialog', (
+  testWidgets(
+    'shows library data immediately while TMDB is loading without blocking dialog',
+    (tester) async {
+      final firestore = FakeFirebaseFirestore();
+      await LibraryRepository(firestore, 'user-a').put(
+        LibraryEntry(
+          ref: media,
+          privateRating: 4,
+          addedAt: addedAt,
+          updatedAt: addedAt,
+          summary: freshSummary,
+        ),
+      );
+
+      final pendingDetails = Completer<TitleDetails>();
+      final tmdb = _MockTmdbClient();
+      when(() => tmdb.fetchTitleDetails(media))
+          .thenAnswer((_) => pendingDetails.future);
+      final tokenService = _MockMessagingTokenService();
+      when(tokenService.getToken).thenAnswer((_) async => 'tok-1');
+
+      await pumpScreen(
+        tester,
+        firestore: firestore,
+        tmdbClient: tmdb,
+        tokenService: tokenService,
+      );
+      await tester.pump();
+      await tester.pump();
+      await tester.pump();
+
+      expect(find.text('Batman'), findsAtLeastNWidgets(1));
+      expect(find.text('1989'), findsOneWidget);
+      expect(find.text('126 Min.'), findsOneWidget);
+      expect(find.text('1 Oscar'), findsOneWidget);
+      expect(find.text('4 / 5'), findsOneWidget);
+      await scrollTo(tester, find.byType(TitleDetailsSkeleton));
+      expect(find.byType(TitleDetailsSkeleton), findsOneWidget);
+      expect(find.byType(AlertDialog), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'renders full details including JustWatch attribution, links, and navigation',
+    (tester) async {
+      final firestore = FakeFirebaseFirestore();
+      final tmdb = _MockTmdbClient();
+      when(() => tmdb.fetchTitleDetails(media))
+          .thenAnswer((_) async => fullDetails);
+      final tokenService = _MockMessagingTokenService();
+      when(tokenService.getToken).thenAnswer((_) async => 'tok-1');
+
+      final launchedUrls = <Uri>[];
+      int? openedPersonId;
+      MediaRef? openedTitleRef;
+
+      await pumpScreen(
+        tester,
+        firestore: firestore,
+        tmdbClient: tmdb,
+        tokenService: tokenService,
+        launchedUrls: launchedUrls,
+        onOpenPerson: (id) => openedPersonId = id,
+        onOpenTitle: (ref) => openedTitleRef = ref,
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Batman'), findsAtLeastNWidgets(1));
+      final fsk = find.byType(FskLogo);
+      final semantics = tester.ensureSemantics();
+      try {
+        await scrollTo(tester, fsk);
+        expect(find.bySemanticsLabel('FSK 12'), findsOneWidget);
+      } finally {
+        semantics.dispose();
+      }
+      expect(tester.widget<FskLogo>(fsk).rating, '12');
+      await tester.tap(fsk);
+      await tester.pumpAndSettle();
+      expect(find.text('Freigegeben ab 12 Jahren.'), findsOneWidget);
+      await tester.tap(find.text('Schließen'));
+      await tester.pumpAndSettle();
+      expect(find.text('TMDB 72'), findsOneWidget);
+      expect(find.text('1 Oscar'), findsOneWidget);
+      await scrollTo(tester, find.text('Fantasy'));
+      expect(find.text('Fantasy'), findsOneWidget);
+      expect(find.text('Action'), findsOneWidget);
+      await scrollTo(
+        tester,
+        find.text('Der dunkle Ritter beschützt Gotham City vor dem Joker.'),
+      );
+      expect(
+        find.text('Der dunkle Ritter beschützt Gotham City vor dem Joker.'),
+        findsOneWidget,
+      );
+
+      // Trailer button opens YouTube.
+      await scrollTo(tester, find.text('Trailer auf YouTube öffnen'));
+      expect(find.textContaining('Gerät drehen'), findsOneWidget);
+      await tester.tap(find.text('Trailer auf YouTube öffnen'));
+      await tester.pump();
+      expect(
+        launchedUrls,
+        contains(Uri.parse('https://www.youtube.com/watch?v=dgC9Q0uhX70')),
+      );
+
+      // Director tap navigates to /person/510.
+      await scrollTo(tester, find.text('Tim Burton'));
+      await tester.tap(find.text('Tim Burton'));
+      await tester.pump();
+      expect(openedPersonId, 510);
+
+      // Watch providers with mandatory JustWatch attribution and link tap.
+      await scrollTo(tester, find.text('Streaming-Daten: JustWatch'));
+      expect(find.text('Streaming-Daten: JustWatch'), findsOneWidget);
+      expect(find.text('Flatrate'), findsOneWidget);
+      expect(find.text('Leihen'), findsOneWidget);
+      expect(find.text('Kaufen'), findsOneWidget);
+
+      await scrollTo(
+        tester,
+        find.text('Alle Angebote bei TMDB / JustWatch ansehen'),
+      );
+      await tester.tap(find.text('Alle Angebote bei TMDB / JustWatch ansehen'));
+      await tester.pump();
+      expect(
+        launchedUrls,
+        contains(
+          Uri.parse('https://www.themoviedb.org/movie/268/watch?locale=DE'),
+        ),
+      );
+
+      // Recommendation tap navigates to recommended title.
+      await scrollTo(tester, find.text('Batmans Rückkehr'));
+      await tester.tap(find.text('Batmans Rückkehr'));
+      await tester.pump();
+      expect(openedTitleRef, recMedia);
+    },
+  );
+
+  testWidgets(
+    'landscape starts the first trailer and portrait or navigation pauses it',
+    (tester) async {
+      final tmdb = _MockTmdbClient();
+      when(() => tmdb.fetchTitleDetails(media)).thenAnswer(
+        (_) async =>
+            fullDetails.copyWith(youtubeTrailerKeys: ['dgC9Q0uhX70', 'second']),
+      );
+      final launchedUrls = <Uri>[];
+      final playback = <(String, bool)>[];
+      final router = GoRouter(
+        initialLocation: Routes.title(media),
+        routes: [
+          GoRoute(
+            path: Routes.home,
+            builder: (_, _) => const Text('Bibliothek'),
+          ),
+          GoRoute(
+            path: Routes.titlePattern,
+            builder: (_, _) => const TitleDetailsScreen(mediaRef: media),
+          ),
+          GoRoute(
+            path: '/cover',
+            builder: (_, _) => const Text('Andere Seite'),
+          ),
+        ],
+      );
+      addTearDown(router.dispose);
+
+      await pumpScreen(
+        tester,
+        firestore: FakeFirebaseFirestore(),
+        tmdbClient: tmdb,
+        tokenService: _MockMessagingTokenService(),
+        launchedUrls: launchedUrls,
+        router: router,
+        playerBuilder: (id, playing) {
+          playback.add((id, playing));
+          return const SizedBox.expand(key: ValueKey('fake-trailer'));
+        },
+      );
+      await tester.pumpAndSettle();
+      expect(playback, isEmpty);
+      expect(launchedUrls, isEmpty);
+
+      tester.view.physicalSize = const Size(900, 600);
+      await tester.pumpAndSettle();
+      final player = find.byKey(const ValueKey('fake-trailer'));
+      expect(tester.getSize(player), const Size(900, 600));
+      expect(find.byType(AppBar), findsNothing);
+      expect(playback.last, ('dgC9Q0uhX70', true));
+
+      tester.view.physicalSize = const Size(600, 900);
+      await tester.pumpAndSettle();
+      expect(player, findsNothing);
+      expect(playback.last, ('dgC9Q0uhX70', false));
+      expect(find.byType(AppBar), findsOneWidget);
+
+      tester.view.physicalSize = const Size(900, 600);
+      await tester.pumpAndSettle();
+      expect(playback.last, ('dgC9Q0uhX70', true));
+      unawaited(router.push<void>('/cover'));
+      await tester.pumpAndSettle();
+      expect(playback.last, ('dgC9Q0uhX70', false));
+    },
+  );
+
+  testWidgets('poster keeps its geometry while TV details load', (
     tester,
   ) async {
-    final firestore = FakeFirebaseFirestore();
-    await LibraryRepository(firestore, 'user-a').put(
-      LibraryEntry(
-        ref: media,
-        privateRating: 4,
-        addedAt: addedAt,
-        updatedAt: addedAt,
-        summary: freshSummary,
+    final tmdb = _MockTmdbClient();
+    final pendingDetails = Completer<TitleDetails>();
+    when(() => tmdb.fetchTitleDetails(tv))
+        .thenAnswer((_) => pendingDetails.future);
+
+    await pumpScreen(
+      tester,
+      firestore: FakeFirebaseFirestore(),
+      tmdbClient: tmdb,
+      tokenService: _MockMessagingTokenService(),
+      mediaRef: tv,
+    );
+    await tester.pumpAndSettle();
+    final poster = find.byType(TitlePoster);
+    final initialRect = tester.getRect(poster);
+    expect(initialRect.size, const Size(568, 300));
+    expect(find.byType(TitleDetailsSkeleton), findsOneWidget);
+
+    pendingDetails.complete(
+      TitleDetails(
+        ref: tv,
+        summary: freshSummary.copyWith(title: 'Eine Serie', runtimeMinutes: 54),
+        numberOfSeasons: 8,
       ),
     );
+    await tester.pumpAndSettle();
 
-    final pendingDetails = Completer<TitleDetails>();
-    final tmdb = _MockTmdbClient();
-    when(() => tmdb.fetchTitleDetails(media))
-        .thenAnswer((_) => pendingDetails.future);
-    final tokenService = _MockMessagingTokenService();
-    when(tokenService.getToken).thenAnswer((_) async => 'tok-1');
-
-    await pumpScreen(
-      tester,
-      firestore: firestore,
-      tmdbClient: tmdb,
-      tokenService: tokenService,
-    );
-    await tester.pump();
-    await tester.pump();
-    await tester.pump();
-
-    expect(find.text('Batman'), findsAtLeastNWidgets(1));
-    expect(find.text('1989'), findsOneWidget);
-    expect(find.text('126 Min.'), findsOneWidget);
-    expect(find.text('1 Oscar'), findsOneWidget);
-    expect(find.text('4 / 5'), findsOneWidget);
-    await scrollTo(tester, find.byType(TitleDetailsSkeleton));
-    expect(find.byType(TitleDetailsSkeleton), findsOneWidget);
-    expect(find.byType(AlertDialog), findsNothing);
+    expect(tester.getRect(poster), initialRect);
+    expect(tester.widget<TitlePoster>(poster).posterPath, '/batman.jpg');
+    expect(find.text('8 Staffeln'), findsOneWidget);
+    expect(find.text('54 Min.'), findsNothing);
   });
 
-  testWidgets('renders full details including JustWatch attribution, links, and navigation', (
-    tester,
-  ) async {
-    final firestore = FakeFirebaseFirestore();
+  testWidgets('home button goes directly to the library', (tester) async {
     final tmdb = _MockTmdbClient();
     when(() => tmdb.fetchTitleDetails(media))
         .thenAnswer((_) async => fullDetails);
-    final tokenService = _MockMessagingTokenService();
-    when(tokenService.getToken).thenAnswer((_) async => 'tok-1');
-
-    final launchedUrls = <Uri>[];
-    int? openedPersonId;
-    MediaRef? openedTitleRef;
-
+    final router = GoRouter(
+      initialLocation: Routes.title(media),
+      routes: [
+        GoRoute(path: Routes.home, builder: (_, _) => const Text('Bibliothek')),
+        GoRoute(
+          path: Routes.titlePattern,
+          builder: (_, _) => const TitleDetailsScreen(mediaRef: media),
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
     await pumpScreen(
       tester,
-      firestore: firestore,
+      firestore: FakeFirebaseFirestore(),
       tmdbClient: tmdb,
-      tokenService: tokenService,
-      launchedUrls: launchedUrls,
-      onOpenPerson: (id) => openedPersonId = id,
-      onOpenTitle: (ref) => openedTitleRef = ref,
+      tokenService: _MockMessagingTokenService(),
+      router: router,
     );
     await tester.pumpAndSettle();
-
-    expect(find.text('Batman'), findsAtLeastNWidgets(1));
-    await scrollTo(tester, find.text('FSK 12'));
-    expect(find.text('FSK 12'), findsOneWidget);
-    expect(find.text('TMDB 7.2'), findsOneWidget);
-    expect(find.text('1 Oscar'), findsOneWidget);
-    await scrollTo(tester, find.text('Fantasy'));
-    expect(find.text('Fantasy'), findsOneWidget);
-    expect(find.text('Action'), findsOneWidget);
-    await scrollTo(
-      tester,
-      find.text('Der dunkle Ritter beschützt Gotham City vor dem Joker.'),
-    );
-    expect(
-      find.text('Der dunkle Ritter beschützt Gotham City vor dem Joker.'),
-      findsOneWidget,
-    );
-
-    // Trailer button opens YouTube.
-    await scrollTo(tester, find.text('Trailer auf YouTube öffnen'));
-    await tester.tap(find.text('Trailer auf YouTube öffnen'));
-    await tester.pump();
-    expect(
-      launchedUrls,
-      contains(Uri.parse('https://www.youtube.com/watch?v=dgC9Q0uhX70')),
-    );
-
-    // Director tap navigates to /person/510.
-    await scrollTo(tester, find.text('Tim Burton'));
-    await tester.tap(find.text('Tim Burton'));
-    await tester.pump();
-    expect(openedPersonId, 510);
-
-    // Watch providers with mandatory JustWatch attribution and link tap.
-    await scrollTo(tester, find.text('Streaming-Daten: JustWatch'));
-    expect(find.text('Streaming-Daten: JustWatch'), findsOneWidget);
-    expect(find.text('Flatrate'), findsOneWidget);
-    expect(find.text('Leihen'), findsOneWidget);
-    expect(find.text('Kaufen'), findsOneWidget);
-
-    await scrollTo(
-      tester,
-      find.text('Alle Angebote bei TMDB / JustWatch ansehen'),
-    );
-    await tester.tap(find.text('Alle Angebote bei TMDB / JustWatch ansehen'));
-    await tester.pump();
-    expect(
-      launchedUrls,
-      contains(Uri.parse('https://www.themoviedb.org/movie/268/watch?locale=DE')),
-    );
-
-    // Recommendation tap navigates to recommended title.
-    await scrollTo(tester, find.text('Batmans Rückkehr'));
-    await tester.tap(find.text('Batmans Rückkehr'));
-    await tester.pump();
-    expect(openedTitleRef, recMedia);
-  });
-
-  testWidgets('autoplayTrailer opens first trailer automatically once loaded', (
-    tester,
-  ) async {
-    final firestore = FakeFirebaseFirestore();
-    final tmdb = _MockTmdbClient();
-    when(() => tmdb.fetchTitleDetails(media))
-        .thenAnswer((_) async => fullDetails);
-    final tokenService = _MockMessagingTokenService();
-    when(tokenService.getToken).thenAnswer((_) async => 'tok-1');
-    final launchedUrls = <Uri>[];
-
-    await pumpScreen(
-      tester,
-      firestore: firestore,
-      tmdbClient: tmdb,
-      tokenService: tokenService,
-      launchedUrls: launchedUrls,
-      autoplayTrailer: true,
-    );
+    await tester.tap(find.byTooltip('Zur Bibliothek'));
     await tester.pumpAndSettle();
-
-    expect(
-      launchedUrls,
-      [Uri.parse('https://www.youtube.com/watch?v=dgC9Q0uhX70')],
-    );
+    expect(find.text('Bibliothek'), findsOneWidget);
   });
 
   testWidgets('shows localized error state and retries TMDB fetch', (
@@ -309,6 +452,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    await scrollTo(tester, find.text('Details konnten nicht geladen werden'));
     expect(find.text('Details konnten nicht geladen werden'), findsOneWidget);
     expect(
       find.text('Keine Verbindung. Bitte später erneut versuchen.'),
@@ -329,94 +473,132 @@ void main() {
     );
   });
 
-  testWidgets('adds title to library, rates it, manages watchlists, and toggles alert', (
-    tester,
-  ) async {
-    final firestore = FakeFirebaseFirestore();
-    final watchlistRepo = WatchlistRepository(firestore, 'user-a');
-    final existingList = await watchlistRepo.create('Klassiker', addedAt);
+  testWidgets(
+    'adds title to library, rates it, manages watchlists, and toggles alert',
+    (tester) async {
+      final firestore = FakeFirebaseFirestore();
+      final watchlistRepo = WatchlistRepository(firestore, 'user-a');
+      final existingList = await watchlistRepo.create('Klassiker', addedAt);
 
-    final tmdb = _MockTmdbClient();
-    when(() => tmdb.fetchTitleDetails(media))
-        .thenAnswer((_) async => fullDetails);
-    final tokenService = _MockMessagingTokenService();
-    when(() => tokenService.getToken(requestPermission: any(named: 'requestPermission')))
-        .thenAnswer((_) async => 'device-token-abc');
+      final tmdb = _MockTmdbClient();
+      when(() => tmdb.fetchTitleDetails(media))
+          .thenAnswer((_) async => fullDetails);
+      final tokenService = _MockMessagingTokenService();
+      when(
+        () => tokenService.getToken(
+          requestPermission: any(named: 'requestPermission'),
+        ),
+      ).thenAnswer((_) async => 'device-token-abc');
 
-    await pumpScreen(
-      tester,
-      firestore: firestore,
-      tmdbClient: tmdb,
-      tokenService: tokenService,
-    );
-    await tester.pumpAndSettle();
+      await pumpScreen(
+        tester,
+        firestore: firestore,
+        tmdbClient: tmdb,
+        tokenService: tokenService,
+      );
+      await tester.pumpAndSettle();
 
-    // 1) Add to library.
-    await scrollTo(tester, find.text('Zur Bibliothek hinzufügen'));
-    await tester.tap(find.text('Zur Bibliothek hinzufügen'));
-    await tester.pumpAndSettle();
+      // 1) Add to library.
+      await scrollTo(tester, find.text('Zur Bibliothek hinzufügen'));
+      await tester.tap(find.text('Zur Bibliothek hinzufügen'));
+      await tester.pumpAndSettle();
 
-    expect(find.text('Aus Bibliothek entfernen'), findsOneWidget);
-    await scrollTo(tester, find.text('Eigene Bewertung'));
-    expect(find.text('Eigene Bewertung'), findsOneWidget);
+      expect(find.text('Aus Bibliothek entfernen'), findsOneWidget);
+      await scrollTo(tester, find.text('Eigene Bewertung'));
+      expect(find.text('Eigene Bewertung'), findsOneWidget);
 
-    // 2) Rate 4 stars (wait for the SnackBar to close so the star button is clear).
-    await tester.pump(const Duration(seconds: 5));
-    await tester.pumpAndSettle();
-    await scrollTo(tester, find.byTooltip('4 Sterne'));
-    await tester.tap(find.byTooltip('4 Sterne'));
-    await tester.pumpAndSettle();
+      // 2) Tap half a star, clear it, then drag to another half.
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pumpAndSettle();
+      final rating = find.byType(StarRatingInput);
+      await scrollTo(tester, rating);
+      final origin = tester.getTopLeft(rating);
+      final at35 = origin + const Offset(3.25 * 48, 24);
+      await tester.tapAt(at35);
+      await tester.pumpAndSettle();
+      expect(find.text('3,5 / 5'), findsOneWidget);
+      await tester.tapAt(at35);
+      await tester.pumpAndSettle();
+      expect(find.text('0 / 5'), findsOneWidget);
 
-    final savedDoc = await tester.runAsync(
-      () => firestore.doc('users/user-a/library/movie_268').get(),
-    );
-    expect(savedDoc?.data()?['privateRating'], 4.0);
-    expect(find.text('4 / 5'), findsOneWidget);
+      final gesture = await tester.startGesture(origin + const Offset(12, 24));
+      await gesture.moveTo(origin + const Offset(2 * 48, 24));
+      await gesture.moveTo(origin + const Offset(4.25 * 48, 24));
+      await gesture.up();
+      await tester.pumpAndSettle();
+      final savedDoc = await tester.runAsync(
+        () => firestore.doc('users/user-a/library/movie_268').get(),
+      );
+      expect(savedDoc?.data()?['privateRating'], 4.5);
+      expect(find.text('4,5 / 5'), findsOneWidget);
 
-    // 3) Watchlist dialog: check existing watchlist and create a new one.
-    await scrollTo(tester, find.text('Watchlist'), delta: -200);
-    await tester.tap(find.text('Watchlist'));
-    await tester.pumpAndSettle();
+      // 3) Watchlist dialog: check existing watchlist and create a new one.
+      await scrollTo(tester, find.text('Watchlist'), delta: -200);
+      await tester.tap(find.text('Watchlist'));
+      await tester.pumpAndSettle();
 
-    expect(find.text('Klassiker'), findsOneWidget);
-    await tester.tap(find.text('Klassiker'));
-    await tester.pumpAndSettle();
+      expect(find.text('Klassiker'), findsOneWidget);
+      await tester.tap(find.text('Klassiker'));
+      await tester.pumpAndSettle();
 
-    final existingItemsSnap = await tester.runAsync(
-      () => firestore
-          .collection('users/user-a/watchlists/${existingList.id}/items')
-          .get(),
-    );
-    expect(existingItemsSnap?.docs.map((d) => d.id), [media.key]);
+      final existingItemsSnap = await tester.runAsync(
+        () => firestore
+            .collection('users/user-a/watchlists/${existingList.id}/items')
+            .get(),
+      );
+      expect(existingItemsSnap?.docs.map((d) => d.id), [media.key]);
 
-    await tester.tap(find.text('Neue Liste'));
-    await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField), 'Wochenende');
-    await tester.tap(find.text('Erstellen'));
-    await tester.pumpAndSettle();
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(find.text('Zur Watchlist hinzugefügt.'), findsOneWidget);
+      await tester.tap(find.text('Watchlist'));
+      await tester.pumpAndSettle();
+      final existingTile = find.widgetWithText(ListTile, 'Klassiker');
+      expect(
+        find.descendant(of: existingTile, matching: find.byIcon(Icons.check)),
+        findsOneWidget,
+      );
+      await tester.tap(existingTile);
+      await tester.pumpAndSettle();
+      expect(find.byType(AlertDialog), findsOneWidget);
+      final unchanged = await tester.runAsync(
+        () => watchlistRepo.watchItems(existingList.id).first,
+      );
+      expect(unchanged?.map((e) => e.ref), [media]);
 
-    expect(find.text('Wochenende'), findsOneWidget);
-    await tester.tap(find.text('Schließen'));
-    await tester.pumpAndSettle();
+      await tester.tap(find.text('Neue Liste'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), 'Wochenende');
+      await tester.tap(find.text('Erstellen'));
+      await tester.pumpAndSettle();
 
-    // 4) Alert toggle ON then OFF.
-    await tester.tap(find.text('Benachrichtigen'));
-    await tester.pumpAndSettle();
-    expect(find.text('Benachrichtigung aktiv'), findsOneWidget);
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(find.text('Zur Watchlist hinzugefügt.'), findsOneWidget);
+      final newItems = await tester.runAsync(() async {
+        final lists = await watchlistRepo.watchAll().first;
+        final created = lists.singleWhere((list) => list.name == 'Wochenende');
+        return watchlistRepo.watchItems(created.id).first;
+      });
+      expect(newItems?.map((e) => e.ref), [media]);
 
-    var alertsSnap = await tester.runAsync(
-      () => firestore.collection('users/user-a/alerts').get(),
-    );
-    expect(alertsSnap?.docs, hasLength(1));
-    expect(alertsSnap?.docs.single.data()['tokens'], ['device-token-abc']);
+      // 4) Alert toggle ON then OFF.
+      await tester.tap(find.text('Benachrichtigen'));
+      await tester.pumpAndSettle();
+      expect(find.text('Benachrichtigung aktiv'), findsOneWidget);
 
-    await tester.tap(find.text('Benachrichtigung aktiv'));
-    await tester.pumpAndSettle();
-    expect(find.text('Benachrichtigen'), findsOneWidget);
+      var alertsSnap = await tester.runAsync(
+        () => firestore.collection('users/user-a/alerts').get(),
+      );
+      expect(alertsSnap?.docs, hasLength(1));
+      expect(alertsSnap?.docs.single.data()['tokens'], ['device-token-abc']);
 
-    alertsSnap = await tester.runAsync(
-      () => firestore.collection('users/user-a/alerts').get(),
-    );
-    expect(alertsSnap?.docs, isEmpty);
-  });
+      await tester.tap(find.text('Benachrichtigung aktiv'));
+      await tester.pumpAndSettle();
+      expect(find.text('Benachrichtigen'), findsOneWidget);
+
+      alertsSnap = await tester.runAsync(
+        () => firestore.collection('users/user-a/alerts').get(),
+      );
+      expect(alertsSnap?.docs, isEmpty);
+    },
+  );
 }

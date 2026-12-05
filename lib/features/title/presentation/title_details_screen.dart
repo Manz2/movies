@@ -9,6 +9,7 @@ import '../../../core/domain/media_ref.dart';
 import '../../../core/domain/title.dart';
 import '../../../core/error/app_logger.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../../shared/widgets/home_app_bar_button.dart';
 import '../../auth/application/auth_providers.dart';
 import '../../library/application/library_providers.dart';
 import '../../library/domain/library_entry.dart';
@@ -18,6 +19,7 @@ import '../application/title_providers.dart';
 import 'title_external_launcher.dart';
 import 'title_labels.dart';
 import 'title_sections.dart';
+import 'title_trailer_playback.dart';
 import 'title_watchlist_dialog.dart';
 
 /// Detailseite für Filme und Serien.
@@ -28,14 +30,12 @@ import 'title_watchlist_dialog.dart';
 class TitleDetailsScreen extends ConsumerStatefulWidget {
   const TitleDetailsScreen({
     required this.mediaRef,
-    this.autoplayTrailer = false,
     this.onOpenPerson,
     this.onOpenTitle,
     super.key,
   });
 
   final MediaRef mediaRef;
-  final bool autoplayTrailer;
   final ValueChanged<int>? onOpenPerson;
   final ValueChanged<MediaRef>? onOpenTitle;
 
@@ -44,15 +44,12 @@ class TitleDetailsScreen extends ConsumerStatefulWidget {
 }
 
 class _TitleDetailsScreenState extends ConsumerState<TitleDetailsScreen> {
-  var _autoplayTriggered = false;
-
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       _tryReconcileSummary();
-      _maybeAutoplayTrailer(ref.read(titleDetailsProvider(widget.mediaRef)));
     });
   }
 
@@ -69,14 +66,6 @@ class _TitleDetailsScreenState extends ConsumerState<TitleDetailsScreen> {
     ref
         .read(titleActionsProvider.notifier)
         .reconcileSummaryIfNeeded(stored: entry, freshSummary: details.summary);
-  }
-
-  void _maybeAutoplayTrailer(AsyncValue<TitleDetails> detailsAsync) {
-    if (!widget.autoplayTrailer || _autoplayTriggered) return;
-    final details = detailsAsync.value;
-    if (details == null || details.youtubeTrailerKeys.isEmpty) return;
-    _autoplayTriggered = true;
-    unawaited(_openTrailer(details.youtubeTrailerKeys.first));
   }
 
   Future<void> _openTrailer(String videoKey) =>
@@ -97,7 +86,11 @@ class _TitleDetailsScreenState extends ConsumerState<TitleDetailsScreen> {
     } on Object catch (error, stackTrace) {
       ref
           .read(appLoggerProvider)
-          .warning('Externer Link konnte nicht geöffnet werden', error, stackTrace);
+          .warning(
+            'Externer Link konnte nicht geöffnet werden',
+            error,
+            stackTrace,
+          );
       if (!mounted) return;
       _showSnackBar(AppLocalizations.of(context).titleExternalLinkError);
     }
@@ -115,6 +108,7 @@ class _TitleDetailsScreenState extends ConsumerState<TitleDetailsScreen> {
     final l10n = AppLocalizations.of(context);
     final message = switch (feedback.kind) {
       TitleActionFeedbackKind.addedToLibrary => l10n.titleAddedToLibrary,
+      TitleActionFeedbackKind.addedToWatchlist => l10n.titleWatchlistAdded,
       TitleActionFeedbackKind.removedFromLibrary =>
         l10n.titleRemovedFromLibrary,
       TitleActionFeedbackKind.alertEnabled => l10n.titleAlertEnabledMessage,
@@ -160,25 +154,24 @@ class _TitleDetailsScreenState extends ConsumerState<TitleDetailsScreen> {
       final details = next.value;
       if (details != null) {
         _tryReconcileSummary(detailsOverride: details);
-        _maybeAutoplayTrailer(next);
       }
     });
-    ref.listen(
-      titleActionsProvider.select((state) => state.lastError),
-      (previous, next) {
-        if (next != null && next.id != previous?.id) {
-          _showSnackBar(titleErrorMessage(l10n, next.failure));
-        }
-      },
-    );
-    ref.listen(
-      titleActionsProvider.select((state) => state.lastFeedback),
-      (previous, next) {
-        if (next != null && next.id != previous?.id) {
-          _handleFeedback(next);
-        }
-      },
-    );
+    ref.listen(titleActionsProvider.select((state) => state.lastError), (
+      previous,
+      next,
+    ) {
+      if (next != null && next.id != previous?.id) {
+        _showSnackBar(titleErrorMessage(l10n, next.failure));
+      }
+    });
+    ref.listen(titleActionsProvider.select((state) => state.lastFeedback), (
+      previous,
+      next,
+    ) {
+      if (next != null && next.id != previous?.id) {
+        _handleFeedback(next);
+      }
+    });
 
     final entry = ref.watch(libraryEntryProvider(widget.mediaRef)).value;
     final detailsAsync = ref.watch(titleDetailsProvider(widget.mediaRef));
@@ -186,7 +179,9 @@ class _TitleDetailsScreenState extends ConsumerState<TitleDetailsScreen> {
     final summary = details?.summary ?? entry?.summary;
     final oscarWins =
         ref.watch(oscarWinsForImdbProvider(summary?.imdbId)).value ?? 0;
-    final isAlertActive = ref.watch(isTitleAlertActiveProvider(widget.mediaRef));
+    final isAlertActive = ref.watch(
+      isTitleAlertActiveProvider(widget.mediaRef),
+    );
     final isTogglingAlert = ref.watch(
       titleActionsProvider.select((state) => state.isTogglingAlert),
     );
@@ -196,17 +191,28 @@ class _TitleDetailsScreenState extends ConsumerState<TitleDetailsScreen> {
       ),
     );
 
-    return Scaffold(
-      appBar: AppBar(title: Text(summary?.title ?? '')),
+    final trailerId = details?.youtubeTrailerKeys.firstOrNull;
+    final landscape =
+        MediaQuery.orientationOf(context) == Orientation.landscape;
+    final showTrailer = trailerId != null && landscape;
+    final isCurrent = ModalRoute.isCurrentOf(context) ?? true;
+
+    final detailPage = Scaffold(
+      appBar: AppBar(
+        title: Text(summary?.title ?? ''),
+        actions: [HomeAppBarButton(onPressed: () => context.go(Routes.home))],
+      ),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
+          TitlePoster(posterPath: summary?.posterPath),
+          const SizedBox(height: 16),
           if (summary != null) ...[
             TitleHeaderSection(
               mediaRef: widget.mediaRef,
               summary: summary,
               oscarWins: oscarWins,
-              backdropPath: details?.backdropPath,
+              numberOfSeasons: details?.numberOfSeasons,
             ),
             const SizedBox(height: 16),
             _TitleActionBar(
@@ -295,6 +301,20 @@ class _TitleDetailsScreenState extends ConsumerState<TitleDetailsScreen> {
         ],
       ),
     );
+
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        Offstage(offstage: showTrailer, child: detailPage),
+        if (trailerId != null)
+          TitleTrailerPlayback(
+            key: ValueKey(trailerId),
+            videoId: trailerId,
+            fullscreen: showTrailer,
+            playing: showTrailer && isCurrent,
+          ),
+      ],
+    );
   }
 }
 
@@ -361,10 +381,7 @@ class _TitleActionBar extends StatelessWidget {
 }
 
 class _TitleDetailsErrorCard extends StatelessWidget {
-  const _TitleDetailsErrorCard({
-    required this.message,
-    required this.onRetry,
-  });
+  const _TitleDetailsErrorCard({required this.message, required this.onRetry});
 
   final String message;
   final VoidCallback onRetry;
@@ -379,11 +396,7 @@ class _TitleDetailsErrorCard extends StatelessWidget {
         padding: const EdgeInsets.all(20),
         child: Column(
           children: [
-            Icon(
-              Icons.error_outline,
-              size: 40,
-              color: theme.colorScheme.error,
-            ),
+            Icon(Icons.error_outline, size: 40, color: theme.colorScheme.error),
             const SizedBox(height: 12),
             Text(
               l10n.titleLoadErrorTitle,
@@ -399,10 +412,7 @@ class _TitleDetailsErrorCard extends StatelessWidget {
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 16),
-            FilledButton.tonal(
-              onPressed: onRetry,
-              child: Text(l10n.retry),
-            ),
+            FilledButton.tonal(onPressed: onRetry, child: Text(l10n.retry)),
           ],
         ),
       ),

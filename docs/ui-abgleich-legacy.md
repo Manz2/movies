@@ -1,6 +1,6 @@
 # UI-Abgleich: Alt-App (1.2.0) ↔ neue App
 
-> **Status:** entschieden (2026-12-05) – Umsetzung in Arbeit, Screen für Screen; Bibliothek + Filter umgesetzt – Stand `main` 2026-12-05 gegen Tag `legacy-1.2.0`. Entscheidungen: **behalten** (neu bleibt), **zurück** (Verhalten/Optik wie vorher), **anpassen** (Mischform, siehe Notiz).
+> **Status:** entschieden (2026-12-05) – Umsetzung in Arbeit, Screen für Screen; Bibliothek + Filter sowie Detailseite (A3, D1, D2, D3, D4, D8, D9, D11) umgesetzt – Stand `main` 2026-12-05 gegen Tag `legacy-1.2.0`. Entscheidungen: **behalten** (neu bleibt), **zurück** (Verhalten/Optik wie vorher), **anpassen** (Mischform, siehe Notiz).
 
 Legende in „Art“: **fehlt** = Funktion der Alt-App gibt es nicht mehr · **anders** = gleiche Funktion, andere Bedienung/Optik · **neu** = gab es vorher nicht · **Pflicht** = durch TMDB/JustWatch-Regeln oder eine Architekturentscheidung vorgegeben.
 
@@ -10,7 +10,7 @@ Legende in „Art“: **fehlt** = Funktion der Alt-App gibt es nicht mehr · **a
 |---|---|---|---|---|
 | A1 | anders | Standard-Material-Theme (Flutter-Blau), Dark-Theme `ThemeData.dark()` | Eigenes Material-3-Theme mit Indigo als Grundfarbe | behalten |
 | A2 | anders | Antippen eines Titels öffnet erst einen Lade-Spinner, dann die Detailseite | Detailseite öffnet sofort, Inhalte laden mit Platzhaltern nach | behalten |
-| A3 | fehlt | „Home“-Knopf in der AppBar von Detail- und Personenseite (zurück zur Startseite) | Nur Zurück-Pfeil | **zurück** |
+| A3 | fehlt | „Home“-Knopf in der AppBar von Detail- und Personenseite (zurück zur Startseite) | Nur Zurück-Pfeil | **zurück** – **umgesetzt** auf der Detailseite; Personenseite folgt in Session 3 |
 | A4 | anders | Schriftgröße (15–25) setzt die Textgröße einzelner Texte | Gleicher Bereich, skaliert aber alle Texte der App | behalten |
 | A5 | anders | Texte gemischt Deutsch/Englisch („Settings“, „Director“, „Cast“, „undo“, „Light Theme“) | Alles Deutsch | behalten |
 
@@ -55,17 +55,17 @@ Legende in „Art“: **fehlt** = Funktion der Alt-App gibt es nicht mehr · **a
 
 | # | Art | Vorher | Jetzt | Entscheidung |
 |---|---|---|---|---|
-| D1 | anders | Oben großes Poster (volle Breite, 300 px) | Breites Szenenbild (16:9), darunter kleines Poster neben Titel und Metadaten | **zurück** |
-| D2 | anders | **FSK als Logo** neben dem Titel (Tippen → Erklärung) | FSK als Text-Chip (Tippen → gleiche Erklärung) | **zurück** |
-| D3 | anders | Zeilen „Öffentliches Rating: 7.5“, „Jahr: …“, „Genre: Action, Drama“, „Dauer: 2 Std. 5 Min.“ | Chips „Film · 2023 · 125 Min.“, „★ TMDB 7,5“, Genres als Chips | **anpassen:** Chips bleiben, aber TMDB-Bewertung wieder als 0–100 (z. B. „79“ statt „7,9“) |
-| D4 | anders | Serien: **„Dauer: N Staffeln“** | Serien: Folgenlänge in Minuten, keine Staffelzahl | **zurück** |
+| D1 | anders | Oben großes Poster (volle Breite, 300 px) | Breites Szenenbild (16:9), darunter kleines Poster neben Titel und Metadaten | **zurück** – **umgesetzt** |
+| D2 | anders | **FSK als Logo** neben dem Titel (Tippen → Erklärung) | FSK als Text-Chip (Tippen → gleiche Erklärung) | **zurück** – **umgesetzt** |
+| D3 | anders | Zeilen „Öffentliches Rating: 7.5“, „Jahr: …“, „Genre: Action, Drama“, „Dauer: 2 Std. 5 Min.“ | Chips „Film · 2023 · 125 Min.“, „★ TMDB 7,5“, Genres als Chips | **anpassen:** Chips bleiben, aber TMDB-Bewertung wieder als 0–100 (z. B. „79“ statt „7,9“) – **umgesetzt** |
+| D4 | anders | Serien: **„Dauer: N Staffeln“** | Serien: Folgenlänge in Minuten, keine Staffelzahl | **zurück** – **umgesetzt** |
 | D5 | anders | Oscars: **eine Oscar-Statue pro Gewinn** als Bild | Pokal-Symbol + „N Oscars“ | behalten |
 | D6 | anders | Hinzufügen per **„+“-Button unten rechts** (verschwindet danach); Entfernen nur per Wischen in der Bibliothek | Knopfleiste: „Zur Bibliothek hinzufügen“/„Entfernen“, „Watchlist“, „Benachrichtigen“ | behalten |
 | D7 | anders | Glocke und Auge (Watchlist) als Symbole in der AppBar | Als beschriftete Knöpfe in der Knopfleiste | behalten |
-| D8 | anders | Watchlist-Dialog: Liste antippen → hinzugefügt, Dialog schließt | Checkboxen je Liste (hinzufügen **und** entfernen), mehrere Listen möglich, „Neue Liste“ im Dialog | **zurück** |
-| D9 | anders | **Bewertung: 5 Sterne mit halben Sternen** (Tippen/Ziehen) | Nur ganze Sterne per Tippen; erneutes Tippen auf denselben Stern setzt 0. Halbe Werte werden nur angezeigt (z. B. aus migrierten Daten) | **zurück** |
+| D8 | anders | Watchlist-Dialog: Liste antippen → hinzugefügt, Dialog schließt | Checkboxen je Liste (hinzufügen **und** entfernen), mehrere Listen möglich, „Neue Liste“ im Dialog | **zurück** – **umgesetzt**. Vorhandene Einträge sind mit einem Haken markiert. „Neue Liste“ legt die Liste an und fügt den Titel direkt hinzu. |
+| D9 | anders | **Bewertung: 5 Sterne mit halben Sternen** (Tippen/Ziehen) | Nur ganze Sterne per Tippen; erneutes Tippen auf denselben Stern setzt 0. Halbe Werte werden nur angezeigt (z. B. aus migrierten Daten) | **zurück** – **umgesetzt** |
 | D10 | anders | Beschreibung ohne Überschrift, ab ~300 Zeichen auf 5 Zeilen gekürzt, Tippen auf den Text klappt auf | Überschrift „Beschreibung“, ab 220 Zeichen auf 4 Zeilen, Knopf „Mehr anzeigen“ | behalten |
-| D11 | fehlt | **Trailer: Gerät drehen → eingebetteter Player startet im Vollbild**; Hinweis „Gerät rotieren“ + Knopf „YouTube“ | Nur Knopf „Trailer auf YouTube öffnen“ (öffnet YouTube-App/Browser). Der eingebettete Player (`youtube_player_flutter`) wurde in Phase 4 entfernt | **zurück** |
+| D11 | fehlt | **Trailer: Gerät drehen → eingebetteter Player startet im Vollbild**; Hinweis „Gerät rotieren“ + Knopf „YouTube“ | Nur Knopf „Trailer auf YouTube öffnen“ (öffnet YouTube-App/Browser). Der eingebettete Player (`youtube_player_flutter`) wurde in Phase 4 entfernt | **zurück** – **umgesetzt** |
 | D12 | anders | „Director: Name“ als Link über der Beschreibung | „Regie: Name“ als Link über der Besetzung | behalten |
 | D13 | anders | Besetzung mit **runden** Fotos, Name, Rolle | Rechteckige Fotos, Name, Rolle | behalten |
 | D14 | anders | Anbieter: alle Logos (50 px) in einer Zeile, Tippen öffnet JustWatch-Seite | Gruppiert nach „Flatrate“, „Leihen“, „Kaufen“ (44 px), Hinweis „Streaming-Daten: JustWatch“, Link-Knopf | Pflicht (Attribution) |
@@ -114,7 +114,7 @@ Legende in „Art“: **fehlt** = Funktion der Alt-App gibt es nicht mehr · **a
 ## Hinweise zur Umsetzung der „zurück“-Punkte
 
 - **Bilder (D2, F3, L1):** FSK-Logos (farbig und `-bw`) und `login.png` wurden in Phase 4 gelöscht. Sie liegen noch im Tag `legacy-1.2.0` unter `assets/images/` und lassen sich von dort zurückholen.
-- **Trailer per Drehen (D11):** Braucht wieder einen eingebetteten YouTube-Player (früher `youtube_player_flutter`, in Phase 4 entfernt). Neue Abhängigkeit, also ADR.
+- **Trailer per Drehen (D11):** Braucht wieder einen eingebetteten YouTube-Player (früher `youtube_player_flutter`, in Phase 4 entfernt). Die Detailseite verwendet `youtube_player`. [ADR-0021](adr/0021-youtube-trailer-player.md)
 - **Staffelzahl (D4):** TMDB liefert `number_of_seasons` mit dem Detail-Request. Soll die Zahl auch in Liste, Filter und Sortierung erscheinen, braucht der gespeicherte Auszug ein neues Feld. Dann ändern sich Datenmodell, Rules mit Rules-Tests und ein ADR.
 - **TMDB-Bewertung 0–100 (D3, S3):** Nur die Anzeige ändert sich (Wert × 10, gerundet, wie in der Alt-App). Gespeichert, sortiert und gefiltert wird weiter mit 0–10. Ein gemeinsamer Formatierer für beide Screens.
 - **Halbe Sterne (D9, F5):** Datenmodell und Rules erlauben Werte von 0 bis 5 bereits. Nur die Eingabe fehlt.
