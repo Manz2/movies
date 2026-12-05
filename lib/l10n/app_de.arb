@@ -285,5 +285,55 @@
         "type": "int"
       }
     }
-  }
+  },
+  "watchlistsTitle": "Watchlists",
+  "watchlistsOpenAction": "Watchlists öffnen",
+  "watchlistsItemCount": "{count, plural, =0{0 Titel} =1{1 Titel} other{{count} Titel}}",
+  "@watchlistsItemCount": {
+    "description": "Anzahl der Titel in der aktiven Watchlist.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "watchlistsCreateAction": "Neue Watchlist",
+  "watchlistsCreateTitle": "Neue Watchlist anlegen",
+  "watchlistsRenameAction": "Watchlist umbenennen",
+  "watchlistsRenameTitle": "Watchlist umbenennen",
+  "watchlistsDeleteAction": "Watchlist löschen",
+  "watchlistsDeleteConfirmTitle": "Watchlist löschen?",
+  "watchlistsDeleteConfirmBody": "Möchtest du „{name}“ wirklich löschen? Alle enthaltenen Einträge werden entfernt.",
+  "@watchlistsDeleteConfirmBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "watchlistsNameLabel": "Name der Watchlist",
+  "watchlistsNameRequired": "Bitte gib einen Namen ein.",
+  "watchlistsCancel": "Abbrechen",
+  "watchlistsSave": "Speichern",
+  "watchlistsCreate": "Anlegen",
+  "watchlistsDelete": "Löschen",
+  "watchlistsEmptyNoListsTitle": "Noch keine Watchlist angelegt",
+  "watchlistsEmptyNoListsBody": "Lege eine Watchlist an, um Filme und Serien für später zu merken.",
+  "watchlistsEmptyListTitle": "Diese Watchlist ist leer",
+  "watchlistsEmptyListBody": "Füge Filme oder Serien über die Detailseite hinzu.",
+  "watchlistsLoadErrorTitle": "Watchlists konnten nicht geladen werden",
+  "watchlistsItemsLoadErrorTitle": "Einträge konnten nicht geladen werden",
+  "watchlistsRemoveItemAction": "Entfernen",
+  "watchlistsItemRemovedMessage": "„{title}“ wurde entfernt.",
+  "@watchlistsItemRemovedMessage": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "watchlistsUndo": "Rückgängig",
+  "watchlistsNoPosterLabel": "Kein Poster verfügbar",
+  "watchlistsMediaTypeMovie": "Film",
+  "watchlistsMediaTypeTv": "Serie"
 }
