@@ -1,6 +1,6 @@
 # 04 – State & Datenfluss
 
-> **Status:** in Umsetzung – Basis-Provider (Phase 1), UID-gebundene Lese- und Repository-Provider, Alt-Prefs-Übernahme und Offline-Schreibpfade (Phase 2b) sowie Auth-State und Auth-Formulare (Phase 3.1) umgesetzt. Filter und Detailseiten folgen in Phase 3.
+> **Status:** in Umsetzung – Basis-Provider (Phase 1), UID-gebundene Lese- und Repository-Provider, Alt-Prefs-Übernahme und Offline-Schreibpfade (Phase 2b), Auth-State und Auth-Formulare (Phase 3.1) sowie Library-Suche, Filter, Sortierung und Wischlöschen mit Undo (Phase 3.2) umgesetzt. Detailseiten und übrige Features folgen in Phase 3.
 
 ## Riverpod als State und DI
 Alle Abhängigkeiten (Firestore, Auth, `TmdbClient`, Repositories) und aller Zustand werden über Riverpod-Provider bereitgestellt ([ADR-0001](../adr/0001-riverpod-als-state-management.md)). Provider werden mit `riverpod_generator` (`@riverpod`) definiert.
@@ -23,6 +23,8 @@ flowchart TB
   registration[registrationProvider] --> destination
   destination --> router[routerProvider]
   uid --> libRepo[libraryRepositoryProvider]
+  uid --> filter[libraryFilterProvider<br/>Notifier]
+  uid --> libActions[libraryActionsProvider<br/>Delete · Undo · Default-Sort]
   uid --> wlRepo[watchlistRepositoryProvider]
   uid --> alertRepo[alertRepositoryProvider]
   uid --> settingsRepo[userSettingsRepositoryProvider]
@@ -32,8 +34,11 @@ flowchart TB
   alertRepo --> alerts[alertsProvider]
   libRepo --> library[libraryProvider<br/>AsyncValue&lt;List&lt;LibraryEntry&gt;&gt;]
   libRepo --> entry[libraryEntryProvider&#40;MediaRef&#41;]
+  libRepo --> libActions
+  settingsRepo --> libActions
+  library --> totalCount[libraryTotalCountProvider]
   library --> filtered[filteredLibraryProvider<br/>Filter · Sort · Suche]
-  filter[libraryFilterProvider<br/>Notifier] --> filtered
+  filter --> filtered
   userSettings --> filtered
   tmdb[tmdbClientProvider] --> details[titleDetailsProvider&#40;MediaRef&#41;]
   details --> refresher[staleSummaryRefresher]
@@ -46,7 +51,7 @@ flowchart TB
 1. `libraryProvider` öffnet einen Snapshot-Listener auf `users/{uid}/library`.
 2. Firestore liefert zwischengespeicherte Daten, sobald sie lokal verfügbar sind, und aktualisiert sie bei Verbindung zum Server.
 3. Danach liefert Firestore nur Änderungen (Deltas). Es gibt **keinen eigenen Sync-Code** ([ADR-0003](../adr/0003-keine-eigene-lokale-datenbank.md)).
-4. In Phase 3 filtert, sortiert und durchsucht `filteredLibraryProvider` die immutable Liste im Speicher (ein Durchlauf, Ziel < 5 ms bei ~1000 Einträgen). Der Gesamtzähler kommt aus der ungefilterten Liste.
+4. `filteredLibraryProvider` filtert, sortiert und durchsucht die unveränderte Quellliste aus `libraryProvider` über `applyLibraryFilter` im Speicher (ein Durchlauf, stabile Reihenfolge bei Gleichstand, fehlende optionale Felder beim Sortieren am Ende). `libraryTotalCountProvider` liefert den Gesamtzähler stets aus der ungefilterten Quellliste. `libraryFilterProvider` und `libraryActionsProvider` beobachten `currentUidProvider` und setzen Filter, Suche und offene Undo-Tokens bei Abmeldung oder Kontowechsel zurück.
 
 ## Schreibpfad
 - Direkte Schreiboperationen nutzen die Latency-Compensation und Offline-Queue des Firestore-SDKs. Watchlist-Items werden per `set` geschrieben. Die [Security Rules](06-security-and-multi-tenancy.md#security-rules-firestore) prüfen die Eltern-Watchlist bei der Synchronisierung.
@@ -55,7 +60,7 @@ flowchart TB
 - Nur `importLegacy` verwendet eine Transaktion. Sie benötigt eine Verbindung und ergänzt ausschließlich fehlende Settings-Felder. [ADR-0015](../adr/0015-alt-prefs-einmal-pro-geraet-uebernehmen.md)
 - Beim Löschen einer Watchlist entfernt das Repository das Eltern-Dokument zuerst und leert die Subcollection anschließend in Batches. Nach einem Abbruch kann der Löschbefehl mit derselben ID wiederholt werden.
 - Alert-Commands ändern Tokens atomar per `arrayUnion` und `arrayRemove`. Das Alert-Dokument wird mit dem eigenen Löschbefehl entfernt.
-- **Löschen mit Undo:** `delete` auf das Dokument; der Screen hält das gelöschte `LibraryEntry` und schreibt es bei „Rückgängig“ per `set` mit derselben Doc-ID zurück.
+- **Löschen mit Undo:** `LibraryActions.deleteEntry` ruft `LibraryRepository.delete` direkt über die Offline-Queue auf und veröffentlicht sofort ein UID-gebundenes `PendingLibraryUndo` – auch solange das Schreib-Future noch offen ist. Die UI reagiert auf den lokalen Firestore-Stream. „Rückgängig“ prüft aktive UID und Token-ID und schreibt den ursprünglichen `LibraryEntry` über `LibraryRepository.put` unter derselben `MediaRef.key` zurück. Spätere Schreibfehler werden asynchron als `Failure` gemeldet und nur angezeigt, solange dieselbe UID aktiv ist.
 - `updatedAt` wird immer mit `FieldValue.serverTimestamp()` gesetzt.
 
 ## Detailseite

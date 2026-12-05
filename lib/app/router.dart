@@ -7,6 +7,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../features/auth/application/email_verification.dart';
 import '../features/auth/presentation/auth_form_screen.dart';
 import '../features/auth/presentation/verify_email_screen.dart';
+import '../features/library/presentation/library_screen.dart';
 import 'placeholder_screens.dart';
 
 part 'router.g.dart';
@@ -86,7 +87,7 @@ GoRouter router(Ref ref) {
       ),
       GoRoute(
         path: Routes.home,
-        builder: (_, _) => const PlaceholderHomeScreen(),
+        builder: (_, _) => const LibraryScreen(),
       ),
     ],
   );

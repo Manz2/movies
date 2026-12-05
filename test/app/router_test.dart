@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -9,6 +10,7 @@ import 'package:movies/app/crashlytics_user.dart';
 import 'package:movies/app/placeholder_screens.dart';
 import 'package:movies/app/router.dart';
 import 'package:movies/core/error/failure.dart';
+import 'package:movies/core/firebase/firebase_providers.dart';
 import 'package:movies/core/settings/device_settings.dart';
 import 'package:movies/features/auth/application/auth_providers.dart';
 import 'package:movies/features/auth/application/email_verification.dart';
@@ -16,6 +18,7 @@ import 'package:movies/features/auth/domain/auth_repository.dart';
 import 'package:movies/features/auth/domain/auth_user.dart';
 import 'package:movies/features/auth/presentation/auth_form_screen.dart';
 import 'package:movies/features/auth/presentation/verify_email_screen.dart';
+import 'package:movies/features/library/presentation/library_screen.dart';
 import 'package:movies/features/settings/application/legacy_user_prefs_migration.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -74,6 +77,7 @@ void main() {
       ProviderScope(
         overrides: [
           authRepositoryProvider.overrideWithValue(repository),
+          firestoreProvider.overrideWithValue(FakeFirebaseFirestore()),
           sharedPreferencesProvider.overrideWithValue(prefs),
           crashlyticsUserSyncProvider.overrideWith((ref) {}),
           legacyUserPrefsMigrationProvider.overrideWith((ref) {}),
@@ -94,7 +98,7 @@ void main() {
 
       auth.add(newUser.copyWith(emailVerified: true));
       await tester.pumpAndSettle();
-      expect(find.byType(PlaceholderHomeScreen), findsOneWidget);
+      expect(find.byType(LibraryScreen), findsOneWidget);
 
       auth.add(null);
       await tester.pumpAndSettle();
@@ -146,7 +150,7 @@ void main() {
 
         await tester.tap(find.text('Ich habe bestätigt'));
         await tester.pumpAndSettle();
-        expect(find.byType(PlaceholderHomeScreen), findsOneWidget);
+        expect(find.byType(LibraryScreen), findsOneWidget);
       },
     );
 
@@ -241,7 +245,7 @@ void main() {
       expect(values[DeviceSettingsKeys.authPromptedUids], [existing.uid]);
       await tester.tap(find.text('Später bestätigen'));
       await tester.pumpAndSettle();
-      expect(find.byType(PlaceholderHomeScreen), findsOneWidget);
+      expect(find.byType(LibraryScreen), findsOneWidget);
 
       auth.add(second);
       await tester.pumpAndSettle();
@@ -255,7 +259,7 @@ void main() {
       await start(tester);
       auth.add(existing);
       await tester.pumpAndSettle();
-      expect(find.byType(PlaceholderHomeScreen), findsOneWidget);
+      expect(find.byType(LibraryScreen), findsOneWidget);
       expect(find.byType(VerifyEmailScreen), findsNothing);
     });
   });

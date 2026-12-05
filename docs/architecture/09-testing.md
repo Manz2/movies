@@ -1,6 +1,6 @@
 # 09 – Teststrategie
 
-> **Status:** in Umsetzung – Tests für Functions, RTDB-Rules, `core` und Router/App (Phase 1), Firestore-Rules und Backend-Integration (Phase 2a), Offline-Schreibpfade und Prefs-Übernahme (Phase 2b, [ADR-0014](../adr/0014-firestore-fake-fuer-repository-tests.md)) sowie Repository, Fehlertexte, Router und Auth-Screens (Phase 3.1) umgesetzt.
+> **Status:** in Umsetzung – Tests für Functions, RTDB-Rules, `core` und Router/App (Phase 1), Firestore-Rules und Backend-Integration (Phase 2a), Offline-Schreibpfade und Prefs-Übernahme (Phase 2b, [ADR-0014](../adr/0014-firestore-fake-fuer-repository-tests.md)), Repository, Fehlertexte, Router und Auth-Screens (Phase 3.1) sowie Library-Filter/Sort, Provider-Mandantentrennung und Library-Widgets (Phase 3.2) umgesetzt.
 
 ## Testpyramide
 | Ebene | Was | Werkzeuge | Ort |
@@ -24,7 +24,8 @@
 `npm test` prüft zuerst die Typen und führt dann Vitest aus. Die Functions-Unit-Tests mocken `firebase-admin` und für `checkAvailability` auch `fetch`. Die Mapping-Tests arbeiten mit lokalen Testdaten.
 
 ## Pflicht-Testfälle (Auszug)
-- Filter/Sort: alle `SortOption`s, Filter sind nicht kumulativ, Zähler basiert auf ungefilterter Liste.
+- Filter/Sort: alle sechs `SortOption`s in beiden Richtungen inkl. Default-Sortierung aus `UserSettings`, Suche und Filter greifen nicht-kumulativ auf die vollständige Quellliste zu, Gesamtzähler basiert auf der ungefilterten Liste, fehlende optionale Migrationsfelder (`year`, `runtimeMinutes`, `fsk`, `posterPath`, `tmdbFetchedAt`) werden sauber behandelt und beim Sortieren ans Ende gestellt, Gleichstand bleibt stabil (auch bei > 32 Einträgen).
+- Library-Widgets: Ansichtswechsel zwischen lazy Liste (`w185`) und Cover-Grid (`w342`) mit Persistenz in den Geräte-Settings, leere Bibliothek, Suche ohne Treffer, Ladefehler mit Retry, Filter-Sheet sowie Wischlöschen/Undo mit bewusst offenen Schreib-Futures, asynchroner `Failure`-Anzeige und UID-Wechsel bzw. Abmeldung bei offenem Undo.
 - Mapper: Movie und TV inkl. FSK-Ermittlung (DE), Regie aus `credits` bzw. `aggregate_credits`, Trailer-Auswahl, fehlende Felder.
 - `TmdbClient`: 429 → Retry → Erfolg; 3× 429 → `TmdbFailure`.
 - Refresher: wählt Einträge > 150 Tage und ohne `tmdbFetchedAt`, max. 20, Parallelität 4.

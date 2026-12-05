@@ -103,17 +103,11 @@ abstract class AppLocalizations {
   /// **'Lädt …'**
   String get loading;
 
-  /// Überschrift des Platzhalter-Startscreens bis Phase 3.
+  /// Button zum Wiederholen nach einem Ladefehler.
   ///
   /// In de, this message translates to:
-  /// **'Neue App im Aufbau'**
-  String get placeholderHomeTitle;
-
-  /// Text des Platzhalter-Startscreens bis Phase 3.
-  ///
-  /// In de, this message translates to:
-  /// **'Bibliothek, Suche und Watchlists werden gerade neu gebaut.'**
-  String get placeholderHomeBody;
+  /// **'Erneut versuchen'**
+  String get retry;
 
   /// Meldung bei NetworkFailure.
   ///
@@ -318,6 +312,492 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Diese Aktion ist derzeit nicht verfügbar.'**
   String get authErrorOperationNotAllowed;
+
+  /// No description provided for @libraryTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Bibliothek'**
+  String get libraryTitle;
+
+  /// Gesamtzahl der gespeicherten Titel in der Bibliothek.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =0{0 Titel} =1{1 Titel} other{{count} Titel}}'**
+  String libraryTotalCount(int count);
+
+  /// No description provided for @librarySwitchToCoverView.
+  ///
+  /// In de, this message translates to:
+  /// **'Cover-Ansicht'**
+  String get librarySwitchToCoverView;
+
+  /// No description provided for @librarySwitchToListView.
+  ///
+  /// In de, this message translates to:
+  /// **'Listenansicht'**
+  String get librarySwitchToListView;
+
+  /// No description provided for @libraryOpenFilters.
+  ///
+  /// In de, this message translates to:
+  /// **'Filter und Sortierung'**
+  String get libraryOpenFilters;
+
+  /// No description provided for @librarySearchHint.
+  ///
+  /// In de, this message translates to:
+  /// **'In Bibliothek suchen'**
+  String get librarySearchHint;
+
+  /// No description provided for @libraryClearSearch.
+  ///
+  /// In de, this message translates to:
+  /// **'Suche leeren'**
+  String get libraryClearSearch;
+
+  /// No description provided for @libraryEmptyTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Deine Bibliothek ist noch leer'**
+  String get libraryEmptyTitle;
+
+  /// No description provided for @libraryEmptyBody.
+  ///
+  /// In de, this message translates to:
+  /// **'Gespeicherte Filme und Serien erscheinen hier.'**
+  String get libraryEmptyBody;
+
+  /// No description provided for @libraryNoMatchesTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Keine Treffer'**
+  String get libraryNoMatchesTitle;
+
+  /// No description provided for @libraryNoMatchesBody.
+  ///
+  /// In de, this message translates to:
+  /// **'Keine Titel passen zu deiner aktuellen Suche oder den Filtern.'**
+  String get libraryNoMatchesBody;
+
+  /// No description provided for @libraryResetFilters.
+  ///
+  /// In de, this message translates to:
+  /// **'Filter zurücksetzen'**
+  String get libraryResetFilters;
+
+  /// No description provided for @libraryLoadErrorTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Bibliothek konnte nicht geladen werden'**
+  String get libraryLoadErrorTitle;
+
+  /// No description provided for @libraryMediaTypeAll.
+  ///
+  /// In de, this message translates to:
+  /// **'Alle'**
+  String get libraryMediaTypeAll;
+
+  /// No description provided for @libraryMediaTypeMovie.
+  ///
+  /// In de, this message translates to:
+  /// **'Film'**
+  String get libraryMediaTypeMovie;
+
+  /// No description provided for @libraryMediaTypeTv.
+  ///
+  /// In de, this message translates to:
+  /// **'Serie'**
+  String get libraryMediaTypeTv;
+
+  /// No description provided for @libraryMediaTypeMoviesPlural.
+  ///
+  /// In de, this message translates to:
+  /// **'Filme'**
+  String get libraryMediaTypeMoviesPlural;
+
+  /// No description provided for @libraryMediaTypeTvPlural.
+  ///
+  /// In de, this message translates to:
+  /// **'Serien'**
+  String get libraryMediaTypeTvPlural;
+
+  /// No description provided for @libraryRuntimeMinutes.
+  ///
+  /// In de, this message translates to:
+  /// **'{minutes} Min.'**
+  String libraryRuntimeMinutes(int minutes);
+
+  /// No description provided for @libraryFskBadge.
+  ///
+  /// In de, this message translates to:
+  /// **'FSK {rating}'**
+  String libraryFskBadge(String rating);
+
+  /// No description provided for @libraryDeleteAction.
+  ///
+  /// In de, this message translates to:
+  /// **'Löschen'**
+  String get libraryDeleteAction;
+
+  /// No description provided for @libraryDeletedMessage.
+  ///
+  /// In de, this message translates to:
+  /// **'„{title}“ wurde gelöscht.'**
+  String libraryDeletedMessage(String title);
+
+  /// No description provided for @libraryUndo.
+  ///
+  /// In de, this message translates to:
+  /// **'Rückgängig'**
+  String get libraryUndo;
+
+  /// No description provided for @libraryNoPosterLabel.
+  ///
+  /// In de, this message translates to:
+  /// **'Kein Poster verfügbar'**
+  String get libraryNoPosterLabel;
+
+  /// No description provided for @libraryFilterTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Filter & Sortierung'**
+  String get libraryFilterTitle;
+
+  /// No description provided for @libraryFilterApply.
+  ///
+  /// In de, this message translates to:
+  /// **'Anwenden'**
+  String get libraryFilterApply;
+
+  /// No description provided for @libraryFilterReset.
+  ///
+  /// In de, this message translates to:
+  /// **'Zurücksetzen'**
+  String get libraryFilterReset;
+
+  /// No description provided for @libraryFilterMediaType.
+  ///
+  /// In de, this message translates to:
+  /// **'Typ'**
+  String get libraryFilterMediaType;
+
+  /// No description provided for @libraryFilterFsk.
+  ///
+  /// In de, this message translates to:
+  /// **'FSK'**
+  String get libraryFilterFsk;
+
+  /// No description provided for @libraryFilterRuntime.
+  ///
+  /// In de, this message translates to:
+  /// **'Laufzeit'**
+  String get libraryFilterRuntime;
+
+  /// No description provided for @libraryFilterRuntimeAny.
+  ///
+  /// In de, this message translates to:
+  /// **'Beliebig'**
+  String get libraryFilterRuntimeAny;
+
+  /// No description provided for @libraryFilterRuntimeRange.
+  ///
+  /// In de, this message translates to:
+  /// **'{min}–{max} Min.'**
+  String libraryFilterRuntimeRange(int min, int max);
+
+  /// No description provided for @libraryFilterRuntimeFrom.
+  ///
+  /// In de, this message translates to:
+  /// **'Ab {min} Min.'**
+  String libraryFilterRuntimeFrom(int min);
+
+  /// No description provided for @libraryFilterRuntimeTo.
+  ///
+  /// In de, this message translates to:
+  /// **'Bis {max} Min.'**
+  String libraryFilterRuntimeTo(int max);
+
+  /// No description provided for @libraryFilterPrivateRating.
+  ///
+  /// In de, this message translates to:
+  /// **'Mindestbewertung'**
+  String get libraryFilterPrivateRating;
+
+  /// No description provided for @libraryFilterPrivateRatingAny.
+  ///
+  /// In de, this message translates to:
+  /// **'Alle Bewertungen'**
+  String get libraryFilterPrivateRatingAny;
+
+  /// No description provided for @libraryFilterPrivateRatingFrom.
+  ///
+  /// In de, this message translates to:
+  /// **'Ab {rating} ★'**
+  String libraryFilterPrivateRatingFrom(String rating);
+
+  /// No description provided for @libraryFilterGenres.
+  ///
+  /// In de, this message translates to:
+  /// **'Genres'**
+  String get libraryFilterGenres;
+
+  /// No description provided for @libraryFilterShowMoreGenres.
+  ///
+  /// In de, this message translates to:
+  /// **'Mehr anzeigen'**
+  String get libraryFilterShowMoreGenres;
+
+  /// No description provided for @libraryFilterShowFewerGenres.
+  ///
+  /// In de, this message translates to:
+  /// **'Weniger anzeigen'**
+  String get libraryFilterShowFewerGenres;
+
+  /// No description provided for @libraryFilterYear.
+  ///
+  /// In de, this message translates to:
+  /// **'Erscheinungsjahr'**
+  String get libraryFilterYear;
+
+  /// No description provided for @libraryFilterYearFrom.
+  ///
+  /// In de, this message translates to:
+  /// **'Von'**
+  String get libraryFilterYearFrom;
+
+  /// No description provided for @libraryFilterYearTo.
+  ///
+  /// In de, this message translates to:
+  /// **'Bis'**
+  String get libraryFilterYearTo;
+
+  /// No description provided for @libraryFilterSort.
+  ///
+  /// In de, this message translates to:
+  /// **'Sortierung'**
+  String get libraryFilterSort;
+
+  /// No description provided for @librarySortAscending.
+  ///
+  /// In de, this message translates to:
+  /// **'Aufsteigend'**
+  String get librarySortAscending;
+
+  /// No description provided for @librarySortDescending.
+  ///
+  /// In de, this message translates to:
+  /// **'Absteigend'**
+  String get librarySortDescending;
+
+  /// No description provided for @librarySortSaveDefault.
+  ///
+  /// In de, this message translates to:
+  /// **'Sortierung als Standard speichern'**
+  String get librarySortSaveDefault;
+
+  /// No description provided for @librarySortDefaultSaved.
+  ///
+  /// In de, this message translates to:
+  /// **'Standard-Sortierung gespeichert.'**
+  String get librarySortDefaultSaved;
+
+  /// No description provided for @sortOptionAdded.
+  ///
+  /// In de, this message translates to:
+  /// **'Hinzugefügt'**
+  String get sortOptionAdded;
+
+  /// No description provided for @sortOptionTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Alphabetisch'**
+  String get sortOptionTitle;
+
+  /// No description provided for @sortOptionRuntime.
+  ///
+  /// In de, this message translates to:
+  /// **'Laufzeit'**
+  String get sortOptionRuntime;
+
+  /// No description provided for @sortOptionVoteAverage.
+  ///
+  /// In de, this message translates to:
+  /// **'TMDB-Bewertung'**
+  String get sortOptionVoteAverage;
+
+  /// No description provided for @sortOptionPrivateRating.
+  ///
+  /// In de, this message translates to:
+  /// **'Eigene Bewertung'**
+  String get sortOptionPrivateRating;
+
+  /// No description provided for @sortOptionYear.
+  ///
+  /// In de, this message translates to:
+  /// **'Jahr'**
+  String get sortOptionYear;
+
+  /// No description provided for @genreAction.
+  ///
+  /// In de, this message translates to:
+  /// **'Action'**
+  String get genreAction;
+
+  /// No description provided for @genreComedy.
+  ///
+  /// In de, this message translates to:
+  /// **'Komödie'**
+  String get genreComedy;
+
+  /// No description provided for @genreDrama.
+  ///
+  /// In de, this message translates to:
+  /// **'Drama'**
+  String get genreDrama;
+
+  /// No description provided for @genreThriller.
+  ///
+  /// In de, this message translates to:
+  /// **'Thriller'**
+  String get genreThriller;
+
+  /// No description provided for @genreAdventure.
+  ///
+  /// In de, this message translates to:
+  /// **'Abenteuer'**
+  String get genreAdventure;
+
+  /// No description provided for @genreAnimation.
+  ///
+  /// In de, this message translates to:
+  /// **'Animation'**
+  String get genreAnimation;
+
+  /// No description provided for @genreCrime.
+  ///
+  /// In de, this message translates to:
+  /// **'Krimi'**
+  String get genreCrime;
+
+  /// No description provided for @genreDocumentary.
+  ///
+  /// In de, this message translates to:
+  /// **'Dokumentarfilm'**
+  String get genreDocumentary;
+
+  /// No description provided for @genreFamily.
+  ///
+  /// In de, this message translates to:
+  /// **'Familie'**
+  String get genreFamily;
+
+  /// No description provided for @genreFantasy.
+  ///
+  /// In de, this message translates to:
+  /// **'Fantasy'**
+  String get genreFantasy;
+
+  /// No description provided for @genreHistory.
+  ///
+  /// In de, this message translates to:
+  /// **'Historie'**
+  String get genreHistory;
+
+  /// No description provided for @genreHorror.
+  ///
+  /// In de, this message translates to:
+  /// **'Horror'**
+  String get genreHorror;
+
+  /// No description provided for @genreMusic.
+  ///
+  /// In de, this message translates to:
+  /// **'Musik'**
+  String get genreMusic;
+
+  /// No description provided for @genreMystery.
+  ///
+  /// In de, this message translates to:
+  /// **'Mystery'**
+  String get genreMystery;
+
+  /// No description provided for @genreRomance.
+  ///
+  /// In de, this message translates to:
+  /// **'Liebesfilm'**
+  String get genreRomance;
+
+  /// No description provided for @genreScienceFiction.
+  ///
+  /// In de, this message translates to:
+  /// **'Science Fiction'**
+  String get genreScienceFiction;
+
+  /// No description provided for @genreTvMovie.
+  ///
+  /// In de, this message translates to:
+  /// **'TV-Film'**
+  String get genreTvMovie;
+
+  /// No description provided for @genreWar.
+  ///
+  /// In de, this message translates to:
+  /// **'Kriegsfilm'**
+  String get genreWar;
+
+  /// No description provided for @genreWestern.
+  ///
+  /// In de, this message translates to:
+  /// **'Western'**
+  String get genreWestern;
+
+  /// No description provided for @genreActionAndAdventure.
+  ///
+  /// In de, this message translates to:
+  /// **'Action & Adventure'**
+  String get genreActionAndAdventure;
+
+  /// No description provided for @genreKids.
+  ///
+  /// In de, this message translates to:
+  /// **'Kids'**
+  String get genreKids;
+
+  /// No description provided for @genreNews.
+  ///
+  /// In de, this message translates to:
+  /// **'News'**
+  String get genreNews;
+
+  /// No description provided for @genreReality.
+  ///
+  /// In de, this message translates to:
+  /// **'Reality'**
+  String get genreReality;
+
+  /// No description provided for @genreSciFiAndFantasy.
+  ///
+  /// In de, this message translates to:
+  /// **'Sci-Fi & Fantasy'**
+  String get genreSciFiAndFantasy;
+
+  /// No description provided for @genreSoap.
+  ///
+  /// In de, this message translates to:
+  /// **'Soap'**
+  String get genreSoap;
+
+  /// No description provided for @genreTalk.
+  ///
+  /// In de, this message translates to:
+  /// **'Talk'**
+  String get genreTalk;
+
+  /// No description provided for @genreWarAndPolitics.
+  ///
+  /// In de, this message translates to:
+  /// **'War & Politics'**
+  String get genreWarAndPolitics;
 }
 
 class _AppLocalizationsDelegate

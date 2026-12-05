@@ -16,11 +16,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get loading => 'Lädt …';
 
   @override
-  String get placeholderHomeTitle => 'Neue App im Aufbau';
-
-  @override
-  String get placeholderHomeBody =>
-      'Bibliothek, Suche und Watchlists werden gerade neu gebaut.';
+  String get retry => 'Erneut versuchen';
 
   @override
   String get errorNetwork => 'Keine Verbindung. Bitte später erneut versuchen.';
@@ -134,4 +130,272 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get authErrorOperationNotAllowed =>
       'Diese Aktion ist derzeit nicht verfügbar.';
+
+  @override
+  String get libraryTitle => 'Bibliothek';
+
+  @override
+  String libraryTotalCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Titel',
+      one: '1 Titel',
+      zero: '0 Titel',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get librarySwitchToCoverView => 'Cover-Ansicht';
+
+  @override
+  String get librarySwitchToListView => 'Listenansicht';
+
+  @override
+  String get libraryOpenFilters => 'Filter und Sortierung';
+
+  @override
+  String get librarySearchHint => 'In Bibliothek suchen';
+
+  @override
+  String get libraryClearSearch => 'Suche leeren';
+
+  @override
+  String get libraryEmptyTitle => 'Deine Bibliothek ist noch leer';
+
+  @override
+  String get libraryEmptyBody =>
+      'Gespeicherte Filme und Serien erscheinen hier.';
+
+  @override
+  String get libraryNoMatchesTitle => 'Keine Treffer';
+
+  @override
+  String get libraryNoMatchesBody =>
+      'Keine Titel passen zu deiner aktuellen Suche oder den Filtern.';
+
+  @override
+  String get libraryResetFilters => 'Filter zurücksetzen';
+
+  @override
+  String get libraryLoadErrorTitle => 'Bibliothek konnte nicht geladen werden';
+
+  @override
+  String get libraryMediaTypeAll => 'Alle';
+
+  @override
+  String get libraryMediaTypeMovie => 'Film';
+
+  @override
+  String get libraryMediaTypeTv => 'Serie';
+
+  @override
+  String get libraryMediaTypeMoviesPlural => 'Filme';
+
+  @override
+  String get libraryMediaTypeTvPlural => 'Serien';
+
+  @override
+  String libraryRuntimeMinutes(int minutes) {
+    return '$minutes Min.';
+  }
+
+  @override
+  String libraryFskBadge(String rating) {
+    return 'FSK $rating';
+  }
+
+  @override
+  String get libraryDeleteAction => 'Löschen';
+
+  @override
+  String libraryDeletedMessage(String title) {
+    return '„$title“ wurde gelöscht.';
+  }
+
+  @override
+  String get libraryUndo => 'Rückgängig';
+
+  @override
+  String get libraryNoPosterLabel => 'Kein Poster verfügbar';
+
+  @override
+  String get libraryFilterTitle => 'Filter & Sortierung';
+
+  @override
+  String get libraryFilterApply => 'Anwenden';
+
+  @override
+  String get libraryFilterReset => 'Zurücksetzen';
+
+  @override
+  String get libraryFilterMediaType => 'Typ';
+
+  @override
+  String get libraryFilterFsk => 'FSK';
+
+  @override
+  String get libraryFilterRuntime => 'Laufzeit';
+
+  @override
+  String get libraryFilterRuntimeAny => 'Beliebig';
+
+  @override
+  String libraryFilterRuntimeRange(int min, int max) {
+    return '$min–$max Min.';
+  }
+
+  @override
+  String libraryFilterRuntimeFrom(int min) {
+    return 'Ab $min Min.';
+  }
+
+  @override
+  String libraryFilterRuntimeTo(int max) {
+    return 'Bis $max Min.';
+  }
+
+  @override
+  String get libraryFilterPrivateRating => 'Mindestbewertung';
+
+  @override
+  String get libraryFilterPrivateRatingAny => 'Alle Bewertungen';
+
+  @override
+  String libraryFilterPrivateRatingFrom(String rating) {
+    return 'Ab $rating ★';
+  }
+
+  @override
+  String get libraryFilterGenres => 'Genres';
+
+  @override
+  String get libraryFilterShowMoreGenres => 'Mehr anzeigen';
+
+  @override
+  String get libraryFilterShowFewerGenres => 'Weniger anzeigen';
+
+  @override
+  String get libraryFilterYear => 'Erscheinungsjahr';
+
+  @override
+  String get libraryFilterYearFrom => 'Von';
+
+  @override
+  String get libraryFilterYearTo => 'Bis';
+
+  @override
+  String get libraryFilterSort => 'Sortierung';
+
+  @override
+  String get librarySortAscending => 'Aufsteigend';
+
+  @override
+  String get librarySortDescending => 'Absteigend';
+
+  @override
+  String get librarySortSaveDefault => 'Sortierung als Standard speichern';
+
+  @override
+  String get librarySortDefaultSaved => 'Standard-Sortierung gespeichert.';
+
+  @override
+  String get sortOptionAdded => 'Hinzugefügt';
+
+  @override
+  String get sortOptionTitle => 'Alphabetisch';
+
+  @override
+  String get sortOptionRuntime => 'Laufzeit';
+
+  @override
+  String get sortOptionVoteAverage => 'TMDB-Bewertung';
+
+  @override
+  String get sortOptionPrivateRating => 'Eigene Bewertung';
+
+  @override
+  String get sortOptionYear => 'Jahr';
+
+  @override
+  String get genreAction => 'Action';
+
+  @override
+  String get genreComedy => 'Komödie';
+
+  @override
+  String get genreDrama => 'Drama';
+
+  @override
+  String get genreThriller => 'Thriller';
+
+  @override
+  String get genreAdventure => 'Abenteuer';
+
+  @override
+  String get genreAnimation => 'Animation';
+
+  @override
+  String get genreCrime => 'Krimi';
+
+  @override
+  String get genreDocumentary => 'Dokumentarfilm';
+
+  @override
+  String get genreFamily => 'Familie';
+
+  @override
+  String get genreFantasy => 'Fantasy';
+
+  @override
+  String get genreHistory => 'Historie';
+
+  @override
+  String get genreHorror => 'Horror';
+
+  @override
+  String get genreMusic => 'Musik';
+
+  @override
+  String get genreMystery => 'Mystery';
+
+  @override
+  String get genreRomance => 'Liebesfilm';
+
+  @override
+  String get genreScienceFiction => 'Science Fiction';
+
+  @override
+  String get genreTvMovie => 'TV-Film';
+
+  @override
+  String get genreWar => 'Kriegsfilm';
+
+  @override
+  String get genreWestern => 'Western';
+
+  @override
+  String get genreActionAndAdventure => 'Action & Adventure';
+
+  @override
+  String get genreKids => 'Kids';
+
+  @override
+  String get genreNews => 'News';
+
+  @override
+  String get genreReality => 'Reality';
+
+  @override
+  String get genreSciFiAndFantasy => 'Sci-Fi & Fantasy';
+
+  @override
+  String get genreSoap => 'Soap';
+
+  @override
+  String get genreTalk => 'Talk';
+
+  @override
+  String get genreWarAndPolitics => 'War & Politics';
 }

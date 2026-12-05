@@ -1,6 +1,6 @@
 # 05 – Externe Dienste
 
-> **Status:** in Umsetzung – Oscar-JSON erzeugt, Functions modernisiert und `TmdbClient` mit Interceptors, DTOs und Mapper für die Detailseite umgesetzt (Phase 1); Umbau von `checkAvailability` (Phase 3) und `onUserDeleted` (Phase 2) folgen.
+> **Status:** in Umsetzung – Oscar-JSON erzeugt, Functions modernisiert und `TmdbClient` mit Interceptors, DTOs und Mapper für die Detailseite umgesetzt (Phase 1), `onUserDeleted` lokal umgesetzt (Phase 2a) sowie `PosterImage` mit passenden TMDB-Bildgrößen in der Library eingebunden (Phase 3.2); Umbau von `checkAvailability` und `StaleSummaryRefresher` folgen in Phase 3.
 
 ## TMDB
 
@@ -26,7 +26,7 @@ Aus dieser einen Antwort werden Cast, Regie, FSK (DE), Trailer (YouTube), Provid
 Mapping-Regeln: FSK aus dem deutschen Kinostart (Typ 3), sonst der ersten deutschen Freigabe bzw. `content_ratings` DE; Regie bei Filmen aus `credits.crew` (`Director`), bei Serien die Person mit den meisten Folgen als `Director` in `aggregate_credits`; Trailer nur YouTube, Typ `Trailer` (ohne Trailer: `Teaser`), Deutsch vor Englisch vor Rest; max. 20 Darsteller; Provider nach `display_priority`; `tmdbFetchedAt` = Abrufzeit aus `clockProvider`.
 
 ### Bilder
-URLs werden in der Presentation aus `posterPath` + `ImageSize` gebaut: `w92`/`w185` für Listen, `w342` für die Cover-Ansicht, `w780` für Hintergründe. `cached_network_image` mit passender `memCacheWidth`.
+URLs werden in der Presentation über `PosterImage` (`shared/widgets/poster_image.dart`) aus `posterPath` + `ImageSize` gebaut: `w92`/`w185` für Listen (`LibraryListView` nutzt `w185`), `w342` für das Cover-Grid (`LibraryCoverGrid`), `w780` für Hintergründe. `cached_network_image` nutzt eine passende `memCacheWidth` und zeigt bei fehlendem Pfad oder Ladefehler einen Platzhalter.
 
 ### Rate Limits
 TMDB nennt kein festes Limit, sondern „im Bereich von ~40 Requests pro Sekunde“ pro IP und antwortet bei Überschreitung mit 429. In der App verteilen sich Requests auf die IPs der Geräte; relevant ist das Limit vor allem für die Cloud Function (alle Requests von Google-IPs) → Deduplizierung und begrenzte Parallelität.
