@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:movies/src/home/movie.dart';
 import 'package:movies/src/shared_widgets/confirm_dialog.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -270,9 +270,8 @@ class SettingsViewState extends State<SettingsView> {
 
                   if (!context.mounted) return;
                   if (errorMessage != null) {
-                    ScaffoldMessenger.of(
-                      context,
-                    ).showSnackBar(SnackBar(content: Text(errorMessage)));
+                    ScaffoldMessenger.of(context)
+                        .showSnackBar(SnackBar(content: Text(errorMessage)));
                   }
                 },
                 child: Text(

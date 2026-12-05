@@ -1,6 +1,6 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:json_store/json_store.dart';
 import 'package:logger/logger.dart';
 import 'package:movies/src/db_service_firebase.dart';

@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+
 import 'package:http/http.dart' as http;
 import 'package:logger/logger.dart';
 import 'package:movies/src/home/movie.dart';
@@ -224,9 +225,7 @@ class TmdbService {
         json['original_name'] ??
         "kein Titel";
     String description = json['overview'] ?? 'Keine Beschreibung verfügbar';
-    String fsk =
-        json['age_rating'] ??
-        'Unbekannt'; // Hier könnte eine spezifische Logik für FSK notwendig sein
+    String fsk = json['age_rating'] ?? 'Unbekannt'; // Hier könnte eine spezifische Logik für FSK notwendig sein
     int rating = (json['vote_average'] * 10)
         .round(); // Umwandlung des Ratings in Prozent
     int year = json['release_date'] != null && json['release_date'].isNotEmpty

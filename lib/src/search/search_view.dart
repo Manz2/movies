@@ -1,5 +1,5 @@
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:logger/logger.dart';
 import 'package:movies/src/search/search_controller.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -99,14 +99,11 @@ class SearchViewState extends State<SearchView> {
                   const SizedBox(width: 12),
                   CircleAvatar(
                     radius: 40,
-                    foregroundImage:
-                        result.image.isNotEmpty
-                            ? NetworkImage(result.image)
-                            : result.type == 'person'
-                            ? const AssetImage(
-                              "assets/images/ActorPlaceholder.png",
-                            )
-                            : const AssetImage("assets/images/Movie.png"),
+                    foregroundImage: result.image.isNotEmpty
+                        ? NetworkImage(result.image)
+                        : result.type == 'person'
+                        ? const AssetImage("assets/images/ActorPlaceholder.png")
+                        : const AssetImage("assets/images/Movie.png"),
                   ),
                   const SizedBox(width: 16),
                   Expanded(

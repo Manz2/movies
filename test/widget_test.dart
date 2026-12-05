@@ -8,18 +8,14 @@
 // Visit https://flutter.dev/to/widget-testing for
 // more information about Widget testing.
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   group('MyWidget', () {
     testWidgets('should display a string of text', (WidgetTester tester) async {
       // Define a Widget
-      const myWidget = MaterialApp(
-        home: Scaffold(
-          body: Text('Hello'),
-        ),
-      );
+      const myWidget = MaterialApp(home: Scaffold(body: Text('Hello')));
 
       // Build myWidget and trigger a frame.
       await tester.pumpWidget(myWidget);

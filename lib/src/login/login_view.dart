@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:movies/src/db_service_firebase.dart';
 import 'package:movies/src/home/home_view.dart';
 import 'package:movies/src/login/login.controller.dart';
@@ -115,40 +115,36 @@ class LoginViewState extends State<LoginView> {
                   decoration: const InputDecoration(labelText: 'E-Mail'),
                   keyboardType: TextInputType.emailAddress,
                   onChanged: (value) => widget.controller.model.mail = value,
-                  validator:
-                      (value) =>
-                          value != null && value.contains('@')
-                              ? null
-                              : 'Ungültige E-Mail',
+                  validator: (value) => value != null && value.contains('@')
+                      ? null
+                      : 'Ungültige E-Mail',
                 ),
                 const SizedBox(height: 16),
                 TextFormField(
                   decoration: const InputDecoration(labelText: 'Passwort'),
                   obscureText: true,
-                  onChanged:
-                      (value) => widget.controller.model.password = value,
-                  validator:
-                      (value) =>
-                          value != null && value.length >= 6
-                              ? null
-                              : 'Mindestens 6 Zeichen',
+                  onChanged: (value) =>
+                      widget.controller.model.password = value,
+                  validator: (value) => value != null && value.length >= 6
+                      ? null
+                      : 'Mindestens 6 Zeichen',
                 ),
                 const SizedBox(height: 24),
                 _isLoading
                     ? const CircularProgressIndicator()
                     : Column(
-                      children: [
-                        ElevatedButton(
-                          onPressed: _login,
-                          child: const Text('Einloggen'),
-                        ),
-                        const SizedBox(height: 12),
-                        TextButton(
-                          onPressed: _register,
-                          child: const Text('Noch kein Konto? Registrieren'),
-                        ),
-                      ],
-                    ),
+                        children: [
+                          ElevatedButton(
+                            onPressed: _login,
+                            child: const Text('Einloggen'),
+                          ),
+                          const SizedBox(height: 12),
+                          TextButton(
+                            onPressed: _register,
+                            child: const Text('Noch kein Konto? Registrieren'),
+                          ),
+                        ],
+                      ),
               ],
             ),
           ),

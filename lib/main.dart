@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
@@ -39,6 +39,5 @@ Future<void> _initializeNotificationsSafely() async {
     await PushNotificationService.initialize().timeout(
       const Duration(seconds: 20),
     );
-  } catch (_) {
-  }
+  } catch (_) {}
 }

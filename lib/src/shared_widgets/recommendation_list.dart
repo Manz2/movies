@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:logger/logger.dart';
 import 'package:movies/src/home/movie.dart';
 import 'package:movies/src/movie/movie_model.dart';
@@ -46,7 +46,9 @@ class RecommendationList extends StatelessWidget {
                   );
                   List<Movie> recommendations = await controller
                       .getRecommendations(newMovie);
-                  final numberOfOscars = await controller.getNumberOfOscars(newMovie.imdbId);
+                  final numberOfOscars = await controller.getNumberOfOscars(
+                    newMovie.imdbId,
+                  );
                   if (!context.mounted) return;
                   Navigator.of(context, rootNavigator: true).pop();
                   Navigator.pushNamed(

@@ -1,10 +1,10 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:movies/src/Filter/filter_model.dart';
 
 class FilterController {
   final FilterModel _model;
   FilterController({required Filter filter})
-      : _model = FilterModel(filter: filter);
+    : _model = FilterModel(filter: filter);
   FilterModel get model => _model;
 
   void setMovie() {
@@ -70,10 +70,10 @@ class FilterController {
   }
 
   void setDuration(RangeValues values) {
-    _model.filter.durationFrom =
-        values.start.toInt(); // Umwandlung von double zu int
-    _model.filter.durationTo =
-        values.end.toInt(); // Umwandlung von double zu int
+    _model.filter.durationFrom = values.start
+        .toInt(); // Umwandlung von double zu int
+    _model.filter.durationTo = values.end
+        .toInt(); // Umwandlung von double zu int
   }
 
   void setYearFrom(String text) {
@@ -110,15 +110,16 @@ class FilterController {
 
   void resetFilter() {
     model.filter = Filter(
-        movie: 3,
-        fsk: [],
-        durationFrom: 30,
-        durationTo: 180,
-        rating: 0,
-        yearFrom: 0,
-        yearTo: 6000,
-        sortBy: 'Standard',
-        accending: false,
-        genres: []);
+      movie: 3,
+      fsk: [],
+      durationFrom: 30,
+      durationTo: 180,
+      rating: 0,
+      yearFrom: 0,
+      yearTo: 6000,
+      sortBy: 'Standard',
+      accending: false,
+      genres: [],
+    );
   }
 }

@@ -54,7 +54,8 @@ class DefaultFirebaseOptions {
     appId: '1:816692756307:android:f2c0d02a6e25727d6deba6',
     messagingSenderId: '816692756307',
     projectId: 'movies-1430c',
-    databaseURL: 'https://movies-1430c-default-rtdb.europe-west1.firebasedatabase.app',
+    databaseURL:
+        'https://movies-1430c-default-rtdb.europe-west1.firebasedatabase.app',
     storageBucket: 'movies-1430c.firebasestorage.app',
   );
 
@@ -63,9 +64,9 @@ class DefaultFirebaseOptions {
     appId: '1:816692756307:ios:598788956b7d3a556deba6',
     messagingSenderId: '816692756307',
     projectId: 'movies-1430c',
-    databaseURL: 'https://movies-1430c-default-rtdb.europe-west1.firebasedatabase.app',
+    databaseURL:
+        'https://movies-1430c-default-rtdb.europe-west1.firebasedatabase.app',
     storageBucket: 'movies-1430c.firebasestorage.app',
     iosBundleId: 'com.movies2.ios',
   );
-
 }

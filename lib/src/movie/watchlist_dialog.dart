@@ -1,5 +1,4 @@
-
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:movies/src/movie/movie.controller.dart';
 
 class WatchlistDialog extends StatelessWidget {

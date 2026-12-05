@@ -144,7 +144,7 @@ class WatchlistController {
     }
   }
 
-    Future<int> getNumberOfOscars(String movieImdbId) async {
+  Future<int> getNumberOfOscars(String movieImdbId) async {
     final awards = await OscarService.getOscarsByImdbId(movieImdbId);
     return awards.length;
   }

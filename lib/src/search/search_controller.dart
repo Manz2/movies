@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:logger/logger.dart';
 import 'package:movies/src/Actor/actor_model.dart';
 import 'package:movies/src/Actor/actor_view.dart';
@@ -30,7 +30,17 @@ class SearchPageController {
   ) async {
     if (result.type == 'person') {
       final movies = await _getMovies(int.parse(result.id));
-      final actor = await tmdbService.getActor(Actor(name: result.name, image: result.image, roleName: "", id: int.parse(result.id), biography: '', birthday: null, deathday: null));
+      final actor = await tmdbService.getActor(
+        Actor(
+          name: result.name,
+          image: result.image,
+          roleName: "",
+          id: int.parse(result.id),
+          biography: '',
+          birthday: null,
+          deathday: null,
+        ),
+      );
       if (!context.mounted) return;
       Navigator.pushNamed(
         context,
@@ -91,8 +101,9 @@ class SearchPageController {
       List<Movie> localMovies = await _db.getMovies();
 
       // Set aus kombinierten "id|mediaType"-Strings erstellen
-      Set<String> localMovieKeys =
-          localMovies.map((m) => '${m.id}|${m.mediaType}').toSet();
+      Set<String> localMovieKeys = localMovies
+          .map((m) => '${m.id}|${m.mediaType}')
+          .toSet();
 
       List<Movie> combinedCredits = await tmdbService.getCombinedCredits(
         actorId,

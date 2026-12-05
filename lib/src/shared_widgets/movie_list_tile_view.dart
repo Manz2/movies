@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:movies/src/home/movie.dart';
 
@@ -34,11 +34,10 @@ class MovieListTileView extends StatelessWidget {
               const SizedBox(width: 12),
               CircleAvatar(
                 radius: 50,
-                foregroundImage:
-                    movie.image.isNotEmpty
-                        ? CachedNetworkImageProvider(movie.image)
-                        : const AssetImage("assets/images/Movie.png")
-                            as ImageProvider,
+                foregroundImage: movie.image.isNotEmpty
+                    ? CachedNetworkImageProvider(movie.image)
+                    : const AssetImage("assets/images/Movie.png")
+                          as ImageProvider,
               ),
               const SizedBox(width: 16),
               Expanded(

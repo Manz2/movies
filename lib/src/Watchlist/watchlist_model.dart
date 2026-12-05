@@ -21,12 +21,11 @@ class Watchlist {
   factory Watchlist.fromJson(Map<String, dynamic> json) {
     return Watchlist(
       name: json['name'],
-      entries:
-          (json['entries'] != null)
-              ? (json['entries'] as Map<String, dynamic>).values
-                  .map((element) => Entry.fromJson(element))
-                  .toList()
-              : [],
+      entries: (json['entries'] != null)
+          ? (json['entries'] as Map<String, dynamic>).values
+                .map((element) => Entry.fromJson(element))
+                .toList()
+          : [],
       id: json['id'],
     );
   }
@@ -67,10 +66,9 @@ class Entry {
       type: json['type'],
       id: json['id'],
       firebaseId: json['firebaseId'],
-      addedAt:
-          json['addedAt'] != null
-              ? DateTime.parse(json['addedAt'])
-              : DateTime.now(),
+      addedAt: json['addedAt'] != null
+          ? DateTime.parse(json['addedAt'])
+          : DateTime.now(),
     );
   }
 }

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:logger/logger.dart';
 import 'package:movies/src/Actor/actor_model.dart';
 import 'package:movies/src/Actor/actor_view.dart';
@@ -69,9 +69,8 @@ class ActorList extends StatelessWidget {
                       foregroundImage: actor.image.isNotEmpty
                           ? NetworkImage(actor.image)
                           : const AssetImage(
-                                  "assets/images/ActorPlaceholder.png",
-                                )
-                                as ImageProvider,
+                              "assets/images/ActorPlaceholder.png",
+                            ) as ImageProvider,
                     ),
                     Tooltip(
                       message: actor.name,

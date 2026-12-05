@@ -1,5 +1,5 @@
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:movies/main.dart';
 import 'package:movies/src/Actor/actor_model.dart';
 import 'package:movies/src/Actor/actor_view.dart';
@@ -14,6 +14,7 @@ import 'package:movies/src/movie/movie_model.dart';
 import 'package:movies/src/movie/movie_view.dart';
 import 'package:movies/src/movie/movie_view_without_autoplay.dart';
 import 'package:movies/src/search/search_view.dart';
+
 import 'settings/settings_controller.dart';
 import 'settings/settings_view.dart';
 

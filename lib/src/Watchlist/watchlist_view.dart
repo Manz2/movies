@@ -1,5 +1,5 @@
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:logger/logger.dart';
 import 'package:movies/src/Watchlist/watchlist_controller.dart';
 import 'package:movies/src/Watchlist/watchlist_model.dart';
@@ -81,66 +81,65 @@ class WatchlistViewState extends State<WatchlistView> {
           ),
           (controller.model.currentWatchlist.id != '')
               ? IconButton(
-                icon: const Icon(Icons.delete),
-                onPressed: () async {
-                  await showDialog(
-                    context: context,
-                    builder: (context) {
-                      return AlertDialog(
-                        title: Text(
-                          'Watchlist löschen',
-                          style: TextStyle(fontSize: _fontSize),
-                        ),
-                        content: Text(
-                          "Möchten Sie ${controller.model.currentWatchlist.name} wirklich löschen?",
-                          style: TextStyle(fontSize: _fontSize),
-                        ),
-                        actions: [
-                          TextButton(
-                            child: Text(
-                              'Abbrechen',
-                              style: TextStyle(fontSize: _fontSize),
-                            ),
-                            onPressed: () {
-                              Navigator.pop(context);
-                            },
+                  icon: const Icon(Icons.delete),
+                  onPressed: () async {
+                    await showDialog(
+                      context: context,
+                      builder: (context) {
+                        return AlertDialog(
+                          title: Text(
+                            'Watchlist löschen',
+                            style: TextStyle(fontSize: _fontSize),
                           ),
-                          TextButton(
-                            child: Text(
-                              'Löschen',
-                              style: TextStyle(fontSize: _fontSize),
-                            ),
-                            onPressed: () {
-                              Navigator.pop(context);
-                              controller.removeWatchlist(
-                                controller.model.currentWatchlist,
-                              );
-                              if (!context.mounted) return;
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content: Text(
-                                    "${controller.model.currentWatchlist.name} wurde gelöscht",
-                                  ),
-                                  action: SnackBarAction(
-                                    label: "undo",
-                                    onPressed:
-                                        () async => {
-                                          await controller.addWatchlist(
-                                            controller.model.currentWatchlist,
-                                          ),
-                                        },
-                                  ),
-                                ),
-                              );
-                              Navigator.pop(context);
-                            },
+                          content: Text(
+                            "Möchten Sie ${controller.model.currentWatchlist.name} wirklich löschen?",
+                            style: TextStyle(fontSize: _fontSize),
                           ),
-                        ],
-                      );
-                    },
-                  );
-                },
-              )
+                          actions: [
+                            TextButton(
+                              child: Text(
+                                'Abbrechen',
+                                style: TextStyle(fontSize: _fontSize),
+                              ),
+                              onPressed: () {
+                                Navigator.pop(context);
+                              },
+                            ),
+                            TextButton(
+                              child: Text(
+                                'Löschen',
+                                style: TextStyle(fontSize: _fontSize),
+                              ),
+                              onPressed: () {
+                                Navigator.pop(context);
+                                controller.removeWatchlist(
+                                  controller.model.currentWatchlist,
+                                );
+                                if (!context.mounted) return;
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text(
+                                      "${controller.model.currentWatchlist.name} wurde gelöscht",
+                                    ),
+                                    action: SnackBarAction(
+                                      label: "undo",
+                                      onPressed: () async => {
+                                        await controller.addWatchlist(
+                                          controller.model.currentWatchlist,
+                                        ),
+                                      },
+                                    ),
+                                  ),
+                                );
+                                Navigator.pop(context);
+                              },
+                            ),
+                          ],
+                        );
+                      },
+                    );
+                  },
+                )
               : const Text(""),
         ],
       ),
@@ -189,10 +188,8 @@ class WatchlistViewState extends State<WatchlistView> {
                         showDialog(
                           context: context,
                           barrierDismissible: false,
-                          builder:
-                              (_) => const Center(
-                                child: CircularProgressIndicator(),
-                              ),
+                          builder: (_) =>
+                              const Center(child: CircularProgressIndicator()),
                         );
                         Movie movie = await controller.getMovie(item);
                         Providers providers = await controller.getProviders(
@@ -201,10 +198,10 @@ class WatchlistViewState extends State<WatchlistView> {
                         List<String> trailers = await controller.getTrailers(
                           item,
                         );
-                        List<Movie> recommendations = await controller.getRecommendations(
-                          movie,
-                        );
-                        final numberOfOscars = await controller.getNumberOfOscars(movie.imdbId);
+                        List<Movie> recommendations = await controller
+                            .getRecommendations(movie);
+                        final numberOfOscars = await controller
+                            .getNumberOfOscars(movie.imdbId);
                         if (!context.mounted) return;
                         Navigator.of(context, rootNavigator: true).pop();
                         Navigator.pushNamed(
@@ -228,10 +225,9 @@ class WatchlistViewState extends State<WatchlistView> {
                         const SizedBox(width: 12),
                         CircleAvatar(
                           radius: 35,
-                          foregroundImage:
-                              item.image.isNotEmpty
-                                  ? NetworkImage(item.image)
-                                  : const AssetImage("assets/images/Movie.png"),
+                          foregroundImage: item.image.isNotEmpty
+                              ? NetworkImage(item.image)
+                              : const AssetImage("assets/images/Movie.png"),
                         ),
                         const SizedBox(width: 16),
                         Expanded(

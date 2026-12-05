@@ -118,7 +118,7 @@ class DbCombinator implements DbServiceInterface {
   ) async {
     await _dbServiceFirebase.setNotification(movie, token, providers);
   }
-  
+
   @override
   Future<bool> isNotificationSet(String token, Movie movie) async {
     return await _dbServiceFirebase.isNotificationSet(token, movie);

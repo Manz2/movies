@@ -50,26 +50,25 @@ class DbServiceLocal implements DbServiceInterface {
     List<Movie> movies = await getMovies();
     return movies.firstWhere(
       (movie) => movie.id == id && movie.mediaType == mediaType,
-      orElse:
-          () => Movie(
-            id: id,
-            title: "title",
-            description: "description",
-            fsk: "fsk",
-            rating: 1,
-            year: 1,
-            duration: 1,
-            image: "image",
-            actors: [],
-            genre: [],
-            popularity: 1,
-            mediaType: mediaType,
-            privateRating: 0,
-            firebaseId: '',
-            addedAt: DateTime.now(),
-            director: testActor1,
-            imdbId: '',
-          ),
+      orElse: () => Movie(
+        id: id,
+        title: "title",
+        description: "description",
+        fsk: "fsk",
+        rating: 1,
+        year: 1,
+        duration: 1,
+        image: "image",
+        actors: [],
+        genre: [],
+        popularity: 1,
+        mediaType: mediaType,
+        privateRating: 0,
+        firebaseId: '',
+        addedAt: DateTime.now(),
+        director: testActor1,
+        imdbId: '',
+      ),
     );
   }
 
@@ -141,22 +140,26 @@ class DbServiceLocal implements DbServiceInterface {
   Future<void> initializeUserData() {
     throw UnimplementedError();
   }
-  
+
   @override
-  Future<void> setNotification(Movie movie, String token, List<String> providers) {
+  Future<void> setNotification(
+    Movie movie,
+    String token,
+    List<String> providers,
+  ) {
     throw UnimplementedError();
   }
-  
+
   @override
   Future<void> removeAllNotifications(String token) {
     throw UnimplementedError();
   }
-  
+
   @override
   Future<void> removeNotification(String token, Movie movie) {
     throw UnimplementedError();
   }
-  
+
   @override
   Future<bool> isNotificationSet(String token, Movie movie) {
     throw UnimplementedError();

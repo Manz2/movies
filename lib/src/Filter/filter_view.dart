@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_rating/flutter_rating.dart';
 import 'package:movies/src/Filter/filter_controler.dart';
 import 'package:movies/src/Filter/filter_model.dart';
@@ -190,13 +190,12 @@ class FilterViewState extends State<FilterView> {
 
   @override
   Widget build(BuildContext context) {
-    final visibleGenres =
-        showAllGenres
-            ? allGenres
-            : {
-              ...selectedGenres, // alle gewählten
-              ...initialGenres, // plus die „Startanzeige“
-            }.toList();
+    final visibleGenres = showAllGenres
+        ? allGenres
+        : {
+            ...selectedGenres, // alle gewählten
+            ...initialGenres, // plus die „Startanzeige“
+          }.toList();
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
@@ -242,32 +241,30 @@ class FilterViewState extends State<FilterView> {
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
               children: [
                 ElevatedButton(
-                  style:
-                      movieIsSelected
-                          ? ButtonStyle(
-                            backgroundColor: WidgetStateProperty.all(
-                              Theme.of(context).colorScheme.primary,
-                            ),
-                            foregroundColor: WidgetStateProperty.all(
-                              Theme.of(context).colorScheme.onPrimary,
-                            ),
-                          )
-                          : null,
+                  style: movieIsSelected
+                      ? ButtonStyle(
+                          backgroundColor: WidgetStateProperty.all(
+                            Theme.of(context).colorScheme.primary,
+                          ),
+                          foregroundColor: WidgetStateProperty.all(
+                            Theme.of(context).colorScheme.onPrimary,
+                          ),
+                        )
+                      : null,
                   onPressed: _toggleMovieButton,
                   child: Text('Filme', style: TextStyle(fontSize: _fontSize)),
                 ),
                 ElevatedButton(
-                  style:
-                      tvIsSelected
-                          ? ButtonStyle(
-                            backgroundColor: WidgetStateProperty.all(
-                              Theme.of(context).colorScheme.primary,
-                            ),
-                            foregroundColor: WidgetStateProperty.all(
-                              Theme.of(context).colorScheme.onPrimary,
-                            ),
-                          )
-                          : null,
+                  style: tvIsSelected
+                      ? ButtonStyle(
+                          backgroundColor: WidgetStateProperty.all(
+                            Theme.of(context).colorScheme.primary,
+                          ),
+                          foregroundColor: WidgetStateProperty.all(
+                            Theme.of(context).colorScheme.onPrimary,
+                          ),
+                        )
+                      : null,
                   onPressed: _toggleTvButton,
                   child: Text('Serien', style: TextStyle(fontSize: _fontSize)),
                 ),
@@ -289,10 +286,9 @@ class FilterViewState extends State<FilterView> {
                         onTap: () {
                           _togglefsk0();
                         },
-                        child:
-                            fsk0
-                                ? Image.asset('assets/images/FSK0.png')
-                                : Image.asset('assets/images/FSK0-bw.png'),
+                        child: fsk0
+                            ? Image.asset('assets/images/FSK0.png')
+                            : Image.asset('assets/images/FSK0-bw.png'),
                       ),
                     ),
                   ),
@@ -304,10 +300,9 @@ class FilterViewState extends State<FilterView> {
                         onTap: () {
                           _togglefsk6();
                         },
-                        child:
-                            fsk6
-                                ? Image.asset('assets/images/FSK6.png')
-                                : Image.asset('assets/images/FSK6-bw.png'),
+                        child: fsk6
+                            ? Image.asset('assets/images/FSK6.png')
+                            : Image.asset('assets/images/FSK6-bw.png'),
                       ),
                     ),
                   ),
@@ -319,10 +314,9 @@ class FilterViewState extends State<FilterView> {
                         onTap: () {
                           _togglefsk12();
                         },
-                        child:
-                            fsk12
-                                ? Image.asset('assets/images/FSK12.png')
-                                : Image.asset('assets/images/FSK12-bw.png'),
+                        child: fsk12
+                            ? Image.asset('assets/images/FSK12.png')
+                            : Image.asset('assets/images/FSK12-bw.png'),
                       ),
                     ),
                   ),
@@ -334,10 +328,9 @@ class FilterViewState extends State<FilterView> {
                         onTap: () {
                           _togglefsk16();
                         },
-                        child:
-                            fsk16
-                                ? Image.asset('assets/images/FSK16.png')
-                                : Image.asset('assets/images/FSK16-bw.png'),
+                        child: fsk16
+                            ? Image.asset('assets/images/FSK16.png')
+                            : Image.asset('assets/images/FSK16-bw.png'),
                       ),
                     ),
                   ),
@@ -349,10 +342,9 @@ class FilterViewState extends State<FilterView> {
                         onTap: () {
                           _togglefsk18();
                         },
-                        child:
-                            fsk18
-                                ? Image.asset('assets/images/FSK18.png')
-                                : Image.asset('assets/images/FSK18-bw.png'),
+                        child: fsk18
+                            ? Image.asset('assets/images/FSK18.png')
+                            : Image.asset('assets/images/FSK18-bw.png'),
                       ),
                     ),
                   ),
@@ -399,11 +391,10 @@ class FilterViewState extends State<FilterView> {
               borderColor: Colors.grey,
               allowHalfRating: true,
               starCount: 5,
-              onRatingChanged:
-                  (rating) => setState(() {
-                    controller.setRating(rating);
-                    this.rating = rating;
-                  }),
+              onRatingChanged: (rating) => setState(() {
+                controller.setRating(rating);
+                this.rating = rating;
+              }),
             ),
             Padding(
               padding: const EdgeInsets.only(top: 16, bottom: 8),
@@ -412,24 +403,23 @@ class FilterViewState extends State<FilterView> {
 
             Wrap(
               spacing: 8.0,
-              children:
-                  visibleGenres.map((genre) {
-                    final isSelected = selectedGenres.contains(genre);
-                    return ChoiceChip(
-                      label: Text(genre),
-                      selected: isSelected,
-                      onSelected: (selected) {
-                        setState(() {
-                          if (selected) {
-                            selectedGenres.add(genre);
-                          } else {
-                            selectedGenres.remove(genre);
-                          }
-                          controller.setGenres(selectedGenres);
-                        });
-                      },
-                    );
-                  }).toList(),
+              children: visibleGenres.map((genre) {
+                final isSelected = selectedGenres.contains(genre);
+                return ChoiceChip(
+                  label: Text(genre),
+                  selected: isSelected,
+                  onSelected: (selected) {
+                    setState(() {
+                      if (selected) {
+                        selectedGenres.add(genre);
+                      } else {
+                        selectedGenres.remove(genre);
+                      }
+                      controller.setGenres(selectedGenres);
+                    });
+                  },
+                );
+              }).toList(),
             ),
             TextButton(
               onPressed: () {
@@ -487,15 +477,14 @@ class FilterViewState extends State<FilterView> {
                   DropdownMenu(
                     initialSelection: controller.model.filter.sortBy,
                     controller: dropdownController,
-                    dropdownMenuEntries:
-                        sortOptions.map<DropdownMenuEntry<String>>((
-                          String value,
-                        ) {
+                    dropdownMenuEntries: sortOptions
+                        .map<DropdownMenuEntry<String>>((String value) {
                           return DropdownMenuEntry<String>(
                             value: value,
                             label: value,
                           );
-                        }).toList(),
+                        })
+                        .toList(),
                     onSelected: (value) {
                       dropdownController.text = value!;
                       if (value == 'Dauer') {
@@ -510,20 +499,19 @@ class FilterViewState extends State<FilterView> {
                   ),
                   Padding(
                     padding: const EdgeInsets.only(left: 16),
-                    child:
-                        accending
-                            ? IconButton(
-                              icon: const Icon(Icons.arrow_downward),
-                              onPressed: () {
-                                _toggleAccending();
-                              },
-                            )
-                            : IconButton(
-                              icon: const Icon(Icons.arrow_upward),
-                              onPressed: () {
-                                _toggleAccending();
-                              },
-                            ),
+                    child: accending
+                        ? IconButton(
+                            icon: const Icon(Icons.arrow_downward),
+                            onPressed: () {
+                              _toggleAccending();
+                            },
+                          )
+                        : IconButton(
+                            icon: const Icon(Icons.arrow_upward),
+                            onPressed: () {
+                              _toggleAccending();
+                            },
+                          ),
                   ),
                 ],
               ),
@@ -575,8 +563,8 @@ class FilterViewState extends State<FilterView> {
             width: double.infinity,
             height: 48,
             child: ElevatedButton(
-              onPressed:
-                  () => Navigator.of(context).pop(controller.model.filter),
+              onPressed: () =>
+                  Navigator.of(context).pop(controller.model.filter),
               child: Text('Anwenden', style: TextStyle(fontSize: _fontSize)),
             ),
           ),

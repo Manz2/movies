@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:movies/src/Actor/actor_controller.dart';
 import 'package:movies/src/home/movie.dart';
 import 'package:movies/src/home/home_view.dart';
