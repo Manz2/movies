@@ -25,12 +25,14 @@ class LibraryScreen extends ConsumerStatefulWidget {
     this.onSelectEntry,
     this.onOpenDiscover,
     this.onOpenWatchlists,
+    this.onOpenSettings,
     super.key,
   });
 
   final void Function(LibraryEntry entry)? onSelectEntry;
   final VoidCallback? onOpenDiscover;
   final VoidCallback? onOpenWatchlists;
+  final VoidCallback? onOpenSettings;
 
   @override
   ConsumerState<LibraryScreen> createState() => _LibraryScreenState();
@@ -205,6 +207,20 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
               child: const Icon(Icons.tune),
             ),
             onPressed: () => unawaited(showLibraryFilterSheet(context)),
+          ),
+          IconButton(
+            tooltip: l10n.settingsOpenAction,
+            icon: const Icon(Icons.settings_outlined),
+            onPressed: () {
+              if (widget.onOpenSettings case final callback?) {
+                callback();
+                return;
+              }
+              final router = GoRouter.maybeOf(context);
+              if (router != null) {
+                unawaited(router.push<void>(Routes.settings));
+              }
+            },
           ),
         ],
       ),

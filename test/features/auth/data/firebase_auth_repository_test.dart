@@ -82,6 +82,18 @@ void main() {
     verify(user.reload).called(1);
   });
 
+  test('deletes only the expected account', () async {
+    when(user.delete).thenAnswer((_) async {});
+
+    await repository.deleteAccount('test-uid');
+    await expectLater(
+      repository.deleteAccount('other-uid'),
+      throwsA(const Failure.auth('user-mismatch')),
+    );
+
+    verify(user.delete).called(1);
+  });
+
   test('reauthenticates the expected account with its email', () async {
     when(() => user.reauthenticateWithCredential(any()))
         .thenAnswer((_) async => credential);

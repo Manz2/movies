@@ -22,6 +22,8 @@ Regeln:
 - Bei einem fehlgeschlagenen Schreibzugriff auf die Geräte-Settings behält die App den Bestätigungsstatus für die laufende Sitzung im Speicher und loggt eine Warnung ohne UID.
 - Firestore-Commands und Snapshot-Streams verwenden `firestoreCommand` und `firestoreStream`. Firebase-Fehler gehen durch `failureFromFirebase`. Fehler beim Dekodieren eines Snapshots werden mit Stacktrace als `UnexpectedFailure` weitergegeben.
 - Die App loggt fehlgeschlagene Versuche des Nutzer-Prefs-Imports über `AppLogger` ohne UID, Watchlist-ID oder Einstellungswerte. Der Abschluss wird erst nach erfolgreicher Firestore-Transaktion lokal gespeichert.
+- Hintergrundarbeit ohne UI (`StaleSummaryRefresher`, Einrichtung der Push-Anzeige) loggt Fehler als Warnung und läuft nicht in die Oberfläche.
+- Abmelden und Account-Löschung liefern ihr Ergebnis an den Settings-Screen; ein nicht geleerter Offline-Cache wird als `error` gemeldet.
 - Provider liefern `AsyncValue`; Widgets behandeln `loading`, `error`, `data` explizit (`switch` auf `AsyncValue`).
 - **Kein `catch (_) {}`.** Ein Fehler wird entweder als `Failure` an die UI gereicht oder bewusst über den `AppLogger` geloggt – nie stillschweigend verworfen.
 - Nutzersichtbare Texte kommen aus den ARB-Dateien, nicht aus Exception-Messages.

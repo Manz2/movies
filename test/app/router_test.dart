@@ -16,6 +16,8 @@ import 'package:movies/core/firebase/firebase_providers.dart';
 import 'package:movies/core/firebase/messaging_token_service.dart';
 import 'package:movies/core/network/tmdb_client.dart';
 import 'package:movies/core/settings/device_settings.dart';
+import 'package:movies/features/alerts/application/push_providers.dart';
+import 'package:movies/features/alerts/domain/push_notifications.dart';
 import 'package:movies/features/auth/application/auth_providers.dart';
 import 'package:movies/features/auth/application/email_verification.dart';
 import 'package:movies/features/auth/domain/auth_repository.dart';
@@ -41,6 +43,11 @@ class _MockTmdbClient extends Mock implements TmdbClient {}
 
 class _MockMessagingTokenService extends Mock
     implements MessagingTokenService {}
+
+class _NoPush implements PushNotifications {
+  @override
+  Stream<Map<String, Object?>> taps() => const Stream.empty();
+}
 
 void main() {
   setUpAll(() {
@@ -107,6 +114,7 @@ void main() {
           tmdbClientProvider.overrideWith((_) async => tmdbClient),
           crashlyticsUserSyncProvider.overrideWith((ref) {}),
           legacyUserPrefsMigrationProvider.overrideWith((ref) {}),
+          pushNotificationsProvider.overrideWithValue(_NoPush()),
         ],
         child: const App(),
       ),
@@ -349,6 +357,7 @@ void main() {
             sharedPreferencesProvider.overrideWithValue(prefs),
             crashlyticsUserSyncProvider.overrideWith((ref) {}),
             legacyUserPrefsMigrationProvider.overrideWith((ref) {}),
+            pushNotificationsProvider.overrideWithValue(_NoPush()),
             tmdbClientProvider.overrideWith((ref) async => tmdb),
             messagingTokenServiceProvider.overrideWithValue(tokenService),
             oscarWinsProvider.overrideWith((ref) async => OscarWins.empty),

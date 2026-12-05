@@ -16,4 +16,7 @@ abstract interface class AuthRepository {
   Future<void> reauthenticate({required String uid, required String password});
 
   Future<void> signOut();
+
+  /// Löscht das Konto [uid]; verlangt eine frische [reauthenticate].
+  Future<void> deleteAccount(String uid);
 }

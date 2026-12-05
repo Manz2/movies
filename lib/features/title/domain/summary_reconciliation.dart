@@ -6,7 +6,7 @@ import '../../library/domain/library_entry.dart';
 const summaryStaleAfter = Duration(days: 150);
 
 /// Prüft, ob [summary] keinen Abrufzeitpunkt hat oder älter als [staleAfter]
-/// ist. Wiederverwendbar für den späteren `StaleSummaryRefresher`.
+/// ist. Auswahlkriterium auch für den `StaleSummaryRefresher`.
 bool isSummaryStale(
   TitleSummary summary,
   DateTime now, {
@@ -37,7 +37,7 @@ bool shouldUpdateLibrarySummary(
 /// `privateRating` und `addedAt`, wenn der gespeicherte Auszug veraltet ist
 /// oder von [freshSummary] abweicht. Liefert `null`, wenn kein Update nötig ist.
 ///
-/// Wiederverwendbar für die Detailseite und den späteren `StaleSummaryRefresher`.
+/// Genutzt von der Detailseite und dem `StaleSummaryRefresher`.
 LibraryEntry? reconcileLibraryEntrySummary({
   required LibraryEntry stored,
   required TitleSummary freshSummary,
@@ -56,4 +56,25 @@ LibraryEntry? reconcileLibraryEntrySummary({
       ? freshSummary
       : freshSummary.copyWith(tmdbFetchedAt: now);
   return stored.copyWith(summary: normalizedSummary, updatedAt: now);
+}
+
+/// Höchstzahl der Einträge, die ein Lauf des `StaleSummaryRefresher` auffrischt.
+const staleRefreshLimit = 20;
+
+/// Wählt bis zu [limit] veraltete Einträge aus: zuerst ohne `tmdbFetchedAt`,
+/// danach die ältesten Abrufe.
+List<LibraryEntry> selectStaleEntries(
+  Iterable<LibraryEntry> entries,
+  DateTime now, {
+  int limit = staleRefreshLimit,
+}) {
+  final epoch = DateTime.fromMillisecondsSinceEpoch(0, isUtc: true);
+  final stale =
+      entries.where((entry) => isSummaryStale(entry.summary, now)).toList()
+        ..sort(
+          (a, b) => (a.summary.tmdbFetchedAt ?? epoch).compareTo(
+            b.summary.tmdbFetchedAt ?? epoch,
+          ),
+        );
+  return stale.take(limit).toList();
 }
