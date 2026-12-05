@@ -262,10 +262,10 @@ class WatchlistViewState extends State<WatchlistView> {
 class WatchlistDialog extends StatelessWidget {
   const WatchlistDialog({
     super.key,
-    required double fontSize,
+    required this._fontSize,
     required this.controller,
     required this.function,
-  }) : _fontSize = fontSize;
+  });
 
   final Function() function;
 

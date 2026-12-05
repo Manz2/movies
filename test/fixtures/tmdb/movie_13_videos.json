@@ -1,0 +1,6 @@
+{
+  "results": [
+    { "site": "YouTube", "key": "abc123" },
+    { "site": "Vimeo", "key": "ignored" }
+  ]
+}

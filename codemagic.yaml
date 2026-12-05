@@ -1,15 +1,67 @@
+definitions:
+  scripts:
+    # Gemeinsame Prüfschritte für `checks` und `ios-testflight`.
+    - &flutter_checks
+      name: Flutter analyze & test
+      script: |
+        set -e
+        flutter pub get
+        flutter analyze
+        flutter test
+    - &functions_checks
+      name: Functions lint, build & test
+      script: |
+        set -e
+        # Für den Database-Emulator der Rules-Tests (läuft mit Projekt demo-movies).
+        npm install -g firebase-tools@14
+        npm --prefix functions ci
+        # lint/test existieren erst ab Phase 1 und laufen dann automatisch mit.
+        npm --prefix functions run lint --if-present
+        npm --prefix functions run build
+        npm --prefix functions test --if-present
+        npm --prefix functions run test:rules
+
 workflows:
+  checks:
+    name: Checks
+    instance_type: mac_mini_m2
+    max_build_duration: 30
+
+    triggering:
+      events:
+        - push
+        - pull_request
+      cancel_previous_builds: true
+
+    environment:
+      flutter: stable
+      node: 22
+      java: 21
+
+    cache:
+      cache_paths:
+        - $FLUTTER_ROOT/.pub-cache
+        - $HOME/.npm
+        - $HOME/.cache/firebase/emulators
+
+    scripts:
+      - *flutter_checks
+      - *functions_checks
+
   ios-testflight:
     name: iOS TestFlight Build
     instance_type: mac_mini_m2
-    max_build_duration: 30
+    max_build_duration: 45
 
     integrations:
       app_store_connect: Codemagic API Key BuyNow
 
     environment:
       flutter: stable
+      node: 22
+      java: 21
       groups:
+        # Enthält TMDB_API_KEY (als "secret" markiert).
         - movies
       vars:
         APP_STORE_APPLE_ID: "6670212882"
@@ -21,22 +73,29 @@ workflows:
       cache_paths:
         - $FLUTTER_ROOT/.pub-cache
         - $HOME/Library/Caches/CocoaPods
+        - $HOME/.npm
+        - $HOME/.cache/firebase/emulators
 
     scripts:
-      - name: "Restore secret files"
+      - *flutter_checks
+      - *functions_checks
+      - name: Write env/app.json
         script: |
-          echo $SECRETS_B64 | base64 -d > lib/src/secrets.dart
-      - name: Prepare Signing & Dependencies
+          set -e
+          if [ -z "$TMDB_API_KEY" ]; then
+            echo "TMDB_API_KEY fehlt in der Codemagic-Env-Gruppe 'movies'." >&2
+            exit 1
+          fi
+          jq -n --arg key "$TMDB_API_KEY" '{TMDB_API_KEY: $key}' > env/app.json
+      - name: Prepare signing
         script: |
           keychain initialize
           keychain add-certificates
           xcode-project use-profiles
-          flutter pub get
       - name: Flutter build ipa
         script: |
-          LATEST_BUILD=$(app-store-connect get-latest-testflight-build-number --platform=IOS "$APP_STORE_APPLE_ID")
-          
           flutter build ipa --release \
+            --dart-define-from-file=env/app.json \
             --export-options-plist=/Users/builder/export_options.plist
 
     artifacts:

@@ -200,6 +200,8 @@ class MovieController extends BaseController with ChangeNotifier {
 
   Future<void> toggleNotification() async {
     FirebaseMessaging messaging = FirebaseMessaging.instance;
+    // Altbestand: Umstieg auf register()/onRegistered erst mit Phase 3 (Alerts).
+    // ignore: deprecated_member_use
     String? token = await messaging.getToken();
     if (token == null) return;
 
@@ -215,6 +217,8 @@ class MovieController extends BaseController with ChangeNotifier {
 
   Future<void> loadNotificationState() async {
     FirebaseMessaging messaging = FirebaseMessaging.instance;
+    // Altbestand: Umstieg auf register()/onRegistered erst mit Phase 3 (Alerts).
+    // ignore: deprecated_member_use
     String? token = await messaging.getToken();
     if (token != null) {
       _notificationSet = await _db.isNotificationSet(token, _model.movie);

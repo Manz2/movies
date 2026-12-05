@@ -47,7 +47,7 @@ Ergänzt um Feldvalidierung je Collection (Typen, erlaubte Felder, `privateRatin
 
 ## Secrets & Schlüssel
 - Firebase-Konfiguration (`firebase_options.dart`, `google-services.json`, `GoogleService-Info.plist`) ist kein Geheimnis; Schutz erfolgt über Rules und App Check.
-- Der TMDB-API-Key kommt per `--dart-define-from-file` aus `env/<env>.json` (gitignored) und ist im App-Binary auslesbar – bewusst akzeptiert ([ADR-0005](../adr/0005-tmdb-key-im-client.md)).
+- Der TMDB-API-Key kommt per `--dart-define-from-file` aus `env/app.json` (gitignored) und ist im App-Binary auslesbar – bewusst akzeptiert ([ADR-0005](../adr/0005-tmdb-key-im-client.md)).
 - Der TMDB-Key der Cloud Functions liegt als Secret im Functions-Environment, nie im Repo.
 
 ## Datenschutz

@@ -57,7 +57,7 @@ Details: [`docs/architecture/02-structure-and-layers.md`](docs/architecture/02-s
 - Security Rules ändern nur mit passenden Rules-Tests.
 
 ## Befehle
-Zielzustand nach Phase 0.5/1 (Details: [`docs/architecture/08-environments-config-ci.md`](docs/architecture/08-environments-config-ci.md)):
+Konfiguration: `env/example.json` nach `env/app.json` kopieren und den TMDB-Key eintragen. `build_runner` und die Functions-Skripte `lint`/`test` kommen erst mit Phase 1 (Details: [`docs/architecture/08-environments-config-ci.md`](docs/architecture/08-environments-config-ci.md)):
 
 ```powershell
 flutter run --dart-define-from-file=env/app.json
@@ -74,8 +74,6 @@ flutter test
 ```powershell
 npm --prefix functions run lint; npm --prefix functions run build; npm --prefix functions test
 ```
-
-Bis Phase 0.5 umgesetzt ist, startet die Alt-App mit `flutter run` und benötigt `lib/src/secrets.dart`.
 
 Security-Rules-Tests der Realtime Database (benötigt Java für den Emulator):
 

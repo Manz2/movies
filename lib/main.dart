@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
+import 'core/config/app_config.dart';
 import 'firebase_options.dart';
 import 'src/app.dart';
 import 'src/settings/settings_controller.dart';
@@ -14,6 +15,10 @@ BuildContext? globalAppContext;
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  assert(
+    AppConfig.tmdbApiKey.isNotEmpty,
+    'TMDB_API_KEY fehlt: mit --dart-define-from-file=env/app.json starten.',
+  );
 
   try {
     await Firebase.initializeApp(
@@ -27,6 +32,8 @@ void main() async {
   final settingsController = SettingsController(SettingsService(), uid: uid);
   await settingsController.loadSettings();
 
+  // Alt-App ohne Riverpod; der ProviderScope kommt mit Phase 1 (bootstrap.dart).
+  // ignore: riverpod_lint/missing_provider_scope
   runApp(MyApp(settingsController: settingsController));
   unawaited(_initializeNotificationsSafely());
 }

@@ -44,7 +44,21 @@ app.*.map.json
 /android/app/profile
 /android/app/release
 /android/app/.cxx
+# Secrets (Vorlage: env/example.json). secrets.dart bleibt ignoriert, solange
+# alte Branches sie noch benötigen.
+env/*.json
+!env/example.json
 lib/src/secrets.dart
 functions/.env
 oscars/oscars.csv
 oscars/oscars_data.db
+
+# Build-Ausgaben und IDE-Reste
+/android/build/
+oscars/build/
+.idx/
+
+# Firebase Emulator
+firebase-debug.log
+firebase-debug.*.log
+*-debug.log

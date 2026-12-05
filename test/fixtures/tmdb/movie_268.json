@@ -1,0 +1,12 @@
+{
+  "id": 268,
+  "title": "Batman",
+  "overview": "Fixture",
+  "vote_average": 7.2,
+  "release_date": "1989-06-21",
+  "runtime": 126,
+  "poster_path": "/batman.jpg",
+  "popularity": 40.5,
+  "genres": [{ "id": 14, "name": "Fantasy" }],
+  "imdb_id": "tt0096895"
+}
