@@ -9,7 +9,7 @@ Ein kompletter Neuaufbau läuft in Phasen. **Vor jeder Arbeit lesen:**
 3. [`docs/adr/`](docs/adr/README.md) – Begründungen der Kernentscheidungen
 
 Seit Phase 1 startet `main` nur noch die **neue App** ([ADR-0011](docs/adr/0011-neue-app-ersetzt-alt-app-ab-phase-1.md)). Die Alt-App (`lib/src/`) ist seit Phase 4 gelöscht; zum Nachschlagen dient der Tag `legacy-1.2.0`. Neuer Code entsteht ausschließlich nach der Zielstruktur (`lib/app`, `lib/core`, `lib/features`, `lib/shared`).
-- **Keine Releases von `main` bis zum Ende von Phase 3** (`ios-testflight` bricht auf `main` ab). Notfall-Hotfixes der App-Store-Version nur auf einem Branch vom Tag `legacy-1.2.0`. Release-Ablauf: [`docs/release.md`](docs/release.md).
+- **Release-Sperre für `main` ist aufgehoben** (2026-12-05); `ios-testflight` läuft manuell auch von `main`. Notfall-Hotfixes der App-Store-Version nur auf einem Branch vom Tag `legacy-1.2.0`. Release-Ablauf: [`docs/release.md`](docs/release.md).
 
 ## Arbeitsweise im Refactoring
 - Eine Session bearbeitet **eine Phase** (in Phase 3: ein Feature) auf einem eigenen Branch `refactor/phase-<n>-<kurzname>`.

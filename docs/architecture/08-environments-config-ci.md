@@ -183,11 +183,11 @@ Definiert in [`codemagic.yaml`](../../codemagic.yaml). Schritt-für-Schritt-Anle
 | Workflow | Auslöser | Schritte |
 |---|---|---|
 | `checks` | Push auf `main`, PR mit Ziel `main` | `flutter pub get` → `dart run build_runner build` → Abbruch, falls `git status -- lib` Änderungen zeigt → `flutter analyze` → `flutter test` → Functions: `npm ci`, `lint`, `build`, `test`, `test:rules` |
-| `ios-testflight` | manuell | Release-Sperre für `main` → dieselben Prüfschritte → `env/app.json` aus `TMDB_API_KEY` schreiben → letzte TestFlight-Build-Nummer abfragen → `flutter build ipa --build-number=<letzte + 1> --dart-define-from-file=env/app.json` → dSYMs mit Firebase Crashlytics `upload-symbols` hochladen → Upload zu TestFlight |
+| `ios-testflight` | manuell | dieselben Prüfschritte → `env/app.json` aus `TMDB_API_KEY` schreiben → letzte TestFlight-Build-Nummer abfragen → `flutter build ipa --build-number=<letzte + 1> --dart-define-from-file=env/app.json` → dSYMs mit Firebase Crashlytics `upload-symbols` hochladen → Upload zu TestFlight |
 | `integration` | PR mit Ziel `main` | iOS-Simulator starten → `integration_test` gegen Auth- und Firestore-Emulator (`demo-movies`), ohne TMDB-Key ([ADR-0019](../adr/0019-integrationstests-gegen-emulator.md)) |
 
-### Keine Releases von `main` bis Ende Phase 3
-Seit Phase 1 startet `main` nur noch die neue App, die noch nicht auf einem Gerät abgenommen ist ([ADR-0011](../adr/0011-neue-app-ersetzt-alt-app-ab-phase-1.md)). **`ios-testflight` nicht von `main` starten**; der erste Schritt des Workflows bricht dort ab. Für das erste Release der neuen App die Sperre entfernen (oder einmalig die Variable `ALLOW_MAIN_RELEASE=true` setzen).
+### Release-Sperre für `main` (aufgehoben)
+Bis zum Ende von Phase 3 brach `ios-testflight` auf `main` ab ([ADR-0011](../adr/0011-neue-app-ersetzt-alt-app-ab-phase-1.md)). Die Sperre ist am 2026-12-05 auf Wunsch des Nutzers entfernt worden, damit die neue App auf einem iOS-Gerät getestet werden kann. Der Workflow läuft seitdem auch von `main` und lädt nach TestFlight hoch; die App-Store-Freigabe bleibt ein manueller Schritt in App Store Connect.
 
 Notfall-Hotfix der App-Store-Version: Branch vom Tag `legacy-1.2.0` anlegen (`git switch -c hotfix/<name> legacy-1.2.0`), Fix committen, `ios-testflight` für diesen Branch starten. Der Stand dort enthält noch die Codemagic-Konfiguration von Phase 0.5.
 
@@ -197,7 +197,7 @@ Release-Builds erzeugen dSYMs (`DEBUG_INFORMATION_FORMAT = dwarf-with-dsym`). `i
 ### Einstellungen in der Codemagic-Oberfläche
 | Was | Wert |
 |---|---|
-| Env-Gruppe `movies` | `TMDB_API_KEY` (als *secret*). `SECRETS_B64` wird nicht mehr gebraucht. `ALLOW_MAIN_RELEASE` erst zum ersten Release der neuen App |
+| Env-Gruppe `movies` | `TMDB_API_KEY` (als *secret*). `SECRETS_B64` wird nicht mehr gebraucht |
 | Integration | App-Store-Connect-Key `Codemagic_01` |
 | Repository-Webhook | nötig, damit `checks` bei Push auf `main` und bei PRs sowie `integration` bei PRs startet |
 
