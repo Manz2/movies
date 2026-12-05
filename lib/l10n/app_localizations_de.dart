@@ -929,13 +929,35 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settingsTheme => 'Design';
 
   @override
-  String get settingsThemeSystem => 'System';
+  String get settingsThemeSystem => 'Automatisch';
 
   @override
-  String get settingsThemeLight => 'Hell';
+  String get settingsThemeSystemHint =>
+      'Folgt dem System: Matinee oder Spätvorstellung';
 
   @override
-  String get settingsThemeDark => 'Dunkel';
+  String get settingsThemeMatinee => 'Matinee';
+
+  @override
+  String get settingsThemeMatineeHint => 'Hell, Petrol und Koralle';
+
+  @override
+  String get settingsThemeLateShow => 'Spätvorstellung';
+
+  @override
+  String get settingsThemeLateShowHint => 'Dunkel, Petrol und Koralle';
+
+  @override
+  String get settingsThemeVelvet => 'Samtsaal';
+
+  @override
+  String get settingsThemeVelvetHint => 'Dunkel, Pflaumenrot und Messing';
+
+  @override
+  String get settingsThemeCredits => 'Abspann';
+
+  @override
+  String get settingsThemeCreditsHint => 'Dunkel, Schwarz und Weiß';
 
   @override
   String get settingsFontSize => 'Schriftgröße';

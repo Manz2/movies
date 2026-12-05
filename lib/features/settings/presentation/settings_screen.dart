@@ -3,8 +3,10 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../app/theme.dart';
 import '../../../core/domain/sort_option.dart';
 import '../../../core/error/failure.dart';
+import '../../../core/settings/app_design.dart';
 import '../../../core/settings/device_settings.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/confirm_dialog.dart';
@@ -250,34 +252,31 @@ class _DeviceSettingsSectionState
       _maxFontSize,
     );
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        spacing: 8,
-        children: [
-          Text(l10n.settingsTheme),
-          SegmentedButton<ThemeMode>(
-            segments: [
-              ButtonSegment(
-                value: ThemeMode.system,
-                label: Text(l10n.settingsThemeSystem),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 8,
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: Text(l10n.settingsTheme),
+        ),
+        Column(
+          children: [
+            for (final design in AppDesign.values)
+              _DesignTile(
+                design: design,
+                selected: design == settings.design,
+                onTap: () => unawaited(notifier.setDesign(design)),
               ),
-              ButtonSegment(
-                value: ThemeMode.light,
-                label: Text(l10n.settingsThemeLight),
-              ),
-              ButtonSegment(
-                value: ThemeMode.dark,
-                label: Text(l10n.settingsThemeDark),
-              ),
-            ],
-            selected: {settings.themeMode},
-            onSelectionChanged: (selection) =>
-                unawaited(notifier.setThemeMode(selection.single)),
-          ),
-          Text(l10n.settingsFontSize),
-          Slider(
+          ],
+        ),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: Text(l10n.settingsFontSize),
+        ),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: Slider(
             min: _minFontSize,
             max: _maxFontSize,
             divisions: (_maxFontSize - _minFontSize).round(),
@@ -289,7 +288,90 @@ class _DeviceSettingsSectionState
               setState(() => _draggedFontSize = null);
             },
           ),
-        ],
+        ),
+      ],
+    );
+  }
+}
+
+/// Auswählbares Design mit Farbvorschau und Häkchen.
+class _DesignTile extends StatelessWidget {
+  const _DesignTile({
+    required this.design,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final AppDesign design;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final (name, hint) = switch (design) {
+      AppDesign.system => (
+        l10n.settingsThemeSystem,
+        l10n.settingsThemeSystemHint,
+      ),
+      AppDesign.matinee => (
+        l10n.settingsThemeMatinee,
+        l10n.settingsThemeMatineeHint,
+      ),
+      AppDesign.lateShow => (
+        l10n.settingsThemeLateShow,
+        l10n.settingsThemeLateShowHint,
+      ),
+      AppDesign.velvet => (
+        l10n.settingsThemeVelvet,
+        l10n.settingsThemeVelvetHint,
+      ),
+      AppDesign.credits => (
+        l10n.settingsThemeCredits,
+        l10n.settingsThemeCreditsHint,
+      ),
+    };
+    return Semantics(
+      inMutuallyExclusiveGroup: true,
+      checked: selected,
+      child: ListTile(
+        leading: _DesignSwatch(design: design),
+        title: Text(name),
+        subtitle: Text(hint),
+        trailing: selected
+            ? Icon(Icons.check, color: Theme.of(context).colorScheme.primary)
+            : null,
+        onTap: onTap,
+      ),
+    );
+  }
+}
+
+/// Grundfarbe mit Akzentpunkt; „Automatisch“ zeigt beide Gründe geteilt.
+class _DesignSwatch extends StatelessWidget {
+  const _DesignSwatch({required this.design});
+
+  final AppDesign design;
+
+  @override
+  Widget build(BuildContext context) {
+    final light = AppTheme.lightFor(design).colorScheme;
+    final dark = AppTheme.darkFor(design).colorScheme;
+    return Container(
+      width: 40,
+      height: 40,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        gradient: LinearGradient(
+          colors: [light.surface, light.surface, dark.surface, dark.surface],
+          stops: const [0, 0.5, 0.5, 1],
+        ),
+        border: Border.all(color: Theme.of(context).colorScheme.outline),
+      ),
+      child: DecoratedBox(
+        decoration: BoxDecoration(shape: BoxShape.circle, color: dark.primary),
+        child: const SizedBox.square(dimension: 16),
       ),
     );
   }

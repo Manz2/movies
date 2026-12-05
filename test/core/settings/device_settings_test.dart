@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:movies/core/domain/sort_option.dart';
+import 'package:movies/core/settings/app_design.dart';
 import 'package:movies/core/settings/device_settings.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -88,6 +89,36 @@ void main() {
 
         expect(prefs.values, isEmpty);
       }
+    });
+  });
+
+  group('migrateThemeMode', () {
+    for (final (stored, design) in [
+      ('light', AppDesign.matinee),
+      ('dark', AppDesign.lateShow),
+      ('system', null),
+      (null, null),
+    ]) {
+      test('maps the former theme mode "$stored"', () async {
+        final prefs = FakePrefs();
+        if (stored != null) {
+          prefs.values[DeviceSettingsKeys.legacyThemeMode] = stored;
+        }
+
+        await migrateThemeMode(prefs);
+
+        expect(prefs.values[DeviceSettingsKeys.design], design?.name);
+      });
+    }
+
+    test('keeps a design already chosen on this device', () async {
+      final prefs = FakePrefs();
+      prefs.values[DeviceSettingsKeys.legacyThemeMode] = 'light';
+      prefs.values[DeviceSettingsKeys.design] = AppDesign.credits.name;
+
+      await migrateThemeMode(prefs);
+
+      expect(prefs.values[DeviceSettingsKeys.design], AppDesign.credits.name);
     });
   });
 

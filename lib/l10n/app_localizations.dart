@@ -1192,31 +1192,31 @@ abstract class AppLocalizations {
   /// No description provided for @titleFskDescription0.
   ///
   /// In de, this message translates to:
-  /// **'Keine Altersbeschränkung.'**
+  /// **'Völlig harmlos. Das Gefährlichste hier ist ein sprechendes Eichhörnchen mit sehr starken Meinungen. Auch für Opas geeignet, die nach zehn Minuten einschlafen.'**
   String get titleFskDescription0;
 
   /// No description provided for @titleFskDescription6.
   ///
   /// In de, this message translates to:
-  /// **'Freigegeben ab 6 Jahren.'**
+  /// **'Es wird spannend! Jemand verliert vielleicht seinen Luftballon. Keine Sorge: Spätestens beim Abspann haben sich alle wieder lieb.'**
   String get titleFskDescription6;
 
   /// No description provided for @titleFskDescription12.
   ///
   /// In de, this message translates to:
-  /// **'Freigegeben ab 12 Jahren.'**
+  /// **'Offiziell zu alt für Kinderfilme, offiziell zu jung für alles Spannende. Die Welt wird gerettet – aber bitte ohne Blutflecken und vor dem Abendessen.'**
   String get titleFskDescription12;
 
   /// No description provided for @titleFskDescription16.
   ///
   /// In de, this message translates to:
-  /// **'Freigegeben ab 16 Jahren.'**
+  /// **'Jetzt wird geflucht, geblutet und schlecht entschieden. Wer in den dunklen Keller geht, kommt nicht wieder hoch. Er geht trotzdem.'**
   String get titleFskDescription16;
 
   /// No description provided for @titleFskDescription18.
   ///
   /// In de, this message translates to:
-  /// **'Keine Jugendfreigabe.'**
+  /// **'Ausweis, bitte! Hier fliegt mehr Ketchup als in jeder Pommesbude. Eltern haften für ihre Albträume.'**
   String get titleFskDescription18;
 
   /// No description provided for @titleFskDescriptionUnknown.
@@ -1678,20 +1678,62 @@ abstract class AppLocalizations {
   /// No description provided for @settingsThemeSystem.
   ///
   /// In de, this message translates to:
-  /// **'System'**
+  /// **'Automatisch'**
   String get settingsThemeSystem;
 
-  /// No description provided for @settingsThemeLight.
+  /// No description provided for @settingsThemeSystemHint.
   ///
   /// In de, this message translates to:
-  /// **'Hell'**
-  String get settingsThemeLight;
+  /// **'Folgt dem System: Matinee oder Spätvorstellung'**
+  String get settingsThemeSystemHint;
 
-  /// No description provided for @settingsThemeDark.
+  /// No description provided for @settingsThemeMatinee.
   ///
   /// In de, this message translates to:
-  /// **'Dunkel'**
-  String get settingsThemeDark;
+  /// **'Matinee'**
+  String get settingsThemeMatinee;
+
+  /// No description provided for @settingsThemeMatineeHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Hell, Petrol und Koralle'**
+  String get settingsThemeMatineeHint;
+
+  /// No description provided for @settingsThemeLateShow.
+  ///
+  /// In de, this message translates to:
+  /// **'Spätvorstellung'**
+  String get settingsThemeLateShow;
+
+  /// No description provided for @settingsThemeLateShowHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Dunkel, Petrol und Koralle'**
+  String get settingsThemeLateShowHint;
+
+  /// No description provided for @settingsThemeVelvet.
+  ///
+  /// In de, this message translates to:
+  /// **'Samtsaal'**
+  String get settingsThemeVelvet;
+
+  /// No description provided for @settingsThemeVelvetHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Dunkel, Pflaumenrot und Messing'**
+  String get settingsThemeVelvetHint;
+
+  /// No description provided for @settingsThemeCredits.
+  ///
+  /// In de, this message translates to:
+  /// **'Abspann'**
+  String get settingsThemeCredits;
+
+  /// No description provided for @settingsThemeCreditsHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Dunkel, Schwarz und Weiß'**
+  String get settingsThemeCreditsHint;
 
   /// No description provided for @settingsFontSize.
   ///

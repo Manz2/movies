@@ -151,6 +151,7 @@ Neue Einträge oben anfügen. Größere Entscheidungen zusätzlich als ADR festh
 
 | Datum | Phase | Entscheidung / Abweichung | ADR |
 |---|---|---|---|
+| 2026-12-05 | UI (Designs) | Auf Wunsch des Nutzers wählbare Designs „Automatisch“, „Matinee“, „Spätvorstellung“, „Samtsaal“ und „Abspann“ statt Hell/Dunkel/System; Indigo entfällt. Direkt auf `main`. Die Prüfung auf einem Gerät steht aus. | [0022](adr/0022-waehlbare-designs.md) |
 | 2026-12-05 | Neue Funktion Personenseite | Fotogalerie auf Wunsch des Nutzers nach Mockup „B: Mosaik“: Porträts (`images` im vorhandenen Personen-Request, höchstens 30) und eigene Vollbild-Route `/person/:id/images`; Vollbildansicht und Kachel nach `shared/widgets/` verschoben, ARB-Schlüssel der Galerie von `titleGallery*` auf `gallery*` umbenannt. Nur Anzeige, daher kein ADR. Die Prüfung auf einem Gerät steht aus. | – |
 | 2026-12-05 | UI (Entdecken) | Neuer Aufbau nach Mockup „Schaufenster“: zufälliger beliebter Film groß im Kopf (bei jedem Aufruf ein anderer), Reihen für beliebte Filme und Serien, Suchpille unten, Treffer als Poster-Raster mit Personenreihe. Ersetzt den Umschalter Filme/Serien und die Trefferliste (S2). Der Einstieg braucht damit zwei Popular-Requests. | – |
 | 2026-12-05 | UI-Abgleich (Filter) | Auf Wunsch des Nutzers kompakte Variante statt der Karten: Reiter Filter/Sortierung, aufklappbare Zeilen, „Anwenden“ ohne Trefferzahl (`libraryFilterPreviewCountProvider` entfällt). Löst die Optik der Zeile darunter ab; Filterbereiche und Modell bleiben. | – |

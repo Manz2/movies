@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:movies/core/domain/media_ref.dart';
 import 'package:movies/core/domain/sort_option.dart';
 import 'package:movies/core/error/failure.dart';
+import 'package:movies/core/settings/app_design.dart';
 import 'package:movies/core/settings/device_settings.dart';
 import 'package:movies/features/alerts/application/alert_actions.dart';
 import 'package:movies/features/alerts/application/alert_providers.dart';
@@ -116,13 +117,31 @@ void main() {
     expect(find.image(const AssetImage(AboutSection.tmdbLogo)), findsOneWidget);
   });
 
-  testWidgets('changing the theme stores a device setting', (tester) async {
+  testWidgets('choosing a design stores it and moves the check mark', (
+    tester,
+  ) async {
     await pump(tester);
+    Finder checkIn(String name) => find.descendant(
+      of: find.widgetWithText(ListTile, name),
+      matching: find.byIcon(Icons.check),
+    );
+    for (final name in [
+      'Automatisch',
+      'Matinee',
+      'Spätvorstellung',
+      'Samtsaal',
+      'Abspann',
+    ]) {
+      expect(find.text(name), findsOneWidget);
+    }
+    expect(checkIn('Automatisch'), findsOneWidget);
 
-    await tester.tap(find.text('Dunkel'));
+    await tester.tap(find.text('Samtsaal'));
     await tester.pump();
 
-    expect(prefs.values[DeviceSettingsKeys.themeMode], 'dark');
+    expect(prefs.values[DeviceSettingsKeys.design], AppDesign.velvet.name);
+    expect(checkIn('Samtsaal'), findsOneWidget);
+    expect(find.byIcon(Icons.check), findsOneWidget);
   });
 
   testWidgets('default sort is shown and stored on this device', (

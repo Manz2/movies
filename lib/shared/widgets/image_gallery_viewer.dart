@@ -14,16 +14,23 @@ class ImageGalleryTheme extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => Theme(
-    data: ThemeData(
-      colorScheme: ColorScheme.fromSeed(
-        seedColor: Theme.of(context).colorScheme.primary,
-        brightness: Brightness.dark,
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    return Theme(
+      data: ThemeData(
+        // Dunkle Designs behalten ihre Farben, das helle bekommt ein dunkles
+        // Gegenstück aus seinem Akzent.
+        colorScheme: colorScheme.brightness == Brightness.dark
+            ? colorScheme
+            : ColorScheme.fromSeed(
+                seedColor: colorScheme.primary,
+                brightness: Brightness.dark,
+              ),
+        splashFactory: NoSplash.splashFactory,
       ),
-      splashFactory: NoSplash.splashFactory,
-    ),
-    child: child,
-  );
+      child: child,
+    );
+  }
 }
 
 /// Leerer, ladender oder fehlerhafter Zustand.

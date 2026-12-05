@@ -107,11 +107,13 @@ flowchart TB
 | Art | Beispiele | Speicherort | Provider |
 |---|---|---|---|
 | Nutzerbezogen | aktuelle Watchlist | `users/{uid}.settings` | `userSettingsProvider` |
-| Gerätebezogen | Theme, Schriftgröße, Standardsortierung und Richtung | `SharedPreferencesWithCache` (Schlüssel `device.*`, Allowlist) | `deviceSettingsProvider` |
+| Gerätebezogen | Design (`AppDesign`), Schriftgröße, Standardsortierung und Richtung | `SharedPreferencesWithCache` (Schlüssel `device.*`, Allowlist) | `deviceSettingsProvider` |
 | Gerätebezogen pro UID | Registrierte Konten und bereits angezeigte Bestätigungshinweise | `SharedPreferencesWithCache` (Auth-Schlüssel in der Geräte-Allowlist) | `verificationHistoryProvider` |
 
 Die Schriftgröße skaliert den Text app-weit zusätzlich zur Systemeinstellung (`MaterialApp.builder`, Basis 16).
 
-`SharedPreferencesWithCache` wird in `bootstrap()` geladen und per Override in `sharedPreferencesProvider` gegeben, damit Theme und Schriftgröße ab dem ersten Frame gelten.
+`SharedPreferencesWithCache` wird in `bootstrap()` geladen und per Override in `sharedPreferencesProvider` gegeben, damit Design und Schriftgröße ab dem ersten Frame gelten.
 
-Beim Laden werden Legacy-Schriftgröße und -Sortierung übernommen, falls der jeweilige Geräteschlüssel fehlt ([ADR-0020](../adr/0020-standardsortierung-pro-geraet.md)). `App` aktiviert `legacyUserPrefsMigrationProvider` beim Start. Der Import wartet auf die erste UID und ergänzt nur die fehlende `currentWatchlistId`. [ADR-0015](../adr/0015-alt-prefs-einmal-pro-geraet-uebernehmen.md)
+`App` leitet aus `AppDesign` Theme, Dark-Theme und `ThemeMode` ab (`AppTheme.lightFor`/`darkFor`/`modeFor`) und richtet die Symbole der Statusleiste nach der Helligkeit des Designs. [ADR-0022](../adr/0022-waehlbare-designs.md)
+
+Beim Laden werden Legacy-Schriftgröße und -Sortierung übernommen, falls der jeweilige Geräteschlüssel fehlt ([ADR-0020](../adr/0020-standardsortierung-pro-geraet.md)). Ebenso wird aus dem früheren `device.theme_mode` das Design `device.design` ([ADR-0022](../adr/0022-waehlbare-designs.md)). `App` aktiviert `legacyUserPrefsMigrationProvider` beim Start. Der Import wartet auf die erste UID und ergänzt nur die fehlende `currentWatchlistId`. [ADR-0015](../adr/0015-alt-prefs-einmal-pro-geraet-uebernehmen.md)

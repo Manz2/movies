@@ -1,5 +1,6 @@
 import 'package:cupertino_ui/cupertino_ui.dart'
     show GlobalCupertinoLocalizations;
+import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart'
     show GlobalWidgetsLocalizations;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -47,8 +48,8 @@ class App extends ConsumerWidget {
       }
     });
     final router = ref.watch(routerProvider);
-    final themeMode = ref.watch(
-      deviceSettingsProvider.select((settings) => settings.themeMode),
+    final design = ref.watch(
+      deviceSettingsProvider.select((settings) => settings.design),
     );
 
     final fontSize = ref.watch(
@@ -58,9 +59,9 @@ class App extends ConsumerWidget {
     return MaterialApp.router(
       onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.light(),
-      darkTheme: AppTheme.dark(),
-      themeMode: themeMode,
+      theme: AppTheme.lightFor(design),
+      darkTheme: AppTheme.darkFor(design),
+      themeMode: AppTheme.modeFor(design),
       locale: const Locale('de'),
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: const [
@@ -74,15 +75,22 @@ class App extends ConsumerWidget {
       builder: (context, child) {
         final media = MediaQuery.of(context);
         const base = DeviceSettings.defaultFontSize;
-        return MediaQuery(
-          data: fontSize == base
-              ? media
-              : media.copyWith(
-                  textScaler: TextScaler.linear(
-                    media.textScaler.scale(base) / base * (fontSize / base),
+        // Die Symbole der Statusleiste richten sich nach dem Design, nicht
+        // nach dem System; Seiten ohne AppBar hätten sonst unlesbare.
+        return AnnotatedRegion<SystemUiOverlayStyle>(
+          value: Theme.of(context).brightness == Brightness.dark
+              ? SystemUiOverlayStyle.light
+              : SystemUiOverlayStyle.dark,
+          child: MediaQuery(
+            data: fontSize == base
+                ? media
+                : media.copyWith(
+                    textScaler: TextScaler.linear(
+                      media.textScaler.scale(base) / base * (fontSize / base),
+                    ),
                   ),
-                ),
-          child: child!,
+            child: child!,
+          ),
         );
       },
     );

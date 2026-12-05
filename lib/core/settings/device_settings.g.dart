@@ -96,7 +96,7 @@ final class DeviceSettingsNotifierProvider
 }
 
 String _$deviceSettingsNotifierHash() =>
-    r'6fe1c3a09d9fa5bdd994070279d6ed7aa142013e';
+    r'2b68f4c524860508b454033806fd06bfbccdb944';
 
 abstract class _$DeviceSettingsNotifier extends $Notifier<DeviceSettings> {
   DeviceSettings build();

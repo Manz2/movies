@@ -135,7 +135,7 @@ void main() {
     expect(locations, ['/title/movie/268']);
   });
 
-  for (final theme in [AppTheme.light(), AppTheme.dark()]) {
+  for (final theme in [AppTheme.matinee(), AppTheme.lateShow()]) {
     testWidgets(
       'zeigt Suchbewertung und grünes Leuchten bei ${theme.brightness}',
       (tester) async {

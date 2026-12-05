@@ -1,9 +1,9 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../domain/sort_option.dart';
+import 'app_design.dart';
 
 part 'device_settings.freezed.dart';
 part 'device_settings.g.dart';
@@ -12,7 +12,7 @@ part 'device_settings.g.dart';
 @freezed
 abstract class DeviceSettings with _$DeviceSettings {
   const factory DeviceSettings({
-    @Default(ThemeMode.system) ThemeMode themeMode,
+    @Default(AppDesign.system) AppDesign design,
     @Default(DeviceSettings.defaultFontSize) double fontSize,
     @Default(SortOption.added) SortOption defaultSort,
     @Default(false) bool sortAscending,
@@ -23,7 +23,10 @@ abstract class DeviceSettings with _$DeviceSettings {
 
 /// Schlüssel in den SharedPreferences.
 abstract final class DeviceSettingsKeys {
-  static const themeMode = 'device.theme_mode';
+  static const design = 'device.design';
+
+  /// Hell/Dunkel/System vor ADR-0022; wird nur noch zur Übernahme gelesen.
+  static const legacyThemeMode = 'device.theme_mode';
   static const fontSize = 'device.font_size';
   static const defaultSort = 'device.default_sort';
   static const sortAscending = 'device.sort_ascending';
@@ -31,7 +34,8 @@ abstract final class DeviceSettingsKeys {
   static const authPromptedUids = 'device.auth_prompted_uids';
 
   static const all = {
-    themeMode,
+    design,
+    legacyThemeMode,
     fontSize,
     defaultSort,
     sortAscending,
@@ -54,6 +58,7 @@ Future<SharedPreferencesWithCache> createSharedPreferences() async {
   );
   await migrateLegacyFontSize(prefs);
   await migrateLegacySort(prefs);
+  await migrateThemeMode(prefs);
   return prefs;
 }
 
@@ -91,16 +96,29 @@ Future<void> migrateLegacySort(SharedPreferencesWithCache prefs) async {
   await prefs.setString(DeviceSettingsKeys.defaultSort, sort.name);
 }
 
+/// Übernimmt die frühere Hell/Dunkel-Wahl, solange auf diesem Gerät noch kein
+/// Design gespeichert ist (ADR-0022). „System“ entspricht dem Standard.
+Future<void> migrateThemeMode(SharedPreferencesWithCache prefs) async {
+  if (prefs.containsKey(DeviceSettingsKeys.design)) return;
+  final design = switch (prefs.getString(DeviceSettingsKeys.legacyThemeMode)) {
+    'light' => AppDesign.matinee,
+    'dark' => AppDesign.lateShow,
+    _ => null,
+  };
+  if (design == null) return;
+  await prefs.setString(DeviceSettingsKeys.design, design.name);
+}
+
 @Riverpod(keepAlive: true)
 class DeviceSettingsNotifier extends _$DeviceSettingsNotifier {
   @override
   DeviceSettings build() {
     final prefs = ref.watch(sharedPreferencesProvider);
     return DeviceSettings(
-      themeMode: _enumByName(
-        ThemeMode.values,
-        prefs.getString(DeviceSettingsKeys.themeMode),
-        ThemeMode.system,
+      design: _enumByName(
+        AppDesign.values,
+        prefs.getString(DeviceSettingsKeys.design),
+        AppDesign.system,
       ),
       fontSize:
           prefs.getDouble(DeviceSettingsKeys.fontSize) ??
@@ -116,9 +134,9 @@ class DeviceSettingsNotifier extends _$DeviceSettingsNotifier {
 
   SharedPreferencesWithCache get _prefs => ref.read(sharedPreferencesProvider);
 
-  Future<void> setThemeMode(ThemeMode mode) async {
-    state = state.copyWith(themeMode: mode);
-    await _prefs.setString(DeviceSettingsKeys.themeMode, mode.name);
+  Future<void> setDesign(AppDesign design) async {
+    state = state.copyWith(design: design);
+    await _prefs.setString(DeviceSettingsKeys.design, design.name);
   }
 
   Future<void> setFontSize(double size) async {

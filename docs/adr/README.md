@@ -31,3 +31,4 @@ Architecture Decision Records halten fest, **warum** eine Entscheidung getroffen
 | [0019](0019-integrationstests-gegen-emulator.md) | Integrationstests gegen den Emulator mit eigener Firebase-App | angenommen |
 | [0020](0020-standardsortierung-pro-geraet.md) | Standardsortierung pro Gerät speichern | angenommen |
 | [0021](0021-youtube-trailer-player.md) | YouTube-Trailer im Querformat einbetten | angenommen |
+| [0022](0022-waehlbare-designs.md) | Wählbare Designs statt Hell/Dunkel-Schalter | angenommen |

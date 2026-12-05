@@ -11,7 +11,7 @@ lib/
   app/
     app.dart                # MaterialApp.router
     router.dart             # go_router, Auth-Redirect, Deep-Links
-    theme.dart
+    theme.dart              # ein ThemeData je wählbarem Design (ADR-0022)
     crashlytics_user.dart     # synchronisiert Crashlytics-User-ID mit der Sitzung
     push_navigation.dart      # öffnet nach einem Push-Tap die Detailseite
     splash_screen.dart        # Splash-Screen für den Auth-Ladezustand
@@ -30,6 +30,7 @@ lib/
       application/          # Riverpod-Provider/Notifier (Use-Case-Logik), optional
       presentation/         # Screens, Widgets, UI-State
   shared/
+    app_colors.dart         # ThemeExtension für Farben ohne ColorScheme-Rolle
     tmdb_rating_format.dart # TMDB-Wertung für die Anzeige auf 0–100 skalieren
     widgets/                # wiederverwendbare, featurefreie Widgets und Helfer (PosterImage, FskLogo, StarRatingInput, ConfirmDialog, listRowExtent, HeroScaffold/HeroImage, MetaChip, LibraryGlow, PosterTitleTile)
   l10n/                     # app_de.arb + generierte AppLocalizations
