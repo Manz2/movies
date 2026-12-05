@@ -121,6 +121,7 @@ Neue Einträge oben anfügen. Größere Entscheidungen zusätzlich als ADR festh
 
 | Datum | Phase | Entscheidung / Abweichung | ADR |
 |---|---|---|---|
+| 2026-12-05 | 0.5 | Review-Nachbesserung: `ios-testflight` setzt die Build-Nummer jetzt auf „letzte TestFlight-Build-Nummer + 1“ (vorher wurde sie berechnet, aber nicht genutzt – Uploads mit doppelter Nummer wären abgelehnt worden). `checks` startet nur noch bei Push auf `main` und PRs mit Ziel `main`, statt bei jedem Push zusätzlich zum PR-Build. | – |
 | 2026-12-05 | 0.5 | Firestore-Datenbank musste nicht angelegt werden: `(default)` existiert seit 2025-05-13 in `europe-west3`. Anonymer Lesezugriff liefert „Permission denied“; die deployten Rules sind nicht im Repo und werden in Phase 2 ersetzt. | – |
 | 2026-12-05 | 0.5 | `custom_lint` entfällt: `riverpod_lint` ≥ 3.1 ist ein Analyzer-Plugin (`plugins:` in `analysis_options.yaml`). `missing_provider_scope` ist in `lib/main.dart` bis Phase 1 per `ignore` ausgenommen. | 0001 |
 | 2026-12-05 | 0.5 | Functions haben noch keine `lint`-/`test`-Skripte (kommen in Phase 1); `checks` ruft sie mit `--if-present` auf und führt zusätzlich `test:rules` aus. `build_runner`-Prüfung folgt mit Phase 1. | – |
