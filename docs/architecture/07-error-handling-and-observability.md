@@ -35,4 +35,4 @@ Regeln:
 - In Debug-Builds ist die Sammlung deaktiviert (`setCrashlyticsCollectionEnabled(!kDebugMode)`), damit Entwicklungsfehler die Prod-Auswertung nicht verfälschen. Zum gezielten Testen einen Release-Build verwenden.
 
 ## Cloud Functions
-Strukturierte Logs über `firebase-functions/logger` (keine Tokens im Klartext, nur gekürzt). Fehler pro Titel brechen den Lauf nicht ab; am Ende eine Zusammenfassung (geprüfte Titel, gesendete Pushes, entfernte Tokens, Fehler).
+Strukturierte Logs über `firebase-functions/logger` (keine Tokens im Klartext, nur gekürzt; keine URLs mit API-Key). Fehler pro Titel brechen den Lauf nicht ab. Eine Zusammenfassung am Ende (geprüfte Titel, gesendete Pushes, entfernte Tokens, Fehler) folgt mit dem Umbau in Phase 3.

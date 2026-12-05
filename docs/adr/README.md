@@ -19,6 +19,6 @@ Architecture Decision Records halten fest, **warum** eine Entscheidung getroffen
 | [0007](0007-feature-first-schichtenarchitektur.md) | Feature-first-Struktur mit Schichten | angenommen |
 | [0008](0008-getrennte-umgebungen-dev-prod.md) | Getrennte Umgebungen dev/prod mit Emulator | abgelöst durch 0009 |
 | [0009](0009-nur-prod-umgebung.md) | Nur eine Umgebung (Prod), Emulator nur für Tests | angenommen |
-| 0010 | *im Branch `refactor/phase-1-functions` vergeben* | – |
+| [0010](0010-functions-toolchain.md) | Werkzeuge der Cloud Functions (Vitest, ESLint, TypeScript 6) | angenommen |
 | [0011](0011-neue-app-ersetzt-alt-app-ab-phase-1.md) | Neue App ersetzt die Alt-App ab Phase 1 | angenommen |
 | [0012](0012-ergaenzende-pakete-phase-1.md) | Ergänzende Pakete für das Fundament (Phase 1) | angenommen |

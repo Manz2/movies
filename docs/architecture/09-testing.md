@@ -1,6 +1,6 @@
 # 09 – Teststrategie
 
-> **Status:** in Umsetzung – Unit-/Repository-Tests für `core` (Mapper, `TmdbClient`, `MediaRef`, Failure-Mapping, Retry) und ein Widget-Test für Router/App (Phase 1)
+> **Status:** in Umsetzung – Functions-Tests für `checkAvailability`, RTDB-Rules-Tests, Unit-/Repository-Tests für `core` (Mapper, `TmdbClient`, `MediaRef`, Failure-Mapping, Retry) und ein Widget-Test für Router/App (Phase 1).
 
 ## Testpyramide
 | Ebene | Was | Werkzeuge | Ort |
@@ -11,7 +11,7 @@
 | Widget | Screens mit überschriebenen Providern | `flutter_test`, `ProviderScope(overrides: …)` | `test/<feature>/presentation` |
 | Integration | End-to-End-Flows gegen Emulator | `integration_test` | `integration_test/` |
 | Rules | Firestore Security Rules | `@firebase/rules-unit-testing` | `functions/test/rules` |
-| Functions | `checkAvailability`, `onUserDeleted`, Migration-Mapping | `firebase-functions-test`, Jest/Vitest | `functions/test` |
+| Functions | `checkAvailability`, `onUserDeleted`, Migration-Mapping | `firebase-functions-test`, Vitest | `functions/test` |
 
 ## Konventionen
 - **Keine Live-API-Aufrufe in Tests.** TMDB-Antworten liegen als JSON-Fixtures unter `test/fixtures/tmdb/` (`movie_268_details.json`, `tv_1399_details.json` – echte `append_to_response`-Antworten, gekürzt; `movie_minimal_details.json` für fehlende Felder). Laden über `test/helpers/fixtures.dart`.
@@ -19,6 +19,8 @@
 - Teststruktur spiegelt `lib/`: `lib/features/library/domain/library_filter.dart` → `test/features/library/domain/library_filter_test.dart`.
 - Jeder Bugfix bekommt einen Test, der den Fehler reproduziert.
 - Tests sind deterministisch: Zeit über einen `clockProvider` (Paket `clock`) steuerbar.
+
+Functions-Tests mocken `firebase-admin` und `fetch` (kein Emulator, keine Live-Aufrufe); `npm test` prüft vorher die Typen von Code und Tests.
 
 ## Pflicht-Testfälle (Auszug)
 - Filter/Sort: alle `SortOption`s, Filter sind nicht kumulativ, Zähler basiert auf ungefilterter Liste.

@@ -58,7 +58,7 @@ Details: [`docs/architecture/02-structure-and-layers.md`](docs/architecture/02-s
 - Security Rules ändern nur mit passenden Rules-Tests.
 
 ## Befehle
-Konfiguration: `env/example.json` nach `env/app.json` kopieren und den TMDB-Key eintragen (optional `APP_CHECK_DEBUG_TOKEN`). Generierte Dateien (`*.g.dart`, `*.freezed.dart`, `lib/l10n/app_localizations*.dart`) werden eingecheckt; CI prüft, dass sie aktuell sind. Die Functions-Skripte `lint`/`test` kommen mit dem Functions-Teil von Phase 1 (Details: [`docs/architecture/08-environments-config-ci.md`](docs/architecture/08-environments-config-ci.md)):
+Konfiguration: `env/example.json` nach `env/app.json` kopieren und den TMDB-Key eintragen (optional `APP_CHECK_DEBUG_TOKEN`). Generierte Dateien (`*.g.dart`, `*.freezed.dart`, `lib/l10n/app_localizations*.dart`) werden eingecheckt; CI prüft, dass sie aktuell sind (Details: [`docs/architecture/08-environments-config-ci.md`](docs/architecture/08-environments-config-ci.md)):
 
 ```powershell
 flutter run --dart-define-from-file=env/app.json
@@ -74,6 +74,12 @@ flutter test
 ```
 ```powershell
 npm --prefix functions run lint; npm --prefix functions run build; npm --prefix functions test
+```
+
+Die Function braucht `TMDB_API_KEY` in `functions/.env` (gitignored). Oscar-Daten neu erzeugen (benötigt Python und `oscars/oscars.csv`):
+
+```powershell
+python oscars/build_oscar_wins.py
 ```
 
 Security-Rules-Tests der Realtime Database (benötigt Java für den Emulator):

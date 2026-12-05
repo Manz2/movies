@@ -1,13 +1,14 @@
 {
   "name": "functions",
   "scripts": {
-    "build": "tsc",
+    "lint": "eslint .",
+    "build": "node -e \"require('node:fs').rmSync('lib', { recursive: true, force: true })\" && tsc",
     "build:watch": "tsc --watch",
     "serve": "npm run build && firebase emulators:start --only functions",
     "shell": "npm run build && firebase functions:shell",
     "start": "npm run shell",
-    "deploy": "firebase deploy --only functions",
     "logs": "firebase functions:log",
+    "test": "tsc -p tsconfig.test.json && vitest run",
     "test:rules": "firebase emulators:exec --only database --project demo-movies \"node test/rules/rtdb.rules.test.mjs ../database.rules.json\""
   },
   "engines": {
@@ -15,15 +16,24 @@
   },
   "main": "lib/index.js",
   "dependencies": {
-    "axios": "^1.11.0",
-    "firebase-admin": "^12.7.0",
-    "firebase-functions": "^6.4.0"
+    "firebase-admin": "^14.5.1",
+    "firebase-functions": "^7.4.0"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
     "@firebase/rules-unit-testing": "^6.0.0",
+    "@types/node": "^22.20.7",
+    "eslint": "^10.16.0",
     "firebase": "^13.4.0",
-    "firebase-functions-test": "^3.1.0",
-    "typescript": "^5.7.3"
+    "firebase-functions-test": "^3.5.0",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.74.0",
+    "vitest": "^4.1.12"
+  },
+  "overrides": {
+    "firebase-functions-test": {
+      "firebase-admin": "$firebase-admin"
+    }
   },
   "private": true
 }
