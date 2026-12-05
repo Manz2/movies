@@ -25,15 +25,14 @@ part 'title_actions.g.dart';
 /// Asynchroner Schreibfehler auf der Detailseite.
 @freezed
 abstract class TitleCommandError with _$TitleCommandError {
-  const factory TitleCommandError({
-    required Failure failure,
-    required int id,
-  }) = _TitleCommandError;
+  const factory TitleCommandError({required Failure failure, required int id}) =
+      _TitleCommandError;
 }
 
 /// Fachliche Rückmeldungen der Detailseiten-Aktionen für die Presentation.
 enum TitleActionFeedbackKind {
   addedToLibrary,
+  addedToWatchlist,
   removedFromLibrary,
   alertEnabled,
   alertDisabled,
@@ -54,7 +53,6 @@ abstract class TitleActionsState with _$TitleActionsState {
     TitleCommandError? lastError,
     TitleActionFeedback? lastFeedback,
     @Default(false) bool isTogglingAlert,
-    @Default(false) bool isCreatingWatchlist,
     @Default(<MediaRef, double>{}) Map<MediaRef, double> pendingRatings,
   }) = _TitleActionsState;
 }
@@ -182,57 +180,30 @@ class TitleActions extends _$TitleActions {
       posterPath: posterPath,
       addedAt: now,
     );
+    _emitFeedback(TitleActionFeedbackKind.addedToWatchlist);
     unawaited(_trackWrite(uid, () => repository.putItem(watchlistId, item)));
   }
 
-  /// Entfernt [media] aus einer bestehenden Watchlist (offline-fähig).
-  void removeFromWatchlist(String watchlistId, MediaRef media) {
-    final uid = ref.read(currentUidProvider);
-    final repository = ref.read(watchlistRepositoryProvider);
-    if (uid == null || repository == null) return;
-
-    unawaited(_trackWrite(uid, () => repository.removeItem(watchlistId, media)));
-  }
-
-  /// Legt eine neue Watchlist an und fügt [media] direkt hinzu.
-  Future<Watchlist?> createWatchlistAndAddTitle(
+  /// Legt eine Watchlist mit [media] an, auch bei ausstehender Serverantwort.
+  void createWatchlistAndAddTitle(
     String rawName, {
     required MediaRef media,
     required String title,
     String? posterPath,
-  }) async {
+  }) {
     final name = rawName.trim();
-    if (name.isEmpty || state.isCreatingWatchlist) return null;
-
     final uid = ref.read(currentUidProvider);
     final repository = ref.read(watchlistRepositoryProvider);
-    if (uid == null || repository == null) return null;
+    if (name.isEmpty || uid == null || repository == null) return;
 
-    state = state.copyWith(isCreatingWatchlist: true);
-    final logger = ref.read(appLoggerProvider);
-    try {
-      final now = ref.read(clockProvider).now();
-      final created = await repository.create(name, now);
-      if (!ref.mounted || ref.read(currentUidProvider) != uid) return null;
-      final item = WatchlistItem(
-        ref: media,
-        title: title,
-        posterPath: posterPath,
-        addedAt: now,
-      );
-      unawaited(_trackWrite(uid, () => repository.putItem(created.id, item)));
-      return created;
-    } on Failure catch (failure) {
-      _reportFailure(uid, failure, logger);
-      return null;
-    } on Object catch (error, stackTrace) {
-      _reportFailure(uid, Failure.unexpected(error, stackTrace), logger);
-      return null;
-    } finally {
-      if (ref.mounted && ref.read(currentUidProvider) == uid) {
-        state = state.copyWith(isCreatingWatchlist: false);
-      }
-    }
+    final item = WatchlistItem(
+      ref: media,
+      title: title,
+      posterPath: posterPath,
+      addedAt: ref.read(clockProvider).now(),
+    );
+    _emitFeedback(TitleActionFeedbackKind.addedToWatchlist);
+    unawaited(_trackWrite(uid, () => repository.createWithItem(name, item)));
   }
 
   /// Aktiviert oder deaktiviert den Verfügbarkeits-Alert für [media] auf diesem
@@ -386,18 +357,15 @@ class TitleActions extends _$TitleActions {
   }) {
     switch (failure) {
       case UnexpectedFailure(:final error, :final stackTrace):
-        logger.error(
-          'Titel-Schreibvorgang fehlgeschlagen',
-          error,
-          stackTrace,
-        );
+        logger.error('Titel-Schreibvorgang fehlgeschlagen', error, stackTrace);
       case _:
         logger.warning('Titel-Schreibvorgang fehlgeschlagen: $failure');
     }
     if (!ref.mounted || ref.read(currentUidProvider) != uid) return;
 
     var nextRatings = state.pendingRatings;
-    if (rollbackRatingRef != null && nextRatings.containsKey(rollbackRatingRef)) {
+    if (rollbackRatingRef != null &&
+        nextRatings.containsKey(rollbackRatingRef)) {
       nextRatings = {...nextRatings}..remove(rollbackRatingRef);
     }
     state = state.copyWith(

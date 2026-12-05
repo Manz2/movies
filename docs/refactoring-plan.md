@@ -1,6 +1,6 @@
 # Refactoring-Plan „movies“
 
-> **Status:** Phase 3 läuft, Phase 4 ist so weit umgesetzt, wie es vor dem Release geht. App-Fundament, Firestore-Backend und erste Prod-Migration sind umgesetzt. Die RTDB ist für Client-Schreibzugriffe gesperrt, und der vollständige Abgleich mit Firestore war erfolgreich. `main` startet nur die neue App ([ADR-0011](adr/0011-neue-app-ersetzt-alt-app-ab-phase-1.md)). **Die Release-Sperre bleibt bis zum Ende von Phase 3 aktiv.** Offen sind der Prod-Deploy der Push-Function, die Gerätetests, das erste Release, die Konsolen-Schritte, Codemagic-Prüfungen und die Performance-Baseline aus Phase 0.
+> **Status:** Phase 3 läuft, Phase 4 ist so weit umgesetzt, wie es vor dem Release geht. App-Fundament, Firestore-Backend und erste Prod-Migration sind umgesetzt. Die RTDB ist für Client-Schreibzugriffe gesperrt, und der vollständige Abgleich mit Firestore war erfolgreich. `main` startet nur die neue App ([ADR-0011](adr/0011-neue-app-ersetzt-alt-app-ab-phase-1.md)). **Die Release-Sperre bleibt bis zum Ende von Phase 3 aktiv.** Offen sind der Prod-Deploy der Push-Function, die Gerätetests, das erste Release, die Konsolen-Schritte, Codemagic-Prüfungen und die Performance-Baseline aus Phase 0. Der UI-Abgleich für Bibliothek, Filter und Detailseite ist umgesetzt.
 > Dieses Dokument ist die verbindliche Quelle für den Fortschritt des Refactorings.
 > Jede Session hakt hier ab, was erledigt ist, und trägt Abweichungen unter [Entscheidungen & Abweichungen](#entscheidungen--abweichungen) ein.
 > Die **Zielarchitektur** ist nicht hier, sondern unter [`docs/architecture/`](architecture/README.md) beschrieben; Begründungen stehen in den [ADRs](adr/README.md).
@@ -115,7 +115,7 @@ Auf Wunsch vor den Gerätetests und dem ersten Release begonnen (Branch `refacto
 ### UI-Abgleich mit der Alt-App
 Viele UI-Entscheidungen der Phase 3 waren nicht abgestimmt. Die Gegenüberstellung mit `legacy-1.2.0` und die Entscheidungen je Punkt stehen in [`ui-abgleich-legacy.md`](ui-abgleich-legacy.md). Umsetzung je Screen in einer eigenen Session (Branch `refactor/ui-<screen>`), sauber nach der Zielarchitektur statt kopiert aus der Alt-App, Doku im selben PR.
 - [x] Bibliothek + Filter (B4, B5, B7, F3, F4, F5, F9 mit E2) – zuerst, weil F9 das Datenmodell ändert. Rules-Deploy ([ADR-0020](adr/0020-standardsortierung-pro-geraet.md)) und Prüfung auf einem Gerät stehen aus
-- [ ] Detailseite (A3, D1, D2, D3, D4, D8, D9, D11)
+- [x] Detailseite (A3, D1, D2, D3, D4, D8, D9, D11)
 - [ ] Person + Entdecken (P1, P3, S3, S4)
 - [x] Watchlists (W3, W4)
 - [ ] Einstellungen + Login (E4, L1)
@@ -150,6 +150,7 @@ Neue Einträge oben anfügen. Größere Entscheidungen zusätzlich als ADR festh
 
 | Datum | Phase | Entscheidung / Abweichung | ADR |
 |---|---|---|---|
+| 2026-12-05 | UI-Abgleich (Detailseite) | Watchlist-Auswahl fügt nur fehlende Einträge hinzu. Der erste Trailer startet beim Drehen ins Querformat eingebettet, beim Verlassen pausiert er. Die Orientierung ersetzt den Query-Parameter `autoplay`. | [0021](adr/0021-youtube-trailer-player.md) |
 | 2026-12-05 | UI-Abgleich (Watchlists) | Wischen öffnet eine Rückfrage. Beide Löschaktionen bieten UID-gebundenes Undo. Beim Listen-Undo wird das Eltern-Dokument vor den gespeicherten Einträgen in die Offline-Queue gestellt. Die endgültige Bereinigung wartet auf das Ende der Rückgängig-Frist. | [0016](adr/0016-offline-schreibpfade.md) |
 | 2026-12-05 | UI-Abgleich (Bibliothek) | Gelöscht wird im Raster per langem Drücken mit Rückfrage. Die Standardsortierung liegt auf dem Gerät; die Altfelder `defaultSort`/`ascending` bleiben in Firestore und in den Rules erlaubt. Die neuen Rules sind noch nicht deployt. `SettingsActions` entfällt, `SortOption` liegt in `core/domain`. F4 schaltet beim Einschränken der Dauer auf „Filme“; anders als in der Alt-App setzt die Wahl von „Serien“ die Dauer nicht zurück. | [0020](adr/0020-standardsortierung-pro-geraet.md) |
 | 2026-12-05 | UI-Abgleich | UI der neuen App mit der Alt-App abgeglichen ([Liste](ui-abgleich-legacy.md)). Einige Punkte gehen zurück auf das alte Verhalten (u. a. halbe Sterne, FSK-Logos, Trailer per Drehen, grüne Bibliotheks-Markierung, Rückfragen beim Löschen). Die Bibliothek zeigt nur noch ein Raster mit 3 Titeln pro Reihe. Die Standardsortierung gilt wieder pro Gerät. Umsetzung je Screen, nach Zielarchitektur. | – |

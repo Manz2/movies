@@ -53,6 +53,43 @@ class WatchlistRepository {
     },
   );
 
+  /// Enqueues the item as soon as the SDK has applied the parent locally.
+  /// The item rule checks the committed parent, so the writes use separate
+  /// queue entries and reach the server in that order.
+  Future<void> createWithItem(String name, WatchlistItem item) =>
+      firestoreCommand(() async {
+        final doc = _watchlists.doc();
+        final watchlist = Watchlist(
+          id: doc.id,
+          name: name,
+          createdAt: item.addedAt,
+        );
+        final parentVisible = Completer<void>();
+        final subscription = doc.snapshots().listen(
+          (snapshot) {
+            if (snapshot.exists && !parentVisible.isCompleted) {
+              parentVisible.complete();
+            }
+          },
+          onError: (Object error, StackTrace stackTrace) {
+            if (!parentVisible.isCompleted) {
+              parentVisible.completeError(error, stackTrace);
+            }
+          },
+        );
+        late final Future<void> parentWrite;
+        try {
+          parentWrite = doc.set(watchlist);
+          await Future.any([parentVisible.future, parentWrite]);
+        } finally {
+          unawaited(subscription.cancel());
+        }
+        await Future.wait([
+          parentWrite,
+          putItem(doc.id, item),
+        ], eagerError: true);
+      });
+
   Future<void> rename(String watchlistId, String name) => firestoreCommand(
     () => _watchlists.doc(watchlistId).update({'name': name}),
   );

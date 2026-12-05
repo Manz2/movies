@@ -1,6 +1,9 @@
 # 08 – Umgebung, Konfiguration & CI
 
-> **Status:** in Umsetzung – Konfiguration, CI und Emulatortests für Firestore und RTDB sind eingerichtet. Firestore-Rules und -Indizes, `onUserDeleted` und `checkAvailability` sind in Prod deployt. Die erste Prod-Migration, der RTDB-Client-Schreibschutz und der anschließende Firestore-Abgleich sind abgeschlossen. Der Flutter-Integrationstest läuft lokal auf Android; der Codemagic-Workflow `integration` ist noch nicht gelaufen. [Refactoring-Plan](../refactoring-plan.md#phase-2--firestore--migration)
+> **Status:** in Umsetzung – Konfiguration, CI und Emulatortests für Firestore und RTDB sind eingerichtet. Firestore-Rules und -Indizes, `onUserDeleted` und `checkAvailability` sind in Prod deployt. Die erste Prod-Migration, der RTDB-Client-Schreibschutz und der anschließende Firestore-Abgleich sind abgeschlossen. Der Flutter-Integrationstest läuft lokal auf Android; der Codemagic-Workflow `integration` ist noch nicht gelaufen. [Refactoring-Plan](../refactoring-plan.md#phase-2--firestore--migration) Der iOS-Trailer-Player setzt Swift Package Manager voraus.
+
+## iOS-Abhängigkeiten
+Der Trailer-Player benötigt Flutter 3.50 und Swift Package Manager. Flutter aktiviert die Integration beim iOS-Build standardmäßig und kann für andere Plugins weiterhin CocoaPods verwenden. Der Codemagic-dSYM-Schritt sucht das Crashlytics-Werkzeug zuerst im SwiftPM-Checkout des Runner-Builds und verwendet bei einer CocoaPods-Installation das Werkzeug unter `ios/Pods`. [ADR-0021](../adr/0021-youtube-trailer-player.md)
 
 ## Umgebung
 Es gibt **eine** Umgebung: das Firebase-Projekt `movies-1430c` (Prod). Auch Debug-Builds auf dem eigenen Gerät arbeiten gegen Prod. Begründung: Hobby-Projekt, ein zweites Projekt lohnt den Pflegeaufwand nicht ([ADR-0009](../adr/0009-nur-prod-umgebung.md)).
@@ -180,7 +183,7 @@ Definiert in [`codemagic.yaml`](../../codemagic.yaml). Schritt-für-Schritt-Anle
 | Workflow | Auslöser | Schritte |
 |---|---|---|
 | `checks` | Push auf `main`, PR mit Ziel `main` | `flutter pub get` → `dart run build_runner build` → Abbruch, falls `git status -- lib` Änderungen zeigt → `flutter analyze` → `flutter test` → Functions: `npm ci`, `lint`, `build`, `test`, `test:rules` |
-| `ios-testflight` | manuell | Release-Sperre für `main` → dieselben Prüfschritte → `env/app.json` aus `TMDB_API_KEY` schreiben → letzte TestFlight-Build-Nummer abfragen → `flutter build ipa --build-number=<letzte + 1> --dart-define-from-file=env/app.json` → dSYMs mit `Pods/FirebaseCrashlytics/upload-symbols` zu Crashlytics hochladen → Upload zu TestFlight |
+| `ios-testflight` | manuell | Release-Sperre für `main` → dieselben Prüfschritte → `env/app.json` aus `TMDB_API_KEY` schreiben → letzte TestFlight-Build-Nummer abfragen → `flutter build ipa --build-number=<letzte + 1> --dart-define-from-file=env/app.json` → dSYMs mit Firebase Crashlytics `upload-symbols` hochladen → Upload zu TestFlight |
 | `integration` | PR mit Ziel `main` | iOS-Simulator starten → `integration_test` gegen Auth- und Firestore-Emulator (`demo-movies`), ohne TMDB-Key ([ADR-0019](../adr/0019-integrationstests-gegen-emulator.md)) |
 
 ### Keine Releases von `main` bis Ende Phase 3

@@ -80,6 +80,7 @@ TitleDetails mapTvDetails(TmdbTvDetailsDto dto, {required DateTime fetchedAt}) {
   return TitleDetails(
     ref: MediaRef(type: MediaType.tv, tmdbId: dto.id),
     summary: summary,
+    numberOfSeasons: dto.numberOfSeasons,
     overview: dto.overview ?? '',
     backdropPath: _blankToNull(dto.backdropPath),
     cast: [

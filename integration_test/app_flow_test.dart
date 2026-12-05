@@ -24,6 +24,7 @@ import 'package:movies/core/settings/device_settings.dart';
 import 'package:movies/features/alerts/application/push_providers.dart';
 import 'package:movies/features/alerts/domain/push_notifications.dart';
 import 'package:movies/l10n/app_localizations.dart';
+import 'package:movies/shared/widgets/star_rating_input.dart';
 
 const _title = 'Batman';
 
@@ -97,10 +98,13 @@ void main() {
 
       // Hinzufügen und bewerten.
       await _tap(tester, find.text(l10n.titleAddToLibrary));
-      await _tap(
-        tester,
-        find.byTooltip(l10n.titlePrivateRatingStarSemantic('4')),
-      );
+      final rating = find.byType(StarRatingInput);
+      await _waitFor(tester, rating);
+      await tester.ensureVisible(rating);
+      await tester.pumpAndSettle();
+      final stars = find.descendant(of: rating, matching: find.byType(Row));
+      final bounds = tester.getRect(stars);
+      await tester.tapAt(bounds.centerLeft + Offset(bounds.width * 0.75, 0));
       await _waitFor(tester, find.text(l10n.titlePrivateRatingValue('4')));
 
       // Zurück zur Bibliothek.

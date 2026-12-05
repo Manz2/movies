@@ -5,23 +5,43 @@ import '../../../core/domain/media_ref.dart';
 import '../../../core/domain/title.dart';
 import '../../../core/domain/tmdb_genres.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../../shared/tmdb_rating_format.dart';
+import '../../../shared/widgets/fsk_logo.dart';
 import '../../../shared/widgets/poster_image.dart';
+import '../../../shared/widgets/star_rating_input.dart';
 import 'title_labels.dart';
 
-/// Header mit Backdrop (sofern geladen), Poster, Titel und Meta-Daten.
+/// Poster und Platzhalter teilen sich beim Laden dieselbe Fläche.
+class TitlePoster extends StatelessWidget {
+  const TitlePoster({required this.posterPath, super.key});
+
+  final String? posterPath;
+
+  @override
+  Widget build(BuildContext context) => PosterImage(
+    posterPath: posterPath,
+    size: ImageSize.w780,
+    placeholderLabel: AppLocalizations.of(context).libraryNoPosterLabel,
+    width: double.infinity,
+    height: 300,
+    borderRadius: const BorderRadius.all(Radius.circular(12)),
+  );
+}
+
+/// Titel und Meta-Daten unter dem Poster.
 class TitleHeaderSection extends StatelessWidget {
   const TitleHeaderSection({
     required this.mediaRef,
     required this.summary,
     required this.oscarWins,
-    this.backdropPath,
+    this.numberOfSeasons,
     super.key,
   });
 
   final MediaRef mediaRef;
   final TitleSummary summary;
   final int oscarWins;
-  final String? backdropPath;
+  final int? numberOfSeasons;
 
   void _showFskDialog(BuildContext context, String fsk) {
     final l10n = AppLocalizations.of(context);
@@ -53,112 +73,93 @@ class TitleHeaderSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (backdropPath != null && backdropPath!.isNotEmpty)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 16),
-            child: AspectRatio(
-              aspectRatio: 16 / 9,
-              child: PosterImage(
-                posterPath: backdropPath,
-                size: ImageSize.w780,
-                placeholderLabel: l10n.libraryNoPosterLabel,
-                width: double.infinity,
-                borderRadius: const BorderRadius.all(Radius.circular(12)),
+        Row(
+          children: [
+            Flexible(
+              child: Text(
+                summary.title,
+                style: theme.textTheme.headlineSmall?.copyWith(
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ),
-          ),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
+            if (summary.fsk case final fsk? when fsk.isNotEmpty)
+              if (const {'0', '6', '12', '16', '18'}.contains(fsk))
+                Semantics(
+                  container: true,
+                  label: l10n.libraryFskBadge(fsk),
+                  child: Tooltip(
+                    message: l10n.libraryFskBadge(fsk),
+                    excludeFromSemantics: true,
+                    child: IconButton(
+                      icon: FskLogo(rating: fsk, size: 32),
+                      onPressed: () => _showFskDialog(context, fsk),
+                    ),
+                  ),
+                )
+              else
+                ActionChip(
+                  label: Text(l10n.libraryFskBadge(fsk)),
+                  onPressed: () => _showFskDialog(context, fsk),
+                ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 8,
+          runSpacing: 6,
           children: [
-            PosterImage(
-              posterPath: summary.posterPath,
-              size: ImageSize.w342,
-              placeholderLabel: l10n.libraryNoPosterLabel,
-              width: 112,
-              height: 168,
-              borderRadius: const BorderRadius.all(Radius.circular(10)),
-            ),
-            const SizedBox(width: 16),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+            _MetaChip(label: titleMediaTypeLabel(l10n, mediaRef.type)),
+            if (summary.year case final year?) _MetaChip(label: '$year'),
+            if (mediaRef.type == MediaType.tv) ...[
+              if (numberOfSeasons case final count?)
+                _MetaChip(label: l10n.titleSeasonCount(count)),
+            ] else if (summary.runtimeMinutes case final minutes?)
+              _MetaChip(label: l10n.libraryRuntimeMinutes(minutes)),
+          ],
+        ),
+        const SizedBox(height: 10),
+        Wrap(
+          spacing: 12,
+          runSpacing: 6,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            if (summary.voteAverage > 0)
+              Row(
+                mainAxisSize: MainAxisSize.min,
                 children: [
+                  Icon(
+                    Icons.star_rounded,
+                    size: 18,
+                    color: colorScheme.primary,
+                  ),
+                  const SizedBox(width: 4),
                   Text(
-                    summary.title,
-                    style: theme.textTheme.headlineSmall?.copyWith(
+                    l10n.titleTmdbRating(formatTmdbRating(summary.voteAverage)),
+                    style: theme.textTheme.bodyMedium?.copyWith(
                       fontWeight: FontWeight.w600,
                     ),
                   ),
-                  const SizedBox(height: 8),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 6,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: [
-                      _MetaChip(
-                        label: titleMediaTypeLabel(l10n, mediaRef.type),
-                      ),
-                      if (summary.year case final year?)
-                        _MetaChip(label: '$year'),
-                      if (summary.runtimeMinutes case final minutes?)
-                        _MetaChip(label: l10n.libraryRuntimeMinutes(minutes)),
-                      if (summary.fsk case final fsk? when fsk.isNotEmpty)
-                        ActionChip(
-                          label: Text(l10n.libraryFskBadge(fsk)),
-                          visualDensity: VisualDensity.compact,
-                          onPressed: () => _showFskDialog(context, fsk),
-                        ),
-                    ],
+                ],
+              ),
+            if (oscarWins > 0)
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    Icons.emoji_events_outlined,
+                    size: 18,
+                    color: colorScheme.tertiary,
                   ),
-                  const SizedBox(height: 10),
-                  Wrap(
-                    spacing: 12,
-                    runSpacing: 6,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: [
-                      if (summary.voteAverage > 0)
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              Icons.star_rounded,
-                              size: 18,
-                              color: colorScheme.primary,
-                            ),
-                            const SizedBox(width: 4),
-                            Text(
-                              l10n.titleTmdbRating(
-                                summary.voteAverage.toStringAsFixed(1),
-                              ),
-                              style: theme.textTheme.bodyMedium?.copyWith(
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ],
-                        ),
-                      if (oscarWins > 0)
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              Icons.emoji_events_outlined,
-                              size: 18,
-                              color: colorScheme.tertiary,
-                            ),
-                            const SizedBox(width: 4),
-                            Text(
-                              l10n.oscarWinsCount(oscarWins),
-                              style: theme.textTheme.bodyMedium?.copyWith(
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ],
-                        ),
-                    ],
+                  const SizedBox(width: 4),
+                  Text(
+                    l10n.oscarWinsCount(oscarWins),
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
                 ],
               ),
-            ),
           ],
         ),
         if (genreLabels.isNotEmpty) ...[
@@ -168,10 +169,7 @@ class TitleHeaderSection extends StatelessWidget {
             runSpacing: 6,
             children: [
               for (final label in genreLabels)
-                Chip(
-                  label: Text(label),
-                  visualDensity: VisualDensity.compact,
-                ),
+                Chip(label: Text(label), visualDensity: VisualDensity.compact),
             ],
           ),
         ],
@@ -231,7 +229,9 @@ class TitleRatingSection extends StatelessWidget {
                   style: theme.textTheme.titleSmall,
                 ),
                 Text(
-                  l10n.titlePrivateRatingValue(formatDecimalRating(rating)),
+                  l10n.titlePrivateRatingValue(
+                    formatDecimalRating(l10n, rating),
+                  ),
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: colorScheme.onSurfaceVariant,
                   ),
@@ -239,29 +239,13 @@ class TitleRatingSection extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 4),
-            Row(
-              children: [
-                for (var star = 1; star <= 5; star++)
-                  IconButton(
-                    tooltip: l10n.titlePrivateRatingStarSemantic('$star'),
-                    icon: Icon(
-                      rating >= star
-                          ? Icons.star_rounded
-                          : rating >= star - 0.5
-                          ? Icons.star_half_rounded
-                          : Icons.star_border_rounded,
-                      color: rating >= star - 0.5
-                          ? colorScheme.primary
-                          : colorScheme.onSurfaceVariant,
-                    ),
-                    onPressed: () {
-                      final next = rating == star.toDouble()
-                          ? 0.0
-                          : star.toDouble();
-                      onRatingChanged(next);
-                    },
-                  ),
-              ],
+            StarRatingInput(
+              value: rating,
+              onChanged: onRatingChanged,
+              semanticLabel: l10n.titlePrivateRatingLabel,
+              semanticValue: (value) => l10n.titlePrivateRatingValue(
+                formatDecimalRating(l10n, value),
+              ),
             ),
           ],
         ),
@@ -348,6 +332,8 @@ class TitleTrailerSection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(l10n.titleTrailerHeading, style: theme.textTheme.titleMedium),
+        const SizedBox(height: 8),
+        Text(l10n.titleTrailerRotateDevice),
         const SizedBox(height: 8),
         FilledButton.tonalIcon(
           onPressed: () => onOpenTrailer(youtubeKeys.first),
@@ -658,29 +644,9 @@ class TitleDetailsSkeleton extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (includeHeader) ...[
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _SkeletonBox(width: 112, height: 168, color: color),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      _SkeletonBox(
-                        width: double.infinity,
-                        height: 24,
-                        color: color,
-                      ),
-                      const SizedBox(height: 12),
-                      _SkeletonBox(width: 140, height: 16, color: color),
-                      const SizedBox(height: 8),
-                      _SkeletonBox(width: 100, height: 16, color: color),
-                    ],
-                  ),
-                ),
-              ],
-            ),
+            _SkeletonBox(width: double.infinity, height: 32, color: color),
+            const SizedBox(height: 8),
+            _SkeletonBox(width: 140, height: 24, color: color),
             const SizedBox(height: 20),
           ],
           _SkeletonBox(width: 120, height: 18, color: color),

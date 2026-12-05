@@ -63,6 +63,7 @@ TmdbTvDetailsDto _$TmdbTvDetailsDtoFromJson(Map<String, dynamic> json) =>
               ?.map((e) => (e as num).toInt())
               .toList() ??
           const [],
+      numberOfSeasons: (json['number_of_seasons'] as num?)?.toInt(),
       genres:
           (json['genres'] as List<dynamic>?)
               ?.map((e) => TmdbGenreDto.fromJson(e as Map<String, dynamic>))

@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/domain/media_ref.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../auth/application/auth_providers.dart';
 import '../../watchlists/application/watchlist_providers.dart';
 import '../../watchlists/domain/watchlist.dart';
 import '../application/title_actions.dart';
@@ -19,11 +20,8 @@ Future<void> showTitleWatchlistDialog(
   String? posterPath,
 }) => showDialog<void>(
   context: context,
-  builder: (_) => TitleWatchlistDialog(
-    media: media,
-    title: title,
-    posterPath: posterPath,
-  ),
+  builder: (_) =>
+      TitleWatchlistDialog(media: media, title: title, posterPath: posterPath),
 );
 
 class TitleWatchlistDialog extends ConsumerWidget {
@@ -42,12 +40,17 @@ class TitleWatchlistDialog extends ConsumerWidget {
     BuildContext context,
     WidgetRef ref,
   ) async {
+    final uid = ref.read(currentUidProvider);
     final name = await showDialog<String>(
       context: context,
       builder: (_) => const _CreateWatchlistNameDialog(),
     );
-    if (name == null || name.trim().isEmpty) return;
-    await ref
+    if (!context.mounted ||
+        name == null ||
+        ref.read(currentUidProvider) != uid) {
+      return;
+    }
+    ref
         .read(titleActionsProvider.notifier)
         .createWatchlistAndAddTitle(
           name,
@@ -55,15 +58,14 @@ class TitleWatchlistDialog extends ConsumerWidget {
           title: title,
           posterPath: posterPath,
         );
+    Navigator.of(context).pop();
   }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final watchlistsAsync = ref.watch(watchlistsProvider);
-    final isCreating = ref.watch(
-      titleActionsProvider.select((state) => state.isCreatingWatchlist),
-    );
+    final uid = ref.watch(currentUidProvider);
 
     return AlertDialog(
       title: Text(l10n.titleWatchlistDialogTitle),
@@ -86,7 +88,7 @@ class TitleWatchlistDialog extends ConsumerWidget {
             child: ListView.builder(
               shrinkWrap: true,
               itemCount: value.length,
-              itemBuilder: (_, index) => _WatchlistCheckboxTile(
+              itemBuilder: (_, index) => _WatchlistTile(
                 watchlist: value[index],
                 media: media,
                 title: title,
@@ -98,7 +100,7 @@ class TitleWatchlistDialog extends ConsumerWidget {
       ),
       actions: [
         TextButton.icon(
-          onPressed: isCreating
+          onPressed: uid == null
               ? null
               : () => unawaited(_openCreateWatchlistDialog(context, ref)),
           icon: const Icon(Icons.add),
@@ -113,8 +115,8 @@ class TitleWatchlistDialog extends ConsumerWidget {
   }
 }
 
-class _WatchlistCheckboxTile extends ConsumerWidget {
-  const _WatchlistCheckboxTile({
+class _WatchlistTile extends ConsumerWidget {
+  const _WatchlistTile({
     required this.watchlist,
     required this.media,
     required this.title,
@@ -128,29 +130,32 @@ class _WatchlistCheckboxTile extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final uid = ref.watch(currentUidProvider);
     final itemsAsync = ref.watch(watchlistItemsProvider(watchlist.id));
     final items = itemsAsync.value;
     final containsTitle =
         items != null && items.any((item) => item.ref == media);
 
-    return CheckboxListTile(
-      value: containsTitle,
+    final l10n = AppLocalizations.of(context);
+
+    return ListTile(
       title: Text(watchlist.name),
-      controlAffinity: ListTileControlAffinity.leading,
-      onChanged: itemsAsync.isLoading
+      trailing: containsTitle
+          ? Icon(Icons.check, semanticLabel: l10n.titleWatchlistAlreadyAdded)
+          : null,
+      onTap: uid == null || !itemsAsync.hasValue || containsTitle
           ? null
-          : (checked) {
-              final actions = ref.read(titleActionsProvider.notifier);
-              if (checked == true) {
-                actions.addToWatchlist(
-                  watchlist.id,
-                  media: media,
-                  title: title,
-                  posterPath: posterPath,
-                );
-              } else {
-                actions.removeFromWatchlist(watchlist.id, media);
-              }
+          : () {
+              if (ref.read(currentUidProvider) != uid) return;
+              ref
+                  .read(titleActionsProvider.notifier)
+                  .addToWatchlist(
+                    watchlist.id,
+                    media: media,
+                    title: title,
+                    posterPath: posterPath,
+                  );
+              Navigator.of(context).pop();
             },
     );
   }

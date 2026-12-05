@@ -72,6 +72,12 @@
 @import url_launcher_ios;
 #endif
 
+#if __has_include(<youtube_player_darwin/YoutubePlayerDarwinPlugin.h>)
+#import <youtube_player_darwin/YoutubePlayerDarwinPlugin.h>
+#else
+@import youtube_player_darwin;
+#endif
+
 @implementation GeneratedPluginRegistrant
 
 + (void)registerWithRegistry:(NSObject<FlutterPluginRegistry>*)registry {
@@ -86,6 +92,7 @@
   [SharedPreferencesPlugin registerWithRegistrar:[registry registrarForPlugin:@"SharedPreferencesPlugin"]];
   [SqflitePlugin registerWithRegistrar:[registry registrarForPlugin:@"SqflitePlugin"]];
   [URLLauncherPlugin registerWithRegistrar:[registry registrarForPlugin:@"URLLauncherPlugin"]];
+  [YoutubePlayerDarwinPlugin registerWithRegistrar:[registry registrarForPlugin:@"YoutubePlayerDarwinPlugin"]];
 }
 
 @end

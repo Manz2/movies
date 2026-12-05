@@ -135,6 +135,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get libraryTitle => 'Bibliothek';
 
   @override
+  String get backToLibrary => 'Zur Bibliothek';
+
+  @override
   String libraryTotalCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -445,17 +448,29 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String titlePrivateRatingStarSemantic(String stars) {
-    return '$stars Sterne';
-  }
-
-  @override
   String titleTmdbRating(String rating) {
     return 'TMDB $rating';
   }
 
   @override
+  String titleSeasonCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Staffeln',
+      one: '1 Staffel',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get titleWatchlistButton => 'Watchlist';
+
+  @override
+  String get titleWatchlistAdded => 'Zur Watchlist hinzugefügt.';
+
+  @override
+  String get titleWatchlistAlreadyAdded => 'Bereits in dieser Watchlist';
 
   @override
   String get titleWatchlistDialogTitle => 'Watchlists';
@@ -513,6 +528,10 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get titleTrailerHeading => 'Trailer';
+
+  @override
+  String get titleTrailerRotateDevice =>
+      'Gerät drehen, um den Trailer im Vollbild abzuspielen.';
 
   @override
   String get titleTrailerOpenYoutube => 'Trailer auf YouTube öffnen';

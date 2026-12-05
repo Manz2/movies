@@ -28,6 +28,7 @@ void main() {
       expect(summary.year, 1989);
       expect(summary.runtimeMinutes, 126);
       expect(summary.imdbId, 'tt0096895');
+      expect(details.numberOfSeasons, isNull);
       expect(summary.posterPath, startsWith('/'));
       expect(summary.genreIds, isNotEmpty);
       expect(summary.voteAverage, greaterThan(0));
@@ -96,9 +97,26 @@ void main() {
       expect(details.summary.title, 'Game of Thrones');
       expect(details.summary.year, 2011);
       expect(details.summary.imdbId, 'tt0944947');
+      expect(details.numberOfSeasons, 8);
       // episode_run_time ist bei GoT leer.
       expect(details.summary.runtimeMinutes, isNull);
     });
+
+    test(
+      'missing season count stays absent even if episode runtime is known',
+      () {
+        final json = loadJsonFixture('tmdb/tv_1399_details.json')
+          ..remove('number_of_seasons')
+          ..['episode_run_time'] = [54];
+        final details = mapTvDetails(
+          TmdbTvDetailsDto.fromJson(json),
+          fetchedAt: fetchedAt,
+        );
+
+        expect(details.numberOfSeasons, isNull);
+        expect(details.summary.runtimeMinutes, 54);
+      },
+    );
 
     test('FSK aus content_ratings (DE)', () {
       expect(details.summary.fsk, '16');

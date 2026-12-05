@@ -57,6 +57,7 @@ class TmdbTvDetailsDto {
     this.backdropPath,
     this.firstAirDate,
     this.episodeRunTime = const [],
+    this.numberOfSeasons,
     this.genres = const [],
     this.voteAverage,
     this.aggregateCredits,
@@ -77,6 +78,7 @@ class TmdbTvDetailsDto {
   final String? backdropPath;
   final String? firstAirDate;
   final List<int> episodeRunTime;
+  final int? numberOfSeasons;
   final List<TmdbGenreDto> genres;
   final double? voteAverage;
   final TmdbAggregateCreditsDto? aggregateCredits;
