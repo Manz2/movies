@@ -115,7 +115,7 @@ workflows:
     max_build_duration: 45
 
     integrations:
-      app_store_connect: Codemagic API Key BuyNow
+      app_store_connect: Codemagic_01
 
     environment:
       flutter: stable

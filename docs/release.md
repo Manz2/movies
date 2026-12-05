@@ -25,7 +25,7 @@ flowchart LR
 | Wo | Was | Stand |
 |---|---|---|
 | Apple-Developer-Portal | App-ID `com.movies2.ios` → *Capabilities*: **App Attest** und **Push Notifications** aktiviert. Ohne App Attest enthält das Provisioning-Profil das Entitlement aus `ios/Runner/Runner.entitlements` nicht, und das Signieren schlägt fehl. | App Attest: offen |
-| Codemagic | Env-Gruppe `movies` mit `TMDB_API_KEY` (*secret*); Integration `Codemagic API Key BuyNow` (App Store Connect); Repository-Webhook | offen: Lauf nach dem Push |
+| Codemagic | Env-Gruppe `movies` mit `TMDB_API_KEY` (*secret*); Integration `Codemagic_01` (App Store Connect); Repository-Webhook | offen: Lauf nach dem Push |
 | Firebase-Konsole | Crashlytics für iOS aktiviert | offen |
 | Firebase-Konsole | App Check: iOS mit **App Attest**, Android mit **Play Integrity** registriert; im Tab *APIs* nichts erzwungen, solange Versionen ohne App Check im Umlauf sind | registriert |
 

@@ -198,7 +198,7 @@ Release-Builds erzeugen dSYMs (`DEBUG_INFORMATION_FORMAT = dwarf-with-dsym`). `i
 | Was | Wert |
 |---|---|
 | Env-Gruppe `movies` | `TMDB_API_KEY` (als *secret*). `SECRETS_B64` wird nicht mehr gebraucht. `ALLOW_MAIN_RELEASE` erst zum ersten Release der neuen App |
-| Integration | App-Store-Connect-Key `Codemagic API Key BuyNow` (unverändert) |
+| Integration | App-Store-Connect-Key `Codemagic_01` |
 | Repository-Webhook | nötig, damit `checks` bei Push auf `main` und bei PRs sowie `integration` bei PRs startet |
 
 Secrets (TMDB-Key, Signing) liegen nur in Codemagic-Env-Gruppen bzw. im Functions-Secret-Manager.
