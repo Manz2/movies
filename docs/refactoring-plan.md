@@ -95,7 +95,9 @@ Je Feature: Domain → Data → Provider → Screen → Tests → Doku. Die Feat
 - [ ] **Watchlists.**
 - [ ] **Alerts/Push:** FCM-Handling → go_router-Deep-Link `/title/:type/:id` (ersetzt `globalAppContext`); Cloud Function `checkAvailability` auf Firestore umschreiben.
 - [ ] **Settings:** Geräte- vs. Nutzer-Einstellungen, Logout-Ablauf, Account löschen, „Über“-Bereich mit TMDB- und JustWatch-Attribution.
-- [ ] **Erstes Release der neuen App:** letzter Migrationslauf (RTDB → Firestore), Release-Sperre in `codemagic.yaml` entfernen, Test-Crash aus dem Release-Build symbolisiert in Crashlytics prüfen.
+- [x] [RTDB für Client-Schreibzugriffe sperren](architecture/08-environments-config-ci.md#rtdb-schreibschutz-beim-release) (in Prod seit 2026-12-05, 13:33 Uhr Europe/Berlin).
+- [x] Firestore nach Aktivierung des RTDB-Schreibschutzes vollständig abgeglichen (2026-12-05, 13:35 Uhr Europe/Berlin). Alle 929 Zieldokumente und Migrationsmarker stimmen überein. Für diesen Stand ist kein weiterer Migrations-Schreibdurchlauf erforderlich.
+- [ ] **Erstes Release der neuen App:** Release-Sperre in `codemagic.yaml` entfernen, Test-Crash aus dem Release-Build symbolisiert in Crashlytics prüfen.
 
 ### Phase 4 – Aufräumen
 - [ ] `lib/src/` löschen; `json_store`, `sqflite`, `http`, `firebase_database`, ggf. `flutter_rating` entfernen.
