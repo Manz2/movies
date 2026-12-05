@@ -1,6 +1,6 @@
 # 06 – Sicherheit & Multi-Tenancy
 
-> **Status:** geplant
+> **Status:** in Umsetzung – RTDB-Rules umgesetzt (Phase 0), alles andere geplant
 
 ## Mandantentrennung
 Jeder Nutzer ist ein Mandant. Alle Daten liegen unter `users/{uid}/…`; es gibt keine geteilten Collections, in die Clients schreiben. Die Trennung wird auf drei Ebenen durchgesetzt:
@@ -30,7 +30,8 @@ service cloud.firestore {
 ```
 Ergänzt um Feldvalidierung je Collection (Typen, erlaubte Felder, `privateRating` im Bereich 0–5, Doc-ID passt zu `type`/`tmdbId`). Rules werden mit `@firebase/rules-unit-testing` gegen den Emulator getestet (fremde UID, nicht eingeloggt, ungültige Felder → abgelehnt).
 
-Die Realtime Database wird bis zur Abschaltung ebenfalls auf `auth.uid === $uid` beschränkt (Phase 0 des Plans).
+## Realtime Database (Übergangszeit)
+**Umgesetzt (Phase 0, 2026-12-05):** `database.rules.json` erlaubt Lesen und Schreiben nur unter `users/{uid}` für den eingeloggten Nutzer selbst; alles andere ist gesperrt. Tests: `functions/test/rules/rtdb.rules.test.mjs`, Ausführung mit `npm --prefix functions run test:rules` (Database-Emulator, Projekt `demo-movies`). Die Cloud Function nutzt das Admin-SDK und ist von den Rules nicht betroffen.
 
 ## Login, Logout, Nutzerwechsel
 - **Login/Registrierung:** E-Mail + Passwort. Nach der Registrierung muss die E-Mail bestätigt werden; der Router lässt unbestätigte Nutzer nur auf `/verify-email`. Bestandsnutzer werden einmalig zur Bestätigung aufgefordert, aber nicht ausgesperrt.

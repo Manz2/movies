@@ -1,6 +1,6 @@
 # Refactoring-Plan „movies“
 
-> **Status:** geplant, Umsetzung noch nicht begonnen.
+> **Status:** in Umsetzung – Phase 0.
 > Dieses Dokument ist die verbindliche Quelle für den Fortschritt des Refactorings.
 > Jede Session hakt hier ab, was erledigt ist, und trägt Abweichungen unter [Entscheidungen & Abweichungen](#entscheidungen--abweichungen) ein.
 > Die **Zielarchitektur** ist nicht hier, sondern unter [`docs/architecture/`](architecture/README.md) beschrieben; Begründungen stehen in den [ADRs](adr/README.md).
@@ -40,8 +40,8 @@ Grundentscheidungen: **Riverpod 3** ([ADR-0001](adr/0001-riverpod-als-state-mana
 Jede Phase läuft in einer eigenen Session und auf einem eigenen Branch (`refactor/phase-<n>-<kurzname>`). Eine Phase gilt erst als erledigt, wenn ihre Checkliste abgehakt, die Doku aktualisiert und die zugehörige Verifikation durchgeführt ist.
 
 ### Phase 0 – Sicherheits-Hotfix & Baseline
-- [ ] `database.rules.json` auf `auth.uid === $uid` beschränken und deployen (Cloud Function nutzt Admin-SDK und ist nicht betroffen). Separater Commit.
-- [ ] Performance-Baseline messen (Profile-Build, DevTools): Kaltstart → erste Liste, Tap → Detailseite sichtbar, Filter anwenden. Werte in `docs/perf-baseline.md` festhalten.
+- [x] `database.rules.json` auf `auth.uid === $uid` beschränken und deployen (Cloud Function nutzt Admin-SDK und ist nicht betroffen). Separater Commit. Rules-Tests: `npm --prefix functions run test:rules` (12 Fälle). Live geprüft: anonymer Lesezugriff auf Prod liefert „Permission denied“.
+- [ ] Performance-Baseline messen (Profile-Build, DevTools): Kaltstart → erste Liste, Tap → Detailseite sichtbar, Filter anwenden. Messvorgehen und Tabelle stehen in [`perf-baseline.md`](perf-baseline.md); **Werte fehlen noch** (benötigt Testgerät).
 
 ### Phase 0.5 – Umgebungen, Repo & CI
 Siehe [Umgebungen, Konfiguration & CI](architecture/08-environments-config-ci.md).
@@ -121,4 +121,7 @@ Neue Einträge oben anfügen. Größere Entscheidungen zusätzlich als ADR festh
 
 | Datum | Phase | Entscheidung / Abweichung | ADR |
 |---|---|---|---|
+| 2026-12-05 | 0 | RTDB enthält neben `users` noch Alt-Knoten auf oberster Ebene (`junk`, `movies`, `watchlists`) aus einer früheren App-Version. Sie sind nach dem Hotfix für Clients nicht mehr erreichbar (nur Admin-SDK). In Phase 2 entscheiden: mitmigrieren oder löschen. | – |
+| 2026-12-05 | 0 | Rules-Test für die RTDB liegt in `functions/test/rules/` (vorgezogen aus Phase 2, da CLAUDE.md Tests für jede Rules-Änderung verlangt); `@firebase/rules-unit-testing` und `firebase` als devDependencies der Functions. | – |
+| 2026-12-05 | 0 | Performance-Baseline nur vorbereitet, nicht gemessen (kein Gerät verfügbar). Muss vor Phase 3 nachgeholt werden, solange die Alt-App noch existiert. | – |
 | 2026-12-05 | Planung | Plan erstellt; Riverpod, Firestore, keine eigene lokale DB, TMDB-Auszug pro Nutzer mit 6-Monats-Auffrischung. | 0001–0008 |

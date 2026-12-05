@@ -75,5 +75,11 @@ npm --prefix functions run lint; npm --prefix functions run build; npm --prefix 
 
 Bis Phase 0.5 umgesetzt ist, startet die Alt-App mit `flutter run` und benötigt `lib/src/secrets.dart`.
 
+Security-Rules-Tests der Realtime Database (benötigt Java für den Emulator):
+
+```powershell
+npm --prefix functions run test:rules
+```
+
 ## Tests
 Strategie: [`docs/architecture/09-testing.md`](docs/architecture/09-testing.md). Keine Live-API-Aufrufe in Tests (Fixtures unter `test/fixtures/`). Jeder Bugfix bekommt einen Test. Vor Abschluss: `flutter analyze` ohne Issues, `flutter test` grün.

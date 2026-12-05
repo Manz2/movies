@@ -7,6 +7,7 @@ Einstiegspunkt für die Projektdokumentation von „movies“.
 | [Architektur](architecture/README.md) | Wie die App aufgebaut ist: Schichten, Datenmodell, Datenfluss, externe Dienste, Sicherheit, Betrieb, Tests |
 | [Architekturentscheidungen (ADRs)](adr/README.md) | Warum etwas so gebaut ist – eine Datei pro Entscheidung |
 | [Refactoring-Plan](refactoring-plan.md) | Fortschritt des laufenden Neuaufbaus mit Checklisten |
+| [Performance-Baseline](perf-baseline.md) | Messvorgehen und Vergleichswerte der Alt-App |
 
 ## Konventionen
 - Alle Dokumente sind Markdown, Sprache Deutsch; Code-Bezeichner bleiben Englisch.
