@@ -7,6 +7,10 @@ import '../../../core/domain/sort_option.dart';
 import '../../../core/error/failure.dart';
 import '../../../core/settings/device_settings.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../../shared/widgets/confirm_dialog.dart';
+import '../../alerts/application/alert_actions.dart';
+import '../../alerts/application/alert_providers.dart';
+import '../../auth/application/auth_providers.dart';
 import '../application/account_actions.dart';
 import 'about_section.dart';
 import 'delete_account_dialog.dart';
@@ -19,6 +23,9 @@ class SettingsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final busy = ref.watch(accountActionsProvider);
+    ref.listen(alertActionsProvider, (_, error) {
+      if (error != null) _showError(context, error.failure);
+    });
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.settingsTitle)),
@@ -32,6 +39,10 @@ class SettingsScreen extends ConsumerWidget {
                 _SectionTitle(l10n.settingsDeviceSection),
                 const _DeviceSettingsSection(),
                 const _SortSettingsSection(),
+                _SectionTitle(l10n.settingsAlertsSection),
+                _AlertsTile(
+                  onDeleteAll: () => unawaited(_deleteAllAlerts(context, ref)),
+                ),
                 _SectionTitle(l10n.settingsAccountSection),
                 ListTile(
                   leading: const Icon(Icons.logout),
@@ -60,6 +71,27 @@ class SettingsScreen extends ConsumerWidget {
         ],
       ),
     );
+  }
+
+  Future<void> _deleteAllAlerts(BuildContext context, WidgetRef ref) async {
+    final uid = ref.read(currentUidProvider);
+    if (uid == null) return;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (_) => const _DeleteAllAlertsDialog(),
+    );
+    // Nach einem Kontowechsel darf die Antwort nichts mehr löschen.
+    if (confirmed != true ||
+        !context.mounted ||
+        ref.read(currentUidProvider) != uid) {
+      return;
+    }
+    final queued = ref
+        .read(alertActionsProvider.notifier)
+        .deleteAll(expectedUid: uid);
+    if (queued) {
+      _showMessage(context, AppLocalizations.of(context).settingsAlertsDeleted);
+    }
   }
 
   Future<void> _signOut(BuildContext context, WidgetRef ref) async {
@@ -115,9 +147,58 @@ void _showError(BuildContext context, Failure failure) {
     AuthFailure(code: 'too-many-requests') => l10n.settingsTooManyRequests,
     _ => l10n.settingsGenericError,
   };
+  _showMessage(context, message);
+}
+
+void _showMessage(BuildContext context, String message) {
   ScaffoldMessenger.of(context)
     ..hideCurrentSnackBar()
     ..showSnackBar(SnackBar(content: Text(message)));
+}
+
+class _AlertsTile extends ConsumerWidget {
+  const _AlertsTile({required this.onDeleteAll});
+
+  final VoidCallback onDeleteAll;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final alerts = ref.watch(alertsProvider);
+    final count = alerts.value?.length;
+    return ListTile(
+      leading: const Icon(Icons.notifications_off_outlined),
+      title: Text(l10n.settingsDeleteAlerts),
+      subtitle: Text(switch (count) {
+        null when alerts.hasError => l10n.settingsAlertsUnavailable,
+        null => l10n.loading,
+        0 => l10n.settingsNoAlerts,
+        _ => l10n.settingsAlertCount(count),
+      }),
+      enabled: count != null && count > 0,
+      onTap: onDeleteAll,
+    );
+  }
+}
+
+/// Rückfrage; schließt sich bei Abmeldung oder Kontowechsel.
+class _DeleteAllAlertsDialog extends ConsumerWidget {
+  const _DeleteAllAlertsDialog();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    ref.listen(currentUidProvider, (_, _) {
+      final route = ModalRoute.of(context);
+      if (route != null && route.isCurrent) Navigator.of(context).pop(false);
+    });
+    return ConfirmDialog(
+      title: l10n.settingsDeleteAlertsTitle,
+      message: l10n.settingsDeleteAlertsBody,
+      confirmLabel: l10n.settingsDeleteAlertsConfirm,
+      cancelLabel: l10n.settingsCancel,
+    );
+  }
 }
 
 class _SectionTitle extends StatelessWidget {

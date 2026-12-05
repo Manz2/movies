@@ -22,7 +22,6 @@ part 'router.g.dart';
 abstract final class Routes {
   static const splash = '/splash';
   static const login = '/login';
-  static const register = '/register';
   static const passwordReset = '/forgot-password';
   static const verifyEmail = '/verify-email';
   static const home = '/';
@@ -44,14 +43,15 @@ abstract final class Routes {
 @visibleForTesting
 String? authRedirect(AuthDestination destination, String location) {
   final onSignedOutPage = switch (location) {
-    Routes.login || Routes.register || Routes.passwordReset => true,
+    Routes.login || Routes.passwordReset => true,
     _ => false,
   };
   final target = switch (destination) {
     AuthDestination.loading => Routes.splash,
     AuthDestination.signedOut => onSignedOutPage ? null : Routes.login,
+    // Die Registrierung läuft auf der Anmeldeseite.
     AuthDestination.registering =>
-      location == Routes.register ? null : Routes.splash,
+      location == Routes.login ? null : Routes.splash,
     AuthDestination.verifyRequired ||
     AuthDestination.verifyOptional => Routes.verifyEmail,
     AuthDestination.verifyPrompted =>
@@ -85,14 +85,9 @@ GoRouter router(Ref ref) {
       GoRoute(
         path: Routes.login,
         builder: (context, _) => LoginScreen(
-          onRegister: () => unawaited(context.push<void>(Routes.register)),
           onResetPassword: () =>
               unawaited(context.push<void>(Routes.passwordReset)),
         ),
-      ),
-      GoRoute(
-        path: Routes.register,
-        builder: (_, _) => const RegistrationScreen(),
       ),
       GoRoute(
         path: Routes.passwordReset,

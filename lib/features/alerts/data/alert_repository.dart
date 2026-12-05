@@ -42,6 +42,22 @@ class AlertRepository {
   Future<void> delete(MediaRef ref) =>
       firestoreCommand(() => _alerts.doc(ref.key).delete());
 
+  /// Löscht die Alerts [refs] in Batches. Alle Batches liegen schon in der
+  /// Offline-Queue, wenn der Aufruf zurückkehrt; das Future endet erst mit der
+  /// Server-Bestätigung (ADR-0016).
+  Future<void> deleteAll(Iterable<MediaRef> refs) => firestoreCommand(() async {
+    final pending = refs.toList();
+    final commits = <Future<void>>[];
+    for (var start = 0; start < pending.length; start += _batchSize) {
+      final batch = _raw.firestore.batch();
+      for (final ref in pending.skip(start).take(_batchSize)) {
+        batch.delete(_raw.doc(ref.key));
+      }
+      commits.add(batch.commit());
+    }
+    await Future.wait(commits, eagerError: true);
+  });
+
   /// Entfernt [token] aus allen Alerts des Nutzers (Logout dieses Geräts).
   /// Das Future endet erst mit der Server-Bestätigung. Die Abfrage geht an den
   /// Server und scheitert offline, bevor etwas in die Offline-Queue gelangt.
