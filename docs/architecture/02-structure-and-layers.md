@@ -1,6 +1,6 @@
 # 02 – Struktur & Schichten
 
-> **Status:** in Umsetzung – App-Fundament (Phase 1), Domain, Data und Application für Library, Watchlists, Alerts und Settings (Phase 2b), Auth-Feature (Phase 3.1), Library-Feature als Startseite inkl. `TmdbGenre` und `PosterImage` (Phase 3.2) sowie Watchlists-Feature (Phase 3) umgesetzt. Die übrigen Screens folgen in Phase 3.
+> **Status:** in Umsetzung – App-Fundament (Phase 1), Domain, Data und Application für Library, Watchlists, Alerts und Settings (Phase 2b), Auth-Feature (Phase 3.1), Library-Feature als Startseite inkl. `TmdbGenre` und `PosterImage` (Phase 3.2), Oscars-Lookup, `MessagingTokenService` und Title-Details inkl. `/title/:type/:id` (Phase 3.3) sowie Watchlists-Feature (Phase 3) umgesetzt. Die übrigen Screens folgen in Phase 3.
 
 ## Ordnerstruktur (feature-first)
 
@@ -43,6 +43,8 @@ Die Repositories und ihre Firestore-Converter liegen im jeweiligen `data/`-Ordne
 Das Auth-Feature definiert `AuthRepository` und `AuthUser` in `domain/`. `FirebaseAuthRepository` bindet das SDK in `data/` an. `application/` liefert `authStateProvider`, `currentUidProvider`, Formular-Notifier und den Verifizierungsstatus. Der Router bindet die vier Auth-Screens aus `presentation/` ein. Die App verbindet `currentUidProvider` mit Crashlytics.
 
 Das Library-Feature ergänzt `LibraryFilter` und `applyLibraryFilter` in `domain/`, `libraryFilterProvider`, `filteredLibraryProvider`, `libraryTotalCountProvider`, `effectiveLibrarySortProvider` und `LibraryActions` in `application/` sowie `LibraryScreen`, `LibraryListView`, `LibraryCoverGrid` und `LibraryFilterSheet` in `presentation/`. Der Router bindet `LibraryScreen` als Startseite (`/`) ein.
+
+Das Oscars-Feature stellt `OscarWins` in `domain/` und den lazy geladenen `oscarWinsProvider` (`keepAlive: true`) sowie `oscarWinsForImdbProvider` in `application/` bereit. `core/firebase/messaging_token_service.dart` kapselt Berechtigungsanfrage und Geräte-FCM-Token über `messagingTokenServiceProvider`. Das Title-Feature enthält `reconcileLibraryEntrySummary` in `domain/`, `titleDetailsProvider`, `currentMessagingTokenProvider`, `titleAlertProvider`, `isTitleAlertActiveProvider` und `TitleActions` in `application/` sowie `TitleDetailsScreen`, `TitleWatchlistDialog`, Abschnitts-Widgets und `InvalidTitleRouteScreen` in `presentation/`. Der Router bindet `/title/:type/:id` über `Routes.title(ref, autoplay: …)` ein.
 
 Das Watchlists-Feature ergänzt `visibleWatchlistsProvider`, `activeWatchlistProvider`, `visibleWatchlistItemsProvider` und `WatchlistActions` in `application/` sowie `WatchlistsScreen`, `WatchlistItemsList` und Dialoge in `presentation/`. Der Router bindet `/watchlists` und `/watchlists/:id` ein; `LibraryScreen` bietet den Einstieg über die AppBar.
 

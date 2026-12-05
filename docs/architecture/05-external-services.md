@@ -1,6 +1,6 @@
 # 05 – Externe Dienste
 
-> **Status:** in Umsetzung – Oscar-JSON erzeugt, Functions modernisiert und in `europe-west3` deployt, `TmdbClient` mit Interceptors, DTOs und Mapper für die Detailseite umgesetzt (Phase 1), `onUserDeleted` in `europe-west3` deployt (Phase 2a), `PosterImage` mit passenden TMDB-Bildgrößen in der Library eingebunden (Phase 3.2) sowie `checkAvailability` im Code auf Firestore umgestellt (Phase 3; Prod-Deploy und App-FCM stehen noch aus); `StaleSummaryRefresher` folgt in Phase 3.
+> **Status:** in Umsetzung – Oscar-JSON erzeugt, Functions modernisiert und in `europe-west3` deployt, `TmdbClient` mit Interceptors, DTOs und Mapper für die Detailseite umgesetzt (Phase 1), `onUserDeleted` in `europe-west3` deployt (Phase 2a), `PosterImage` mit passenden TMDB-Bildgrößen in der Library eingebunden (Phase 3.2), `oscarWinsProvider`, Detailseiten-Abruf, JustWatch-Attribution und `MessagingTokenService` umgesetzt (Phase 3.3) sowie `checkAvailability` im Code auf Firestore umgestellt (Phase 3; Prod-Deploy und App-FCM stehen noch aus); `StaleSummaryRefresher` folgt in Phase 3.
 
 ## TMDB
 
@@ -45,8 +45,7 @@ Quellen: [API Terms of Use](https://www.themoviedb.org/api-terms-of-use), [Devel
 ## Oscar-Daten
 - Quelle: Datensatz unter `oscars/` (Lizenz: `assets/data/LICENSE_OSCAR_DATA`).
 - [`oscars/build_oscar_wins.py`](../../oscars/build_oscar_wins.py) erzeugt aus der nicht eingecheckten `oscars/oscars.csv` die Datei `assets/data/oscar_wins.json` mit `{ "<imdbId>": <Anzahl gewonnener Oscars> }` (nur Gewinner, ~20 KB). Eine Gewinner-Zeile zählt für jeden Film, den sie nennt.
-- Bis Phase 4 nutzt die App weiterhin `oscars_data.db`; Provider und Lookup folgen.
-- `oscarWinsProvider` lädt die Map einmal lazy und hält sie (`keepAlive`); Lookup ist O(1). Die frühere SQLite-Datei und `sqflite` entfallen ([ADR-0006](../adr/0006-oscar-daten-als-json-map.md)).
+- `oscarWinsProvider` (`lib/features/oscars/application/oscar_providers.dart`) lädt die Map einmal lazy und hält sie (`keepAlive: true`); Lookup ist O(1). Die frühere SQLite-Datei `oscars_data.db` und `sqflite` entfallen in Phase 4 ([ADR-0006](../adr/0006-oscar-daten-als-json-map.md)).
 
 ## Push-Benachrichtigungen & Cloud Functions
 
@@ -68,4 +67,4 @@ TypeScript `strict`, Node 22, `firebase-admin` 14, `firebase-functions` 7, nativ
 `firebase_messaging` + `flutter_local_notifications` (Vordergrund-Anzeige). Tap auf eine Benachrichtigung – egal ob App kalt gestartet, im Hintergrund oder im Vordergrund – navigiert über den Router zu `/title/:type/:id`.
 
 ## YouTube
-Trailer werden über die YouTube-Keys aus der TMDB-Antwort abgespielt (aktuell `youtube_player_flutter`; Wechsel auf `youtube_player_iframe` oder externes Öffnen ist als optionaler Punkt im Plan vermerkt).
+Trailer werden über die YouTube-Keys aus der TMDB-Antwort extern per `url_launcher` geöffnet (`https://www.youtube.com/watch?v=<key>`); bei `autoplayTrailer: true` öffnet der erste Trailer einmalig automatisch nach dem Laden der Detaildaten.

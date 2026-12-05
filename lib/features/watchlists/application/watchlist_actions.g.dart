@@ -334,7 +334,7 @@ final class WatchlistActionsProvider
   }
 }
 
-String _$watchlistActionsHash() => r'3447ec4ed5c03c3abaf6840e9265742823062557';
+String _$watchlistActionsHash() => r'0f5d4792bc8c91f14c4c1658ed342850bfd26719';
 
 /// Schreibaktionen für Watchlists (Auswahl, Anlegen, Umbenennen, Löschen,
 /// Item-Entfernen mit UID-gebundenem Undo, Retry).

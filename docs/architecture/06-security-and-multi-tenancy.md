@@ -1,6 +1,6 @@
 # 06 – Sicherheit & Multi-Tenancy
 
-> **Status:** in Umsetzung – RTDB-Rules (Phase 0) und RTDB-Schreibschutz in Prod, App Check und Crashlytics-User-ID (Phase 1), Firestore-Rules und serverseitige Account-Löschung in Prod (Phase 2a), Mandantentrennung und Rules-Prüfung der Eltern-Watchlist (Phase 2b), Auth-Screens, Re-Auth und `signOut()` (Phase 3.1) sowie UID-gebundener Library-Filter- und Undo-Zustand (Phase 3.2) umgesetzt. Der vollständige Logout- und Löschablauf in Settings steht aus.
+> **Status:** in Umsetzung – RTDB-Rules (Phase 0) und RTDB-Schreibschutz in Prod, App Check und Crashlytics-User-ID (Phase 1), Firestore-Rules und serverseitige Account-Löschung in Prod (Phase 2a), Mandantentrennung und Rules-Prüfung der Eltern-Watchlist (Phase 2b), Auth-Screens, Re-Auth und `signOut()` (Phase 3.1), UID-gebundener Library-Filter- und Undo-Zustand (Phase 3.2) sowie UID-gebundene Title-Aktionen, Auszug-Abgleich und Alert-Toggle (Phase 3.3) umgesetzt. Der vollständige Logout- und Löschablauf in Settings steht aus.
 
 ## Mandantentrennung
 Jeder Nutzer ist ein Mandant. Alle Daten liegen unter `users/{uid}/…`; es gibt keine geteilten Collections, in die Clients schreiben. Die Trennung wird auf drei Ebenen durchgesetzt:

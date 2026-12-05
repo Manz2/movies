@@ -1,6 +1,6 @@
 # 04 – State & Datenfluss
 
-> **Status:** in Umsetzung – Basis-Provider (Phase 1), UID-gebundene Lese- und Repository-Provider, Alt-Prefs-Übernahme und Offline-Schreibpfade (Phase 2b), Auth-State und Auth-Formulare (Phase 3.1), Library-Suche, Filter, Sortierung und Wischlöschen mit Undo (Phase 3.2) sowie Watchlists-Verwaltung und Item-Undo (Phase 3) umgesetzt. Detailseiten und übrige Features folgen in Phase 3.
+> **Status:** in Umsetzung – Basis-Provider (Phase 1), UID-gebundene Lese- und Repository-Provider, Alt-Prefs-Übernahme und Offline-Schreibpfade (Phase 2b), Auth-State und Auth-Formulare (Phase 3.1), Library-Suche, Filter, Sortierung und Wischlöschen mit Undo (Phase 3.2), Oscars-Lookup, Title-Details, Auszug-Abgleich und Alert-Toggle (Phase 3.3) sowie Watchlists-Verwaltung und Item-Undo (Phase 3) umgesetzt. Übrige Features folgen in Phase 3.
 
 ## Riverpod als State und DI
 Alle Abhängigkeiten (Firestore, Auth, `TmdbClient`, Repositories) und aller Zustand werden über Riverpod-Provider bereitgestellt ([ADR-0001](../adr/0001-riverpod-als-state-management.md)). Provider werden mit `riverpod_generator` (`@riverpod`) definiert.
@@ -71,10 +71,11 @@ flowchart TB
 - `updatedAt` wird immer mit `FieldValue.serverTimestamp()` gesetzt.
 
 ## Detailseite
-1. Navigation erfolgt **sofort** mit der `MediaRef` (`/title/movie/268`); vorhandene Daten aus der Bibliothek (Titel, Poster) werden als Platzhalter angezeigt.
-2. `titleDetailsProvider(ref)` lädt mit **einem** TMDB-Request alle Abschnitte (siehe [Externe Dienste](05-external-services.md#tmdb)). Jeder Abschnitt zeigt bis dahin ein Skeleton; es gibt keinen blockierenden Lade-Dialog.
-3. Oscars kommen aus `oscarWinsProvider` (lazy geladene JSON-Map).
-4. Ist der Titel in der Bibliothek und weicht der TMDB-Auszug ab, wird er mit neuem `tmdbFetchedAt` zurückgeschrieben.
+1. Navigation erfolgt **sofort** mit der `MediaRef` (`/title/movie/268`, optional `?autoplay=true`); vorhandene Daten aus `libraryEntryProvider(ref)` (Titel, Poster, Meta, Rating) werden sofort angezeigt.
+2. `titleDetailsProvider(ref)` lädt mit **einem** TMDB-Request alle Abschnitte (siehe [Externe Dienste](05-external-services.md#tmdb)) und deaktiviert automatische Riverpod-Retries (`retry: _noRetry`), weil `TmdbClient` Retries bereits behandelt. Bis dahin zeigen nachladende Abschnitte Skeletons, bei Fehlern erscheint ein lokalisierter Fehlerzustand mit Retry; es gibt keinen blockierenden Lade-Dialog.
+3. Oscars kommen aus `oscarWinsProvider` (`keepAlive: true`, lazy geladene JSON-Map) bzw. `oscarWinsForImdbProvider(imdbId)`.
+4. Ist der Titel in der Bibliothek und weicht der TMDB-Auszug inhaltlich ab oder fehlt/altert `tmdbFetchedAt` (≥ 150 Tage), schreibt `TitleActions.reconcileSummaryIfNeeded` über `reconcileLibraryEntrySummary` den aktualisierten `LibraryEntry` (unter Beibehaltung von `privateRating` und `addedAt`) UID-gebunden per `LibraryRepository.put` zurück.
+5. Bibliotheks-, Bewertungs-, Watchlist- und Alert-Aktionen laufen ohne `BuildContext` über `TitleActions`, blockieren nicht auf offene Server-Bestätigungen ([ADR-0016](../adr/0016-offline-schreibpfade.md)) und melden asynchrone `Failure`s nur solange dieselbe UID aktiv ist. Der Alert-Toggle bezieht Berechtigung und Geräte-Token über `messagingTokenServiceProvider`.
 
 ## Navigation
 - `go_router` wertet `authDestinationProvider` über `refreshListenable` neu aus. Auth-Zustand unbekannt → `/splash`. Abgemeldet → `/login`, `/register` oder `/forgot-password`. Angemeldet mit bestätigter Adresse → `/`. Eine abgeschlossene Registrierung mit unbestätigter Adresse führt zu `/verify-email`. Bei Bestandskonten bleibt der erste Hinweis überspringbar. [ADR-0017](../adr/0017-geraetelokale-email-verifizierung.md)
