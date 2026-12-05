@@ -254,7 +254,7 @@ void main() {
       expect(tester.widget<FskLogo>(fsk).rating, '12');
       await tester.tap(fsk);
       await tester.pumpAndSettle();
-      expect(find.text('Freigegeben ab 12 Jahren.'), findsOneWidget);
+      expect(find.textContaining('Offiziell zu alt'), findsOneWidget);
       await tester.tap(find.text('Schließen'));
       await tester.pumpAndSettle();
       expect(find.text('72'), findsOneWidget);

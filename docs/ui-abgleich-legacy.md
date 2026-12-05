@@ -59,7 +59,7 @@ Legende in „Art“: **fehlt** = Funktion der Alt-App gibt es nicht mehr · **a
 | # | Art | Vorher | Jetzt | Entscheidung |
 |---|---|---|---|---|
 | D1 | anders | Oben großes Poster (volle Breite, 300 px) | Breites Szenenbild (16:9), darunter kleines Poster neben Titel und Metadaten | **zurück** – **umgesetzt** Neugestaltung: Poster randlos über die volle Breite, läuft unten in die Seite aus; Titel liegt auf dem Verlauf. |
-| D2 | anders | **FSK als Logo** neben dem Titel (Tippen → Erklärung) | FSK als Text-Chip (Tippen → gleiche Erklärung) | **zurück** – **umgesetzt** |
+| D2 | anders | **FSK als Logo** neben dem Titel (Tippen → Erklärung) | FSK als Text-Chip (Tippen → gleiche Erklärung) | **zurück** – **umgesetzt**; die Erklärung ist inzwischen ein Easter Egg (witziger Text je Altersstufe) |
 | D3 | anders | Zeilen „Öffentliches Rating: 7.5“, „Jahr: …“, „Genre: Action, Drama“, „Dauer: 2 Std. 5 Min.“ | Chips „Film · 2023 · 125 Min.“, „★ TMDB 7,5“, Genres als Chips | **anpassen:** Chips bleiben, aber TMDB-Bewertung wieder als 0–100 (z. B. „79“ statt „7,9“) – **umgesetzt** Neugestaltung: Typ, Jahr, Dauer/Staffeln und Oscars bleiben Chips am Titel, die Genre-Chips stehen unter der Beschreibung; die Laufzeit steht wieder in Stunden und Minuten („30min“, „2h 20min“); die TMDB-Wertung (0–100) steht groß rechts neben dem Titel. |
 | D4 | anders | Serien: **„Dauer: N Staffeln“** | Serien: Folgenlänge in Minuten, keine Staffelzahl | **zurück** – **umgesetzt** |
 | D5 | anders | Oscars: **eine Oscar-Statue pro Gewinn** als Bild | Pokal-Symbol + „N Oscars“ | behalten |

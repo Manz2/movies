@@ -630,19 +630,24 @@ class AppLocalizationsDe extends AppLocalizations {
   String get titleExternalLinkError => 'Link konnte nicht geöffnet werden.';
 
   @override
-  String get titleFskDescription0 => 'Keine Altersbeschränkung.';
+  String get titleFskDescription0 =>
+      'Völlig harmlos. Das Gefährlichste hier ist ein sprechendes Eichhörnchen mit sehr starken Meinungen. Auch für Opas geeignet, die nach zehn Minuten einschlafen.';
 
   @override
-  String get titleFskDescription6 => 'Freigegeben ab 6 Jahren.';
+  String get titleFskDescription6 =>
+      'Es wird spannend! Jemand verliert vielleicht seinen Luftballon. Keine Sorge: Spätestens beim Abspann haben sich alle wieder lieb.';
 
   @override
-  String get titleFskDescription12 => 'Freigegeben ab 12 Jahren.';
+  String get titleFskDescription12 =>
+      'Offiziell zu alt für Kinderfilme, offiziell zu jung für alles Spannende. Die Welt wird gerettet – aber bitte ohne Blutflecken und vor dem Abendessen.';
 
   @override
-  String get titleFskDescription16 => 'Freigegeben ab 16 Jahren.';
+  String get titleFskDescription16 =>
+      'Jetzt wird geflucht, geblutet und schlecht entschieden. Wer in den dunklen Keller geht, kommt nicht wieder hoch. Er geht trotzdem.';
 
   @override
-  String get titleFskDescription18 => 'Keine Jugendfreigabe.';
+  String get titleFskDescription18 =>
+      'Ausweis, bitte! Hier fliegt mehr Ketchup als in jeder Pommesbude. Eltern haften für ihre Albträume.';
 
   @override
   String get titleFskDescriptionUnknown => 'Keine FSK-Information verfügbar.';
