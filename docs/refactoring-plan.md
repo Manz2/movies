@@ -121,7 +121,7 @@ Details: [Teststrategie](architecture/09-testing.md).
 ## Verifikation (Abnahme)
 1. `dart run build_runner build`, `flutter analyze` (0 Issues), `flutter test` grün; Codemagic `checks` grün.
 2. App startet mit `env/app.json` (kein `secrets.dart` mehr); Test-Crash aus einem Release-Build erscheint symbolisiert in Crashlytics; Firestore-Standort = `europe-west3`/`eur3`.
-3. Migration: Backup vorhanden, Testlauf im Emulator und Dry-Run-Bericht gegen Prod plausibel (Anzahl Filme/Watchlists pro Nutzer), dann echter Lauf und Stichprobenvergleich in der Konsole.
+3. Migration abgeschlossen. Backup, Emulatorlauf, Prod-Dry-Run, Schreibdurchlauf und Stichproben sind in Phase 2 dokumentiert. Der vollständige Abgleich nach RTDB-Schreibschutz ist in Phase 3 abgehakt. [Migrations-Runbook](architecture/08-environments-config-ci.md#rtdb-migration)
 4. Rules-Tests: fremde UID und unauthentifiziert → denied (inkl. Subcollections).
 5. Provider-Test mit Fake Firestore: UID A → B zeigt keine Daten von A. Account-Löschung separat im Emulator prüfen.
 6. Performance gegen Baseline: Liste < 300 ms nach erstem Frame aus dem Cache (auch im Flugmodus), Detailseite sofort sichtbar, Inhalte mit 1 Request (0 bei Cache-Hit).

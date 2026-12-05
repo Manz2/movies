@@ -129,7 +129,7 @@ Eigenschaften:
 Cast, Regie, Beschreibung, Trailer, Provider und Empfehlungen werden **nicht** in Firestore abgelegt. Sie kommen über den [TMDB-Client](05-external-services.md#tmdb) und dessen HTTP-Cache.
 
 ## Migration aus der Realtime Database
-Das wiederholbare Admin-Script `functions/scripts/migrate-rtdb-to-firestore.ts` liest die RTDB und gleicht ihre Daten mit Firestore ab. Der letzte Lauf findet direkt vor dem ersten App-Release statt. Ablauf für Backup, Emulator, Dry-Run und echten Lauf unter [Umgebung und CI](08-environments-config-ci.md#rtdb-migration). Die RTDB bleibt bis Phase 4 als Rückfallebene erhalten.
+Das wiederholbare Admin-Script `functions/scripts/migrate-rtdb-to-firestore.ts` liest die RTDB und gleicht ihre Daten mit Firestore ab. Der Abgleich nach Aktivierung des RTDB-Schreibschutzes am 2026-12-05 bestätigte 929 übereinstimmende Zieldokumente samt Migrationsmarkern. Ein weiterer Schreibdurchlauf kommt bei festgestellten Abweichungen infrage. Den Ablauf für Backup, Emulator, Dry-Run und Schreibdurchlauf beschreibt das [Migrations-Runbook](08-environments-config-ci.md#rtdb-migration). Die RTDB bleibt bis Phase 4 als Rückfallebene erhalten.
 
 | RTDB (alt) | Firestore (neu) | Regel |
 |---|---|---|

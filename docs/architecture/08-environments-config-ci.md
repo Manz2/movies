@@ -1,6 +1,6 @@
 # 08 – Umgebung, Konfiguration & CI
 
-> **Status:** in Umsetzung – Konfiguration, CI, Firestore- und RTDB-Emulatortests stehen. Phase 2a ergänzt das Migrationsscript und `onUserDeleted`; Prod-Migration und Deploys stehen aus. Die Flutter-Integrationstests folgen in Phase 4.
+> **Status:** in Umsetzung – Konfiguration, CI und Emulatortests für Firestore und RTDB sind eingerichtet. Firestore-Rules und -Indizes, `onUserDeleted` und `checkAvailability` sind in Prod deployt. Die erste Prod-Migration, der RTDB-Client-Schreibschutz und der anschließende Firestore-Abgleich sind abgeschlossen. Die Flutter-Integrationstests folgen in Phase 4. [Refactoring-Plan](../refactoring-plan.md#phase-2--firestore--migration)
 
 ## Umgebung
 Es gibt **eine** Umgebung: das Firebase-Projekt `movies-1430c` (Prod). Auch Debug-Builds auf dem eigenen Gerät arbeiten gegen Prod. Begründung: Hobby-Projekt, ein zweites Projekt lohnt den Pflegeaufwand nicht ([ADR-0009](../adr/0009-nur-prod-umgebung.md)).
@@ -32,7 +32,7 @@ Firestore-Indizes separat mit `--only firestore:indexes` und ausdrücklich freig
 
 ### RTDB-Migration
 
-Jeden Prod-Zugriff und die Prüfschritte vor einem echten Lauf separat abstimmen. Den letzten Lauf direkt vor dem ersten Release der neuen App abschließen. Läufe seriell ausführen und die neue App erst danach für Schreibzugriffe freigeben. Für den letzten Lauf den Stand nach Aktivierung des [RTDB-Schreibschutzes](#rtdb-schreibschutz-beim-release) prüfen. So werden Änderungen erfasst, die bis zur Sperre in der RTDB ankamen.
+Die erste Prod-Migration ist abgeschlossen. Der [Abgleich nach Aktivierung des RTDB-Schreibschutzes](#rtdb-schreibschutz-beim-release) hat den Datenstand für das erste Release bestätigt. Die folgenden Schritte gelten, falls ein neuer Abgleich Abweichungen ergibt. Prod-Zugriffe und jeden Schreibdurchlauf separat freigeben lassen. Migrationsläufe seriell ausführen.
 
 1. Nach Freigabe ein frisches RTDB-Backup lokal in `local-backups/` erstellen. Das Verzeichnis ist gitignored. Backup und Dry-Run-Bericht mit UIDs nur lokal aufbewahren.
 
@@ -78,9 +78,7 @@ Der Schreibschutz ist in Prod seit 2026-12-05 um 13:33 Uhr (Europe/Berlin) aktiv
 firebase deploy --only database --project movies-1430c
 ```
 
-Nach der Sperre den RTDB-Zielstand inhaltlich mit Firestore und den Migrationsmarkern abgleichen. Bei Abweichungen ein frisches Backup erstellen und die Migrationsschritte oben durchlaufen. Die neue App erst nach erfolgreichem Abgleich oder verifiziertem letzten Migrationslauf für Schreibzugriffe freigeben. Privilegierte Zugriffe über das Admin SDK, etwa für Account-Löschungen, bleiben möglich.
-
-Der vollständige Prod-Abgleich am 2026-12-05 um 13:35 Uhr (Europe/Berlin) ergab 929 übereinstimmende Dokumente mit den zugehörigen Migrationsmarkern und keine Abweichungen.
+Der vollständige Prod-Abgleich am 2026-12-05 um 13:35 Uhr (Europe/Berlin) bestätigte 929 übereinstimmende Zieldokumente mit den zugehörigen Migrationsmarkern. Damit ist die Migrationsprüfung für diesen Datenstand abgeschlossen. Ergibt ein neuer Abgleich Abweichungen, ein frisches Backup erstellen und die Schritte unter [RTDB-Migration](#rtdb-migration) durchlaufen. Privilegierte Zugriffe über das Admin SDK, etwa für Account-Löschungen, bleiben möglich.
 
 ## Konfiguration
 Die App liest ihre Konfiguration aus `--dart-define-from-file`:
