@@ -1,6 +1,6 @@
 # 07 – Fehlerbehandlung & Observability
 
-> **Status:** in Umsetzung – `Failure`, `AppLogger`, Crashlytics-Handler und Crashlytics-User-ID (Phase 1), Firestore- und Alt-Prefs-Fehler (Phase 2b) sowie lokalisierte Auth-Fehler (Phase 3.1) umgesetzt. Der erste Release prüft den dSYM-Upload.
+> **Status:** in Umsetzung – `Failure`, `AppLogger`, Crashlytics-Handler und Crashlytics-User-ID (Phase 1), Firestore- und Alt-Prefs-Fehler (Phase 2b), lokalisierte Auth-Fehler (Phase 3.1) sowie strukturierte Zusammenfassung und Fehlerisolation in `checkAvailability` (Phase 3) umgesetzt. Der erste Release prüft den dSYM-Upload.
 
 ## Fehlertypen
 `Failure` ist eine `sealed class` in `core/error/`:
@@ -39,4 +39,4 @@ Regeln:
 - In Debug-Builds ist die Sammlung deaktiviert (`setCrashlyticsCollectionEnabled(!kDebugMode)`), damit Entwicklungsfehler die Prod-Auswertung nicht verfälschen. Zum gezielten Testen einen Release-Build verwenden.
 
 ## Cloud Functions
-Strukturierte Logs über `firebase-functions/logger` (keine Tokens im Klartext, nur gekürzt; keine URLs mit API-Key). Fehler pro Titel brechen den Lauf nicht ab. Eine Zusammenfassung am Ende (geprüfte Titel, gesendete Pushes, entfernte Tokens, Fehler) folgt mit dem Umbau in Phase 3.
+Strukturierte Logs über `firebase-functions/logger` (FCM-Tokens nur maskiert bzw. gekürzt, niemals im Klartext; TMDB-Fehler und Netzwerkfehler ohne URL/API-Key). Fehler pro Titel, FCM-Batch oder Firestore-Schreibvorgang brechen den Lauf nicht ab; bei vorübergehendem FCM-Fehler bleibt der Alert erhalten. Am Ende jedes Laufs loggt `checkAvailability` eine strukturierte Zusammenfassung (`uniqueTitlesChecked`, `alertsChecked`, `sentPushes`, `removedInvalidTokens`, `deletedAlerts`, `cleanedEmptyAlerts`, `errors`).
