@@ -94,7 +94,9 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
     messenger
       ..hideCurrentSnackBar()
       ..showSnackBar(
-        SnackBar(content: Text(libraryErrorMessage(l10n, commandError.failure))),
+        SnackBar(
+          content: Text(libraryErrorMessage(l10n, commandError.failure)),
+        ),
       );
   }
 
@@ -105,39 +107,39 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
     ref.listen(currentUidProvider, (_, _) {
       ScaffoldMessenger.maybeOf(context)?.hideCurrentSnackBar();
     });
-    ref.listen(
-      libraryFilterProvider.select((filter) => filter.searchQuery),
-      (_, next) {
-        if (_searchController.text != next) {
-          _searchController.value = TextEditingValue(
-            text: next,
-            selection: TextSelection.collapsed(offset: next.length),
-          );
+    ref.listen(libraryFilterProvider.select((filter) => filter.searchQuery), (
+      _,
+      next,
+    ) {
+      if (_searchController.text != next) {
+        _searchController.value = TextEditingValue(
+          text: next,
+          selection: TextSelection.collapsed(offset: next.length),
+        );
+      }
+    });
+    ref.listen(libraryActionsProvider.select((state) => state.pendingUndo), (
+      previous,
+      next,
+    ) {
+      if (next == null) {
+        if (previous != null) {
+          ScaffoldMessenger.maybeOf(context)?.hideCurrentSnackBar();
         }
-      },
-    );
-    ref.listen(
-      libraryActionsProvider.select((state) => state.pendingUndo),
-      (previous, next) {
-        if (next == null) {
-          if (previous != null) {
-            ScaffoldMessenger.maybeOf(context)?.hideCurrentSnackBar();
-          }
-          return;
-        }
-        if (next.id != previous?.id) {
-          _showUndoSnackBar(next);
-        }
-      },
-    );
-    ref.listen(
-      libraryActionsProvider.select((state) => state.lastError),
-      (previous, next) {
-        if (next != null && next.id != previous?.id) {
-          _showErrorSnackBar(next);
-        }
-      },
-    );
+        return;
+      }
+      if (next.id != previous?.id) {
+        _showUndoSnackBar(next);
+      }
+    });
+    ref.listen(libraryActionsProvider.select((state) => state.lastError), (
+      previous,
+      next,
+    ) {
+      if (next != null && next.id != previous?.id) {
+        _showErrorSnackBar(next);
+      }
+    });
 
     final filtered = ref.watch(filteredLibraryProvider);
     final hasLibraryData = ref.watch(
@@ -151,84 +153,42 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
       libraryFilterProvider.select((filter) => filter.hasSearchQuery),
     );
 
+    final emptyLibrary = filtered is AsyncData && totalCount == 0;
+
     return Scaffold(
-      appBar: AppBar(
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(l10n.libraryTitle),
-            if (hasLibraryData)
-              Text(
-                l10n.libraryTotalCount(totalCount),
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: Theme.of(context).colorScheme.onSurfaceVariant,
-                ),
-              ),
-          ],
-        ),
-        actions: [
-          IconButton(
-            tooltip: l10n.watchlistsOpenAction,
-            icon: const Icon(Icons.bookmarks_outlined),
-            onPressed: () {
-              if (widget.onOpenWatchlists case final callback?) {
-                callback();
-                return;
-              }
-              final router = GoRouter.maybeOf(context);
-              if (router != null) {
-                unawaited(router.push<void>('/watchlists'));
-              }
-            },
-          ),
-          IconButton(
-            tooltip: l10n.libraryOpenFilters,
-            icon: Badge(
-              isLabelVisible: activeFilterCount > 0,
-              label: Text('$activeFilterCount'),
-              child: const Icon(Icons.tune),
+      body: CustomScrollView(
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+        slivers: [
+          SliverToBoxAdapter(
+            child: _LibraryHeader(
+              countLabel: hasLibraryData
+                  ? l10n.libraryTotalCount(totalCount)
+                  : null,
+              activeFilterCount: activeFilterCount,
+              onOpenWatchlists: () {
+                if (widget.onOpenWatchlists case final callback?) {
+                  callback();
+                  return;
+                }
+                final router = GoRouter.maybeOf(context);
+                if (router != null) {
+                  unawaited(router.push<void>('/watchlists'));
+                }
+              },
+              onOpenFilters: () => unawaited(showLibraryFilterSheet(context)),
+              onOpenSettings: () {
+                if (widget.onOpenSettings case final callback?) {
+                  callback();
+                  return;
+                }
+                final router = GoRouter.maybeOf(context);
+                if (router != null) {
+                  unawaited(router.push<void>(Routes.settings));
+                }
+              },
             ),
-            onPressed: () => unawaited(showLibraryFilterSheet(context)),
           ),
-          IconButton(
-            tooltip: l10n.settingsOpenAction,
-            icon: const Icon(Icons.settings_outlined),
-            onPressed: () {
-              if (widget.onOpenSettings case final callback?) {
-                callback();
-                return;
-              }
-              final router = GoRouter.maybeOf(context);
-              if (router != null) {
-                unawaited(router.push<void>(Routes.settings));
-              }
-            },
-          ),
-        ],
-      ),
-      body: switch (filtered) {
-        AsyncLoading() => Center(
-          child: Semantics(
-            label: l10n.loading,
-            child: const CircularProgressIndicator(),
-          ),
-        ),
-        AsyncError(:final error) => _LibraryMessageState(
-          icon: Icons.error_outline,
-          title: l10n.libraryLoadErrorTitle,
-          body: libraryErrorMessage(l10n, error),
-          actionLabel: l10n.retry,
-          onAction: () => ref.read(libraryActionsProvider.notifier).retry(),
-        ),
-        AsyncData() when totalCount == 0 => _LibraryMessageState(
-          icon: Icons.movie_outlined,
-          title: l10n.libraryEmptyTitle,
-          body: l10n.libraryEmptyBody,
-        ),
-        AsyncData(:final value) => CustomScrollView(
-          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-          slivers: [
+          if (filtered is AsyncData && !emptyLibrary)
             // Blendet beim Scrollen nach unten aus und nach oben wieder ein.
             SliverFloatingHeader(
               child: ColoredBox(
@@ -237,62 +197,71 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                   top: false,
                   bottom: false,
                   child: Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-                    child: TextField(
+                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+                    child: _SearchPill(
                       controller: _searchController,
-                      textInputAction: TextInputAction.search,
-                      decoration: InputDecoration(
-                        hintText: l10n.librarySearchHint,
-                        prefixIcon: const Icon(Icons.search),
-                        suffixIcon: hasSearchQuery
-                            ? IconButton(
-                                tooltip: l10n.libraryClearSearch,
-                                icon: const Icon(Icons.clear),
-                                onPressed: () => ref
-                                    .read(libraryFilterProvider.notifier)
-                                    .clearSearch(),
-                              )
-                            : null,
-                        border: const OutlineInputBorder(),
-                        isDense: true,
-                      ),
-                      onChanged: (query) => ref
-                          .read(libraryFilterProvider.notifier)
-                          .setSearchQuery(query),
+                      hasQuery: hasSearchQuery,
                     ),
                   ),
                 ),
               ),
             ),
-            if (value.isEmpty)
-              SliverFillRemaining(
-                hasScrollBody: false,
-                child: _LibraryMessageState(
-                  icon: Icons.search_off,
-                  title: l10n.libraryNoMatchesTitle,
-                  body: l10n.libraryNoMatchesBody,
-                  actionLabel: l10n.libraryResetFilters,
-                  onAction: () =>
-                      ref.read(libraryFilterProvider.notifier).resetAll(),
-                ),
-              )
-            else
-              SliverSafeArea(
-                top: false,
-                minimum: const EdgeInsets.symmetric(horizontal: 12),
-                sliver: SliverPadding(
-                  // Unten Platz, damit der FAB die letzte Reihe nicht verdeckt.
-                  padding: const EdgeInsets.only(top: 4, bottom: 88),
-                  sliver: LibraryCoverGrid(
-                    entries: value,
-                    onSelectEntry: widget.onSelectEntry,
-                    onDeleteEntry: (entry) => unawaited(_confirmDelete(entry)),
-                  ),
+          switch (filtered) {
+            AsyncLoading() => SliverFillRemaining(
+              hasScrollBody: false,
+              child: Center(
+                child: Semantics(
+                  label: l10n.loading,
+                  child: const CircularProgressIndicator(),
                 ),
               ),
-          ],
-        ),
-      },
+            ),
+            AsyncError(:final error) => SliverFillRemaining(
+              hasScrollBody: false,
+              child: _LibraryMessageState(
+                icon: Icons.error_outline,
+                title: l10n.libraryLoadErrorTitle,
+                body: libraryErrorMessage(l10n, error),
+                actionLabel: l10n.retry,
+                onAction: () =>
+                    ref.read(libraryActionsProvider.notifier).retry(),
+              ),
+            ),
+            AsyncData() when emptyLibrary => SliverFillRemaining(
+              hasScrollBody: false,
+              child: _LibraryMessageState(
+                icon: Icons.movie_outlined,
+                title: l10n.libraryEmptyTitle,
+                body: l10n.libraryEmptyBody,
+              ),
+            ),
+            AsyncData(:final value) when value.isEmpty => SliverFillRemaining(
+              hasScrollBody: false,
+              child: _LibraryMessageState(
+                icon: Icons.search_off,
+                title: l10n.libraryNoMatchesTitle,
+                body: l10n.libraryNoMatchesBody,
+                actionLabel: l10n.libraryResetFilters,
+                onAction: () =>
+                    ref.read(libraryFilterProvider.notifier).resetAll(),
+              ),
+            ),
+            AsyncData(:final value) => SliverSafeArea(
+              top: false,
+              minimum: const EdgeInsets.symmetric(horizontal: 16),
+              sliver: SliverPadding(
+                // Unten Platz, damit der FAB die letzte Reihe nicht verdeckt.
+                padding: const EdgeInsets.only(top: 4, bottom: 96),
+                sliver: LibraryCoverGrid(
+                  entries: value,
+                  onSelectEntry: widget.onSelectEntry,
+                  onDeleteEntry: (entry) => unawaited(_confirmDelete(entry)),
+                ),
+              ),
+            ),
+          },
+        ],
+      ),
       floatingActionButton: FloatingActionButton(
         tooltip: l10n.discoverOpenTooltip,
         onPressed: () {
@@ -308,6 +277,138 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
         },
         child: const Icon(Icons.add),
       ),
+    );
+  }
+}
+
+/// Großer Seitenkopf: Titel mit Anzahl, rechts Watchlists, Filter (mit Zähler
+/// aktiver Filter) und Einstellungen. Scrollt mit dem Inhalt weg.
+class _LibraryHeader extends StatelessWidget {
+  const _LibraryHeader({
+    required this.countLabel,
+    required this.activeFilterCount,
+    required this.onOpenWatchlists,
+    required this.onOpenFilters,
+    required this.onOpenSettings,
+  });
+
+  final String? countLabel;
+  final int activeFilterCount;
+  final VoidCallback onOpenWatchlists;
+  final VoidCallback onOpenFilters;
+  final VoidCallback onOpenSettings;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    return SafeArea(
+      bottom: false,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 12, 8, 16),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Semantics(
+                    header: true,
+                    child: Text(
+                      l10n.libraryTitle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.headlineLarge?.copyWith(
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: -1,
+                        height: 1.05,
+                      ),
+                    ),
+                  ),
+                  if (countLabel case final label?)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 4),
+                      child: Text(
+                        label,
+                        style: theme.textTheme.bodyLarge?.copyWith(
+                          color: colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            IconButton(
+              tooltip: l10n.watchlistsOpenAction,
+              icon: const Icon(Icons.bookmarks_outlined),
+              onPressed: onOpenWatchlists,
+            ),
+            IconButton(
+              tooltip: l10n.libraryOpenFilters,
+              icon: Badge(
+                isLabelVisible: activeFilterCount > 0,
+                label: Text('$activeFilterCount'),
+                child: const Icon(Icons.tune),
+              ),
+              onPressed: onOpenFilters,
+            ),
+            IconButton(
+              tooltip: l10n.settingsOpenAction,
+              icon: const Icon(Icons.settings_outlined),
+              onPressed: onOpenSettings,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Suchfeld als gefüllte Pille ohne Rahmen; „×“ leert die Suche.
+class _SearchPill extends ConsumerWidget {
+  const _SearchPill({required this.controller, required this.hasQuery});
+
+  final TextEditingController controller;
+  final bool hasQuery;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final colorScheme = Theme.of(context).colorScheme;
+    const shape = OutlineInputBorder(
+      borderRadius: BorderRadius.all(Radius.circular(999)),
+      borderSide: BorderSide.none,
+    );
+    return TextField(
+      controller: controller,
+      textInputAction: TextInputAction.search,
+      decoration: InputDecoration(
+        hintText: l10n.librarySearchHint,
+        prefixIcon: const Padding(
+          padding: EdgeInsetsDirectional.only(start: 16, end: 8),
+          child: Icon(Icons.search),
+        ),
+        suffixIcon: hasQuery
+            ? IconButton(
+                tooltip: l10n.libraryClearSearch,
+                icon: const Icon(Icons.clear),
+                onPressed: () =>
+                    ref.read(libraryFilterProvider.notifier).clearSearch(),
+              )
+            : null,
+        filled: true,
+        fillColor: colorScheme.surfaceContainerHigh,
+        border: shape,
+        enabledBorder: shape,
+        focusedBorder: shape.copyWith(
+          borderSide: BorderSide(color: colorScheme.primary, width: 1.5),
+        ),
+        contentPadding: const EdgeInsets.symmetric(vertical: 14),
+      ),
+      onChanged: (query) =>
+          ref.read(libraryFilterProvider.notifier).setSearchQuery(query),
     );
   }
 }

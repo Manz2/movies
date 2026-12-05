@@ -96,7 +96,7 @@ flowchart TB
 - Während der Registrierung bleibt der Router auf `/login`. Login und Registrierung teilen sich eine Sperre für Sitzungswechsel, die Formular und Links bis zum Ende deaktiviert.
 - Routen tragen nur IDs/Parameter, keine großen Objekte (`/title/:type/:id`, `/person/:id`, `/watchlists/:id`).
 - Push-Benachrichtigungen öffnen Titel per Deep-Link über den Router; es gibt keinen globalen `BuildContext`. `pendingPushTargetProvider` hält das Ziel eines Taps, bis die Anmeldung feststeht, und verwirft es ohne Sitzung. `pushNavigationProvider` (`app/push_navigation.dart`) öffnet danach `/title/:type/:id`; beim Kaltstart liegt die Startseite darunter.
-- Die Einstellungen (`/settings`) sind über die AppBar der Bibliothek erreichbar.
+- Die Einstellungen (`/settings`) sind über den Seitenkopf der Bibliothek erreichbar.
 
 ## Hintergrund-Auffrischung
 `App` beobachtet `staleSummaryRefresherProvider`. Er läuft einmal pro App-Start und Konto, wartet auf die erste nicht leere Bibliothek, lädt veraltete Einträge über `titleDetailsProvider` und schreibt nur den Auszug (`LibraryRepository.updateSummary`). [Regeln](05-external-services.md#tmdb-nutzungsbedingungen)

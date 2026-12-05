@@ -1,6 +1,6 @@
 # UI-Abgleich: Alt-App (1.2.0) ↔ neue App
 
-> **Status:** entschieden (2026-12-05) – Umsetzung in Arbeit, Screen für Screen; Bibliothek + Filter sowie Detailseite (A3, D1, D2, D3, D4, D8, D9, D11) Person + Entdecken (P1, P3, A3, S3, S4) sowie Einstellungen + Login (E4, L1) umgesetzt – Stand 2026-12-05 gegen Tag `legacy-1.2.0`. Entscheidungen: **behalten** (neu bleibt), **zurück** (Verhalten/Optik wie vorher), **anpassen** (Mischform, siehe Notiz).
+> **Status:** entschieden (2026-12-05) – Umsetzung in Arbeit, Screen für Screen; Bibliothek + Filter sowie Detailseite (A3, D1, D2, D3, D4, D8, D9, D11) Person + Entdecken (P1, P3, A3, S3, S4) sowie Einstellungen + Login (E4, L1) umgesetzt, Bibliothek nach neuer Vorlage (B10) umgesetzt – Stand 2026-12-05 gegen Tag `legacy-1.2.0`. Entscheidungen: **behalten** (neu bleibt), **zurück** (Verhalten/Optik wie vorher), **anpassen** (Mischform, siehe Notiz).
 
 Legende in „Art“: **fehlt** = Funktion der Alt-App gibt es nicht mehr · **anders** = gleiche Funktion, andere Bedienung/Optik · **neu** = gab es vorher nicht · **Pflicht** = durch TMDB/JustWatch-Regeln oder eine Architekturentscheidung vorgegeben.
 
@@ -27,6 +27,7 @@ Legende in „Art“: **fehlt** = Funktion der Alt-App gibt es nicht mehr · **a
 | B7 | anders | Wischen (beide Richtungen) → **Bestätigungsdialog** → gelöscht, Snackbar mit „undo“ | Wischen nur nach links, **kein Dialog**, Snackbar mit „Rückgängig“ | **zurück** – **umgesetzt** |
 | B8 | fehlt | Runterziehen zum Synchronisieren | Entfällt – Firestore aktualisiert live | behalten (kein Pull-to-Refresh) |
 | B9 | neu | – | Eigene Hinweise bei leerer Bibliothek und „keine Treffer“ (mit „Filter zurücksetzen“) | behalten |
+| B10 | neu | – | Neue Optik nach Vorlage: großer Titel „Bibliothek“ mit „N Titel“ statt AppBar (Symbole aus B6 rechts daneben), Suchfeld als Pille, Titel und Jahr auf dem Poster über einem dunklen Verlauf, eigene Bewertung als ★-Plakette oben rechts | **anpassen:** aus der Vorlage übernommen, aber mit den Entscheidungen B1, B4, B5, B6, B7 und A1 gemischt: 3 Spalten statt 2, kein Herz und keine Favoriten (es gibt nur die private Bewertung), kein ⋮-Menü (Löschen bleibt langes Drücken), keine Bottom-Navigation, Indigo-Theme statt Violett. Keine Schnellfilter-Chips unter der Suche: Filter und Sortierung bleiben im Sheet (F1). – **umgesetzt** |
 
 ## Filter & Sortierung
 
