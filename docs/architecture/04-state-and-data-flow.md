@@ -1,6 +1,6 @@
 # 04 – State & Datenfluss
 
-> **Status:** in Umsetzung – Basis-Provider umgesetzt (Phase 1). UID-gebundene Lese- und Repository-Provider, Alt-Prefs-Übernahme und Offline-Schreibpfade für Settings und Watchlist-Items umgesetzt (Phase 2b). Filter, Screen-State und Detailseiten folgen in Phase 3.
+> **Status:** in Umsetzung – Basis-Provider (Phase 1), UID-gebundene Lese- und Repository-Provider, Alt-Prefs-Übernahme und Offline-Schreibpfade (Phase 2b) sowie Auth-State und Auth-Formulare (Phase 3.1) umgesetzt. Filter und Detailseiten folgen in Phase 3.
 
 ## Riverpod als State und DI
 Alle Abhängigkeiten (Firestore, Auth, `TmdbClient`, Repositories) und aller Zustand werden über Riverpod-Provider bereitgestellt ([ADR-0001](../adr/0001-riverpod-als-state-management.md)). Provider werden mit `riverpod_generator` (`@riverpod`) definiert.
@@ -16,7 +16,12 @@ Faustregeln:
 
 ```mermaid
 flowchart TB
-  authState[authStateProvider<br/>Stream&lt;User?&gt;] --> uid[currentUidProvider]
+  authRepo[authRepositoryProvider] --> authState[authStateProvider<br/>Stream&lt;AuthUser?&gt;]
+  authState --> uid[currentUidProvider]
+  authState --> destination[authDestinationProvider]
+  history[verificationHistoryProvider] --> destination
+  registration[registrationProvider] --> destination
+  destination --> router[routerProvider]
   uid --> libRepo[libraryRepositoryProvider]
   uid --> wlRepo[watchlistRepositoryProvider]
   uid --> alertRepo[alertRepositoryProvider]
@@ -60,7 +65,8 @@ flowchart TB
 4. Ist der Titel in der Bibliothek und weicht der TMDB-Auszug ab, wird er mit neuem `tmdbFetchedAt` zurückgeschrieben.
 
 ## Navigation
-- `go_router` mit `redirect` auf Basis von `authStateProvider` (`routerProvider`, Brücke über `refreshListenable`): Auth-Zustand unbekannt → `/splash`, nicht eingeloggt → `/login`, eingeloggt auf Splash/Login → `/`. E-Mail unbestätigt → `/verify-email` kommt mit dem Auth-Feature (Phase 3).
+- `go_router` wertet `authDestinationProvider` über `refreshListenable` neu aus. Auth-Zustand unbekannt → `/splash`. Abgemeldet → `/login`, `/register` oder `/forgot-password`. Angemeldet mit bestätigter Adresse → `/`. Eine abgeschlossene Registrierung mit unbestätigter Adresse führt zu `/verify-email`. Bei Bestandskonten bleibt der erste Hinweis überspringbar. [ADR-0017](../adr/0017-geraetelokale-email-verifizierung.md)
+- Die Registrierung speichert zuerst die neue UID in den Geräte-Settings und versucht dann den ersten Mail-Versand. Der Router berücksichtigt den laufenden Vorgang, weil das SDK die neue Sitzung bereits während der Registrierung melden kann. Versandfehler erscheinen im Bestätigungsscreen. Nach „Ich habe bestätigt“ veröffentlicht `userChanges()` den aktualisierten Zustand und der Router öffnet bei bestätigter Adresse die Startseite.
 - Routen tragen nur IDs/Parameter, keine großen Objekte (`/title/:type/:id`, `/person/:id`, `/watchlists/:id`).
 - Push-Benachrichtigungen öffnen Titel per Deep-Link über den Router; es gibt keinen globalen `BuildContext`.
 
@@ -69,6 +75,7 @@ flowchart TB
 |---|---|---|---|
 | Nutzerbezogen | Default-Sortierung, Richtung, aktuelle Watchlist | `users/{uid}.settings` | `userSettingsProvider` |
 | Gerätebezogen | Theme, Schriftgröße, Listen-/Cover-Ansicht | `SharedPreferencesWithCache` (Schlüssel `device.*`, Allowlist) | `deviceSettingsProvider` |
+| Gerätebezogen pro UID | Registrierte Konten und bereits angezeigte Bestätigungshinweise | `SharedPreferencesWithCache` (Auth-Schlüssel in der Geräte-Allowlist) | `verificationHistoryProvider` |
 
 `SharedPreferencesWithCache` wird in `bootstrap()` geladen und per Override in `sharedPreferencesProvider` gegeben, damit Theme und Schriftgröße ab dem ersten Frame gelten.
 

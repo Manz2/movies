@@ -1,6 +1,7 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../core/firebase/firebase_providers.dart';
+import '../../auth/application/auth_providers.dart';
 import '../data/watchlist_repository.dart';
 import '../domain/watchlist.dart';
 

@@ -3,8 +3,8 @@ import 'dart:async';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
-import '../error/app_logger.dart';
-import 'firebase_providers.dart';
+import '../core/error/app_logger.dart';
+import '../features/auth/application/auth_providers.dart';
 
 part 'crashlytics_user.g.dart';
 

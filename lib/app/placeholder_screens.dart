@@ -31,20 +31,6 @@ class PlaceholderHomeScreen extends StatelessWidget {
   }
 }
 
-class PlaceholderLoginScreen extends StatelessWidget {
-  const PlaceholderLoginScreen({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return _PlaceholderScaffold(
-      title: l10n.appTitle,
-      heading: l10n.placeholderLoginTitle,
-      body: l10n.placeholderLoginBody,
-    );
-  }
-}
-
 class _PlaceholderScaffold extends StatelessWidget {
   const _PlaceholderScaffold({
     required this.title,

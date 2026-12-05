@@ -87,7 +87,7 @@ Siehe [Datenmodell](architecture/03-data-model.md), [Sicherheit & Multi-Tenancy]
 Je Feature: Domain → Data → Provider → Screen → Tests → Doku. Die Features ersetzen die Platzhalter-Screens aus Phase 1.
 
 **Bis zum Ende von Phase 3 kein Release von `main`:** `ios-testflight` nicht von `main` starten (der Workflow bricht dort ab). Notfall-Hotfixes der App-Store-Version auf einem Branch vom Tag `legacy-1.2.0` ([ADR-0011](adr/0011-neue-app-ersetzt-alt-app-ab-phase-1.md)).
-- [ ] **Auth:** Login, Registrierung, Passwort vergessen, E-Mail-Verifizierung (Bestandsnutzer einmalig auffordern, nicht aussperren), Fehlermeldungen je `FirebaseAuthException.code`, Re-Auth vor Account-Löschung.
+- [x] **Auth (Phase 3.1):** Login, Registrierung, Passwort-Reset, E-Mail-Bestätigung mit einmaligem überspringbarem Hinweis für Bestandsnutzer, lokalisierte Auth-Fehler, Re-Auth-Schnittstelle für die Account-Löschung und `signOut()` für Settings. Repository-, Router- und Widget-Tests mit Mocks. [ADR-0017](adr/0017-geraetelokale-email-verifizierung.md)
 - [ ] **Library:** Liste + Cover-Ansicht, Suche, Filter-Sheet, Swipe-to-delete mit Undo.
 - [ ] **Title-Details:** eine View (Autoplay als Parameter); Rating, Hinzufügen, Watchlist-Dialog, Alert-Toggle, Oscars, JustWatch-Attribution, Auszug-Abgleich (`tmdbFetchedAt`).
 - [ ] **StaleSummaryRefresher** (siehe [Externe Dienste › TMDB-Compliance](architecture/05-external-services.md#tmdb-nutzungsbedingungen)).
@@ -135,6 +135,7 @@ Neue Einträge oben anfügen. Größere Entscheidungen zusätzlich als ADR festh
 
 | Datum | Phase | Entscheidung / Abweichung | ADR |
 |---|---|---|---|
+| 2026-12-05 | 3.1 | Die App unterscheidet lokal registrierte Konten und Bestandskonten pro UID und Installation. Sie speichert Registrierungs- und Hinweismarker in den Geräte-Settings. Auth stellt `signOut()` und Re-Auth für Settings bereit. | [0017](adr/0017-geraetelokale-email-verifizierung.md) |
 | 2026-12-05 | 2 | `.gitattributes` erzwingt LF in allen Arbeitskopien. Windows-Checkouts mit `core.autocrlf=true` zeigten generierte Dateien sonst nach jedem Codegen-Lauf als geändert. | – |
 | 2026-12-05 | 2b | Review-Fix: Watchlist-Items und vollständige Settings-Maps gehen per `set` in die Firestore-Offline-Queue. Settings-Commands erhalten den aktuellen lokalen Stand vom Aufrufer. Die Rules prüfen die Eltern-Watchlist, der Alt-Prefs-Import bleibt transaktional. | [0016](adr/0016-offline-schreibpfade.md) |
 | 2026-12-05 | 2b | Settings-Änderungen und Watchlist-Item-Schreibvorgänge mit Elternprüfung nutzen Transaktionen. Watchlist-Löschen entfernt das Eltern-Dokument und räumt Items in wiederholbaren Batches auf. Review: Transaktionen brauchen eine Serververbindung und widersprechen Offline-first; Umbau im Offline-Fix umgesetzt. | – |

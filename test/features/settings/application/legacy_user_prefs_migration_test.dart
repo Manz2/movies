@@ -1,18 +1,16 @@
 import 'dart:async';
 
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mocktail/mocktail.dart';
 import 'package:movies/core/error/failure.dart';
 import 'package:movies/core/firebase/firebase_providers.dart';
+import 'package:movies/features/auth/application/auth_providers.dart';
+import 'package:movies/features/auth/domain/auth_user.dart';
 import 'package:movies/features/settings/application/legacy_user_prefs_migration.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../helpers/offline_firestore.dart';
-
-class _User extends Mock implements User {}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -70,12 +68,10 @@ void main() {
     'a failed import retries for its original account after switching',
     () async {
       final firestore = OfflineFirestore();
-      final auth = StreamController<User?>.broadcast();
+      final auth = StreamController<AuthUser?>.broadcast();
       addTearDown(auth.close);
-      final a = _User();
-      final b = _User();
-      when(() => a.uid).thenReturn('a');
-      when(() => b.uid).thenReturn('b');
+      const a = AuthUser(uid: 'a', emailVerified: true);
+      const b = AuthUser(uid: 'b', emailVerified: true);
       final container = ProviderContainer.test(
         retry: (_, _) => null,
         overrides: [

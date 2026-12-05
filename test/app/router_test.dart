@@ -1,87 +1,201 @@
 import 'dart:async';
 
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:movies/app/app.dart';
+import 'package:movies/app/crashlytics_user.dart';
 import 'package:movies/app/placeholder_screens.dart';
 import 'package:movies/app/router.dart';
-import 'package:movies/core/firebase/crashlytics_user.dart';
-import 'package:movies/core/firebase/firebase_providers.dart';
+import 'package:movies/core/error/failure.dart';
 import 'package:movies/core/settings/device_settings.dart';
+import 'package:movies/features/auth/application/auth_providers.dart';
+import 'package:movies/features/auth/application/email_verification.dart';
+import 'package:movies/features/auth/domain/auth_repository.dart';
+import 'package:movies/features/auth/domain/auth_user.dart';
+import 'package:movies/features/auth/presentation/auth_form_screen.dart';
+import 'package:movies/features/auth/presentation/verify_email_screen.dart';
 import 'package:movies/features/settings/application/legacy_user_prefs_migration.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-class _MockUser extends Mock implements User {}
+class _Repository extends Mock implements AuthRepository {}
 
-class _MockPrefs extends Mock implements SharedPreferencesWithCache {}
+class _Prefs extends Mock implements SharedPreferencesWithCache {}
 
 void main() {
-  group('authRedirect', () {
-    final user = _MockUser();
-
-    test('unbekannter Auth-Zustand → Splash', () {
-      expect(authRedirect(const AsyncLoading(), Routes.home), Routes.splash);
-      expect(authRedirect(const AsyncLoading(), Routes.splash), isNull);
-    });
-
-    test('abgemeldet → Login', () {
-      expect(authRedirect(const AsyncData(null), Routes.home), Routes.login);
-      expect(authRedirect(const AsyncData(null), Routes.splash), Routes.login);
-      expect(authRedirect(const AsyncData(null), Routes.login), isNull);
-    });
-
-    test('angemeldet → weg von Splash/Login', () {
-      expect(authRedirect(AsyncData(user), Routes.login), Routes.home);
-      expect(authRedirect(AsyncData(user), Routes.splash), Routes.home);
-      expect(authRedirect(AsyncData(user), Routes.home), isNull);
-    });
-
-    test('Fehler im Auth-Stream → wie abgemeldet', () {
-      expect(
-        authRedirect(AsyncError(Exception('x'), StackTrace.empty), Routes.home),
-        Routes.login,
-      );
-    });
+  test('signed-out form routes are public, verification is protected', () {
+    expect(authRedirect(AuthDestination.signedOut, Routes.register), isNull);
+    expect(
+      authRedirect(AuthDestination.signedOut, Routes.passwordReset),
+      isNull,
+    );
+    expect(
+      authRedirect(AuthDestination.signedOut, Routes.verifyEmail),
+      Routes.login,
+    );
+    expect(
+      authRedirect(AuthDestination.verifyRequired, Routes.home),
+      Routes.verifyEmail,
+    );
+    expect(
+      authRedirect(AuthDestination.verifyRequired, Routes.passwordReset),
+      Routes.verifyEmail,
+    );
   });
 
-  group('App', () {
-    late StreamController<User?> auth;
+  group('App router', () {
+    const newUser = AuthUser(uid: 'new', emailVerified: false);
+    const existing = AuthUser(uid: 'existing', emailVerified: false);
+    const second = AuthUser(uid: 'second', emailVerified: false);
+    late StreamController<AuthUser?> auth;
+    late _Prefs prefs;
+    late _Repository repository;
+    late Map<String, List<String>> values;
 
-    setUp(() => auth = StreamController<User?>());
+    setUp(() {
+      auth = StreamController<AuthUser?>.broadcast();
+      prefs = _Prefs();
+      repository = _Repository();
+      values = {};
+      when(
+        () => prefs.getStringList(any()),
+      ).thenAnswer((call) => values[call.positionalArguments.single as String]);
+      when(() => prefs.setStringList(any(), any())).thenAnswer((call) async {
+        values[call.positionalArguments[0] as String] =
+            call.positionalArguments[1] as List<String>;
+      });
+      when(repository.userChanges).thenAnswer((_) => auth.stream);
+      when(repository.signOut).thenAnswer((_) async => auth.add(null));
+    });
     tearDown(() => auth.close());
 
-    testWidgets('Splash → Login → Home folgt dem Auth-Zustand', (tester) async {
-      final prefs = _MockPrefs();
-      when(() => prefs.getString(any())).thenReturn(null);
-      when(() => prefs.getDouble(any())).thenReturn(null);
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            authStateProvider.overrideWith((ref) => auth.stream),
-            sharedPreferencesProvider.overrideWithValue(prefs),
-            crashlyticsUserSyncProvider.overrideWith((ref) {}),
-            legacyUserPrefsMigrationProvider.overrideWith((ref) {}),
-          ],
-          child: const App(),
-        ),
-      );
+    Future<void> start(WidgetTester tester) => tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          authRepositoryProvider.overrideWithValue(repository),
+          sharedPreferencesProvider.overrideWithValue(prefs),
+          crashlyticsUserSyncProvider.overrideWith((ref) {}),
+          legacyUserPrefsMigrationProvider.overrideWith((ref) {}),
+        ],
+        child: const App(),
+      ),
+    );
+
+    testWidgets('unknown → splash, signed out → login, verified → home', (
+      tester,
+    ) async {
+      await start(tester);
       expect(find.byType(SplashScreen), findsOneWidget);
 
       auth.add(null);
       await tester.pumpAndSettle();
-      expect(find.byType(PlaceholderLoginScreen), findsOneWidget);
-      expect(find.text('Anmeldung'), findsOneWidget);
+      expect(find.byType(LoginScreen), findsOneWidget);
 
-      auth.add(_MockUser());
+      auth.add(newUser.copyWith(emailVerified: true));
       await tester.pumpAndSettle();
       expect(find.byType(PlaceholderHomeScreen), findsOneWidget);
-      expect(find.text('Neue App im Aufbau'), findsOneWidget);
 
       auth.add(null);
       await tester.pumpAndSettle();
-      expect(find.byType(PlaceholderLoginScreen), findsOneWidget);
+      expect(find.byType(LoginScreen), findsOneWidget);
+    });
+
+    testWidgets(
+      'registration saves the UID before routing and verification reload opens home',
+      (tester) async {
+        final completion = Completer<String>();
+        const email = 'test@example.invalid';
+        const password = 'a test password';
+        when(() => repository.register(email: email, password: password))
+            .thenAnswer((_) {
+              auth.add(newUser);
+              return completion.future;
+            });
+        when(() => repository.sendVerificationEmail(newUser.uid))
+            .thenThrow(const Failure.network());
+        when(() => repository.reloadUser(newUser.uid)).thenAnswer((_) async {
+          auth.add(newUser.copyWith(emailVerified: true));
+          return true;
+        });
+
+        await start(tester);
+        auth.add(null);
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Konto erstellen'));
+        await tester.pumpAndSettle();
+        expect(find.byType(RegistrationScreen), findsOneWidget);
+        await tester.enterText(find.byType(EditableText).at(0), email);
+        await tester.enterText(find.byType(EditableText).at(1), password);
+        await tester.tap(find.text('Registrieren'));
+        await tester.pump();
+        expect(find.byType(VerifyEmailScreen), findsNothing);
+        expect(values, isEmpty);
+
+        completion.complete(newUser.uid);
+        await tester.pumpAndSettle();
+        expect(values[DeviceSettingsKeys.authRegisteredUids], [newUser.uid]);
+        expect(values[DeviceSettingsKeys.authPromptedUids], isNull);
+        verify(() => repository.sendVerificationEmail(newUser.uid)).called(1);
+        expect(find.byType(VerifyEmailScreen), findsOneWidget);
+        expect(find.text('Später bestätigen'), findsNothing);
+        expect(
+          find.text('Keine Verbindung. Bitte später erneut versuchen.'),
+          findsOneWidget,
+        );
+
+        await tester.tap(find.text('Ich habe bestätigt'));
+        await tester.pumpAndSettle();
+        expect(find.byType(PlaceholderHomeScreen), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'a registered unverified account stays gated after sign-out and sign-in',
+      (tester) async {
+        values[DeviceSettingsKeys.authRegisteredUids] = [newUser.uid];
+        await start(tester);
+        auth.add(newUser);
+        await tester.pumpAndSettle();
+        expect(find.byType(VerifyEmailScreen), findsOneWidget);
+
+        await tester.tap(find.text('Abmelden'));
+        await tester.pumpAndSettle();
+        expect(find.byType(LoginScreen), findsOneWidget);
+        verify(repository.signOut).called(1);
+
+        auth.add(newUser);
+        await tester.pumpAndSettle();
+        expect(find.byType(VerifyEmailScreen), findsOneWidget);
+      },
+    );
+
+    testWidgets('legacy prompt appears once per UID and survives a restart', (
+      tester,
+    ) async {
+      await start(tester);
+      auth.add(existing);
+      await tester.pumpAndSettle();
+      expect(find.byType(VerifyEmailScreen), findsOneWidget);
+      expect(values[DeviceSettingsKeys.authPromptedUids], [existing.uid]);
+      await tester.tap(find.text('Später bestätigen'));
+      await tester.pumpAndSettle();
+      expect(find.byType(PlaceholderHomeScreen), findsOneWidget);
+
+      auth.add(second);
+      await tester.pumpAndSettle();
+      expect(find.byType(VerifyEmailScreen), findsOneWidget);
+      expect(values[DeviceSettingsKeys.authPromptedUids], [
+        existing.uid,
+        second.uid,
+      ]);
+
+      await tester.pumpWidget(const SizedBox.shrink());
+      await start(tester);
+      auth.add(existing);
+      await tester.pumpAndSettle();
+      expect(find.byType(PlaceholderHomeScreen), findsOneWidget);
+      expect(find.byType(VerifyEmailScreen), findsNothing);
     });
   });
 }

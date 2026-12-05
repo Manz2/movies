@@ -2,16 +2,16 @@ import 'dart:async';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mocktail/mocktail.dart';
 import 'package:movies/core/domain/media_ref.dart';
 import 'package:movies/core/domain/title.dart';
 import 'package:movies/core/firebase/firebase_providers.dart';
 import 'package:movies/features/alerts/application/alert_providers.dart';
 import 'package:movies/features/alerts/data/alert_repository.dart';
 import 'package:movies/features/alerts/domain/alert.dart';
+import 'package:movies/features/auth/application/auth_providers.dart';
+import 'package:movies/features/auth/domain/auth_user.dart';
 import 'package:movies/features/library/application/library_providers.dart';
 import 'package:movies/features/library/data/library_repository.dart';
 import 'package:movies/features/library/domain/library_entry.dart';
@@ -20,12 +20,10 @@ import 'package:movies/features/settings/data/user_settings_repository.dart';
 import 'package:movies/features/settings/domain/user_settings.dart';
 import 'package:movies/features/watchlists/application/watchlist_providers.dart';
 
-class _User extends Mock implements User {}
-
 void main() {
   test('the same subscriptions expose only the current tenant', () async {
     final firestore = FakeFirebaseFirestore();
-    final auth = StreamController<User?>.broadcast();
+    final auth = StreamController<AuthUser?>.broadcast();
     addTearDown(auth.close);
     var firestoreReads = 0;
     final container = ProviderContainer.test(
@@ -37,10 +35,8 @@ void main() {
         }),
       ],
     );
-    final a = _User();
-    final b = _User();
-    when(() => a.uid).thenReturn('a');
-    when(() => b.uid).thenReturn('b');
+    const a = AuthUser(uid: 'a', emailVerified: true);
+    const b = AuthUser(uid: 'b', emailVerified: true);
     final now = DateTime.utc(2026);
     const media = MediaRef(type: MediaType.movie, tmdbId: 268);
     final entry = libraryEntryProvider(media);

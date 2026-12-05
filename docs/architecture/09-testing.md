@@ -1,12 +1,12 @@
 # 09 – Teststrategie
 
-> **Status:** in Umsetzung – Tests für Functions, RTDB-Rules, `core` und Router/App (Phase 1); Firestore-Rules-Tests, getestetes RTDB-Mapping und Emulator-Tests für Migration und Account-Löschung (Phase 2a); Repository-, Provider- und Prefs-Tests mit Fake Firestore einschließlich Offline-Schreibpfaden (Phase 2b, [ADR-0014](../adr/0014-firestore-fake-fuer-repository-tests.md)).
+> **Status:** in Umsetzung – Tests für Functions, RTDB-Rules, `core` und Router/App (Phase 1), Firestore-Rules und Backend-Integration (Phase 2a), Offline-Schreibpfade und Prefs-Übernahme (Phase 2b, [ADR-0014](../adr/0014-firestore-fake-fuer-repository-tests.md)) sowie Repository, Fehlertexte, Router und Auth-Screens (Phase 3.1) umgesetzt.
 
 ## Testpyramide
 | Ebene | Was | Werkzeuge | Ort |
 |---|---|---|---|
 | Unit | Domain-Logik, Mapper, Filter/Sort, Oscar-Lookup, Refresher-Auswahl, Retry-Logik | `flutter_test`, `mocktail` | `test/<feature>/domain`, `test/core` |
-| Repository | Firestore-Repositories, `TmdbClient` | `fake_cloud_firestore`, `http_mock_adapter` | `test/features/<feature>/data`, `test/core/network` |
+| Repository | Firestore-Repositories, `FirebaseAuthRepository`, `TmdbClient` | `fake_cloud_firestore`, `mocktail`, `http_mock_adapter` | `test/features/<feature>/data`, `test/core/network` |
 | Provider | Zusammenspiel der Provider, UID-Wechsel, Nutzer-Prefs-Import | `ProviderContainer` mit Overrides | `test/features/<feature>/application` |
 | Widget | Screens mit überschriebenen Providern | `flutter_test`, `ProviderScope(overrides: …)` | `test/<feature>/presentation` |
 | Integration | End-to-End-Flows gegen Emulator | `integration_test` | `integration_test/` |
@@ -29,6 +29,7 @@
 - `TmdbClient`: 429 → Retry → Erfolg; 3× 429 → `TmdbFailure`.
 - Refresher: wählt Einträge > 150 Tage und ohne `tmdbFetchedAt`, max. 20, Parallelität 4.
 - Multi-Tenancy: Ohne UID wird Firestore beim Beobachten der Daten-Provider nicht initialisiert. Nach dem direkten Wechsel A → B liefern alle sechs Lese-Provider ausschließlich Daten von B, auch bei gleichen Dokument-IDs.
+- Auth: Repository-Tests mocken `FirebaseAuth` und prüfen Commands, Nutzerwechsel, Re-Auth und Fehler-Mapping. Widget-Tests überschreiben das Repository für Login, Registrierung, Passwort-Reset und Bestätigung. Router-Tests prüfen Splash und Login, den frühen Sitzungswechsel während der Registrierung, den Bestätigungsstatus nach Reload und den einmaligen Hinweis je UID über einen Neustart hinweg. Alle Auth-Tests laufen ohne echten Firebase-Auth-Aufruf.
 - Firestore-Mapping: Dokumentfelder, fehlende optionale Felder, ausstehende Server-Zeitstempel sowie Fehlerabbildung bei Streams und Commands.
 - Offline-Schreibpfade: Der Firestore-Fake lässt Transaktionen mit einem simulierten Netzfehler scheitern. Die Repository-Tests prüfen, dass Watchlist-Items und vollständige Settings trotzdem geschrieben werden. Die native Offline-Queue und die ausstehende Server-Bestätigung bildet der Fake nicht ab.
 - Alt-Prefs: Legacy-Schlüssel mit `flutter.`-Präfix, bestehende Zielwerte, kontogebundener Retry nach einem simulierten Netzfehler, Wiederholung nach Abschluss und geräteweite Schriftgröße.
