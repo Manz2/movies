@@ -8,6 +8,68 @@ part of 'auth_actions.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
+/// Login and registration both change the Firebase session. Keep their guard
+/// alive when either form leaves the navigation stack.
+
+@ProviderFor(AuthSessionSubmission)
+final authSessionSubmissionProvider = AuthSessionSubmissionProvider._();
+
+/// Login and registration both change the Firebase session. Keep their guard
+/// alive when either form leaves the navigation stack.
+final class AuthSessionSubmissionProvider
+    extends $NotifierProvider<AuthSessionSubmission, bool> {
+  /// Login and registration both change the Firebase session. Keep their guard
+  /// alive when either form leaves the navigation stack.
+  AuthSessionSubmissionProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'authSessionSubmissionProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$authSessionSubmissionHash();
+
+  @$internal
+  @override
+  AuthSessionSubmission create() => AuthSessionSubmission();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(bool value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<bool>(value),
+    );
+  }
+}
+
+String _$authSessionSubmissionHash() =>
+    r'539be0182bbfebc54b6201de74789aeb7b532ece';
+
+/// Login and registration both change the Firebase session. Keep their guard
+/// alive when either form leaves the navigation stack.
+
+abstract class _$AuthSessionSubmission extends $Notifier<bool> {
+  bool build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<bool, bool>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<bool, bool>,
+              bool,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
+}
 
 @ProviderFor(AuthFormActions)
 final authFormActionsProvider = AuthFormActionsFamily._();
@@ -50,7 +112,7 @@ final class AuthFormActionsProvider
   }
 }
 
-String _$authFormActionsHash() => r'96b89343fc802bb670022df2efe3c90012bb35be';
+String _$authFormActionsHash() => r'c0a5acd6639ba57d75b69d6dd612c3bf179d9ce6';
 
 final class AuthFormActionsFamily extends $Family
     with

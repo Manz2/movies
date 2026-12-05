@@ -30,6 +30,7 @@
 - Refresher: wählt Einträge > 150 Tage und ohne `tmdbFetchedAt`, max. 20, Parallelität 4.
 - Multi-Tenancy: Ohne UID wird Firestore beim Beobachten der Daten-Provider nicht initialisiert. Nach dem direkten Wechsel A → B liefern alle sechs Lese-Provider ausschließlich Daten von B, auch bei gleichen Dokument-IDs.
 - Auth: Repository-Tests mocken `FirebaseAuth` und prüfen Commands, Nutzerwechsel, Re-Auth und Fehler-Mapping. Widget-Tests überschreiben das Repository für Login, Registrierung, Passwort-Reset und Bestätigung. Router-Tests prüfen Splash und Login, den frühen Sitzungswechsel während der Registrierung, den Bestätigungsstatus nach Reload und den einmaligen Hinweis je UID über einen Neustart hinweg. Alle Auth-Tests laufen ohne echten Firebase-Auth-Aufruf.
+- Der Auth-Regressionstest kehrt während einer ausstehenden Registrierung per Zurück-Button zum Login zurück und prüft, dass dabei kein zweiter Sitzungswechsel startet.
 - Firestore-Mapping: Dokumentfelder, fehlende optionale Felder, ausstehende Server-Zeitstempel sowie Fehlerabbildung bei Streams und Commands.
 - Offline-Schreibpfade: Der Firestore-Fake lässt Transaktionen mit einem simulierten Netzfehler scheitern. Die Repository-Tests prüfen, dass Watchlist-Items und vollständige Settings trotzdem geschrieben werden. Die native Offline-Queue und die ausstehende Server-Bestätigung bildet der Fake nicht ab.
 - Alt-Prefs: Legacy-Schlüssel mit `flutter.`-Präfix, bestehende Zielwerte, kontogebundener Retry nach einem simulierten Netzfehler, Wiederholung nach Abschluss und geräteweite Schriftgröße.
