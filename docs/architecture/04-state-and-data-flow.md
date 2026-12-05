@@ -1,6 +1,6 @@
 # 04 – State & Datenfluss
 
-> **Status:** in Umsetzung – Basis-Provider umgesetzt (Phase 1). UID-gebundene Lese- und Repository-Provider sowie Alt-Prefs-Übernahme umgesetzt (Phase 2b). Filter, Screen-State und Detailseiten folgen in Phase 3.
+> **Status:** in Umsetzung – Basis-Provider umgesetzt (Phase 1). UID-gebundene Lese- und Repository-Provider, Alt-Prefs-Übernahme und Offline-Schreibpfade für Settings und Watchlist-Items umgesetzt (Phase 2b). Filter, Screen-State und Detailseiten folgen in Phase 3.
 
 ## Riverpod als State und DI
 Alle Abhängigkeiten (Firestore, Auth, `TmdbClient`, Repositories) und aller Zustand werden über Riverpod-Provider bereitgestellt ([ADR-0001](../adr/0001-riverpod-als-state-management.md)). Provider werden mit `riverpod_generator` (`@riverpod`) definiert.
@@ -44,7 +44,10 @@ flowchart TB
 4. In Phase 3 filtert, sortiert und durchsucht `filteredLibraryProvider` die immutable Liste im Speicher (ein Durchlauf, Ziel < 5 ms bei ~1000 Einträgen). Der Gesamtzähler kommt aus der ungefilterten Liste.
 
 ## Schreibpfad
-- Direkte Schreiboperationen nutzen die Latency-Compensation und Offline-Queue des Firestore-SDKs. Teiländerungen an Settings und das Hinzufügen von Watchlist-Items nutzen Transaktionen und benötigen eine Verbindung. Beim Hinzufügen liest die Transaktion das Eltern-Dokument und verweigert das Schreiben, wenn die Watchlist fehlt.
+- Direkte Schreiboperationen nutzen die Latency-Compensation und Offline-Queue des Firestore-SDKs. Watchlist-Items werden per `set` geschrieben. Die [Security Rules](06-security-and-multi-tenancy.md#security-rules-firestore) prüfen die Eltern-Watchlist bei der Synchronisierung.
+- Settings-Commands übernehmen den aktuellen lokalen `UserSettings`-Stand des Aufrufers und schreiben die vollständige `settings`-Map per `set` mit Merge. Bei schnellen Folgeaktionen verwendet der Aufrufer den Stand einschließlich lokaler, noch nicht bestätigter Änderungen. Bei Änderungen auf mehreren Geräten gewinnt der zuletzt synchronisierte Schreibvorgang für die drei Settings-Felder.
+- Schreib-Futures bleiben offline bis zur Serverantwort offen. Die UI zeigt Änderungen aus dem lokalen Stream an und wartet für Anzeige und Bedienung nicht auf die Bestätigung. Sie behandelt spätere Schreibfehler asynchron. [ADR-0016](../adr/0016-offline-schreibpfade.md)
+- Nur `importLegacy` verwendet eine Transaktion. Sie benötigt eine Verbindung und ergänzt ausschließlich fehlende Settings-Felder. [ADR-0015](../adr/0015-alt-prefs-einmal-pro-geraet-uebernehmen.md)
 - Beim Löschen einer Watchlist entfernt das Repository das Eltern-Dokument zuerst und leert die Subcollection anschließend in Batches. Nach einem Abbruch kann der Löschbefehl mit derselben ID wiederholt werden.
 - Alert-Commands ändern Tokens atomar per `arrayUnion` und `arrayRemove`. Das Alert-Dokument wird mit dem eigenen Löschbefehl entfernt.
 - **Löschen mit Undo:** `delete` auf das Dokument; der Screen hält das gelöschte `LibraryEntry` und schreibt es bei „Rückgängig“ per `set` mit derselben Doc-ID zurück.

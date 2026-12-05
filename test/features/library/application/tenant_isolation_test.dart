@@ -60,7 +60,10 @@ void main() {
         firestore,
         uid,
       ).put(Alert(ref: media, title: uid, tokens: [uid], createdAt: now));
-      await UserSettingsRepository(firestore, uid).setCurrentWatchlist(uid);
+      await UserSettingsRepository(
+        firestore,
+        uid,
+      ).setCurrentWatchlist(uid, current: const UserSettings());
       final parent = firestore.doc('users/$uid/watchlists/same-id');
       await parent.set({'name': uid, 'createdAt': Timestamp.fromDate(now)});
       await parent.collection('items').doc(media.key).set({

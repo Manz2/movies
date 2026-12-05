@@ -1,6 +1,6 @@
 # 09 – Teststrategie
 
-> **Status:** in Umsetzung – Tests für Functions, RTDB-Rules, `core` und Router/App (Phase 1); Firestore-Rules-Tests, getestetes RTDB-Mapping und Emulator-Tests für Migration und Account-Löschung (Phase 2a); Repository-, Provider- und Prefs-Tests mit Fake Firestore (Phase 2b, [ADR-0014](../adr/0014-firestore-fake-fuer-repository-tests.md)).
+> **Status:** in Umsetzung – Tests für Functions, RTDB-Rules, `core` und Router/App (Phase 1); Firestore-Rules-Tests, getestetes RTDB-Mapping und Emulator-Tests für Migration und Account-Löschung (Phase 2a); Repository-, Provider- und Prefs-Tests mit Fake Firestore einschließlich Offline-Schreibpfaden (Phase 2b, [ADR-0014](../adr/0014-firestore-fake-fuer-repository-tests.md)).
 
 ## Testpyramide
 | Ebene | Was | Werkzeuge | Ort |
@@ -30,8 +30,9 @@
 - Refresher: wählt Einträge > 150 Tage und ohne `tmdbFetchedAt`, max. 20, Parallelität 4.
 - Multi-Tenancy: Ohne UID wird Firestore beim Beobachten der Daten-Provider nicht initialisiert. Nach dem direkten Wechsel A → B liefern alle sechs Lese-Provider ausschließlich Daten von B, auch bei gleichen Dokument-IDs.
 - Firestore-Mapping: Dokumentfelder, fehlende optionale Felder, ausstehende Server-Zeitstempel sowie Fehlerabbildung bei Streams und Commands.
+- Offline-Schreibpfade: Der Firestore-Fake lässt Transaktionen mit einem simulierten Netzfehler scheitern. Die Repository-Tests prüfen, dass Watchlist-Items und vollständige Settings trotzdem geschrieben werden. Die native Offline-Queue und die ausstehende Server-Bestätigung bildet der Fake nicht ab.
 - Alt-Prefs: Legacy-Schlüssel mit `flutter.`-Präfix, bestehende Zielwerte, kontogebundener Retry nach einem simulierten Netzfehler, Wiederholung nach Abschluss und geräteweite Schriftgröße.
-- Rules: Zugriff als Eigentümer, fremde UID und anonymer Zugriff, einschließlich Subcollections, sowie Feldvalidierung bei Create und Update.
+- Rules: Zugriff als Eigentümer, fremde UID und anonymer Zugriff, einschließlich Subcollections, sowie Feldvalidierung bei Create und Update. Watchlist-Items können nur bei vorhandenem Eltern-Dokument angelegt oder geändert werden. Verwaiste Items lassen sich weiterhin löschen.
 - Migration: Der [anonymisierte Beispiel-Export](../../functions/test/fixtures/rtdb-anonymized.json) wird im Demo-Projekt in die RTDB geladen. Der Test führt das Script im Dry-Run und wiederholt im Schreibmodus aus und prüft Duplikate, neuere Änderungen, Löschungen und den unveränderten RTDB-Stand. Danach ruft er den Löschhandler direkt mit beiden Emulatordatenbanken auf und prüft die rekursive Löschung einschließlich verwaister Subcollections.
 - Attribution: Provider-Abschnitt zeigt JustWatch, „Über“ zeigt TMDB-Hinweis.
 - Integration: Login → suchen → hinzufügen → in Bibliothek sichtbar → bewerten → löschen → Undo.

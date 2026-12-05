@@ -106,7 +106,9 @@ service cloud.firestore {
 
         match /items/{mediaKey} {
           allow read, delete: if isOwner(uid);
-          allow create, update: if isOwner(uid) && watchlistItem(request.resource.data, mediaKey);
+          allow create, update: if isOwner(uid)
+            && exists(/databases/$(database)/documents/users/$(uid)/watchlists/$(watchlistId))
+            && watchlistItem(request.resource.data, mediaKey);
         }
       }
 
