@@ -1,7 +1,6 @@
 targets:
   $default:
     builders:
-      # lib/src ist Altbestand (nur Nachschlagewerk, wird nicht mehr gebaut).
       freezed:
         generate_for:
           - lib/app/**

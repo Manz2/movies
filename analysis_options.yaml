@@ -7,9 +7,6 @@ analyzer:
     - build/**
     - android/**
     - ios/**
-    # Altbestand: wird seit Phase 1 nicht mehr gestartet und in Phase 4
-    # gelöscht (ADR-0011). Bleibt nur als Nachschlagewerk liegen.
-    - lib/src/**
     # Generierter Code.
     - "**/*.g.dart"
     - "**/*.freezed.dart"

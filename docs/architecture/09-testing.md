@@ -1,6 +1,6 @@
 # 09 – Teststrategie
 
-> **Status:** in Umsetzung – Tests für Functions, RTDB-Rules, `core` und Router/App (Phase 1), Firestore-Rules und Backend-Integration (Phase 2a), Offline-Schreibpfade und Prefs-Übernahme (Phase 2b, [ADR-0014](../adr/0014-firestore-fake-fuer-repository-tests.md)), Repository, Fehlertexte, Router und Auth-Screens (Phase 3.1), Library-Filter/Sort, Provider-Mandantentrennung und Library-Widgets (Phase 3.2), Oscars-Lookup, Auszug-Abgleich, Title-Actions, Alert-Toggle und Title-Details-Widgets (Phase 3.3), Discover- und Person-Mapper, Client-Endpunkte, Debounce-/UID-Wechsel-Provider und Widget-Tests, Watchlists-Actions und Watchlists-Widgets Firestore-`checkAvailability` und TMDB-429-Backoff sowie Refresher, Push-Navigation, Logout/Account-Löschung und Settings-Screen (Phase 3) umgesetzt.
+> **Status:** in Umsetzung – Tests für Functions, RTDB-Rules, `core` und Router/App (Phase 1), Firestore-Rules und Backend-Integration (Phase 2a), Offline-Schreibpfade und Prefs-Übernahme (Phase 2b, [ADR-0014](../adr/0014-firestore-fake-fuer-repository-tests.md)), Repository, Fehlertexte, Router und Auth-Screens (Phase 3.1), Library-Filter/Sort, Provider-Mandantentrennung und Library-Widgets (Phase 3.2), Oscars-Lookup, Auszug-Abgleich, Title-Actions, Alert-Toggle und Title-Details-Widgets (Phase 3.3), Discover- und Person-Mapper, Client-Endpunkte, Debounce-/UID-Wechsel-Provider und Widget-Tests, Watchlists-Actions und Watchlists-Widgets Firestore-`checkAvailability` und TMDB-429-Backoff sowie Refresher, Push-Navigation, Logout/Account-Löschung und Settings-Screen (Phase 3) sowie der Integrationstest (Phase 4, bisher nur auf Android ausgeführt) umgesetzt.
 
 ## Testpyramide
 | Ebene | Was | Werkzeuge | Ort |
@@ -44,15 +44,17 @@
 - Migration: Der [anonymisierte Beispiel-Export](../../functions/test/fixtures/rtdb-anonymized.json) wird im Demo-Projekt in die RTDB geladen. Der Test führt das Script im Dry-Run und wiederholt im Schreibmodus aus und prüft Duplikate, neuere Änderungen, Löschungen und den unveränderten RTDB-Stand. Danach ruft er den Löschhandler direkt mit beiden Emulatordatenbanken auf und prüft die rekursive Löschung einschließlich verwaister Subcollections.
 - Functions (`checkAvailability` & `fetchFlatrateAvailability`): Deduplizierung über mehrere Nutzer (`collectionGroup('alerts')`), Promise-Pool-Parallelitätslimit, 429-Retry mit `Retry-After` (Sekunden) sowie exponentieller Backoff mit Jitter und Abbruch ohne API-Key in Fehlermeldungen/Logs, JustWatch-Text + `{ type, id }`-Payload, Bereinigen leerer `tokens`-Arrays, Entfernen ungültiger Tokens (`registration-token-not-registered`, `invalid-registration-token`), Löschen erledigter Alerts bzw. Erhalt bei vorübergehendem FCM-Fehler sowie Fehlerisolation pro Titel.
 - Attribution: Provider-Abschnitt zeigt JustWatch, „Über“ zeigt TMDB-Hinweis.
-- Integration: Login → suchen → hinzufügen → in Bibliothek sichtbar → bewerten → löschen → Undo.
+- Integration ([`app_flow_test.dart`](../../integration_test/app_flow_test.dart)): Login → suchen → hinzufügen → bewerten → in Bibliothek sichtbar → löschen → Undo, am Ende Prüfung des Serverstands. Eigene Firebase-App im Demo-Projekt, TMDB/Push/Crashlytics per Override ([ADR-0019](../adr/0019-integrationstests-gegen-emulator.md)).
 
 ## Ausführen
 ```powershell
 flutter test
 ```
 ```powershell
-firebase emulators:exec --only auth,firestore --project demo-movies "flutter test integration_test"
+firebase emulators:exec --only auth,firestore --project demo-movies "flutter test integration_test -d emulator-5554"
 ```
+
+Der Integrationstest braucht einen laufenden Android-Emulator oder iOS-Simulator (ID aus `flutter devices`). Er installiert die App und deinstalliert sie danach, ein vorhandener Stand auf dem Gerät geht dabei verloren.
 ```powershell
 npm --prefix functions test
 ```

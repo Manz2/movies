@@ -8,7 +8,7 @@ Ein kompletter Neuaufbau läuft in Phasen. **Vor jeder Arbeit lesen:**
 2. [`docs/architecture/`](docs/architecture/README.md) – Zielarchitektur (verbindlich für neuen Code)
 3. [`docs/adr/`](docs/adr/README.md) – Begründungen der Kernentscheidungen
 
-Seit Phase 1 startet `main` nur noch die **neue App** (Platzhalter-Screens bis Phase 3). `lib/src/` ist **Altbestand** und nur noch Nachschlagewerk: wird nicht gestartet, nicht analysiert, nicht gebaut; gelöscht in Phase 4 ([ADR-0011](docs/adr/0011-neue-app-ersetzt-alt-app-ab-phase-1.md)). Neuer Code entsteht ausschließlich nach der Zielstruktur (`lib/app`, `lib/core`, `lib/features`, `lib/shared`).
+Seit Phase 1 startet `main` nur noch die **neue App** ([ADR-0011](docs/adr/0011-neue-app-ersetzt-alt-app-ab-phase-1.md)). Die Alt-App (`lib/src/`) ist seit Phase 4 gelöscht; zum Nachschlagen dient der Tag `legacy-1.2.0`. Neuer Code entsteht ausschließlich nach der Zielstruktur (`lib/app`, `lib/core`, `lib/features`, `lib/shared`).
 - **Keine Releases von `main` bis zum Ende von Phase 3** (`ios-testflight` bricht auf `main` ab). Notfall-Hotfixes der App-Store-Version nur auf einem Branch vom Tag `legacy-1.2.0`. Release-Ablauf: [`docs/release.md`](docs/release.md).
 
 ## Arbeitsweise im Refactoring
@@ -74,6 +74,12 @@ flutter test
 ```
 ```powershell
 npm --prefix functions run lint; npm --prefix functions run build; npm --prefix functions test
+```
+
+Integrationstest gegen Auth- und Firestore-Emulator (laufender Android-Emulator oder iOS-Simulator, ID aus `flutter devices`; deinstalliert die App danach):
+
+```powershell
+firebase emulators:exec --only auth,firestore --project demo-movies "flutter test integration_test -d emulator-5554"
 ```
 
 Die Function braucht `TMDB_API_KEY` in `functions/.env` (gitignored). Oscar-Daten neu erzeugen (benötigt Python und `oscars/oscars.csv`):

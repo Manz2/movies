@@ -14,7 +14,7 @@ import '../features/person/presentation/person_screen.dart';
 import '../features/settings/presentation/settings_screen.dart';
 import '../features/title/presentation/title_details_screen.dart';
 import '../features/watchlists/presentation/watchlists_screen.dart';
-import 'placeholder_screens.dart';
+import 'splash_screen.dart';
 
 part 'router.g.dart';
 

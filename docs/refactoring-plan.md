@@ -1,6 +1,6 @@
 # Refactoring-Plan „movies“
 
-> **Status:** Phase 3 läuft. App-Fundament, Firestore-Backend und erste Prod-Migration sind umgesetzt. Die RTDB ist für Client-Schreibzugriffe gesperrt, und der vollständige Abgleich mit Firestore war erfolgreich. `main` startet nur die neue App ([ADR-0011](adr/0011-neue-app-ersetzt-alt-app-ab-phase-1.md)). **Die Release-Sperre bleibt bis zum Ende von Phase 3 aktiv.** Offen sind die übrigen Features, die Konsolen-Schritte, Codemagic-Prüfungen und die Performance-Baseline aus Phase 0.
+> **Status:** Phase 3 läuft, Phase 4 ist so weit umgesetzt, wie es vor dem Release geht. App-Fundament, Firestore-Backend und erste Prod-Migration sind umgesetzt. Die RTDB ist für Client-Schreibzugriffe gesperrt, und der vollständige Abgleich mit Firestore war erfolgreich. `main` startet nur die neue App ([ADR-0011](adr/0011-neue-app-ersetzt-alt-app-ab-phase-1.md)). **Die Release-Sperre bleibt bis zum Ende von Phase 3 aktiv.** Offen sind der Prod-Deploy der Push-Function, die Gerätetests, das erste Release, die Konsolen-Schritte, Codemagic-Prüfungen und die Performance-Baseline aus Phase 0.
 > Dieses Dokument ist die verbindliche Quelle für den Fortschritt des Refactorings.
 > Jede Session hakt hier ab, was erledigt ist, und trägt Abweichungen unter [Entscheidungen & Abweichungen](#entscheidungen--abweichungen) ein.
 > Die **Zielarchitektur** ist nicht hier, sondern unter [`docs/architecture/`](architecture/README.md) beschrieben; Begründungen stehen in den [ADRs](adr/README.md).
@@ -102,12 +102,15 @@ Je Feature: Domain → Data → Provider → Screen → Tests → Doku. Die Feat
 - [ ] **Erstes Release der neuen App:** Release-Sperre in `codemagic.yaml` entfernen, Test-Crash aus dem Release-Build symbolisiert in Crashlytics prüfen.
 
 ### Phase 4 – Aufräumen
-- [ ] `lib/src/` löschen; `json_store`, `sqflite`, `http`, `firebase_database`, ggf. `flutter_rating` entfernen.
-- [ ] `oscars_data.db` aus den Assets entfernen.
-- [ ] RTDB nach Übergangsfrist abschalten, `database.rules.json` entfernen.
-- [ ] CI: `integration_test` gegen Emulator in `checks`.
-- [ ] App Check von Monitoring auf Erzwingen umstellen.
-- [ ] README neu (Setup, Konfiguration, Release, TMDB-Lizenzhinweis); Architektur-Doku auf Status „umgesetzt“ prüfen.
+Auf Wunsch vor den Gerätetests und dem ersten Release begonnen (Branch `refactor/phase-4-cleanup`). Die offenen Punkte hängen am Release.
+- [x] `lib/src/` löschen; `json_store`, `sqflite`, `http`, `firebase_database`, `flutter_rating` entfernen, außerdem `youtube_player_flutter`, `path`, `oscars/convert.py` und die nur von der Alt-App genutzten Bilder.
+- [x] `oscars_data.db` aus den Assets entfernen.
+- [ ] RTDB nach Übergangsfrist abschalten, `database.rules.json` entfernen. **Erst nach dem Release:** Die App-Store-Version liest noch aus der RTDB. Dazu gehören auch die RTDB-Teile in `onUserDeleted`, Migrationsscript und Rules-Tests.
+- [x] CI: `integration_test` gegen Emulator als eigener Workflow `integration` ([ADR-0019](adr/0019-integrationstests-gegen-emulator.md)). Lokal auf einem Android-Emulator grün.
+- [ ] Codemagic `integration` erstmals grün laufen lassen (iOS-Simulator, noch nie ausgeführt).
+- [ ] App Check von Monitoring auf Erzwingen umstellen. **Erst nach dem Release:** Die App-Store-Version sendet keine Tokens.
+- [x] README neu (Setup, Konfiguration, Release, TMDB-Lizenzhinweis).
+- [ ] Architektur-Doku auf Status „umgesetzt“ prüfen. [02](architecture/02-structure-and-layers.md) ist umgesetzt; die übrigen nach Deploy, Gerätetests und Release prüfen.
 
 ## Tests
 Details: [Teststrategie](architecture/09-testing.md).
@@ -139,6 +142,7 @@ Neue Einträge oben anfügen. Größere Entscheidungen zusätzlich als ADR festh
 
 | Datum | Phase | Entscheidung / Abweichung | ADR |
 |---|---|---|---|
+| 2026-12-05 | 4 | Phase 4 vor Abschluss von Phase 3 begonnen (Wunsch des Nutzers; Gerätetests folgen gesammelt). RTDB-Abschaltung und App-Check-Erzwingung bleiben bis nach dem Release offen. Der Integrationstest läuft in einem eigenen Workflow statt in `checks`. Die lokale, ignorierte `lib/src/secrets.dart` liegt jetzt unter `local-backups/legacy-secrets.dart.txt`. | [0019](adr/0019-integrationstests-gegen-emulator.md) |
 | 2026-12-05 | 3 (Welle 2) | `StaleSummaryRefresher`, App-Seite von Alerts/Push und Settings auf Wunsch gemeinsam auf einem Branch `refactor/phase-3-wave-2` (statt je Feature ein Branch). Der Refresher schreibt per `updateSummary` statt `put`, damit Bewertung und gelöschte Einträge unberührt bleiben, und bricht beim ersten Netzfehler ab. Titel, die TMDB nicht mehr kennt (404), bleiben veraltet und werden bei jedem Start erneut gewählt. `getToken()` bleibt trotz Abkündigung: `register()` liefert eine Installation-ID, Alerts und Function arbeiten mit FCM-Tokens. Die bisher wirkungslose Einstellung `fontSize` skaliert jetzt den Text; feste Listenzeilenhöhen wachsen mit. Ein Token-Wechsel (`onTokenRefresh`) aktualisiert bestehende Alerts nicht. | – |
 | 2026-12-05 | 3 (Settings) | Abmelden erst nach Serverabgleich, sonst nur auf Bestätigung; `sessionClosingProvider` schließt die Listener. `AuthRepository` hat zusätzlich `deleteAccount`. | [0018](adr/0018-abmelden-nur-nach-serverabgleich.md) |
 | 2026-12-05 | 3 (Discover + Person) | `DiscoverResult` (sealed Union aus `DiscoverTitle`/`DiscoverPerson`) sowie `PersonDetails` und `PersonFilmographyEntry` liegen in `core/domain/`, da `TmdbClient` sie liefert. `DiscoverScreen` bietet im Popular-Einstiegszustand eine Umschaltung zwischen Filmen (`/movie/popular`) und Serien (`/tv/popular`). `PersonFilmographyEntry` speichert `isDirector` und deduplizierte `characters` separat, sodass Duplikate aus `cast` und `crew` (`Director`) sauber zusammengeführt und Rollen in der Presentation lokalisiert werden können. `discoverResultsProvider` und `personDetailsProvider` deaktivieren den Riverpod-Auto-Retry (`retry: _noRetry`), weil `TmdbClient` Retries bereits zentral über `RetryInterceptor` steuert. Ungültige `/person/:id`-Parameter zeigen `InvalidPersonScreen`. | – |
