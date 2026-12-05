@@ -43,9 +43,22 @@ class HeroImage extends StatelessWidget {
   final Widget? loadingPlaceholder;
   final Widget? fallback;
 
+  /// Dunkelt oben ab, damit Statusleiste und AppBar-Symbole lesbar bleiben.
+  static const _topScrim = BoxDecoration(
+    gradient: LinearGradient(
+      begin: Alignment.topCenter,
+      end: Alignment(0, -0.45),
+      colors: [Color(0x8C000000), Color(0x00000000)],
+    ),
+  );
+
   @override
   Widget build(BuildContext context) {
-    final surface = Theme.of(context).colorScheme.surface;
+    final colorScheme = Theme.of(context).colorScheme;
+    final surface = colorScheme.surface;
+    // Dunkle Platzhalter brauchen keine Abdunklung; über ihnen zeigte der
+    // Verlauf nur farbige Streifen.
+    final dark = colorScheme.brightness == Brightness.dark;
     return SizedBox(
       height: height,
       width: double.infinity,
@@ -63,17 +76,9 @@ class HeroImage extends StatelessWidget {
             alignment: alignment,
             loadingPlaceholder: loadingPlaceholder,
             fallback: fallback,
+            imageForeground: dark ? _topScrim : null,
           ),
-          // Oben abdunkeln, damit Statusleiste und AppBar-Symbole lesbar bleiben.
-          const DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment(0, -0.45),
-                colors: [Color(0x8C000000), Color(0x00000000)],
-              ),
-            ),
-          ),
+          if (!dark) const DecoratedBox(decoration: _topScrim),
           // Unten in die Seitenfläche auslaufen; Titel liegt auf diesem Verlauf.
           DecoratedBox(
             decoration: BoxDecoration(

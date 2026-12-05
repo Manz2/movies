@@ -182,7 +182,9 @@ class _SwarmPlaceholderState extends State<SwarmPlaceholder>
           ticker: _ticker,
           figure: widget.figure,
           moving: _moving,
-          background: colorScheme.surfaceContainer,
+          // Seitenfarbe: Auf einer abweichenden Fläche zeigen die Verläufe des
+          // Kopfbilds in dunklen Designs farbige Streifen.
+          background: colorScheme.surface,
           dot: colorScheme.onSurfaceVariant,
           accent: colorScheme.primary,
         ),

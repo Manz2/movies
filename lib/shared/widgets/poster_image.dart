@@ -18,6 +18,7 @@ class PosterImage extends StatelessWidget {
     this.alignment = Alignment.center,
     this.loadingPlaceholder,
     this.fallback,
+    this.imageForeground,
     super.key,
   });
 
@@ -38,6 +39,9 @@ class PosterImage extends StatelessWidget {
   /// Semantik.
   final Widget? fallback;
 
+  /// Liegt nur über dem geladenen Bild, nicht über den Platzhaltern.
+  final Decoration? imageForeground;
+
   @override
   Widget build(BuildContext context) {
     final url = size.url(posterPath);
@@ -51,6 +55,7 @@ class PosterImage extends StatelessWidget {
     Widget sized(Widget? custom) => custom == null
         ? iconPlaceholder
         : SizedBox(width: width, height: height, child: custom);
+    final foreground = imageForeground;
     final child = url == null
         ? sized(fallback)
         : CachedNetworkImage(
@@ -61,6 +66,24 @@ class PosterImage extends StatelessWidget {
             alignment: alignment,
             memCacheWidth: memCacheWidth,
             errorListener: (_) {},
+            imageBuilder: foreground == null
+                ? null
+                : (_, provider) => DecoratedBox(
+                    position: DecorationPosition.foreground,
+                    decoration: foreground,
+                    child: Image(
+                      // Der Builder erhält das Bild in voller Größe.
+                      image: ResizeImage.resizeIfNeeded(
+                        memCacheWidth,
+                        null,
+                        provider,
+                      ),
+                      width: width,
+                      height: height,
+                      fit: fit,
+                      alignment: alignment,
+                    ),
+                  ),
             placeholder: (_, _) => sized(loadingPlaceholder),
             errorWidget: (_, _, _) => sized(fallback),
           );

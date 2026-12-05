@@ -17,6 +17,30 @@ void main() {
         .figure;
   }
 
+  // Eine eigene Fläche ergäbe unter den Verläufen des Kopfbilds Farbstreifen.
+  testWidgets('malt als Hintergrund die Seitenfarbe', (tester) async {
+    const surface = Color(0xFF000000);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ThemeData(
+          colorScheme: const ColorScheme.dark(
+            surface: surface,
+            surfaceContainer: Color(0xFF161619),
+          ),
+        ),
+        home: const TitlePlaceholder(type: MediaType.tv, animate: false),
+      ),
+    );
+
+    expect(
+      find.descendant(
+        of: find.byType(SwarmPlaceholder),
+        matching: find.byType(CustomPaint),
+      ),
+      paints..rect(color: surface),
+    );
+  });
+
   testWidgets('zeigt für Filme und Serien verschiedene Figuren', (
     tester,
   ) async {
