@@ -1,6 +1,6 @@
 # 09 – Teststrategie
 
-> **Status:** in Umsetzung – Tests für Functions, RTDB-Rules, `core` und Router/App (Phase 1), Firestore-Rules und Backend-Integration (Phase 2a), Offline-Schreibpfade und Prefs-Übernahme (Phase 2b, [ADR-0014](../adr/0014-firestore-fake-fuer-repository-tests.md)), Repository, Fehlertexte, Router und Auth-Screens (Phase 3.1) sowie Library-Filter/Sort, Provider-Mandantentrennung und Library-Widgets (Phase 3.2) umgesetzt.
+> **Status:** in Umsetzung – Tests für Functions, RTDB-Rules, `core` und Router/App (Phase 1), Firestore-Rules und Backend-Integration (Phase 2a), Offline-Schreibpfade und Prefs-Übernahme (Phase 2b, [ADR-0014](../adr/0014-firestore-fake-fuer-repository-tests.md)), Repository, Fehlertexte, Router und Auth-Screens (Phase 3.1), Library-Filter/Sort, Provider-Mandantentrennung und Library-Widgets (Phase 3.2) sowie Watchlists-Actions und Watchlists-Widgets (Phase 3) umgesetzt.
 
 ## Testpyramide
 | Ebene | Was | Werkzeuge | Ort |
@@ -26,6 +26,7 @@
 ## Pflicht-Testfälle (Auszug)
 - Filter/Sort: alle sechs `SortOption`s in beiden Richtungen inkl. Default-Sortierung aus `UserSettings`, Suche und Filter greifen nicht-kumulativ auf die vollständige Quellliste zu, Gesamtzähler basiert auf der ungefilterten Liste, fehlende optionale Migrationsfelder (`year`, `runtimeMinutes`, `fsk`, `posterPath`, `tmdbFetchedAt`) werden sauber behandelt und beim Sortieren ans Ende gestellt, Gleichstand bleibt stabil (auch bei > 32 Einträgen).
 - Library-Widgets: Ansichtswechsel zwischen lazy Liste (`w185`) und Cover-Grid (`w342`) mit Persistenz in den Geräte-Settings, leere Bibliothek, Suche ohne Treffer, Ladefehler mit Retry, Filter-Sheet (inkl. deaktiviertem Speichern der Standardsortierung ohne geladenen `UserSettings`-Snapshot) sowie Wischlöschen/Undo mit bewusst offenen Schreib-Futures, verzögertem lokalem Snapshot plus Rebuild, asynchroner `Failure`-Anzeige und UID-Wechsel bzw. Abmeldung bei offenem Undo.
+- Watchlists (Provider & Widgets): Ableitung der aktiven Liste (`currentWatchlistId`, Deep-Link `/watchlists/:id`, Rückfall auf erste Liste), Anlegen/Umbenennen/Löschen inkl. Nachrücken von `currentWatchlistId` und Erhalt der Sortier-Settings, Wischlöschen + Undo mit offenen Schreib-Futures und Rollback bei Schreibfehler, Mandantentrennung (UID-Wechsel A → B verwirft offenes Undo und blockiert fremde Fehler/Schreibvorgänge), leere Zustände, Fehlerzustände mit Retry, Tap-Navigation zu `/title/:type/:id` und Einstieg aus der Library-AppBar.
 - Mapper: Movie und TV inkl. FSK-Ermittlung (DE), Regie aus `credits` bzw. `aggregate_credits`, Trailer-Auswahl, fehlende Felder.
 - `TmdbClient`: 429 → Retry → Erfolg; 3× 429 → `TmdbFailure`.
 - Refresher: wählt Einträge > 150 Tage und ohne `tmdbFetchedAt`, max. 20, Parallelität 4.

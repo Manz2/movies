@@ -8,6 +8,7 @@ import '../features/auth/application/email_verification.dart';
 import '../features/auth/presentation/auth_form_screen.dart';
 import '../features/auth/presentation/verify_email_screen.dart';
 import '../features/library/presentation/library_screen.dart';
+import '../features/watchlists/presentation/watchlists_screen.dart';
 import 'placeholder_screens.dart';
 
 part 'router.g.dart';
@@ -20,6 +21,10 @@ abstract final class Routes {
   static const passwordReset = '/forgot-password';
   static const verifyEmail = '/verify-email';
   static const home = '/';
+  static const watchlists = '/watchlists';
+  static const watchlistPath = '/watchlists/:id';
+
+  static String watchlist(String id) => '/watchlists/$id';
 }
 
 /// Ziel eines Redirects für den Auth-Zustand oder `null` (bleiben).
@@ -87,7 +92,18 @@ GoRouter router(Ref ref) {
       ),
       GoRoute(
         path: Routes.home,
-        builder: (_, _) => const LibraryScreen(),
+        builder: (context, _) => LibraryScreen(
+          onOpenWatchlists: () => unawaited(context.push<void>(Routes.watchlists)),
+        ),
+      ),
+      GoRoute(
+        path: Routes.watchlists,
+        builder: (_, _) => const WatchlistsScreen(),
+      ),
+      GoRoute(
+        path: Routes.watchlistPath,
+        builder: (_, state) =>
+            WatchlistsScreen(initialWatchlistId: state.pathParameters['id']),
       ),
     ],
   );

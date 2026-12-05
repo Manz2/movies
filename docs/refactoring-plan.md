@@ -94,7 +94,7 @@ Je Feature: Domain → Data → Provider → Screen → Tests → Doku. Die Feat
 - [ ] **Title-Details:** eine View (Autoplay als Parameter); Rating, Hinzufügen, Watchlist-Dialog, Alert-Toggle, Oscars, JustWatch-Attribution, Auszug-Abgleich (`tmdbFetchedAt`).
 - [ ] **StaleSummaryRefresher** (siehe [Externe Dienste › TMDB-Compliance](architecture/05-external-services.md#tmdb-nutzungsbedingungen)).
 - [ ] **Discover** (Suche mit Debounce, Popular) + **Person**.
-- [ ] **Watchlists.**
+- [x] **Watchlists:** UID-gebundene Actions/Notifier (`WatchlistActions`, `visibleWatchlistsProvider`, `activeWatchlistProvider`, `visibleWatchlistItemsProvider`), Wechsel zwischen Listen inkl. Deep-Link `/watchlists/:id`, Anlegen/Umbenennen/Löschen mit Nachrücken von `currentWatchlistId`, Wischlöschen mit UID-gebundenem Undo (offline-first nach ADR-0016), Einstieg aus der Library-AppBar sowie Provider- und Widget-Tests.
 - [ ] **Alerts/Push:** FCM-Handling → go_router-Deep-Link `/title/:type/:id` (ersetzt `globalAppContext`); Cloud Function `checkAvailability` auf Firestore umschreiben.
 - [ ] **Settings:** Geräte- vs. Nutzer-Einstellungen, Logout-Ablauf, Account löschen, „Über“-Bereich mit TMDB- und JustWatch-Attribution.
 - [x] [RTDB für Client-Schreibzugriffe sperren](architecture/08-environments-config-ci.md#rtdb-schreibschutz-beim-release) (in Prod seit 2026-12-05, 13:33 Uhr Europe/Berlin).
@@ -139,6 +139,7 @@ Neue Einträge oben anfügen. Größere Entscheidungen zusätzlich als ADR festh
 
 | Datum | Phase | Entscheidung / Abweichung | ADR |
 |---|---|---|---|
+| 2026-12-05 | 3 | Watchlists sortieren Listen nach `createdAt` aufsteigend (Gleichstand: ID) und Items nach `addedAt` absteigend (Gleichstand: `MediaRef.key`). Die aktive Liste folgt der Priorität lokale Auswahl → Deep-Link `/watchlists/:id` → `userSettings.currentWatchlistId` → erste vorhandene Liste. Anlegen, Umbenennen, Löschen und Item-Entfernen schließen Dialoge sofort ohne Server-Ack (ADR-0016); gelöschte Listen/Items werden lokal ausgeblendet und bei Schreibfehler auf derselben UID zurückgerollt. Offene Undo-Tokens und Auswahlen hängen an `currentUidProvider` und werden bei Abmeldung oder Kontowechsel verworfen. | [0016](adr/0016-offline-schreibpfade.md) |
 | 2026-12-05 | 3.2 | Fehlende optionale Migrationsfelder (`year`, `runtimeMinutes`, `fsk`) bleiben bei inaktivem Filter erhalten, werden bei aktivem Filter ausgeschlossen und beim Sortieren nach Jahr/Laufzeit unabhängig von der Richtung ans Ende gestellt; Gleichstand bleibt stabil in Quellreihenfolge. Die Cover-Ansicht nutzt ein lazy `GridView.builder` (`w342`) statt des alten horizontalen Carousels. Filterzustand und offene Undo-Tokens hängen an `currentUidProvider` und werden bei Abmeldung oder UID-Wechsel verworfen. | – |
 | 2026-12-05 | 3 | RTDB-Client-Schreibschutz bereits während Phase 3 aktiviert. Der vollständige anschließende Prod-Abgleich ergab 929 übereinstimmende Zieldokumente und Migrationsmarker. Für diesen Stand entfällt ein weiterer Migrations-Schreibdurchlauf. | – |
 | 2026-12-05 | 3.1 | Die App unterscheidet lokal registrierte Konten und Bestandskonten pro UID und Installation. Sie speichert Registrierungs- und Hinweismarker in den Geräte-Settings. Auth stellt `signOut()` und Re-Auth für Settings bereit. | [0017](adr/0017-geraetelokale-email-verifizierung.md) |

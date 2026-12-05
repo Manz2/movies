@@ -405,4 +405,105 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get genreWarAndPolitics => 'War & Politics';
+
+  @override
+  String get watchlistsTitle => 'Watchlists';
+
+  @override
+  String get watchlistsOpenAction => 'Watchlists öffnen';
+
+  @override
+  String watchlistsItemCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Titel',
+      one: '1 Titel',
+      zero: '0 Titel',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get watchlistsCreateAction => 'Neue Watchlist';
+
+  @override
+  String get watchlistsCreateTitle => 'Neue Watchlist anlegen';
+
+  @override
+  String get watchlistsRenameAction => 'Watchlist umbenennen';
+
+  @override
+  String get watchlistsRenameTitle => 'Watchlist umbenennen';
+
+  @override
+  String get watchlistsDeleteAction => 'Watchlist löschen';
+
+  @override
+  String get watchlistsDeleteConfirmTitle => 'Watchlist löschen?';
+
+  @override
+  String watchlistsDeleteConfirmBody(String name) {
+    return 'Möchtest du „$name“ wirklich löschen? Alle enthaltenen Einträge werden entfernt.';
+  }
+
+  @override
+  String get watchlistsNameLabel => 'Name der Watchlist';
+
+  @override
+  String get watchlistsNameRequired => 'Bitte gib einen Namen ein.';
+
+  @override
+  String get watchlistsCancel => 'Abbrechen';
+
+  @override
+  String get watchlistsSave => 'Speichern';
+
+  @override
+  String get watchlistsCreate => 'Anlegen';
+
+  @override
+  String get watchlistsDelete => 'Löschen';
+
+  @override
+  String get watchlistsEmptyNoListsTitle => 'Noch keine Watchlist angelegt';
+
+  @override
+  String get watchlistsEmptyNoListsBody =>
+      'Lege eine Watchlist an, um Filme und Serien für später zu merken.';
+
+  @override
+  String get watchlistsEmptyListTitle => 'Diese Watchlist ist leer';
+
+  @override
+  String get watchlistsEmptyListBody =>
+      'Füge Filme oder Serien über die Detailseite hinzu.';
+
+  @override
+  String get watchlistsLoadErrorTitle =>
+      'Watchlists konnten nicht geladen werden';
+
+  @override
+  String get watchlistsItemsLoadErrorTitle =>
+      'Einträge konnten nicht geladen werden';
+
+  @override
+  String get watchlistsRemoveItemAction => 'Entfernen';
+
+  @override
+  String watchlistsItemRemovedMessage(String title) {
+    return '„$title“ wurde entfernt.';
+  }
+
+  @override
+  String get watchlistsUndo => 'Rückgängig';
+
+  @override
+  String get watchlistsNoPosterLabel => 'Kein Poster verfügbar';
+
+  @override
+  String get watchlistsMediaTypeMovie => 'Film';
+
+  @override
+  String get watchlistsMediaTypeTv => 'Serie';
 }
