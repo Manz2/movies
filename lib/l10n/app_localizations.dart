@@ -1033,6 +1033,24 @@ abstract class AppLocalizations {
   /// **'Trailer auf YouTube öffnen'**
   String get titleTrailerOpenYoutube;
 
+  /// No description provided for @titleTrailerLoading.
+  ///
+  /// In de, this message translates to:
+  /// **'Trailer wird geladen …'**
+  String get titleTrailerLoading;
+
+  /// No description provided for @titleTrailerPlaybackError.
+  ///
+  /// In de, this message translates to:
+  /// **'Der Trailer konnte hier nicht gestartet werden.'**
+  String get titleTrailerPlaybackError;
+
+  /// No description provided for @titleTrailerTapToPlay.
+  ///
+  /// In de, this message translates to:
+  /// **'Tippe auf Wiedergabe, um den Trailer zu starten.'**
+  String get titleTrailerTapToPlay;
+
   /// No description provided for @titleDirectorLabel.
   ///
   /// In de, this message translates to:
