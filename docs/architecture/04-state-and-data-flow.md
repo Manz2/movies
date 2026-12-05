@@ -67,6 +67,7 @@ flowchart TB
 ## Navigation
 - `go_router` wertet `authDestinationProvider` über `refreshListenable` neu aus. Auth-Zustand unbekannt → `/splash`. Abgemeldet → `/login`, `/register` oder `/forgot-password`. Angemeldet mit bestätigter Adresse → `/`. Eine abgeschlossene Registrierung mit unbestätigter Adresse führt zu `/verify-email`. Bei Bestandskonten bleibt der erste Hinweis überspringbar. [ADR-0017](../adr/0017-geraetelokale-email-verifizierung.md)
 - Die Registrierung speichert zuerst die neue UID in den Geräte-Settings und versucht dann den ersten Mail-Versand. Der Router berücksichtigt den laufenden Vorgang, weil das SDK die neue Sitzung bereits während der Registrierung melden kann. Versandfehler erscheinen im Bestätigungsscreen. Nach „Ich habe bestätigt“ veröffentlicht `userChanges()` den aktualisierten Zustand und der Router öffnet bei bestätigter Adresse die Startseite.
+- Login und Registrierung teilen sich eine Sperre für Sitzungswechsel. Sie bleibt beim Zurücknavigieren bestehen und deaktiviert das Login-Formular bis zum Ende der Registrierung.
 - Routen tragen nur IDs/Parameter, keine großen Objekte (`/title/:type/:id`, `/person/:id`, `/watchlists/:id`).
 - Push-Benachrichtigungen öffnen Titel per Deep-Link über den Router; es gibt keinen globalen `BuildContext`.
 

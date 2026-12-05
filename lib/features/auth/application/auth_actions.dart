@@ -7,6 +7,24 @@ part 'auth_actions.g.dart';
 
 enum AuthFormKind { login, registration, passwordReset }
 
+/// Login and registration both change the Firebase session. Keep their guard
+/// alive when either form leaves the navigation stack.
+@Riverpod(keepAlive: true)
+class AuthSessionSubmission extends _$AuthSessionSubmission {
+  @override
+  bool build() => false;
+
+  Future<void> _run(Future<void> Function() submit) async {
+    if (state) return;
+    state = true;
+    try {
+      await submit();
+    } finally {
+      if (ref.mounted) state = false;
+    }
+  }
+}
+
 @riverpod
 class AuthFormActions extends _$AuthFormActions {
   @override
@@ -14,6 +32,19 @@ class AuthFormActions extends _$AuthFormActions {
 
   Future<void> submit({required String email, required String password}) async {
     if (state.isLoading) return;
+    if (kind == AuthFormKind.passwordReset) {
+      await _submit(email: email, password: password);
+    } else {
+      await ref
+          .read(authSessionSubmissionProvider.notifier)
+          ._run(() => _submit(email: email, password: password));
+    }
+  }
+
+  Future<void> _submit({
+    required String email,
+    required String password,
+  }) async {
     state = const AsyncLoading();
     final result = await AsyncValue.guard(() async {
       await (switch (kind) {

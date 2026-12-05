@@ -80,8 +80,10 @@ class _AuthFormScreenState extends ConsumerState<_AuthFormScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final action = ref.watch(authFormActionsProvider(widget.kind));
+    final sessionBusy = ref.watch(authSessionSubmissionProvider);
     final isReset = widget.kind == AuthFormKind.passwordReset;
     final isRegistration = widget.kind == AuthFormKind.registration;
+    final isBusy = action.isLoading || (!isReset && sessionBusy);
     final (title, submitLabel) = switch (widget.kind) {
       AuthFormKind.login => (l10n.authLoginTitle, l10n.authLogin),
       AuthFormKind.registration => (l10n.authRegisterTitle, l10n.authRegister),
@@ -104,7 +106,7 @@ class _AuthFormScreenState extends ConsumerState<_AuthFormScreen> {
             children: [
               TextFormField(
                 controller: _email,
-                enabled: !action.isLoading,
+                enabled: !isBusy,
                 decoration: InputDecoration(labelText: l10n.authEmail),
                 keyboardType: TextInputType.emailAddress,
                 autofillHints: const [AutofillHints.email],
@@ -121,7 +123,7 @@ class _AuthFormScreenState extends ConsumerState<_AuthFormScreen> {
                 const SizedBox(height: 16),
                 TextFormField(
                   controller: _password,
-                  enabled: !action.isLoading,
+                  enabled: !isBusy,
                   decoration: InputDecoration(labelText: l10n.authPassword),
                   obscureText: true,
                   autocorrect: false,
@@ -142,19 +144,18 @@ class _AuthFormScreenState extends ConsumerState<_AuthFormScreen> {
                 AuthFeedback(message: message, isError: action.hasError),
               const SizedBox(height: 24),
               FilledButton(
-                onPressed: action.isLoading ? null : _submit,
+                onPressed: isBusy ? null : _submit,
                 child: Text(submitLabel),
               ),
-              if (action.isLoading)
-                LinearProgressIndicator(semanticsLabel: l10n.loading),
+              if (isBusy) LinearProgressIndicator(semanticsLabel: l10n.loading),
               if (widget.onResetPassword case final onResetPassword?)
                 TextButton(
-                  onPressed: action.isLoading ? null : onResetPassword,
+                  onPressed: isBusy ? null : onResetPassword,
                   child: Text(l10n.authResetTitle),
                 ),
               if (widget.onRegister case final onRegister?)
                 TextButton(
-                  onPressed: action.isLoading ? null : onRegister,
+                  onPressed: isBusy ? null : onRegister,
                   child: Text(l10n.authRegisterTitle),
                 ),
             ],
