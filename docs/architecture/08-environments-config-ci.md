@@ -104,7 +104,7 @@ env/app.json       # gitignored, echte Werte
 flutter run --dart-define-from-file=env/app.json
 ```
 
-In VS Code übergeben die Startkonfigurationen in [`.vscode/launch.json`](../../.vscode/launch.json) (Debug, Profile, Release) die Datei automatisch. Ein Start über F5 ohne diese Konfiguration endet im Assert in `bootstrap.dart`.
+In VS Code übergibt `dart.flutterRunAdditionalArgs` in [`.vscode/settings.json`](../../.vscode/settings.json) die Datei bei jedem Start (Run-Button, CodeLens, F5). [`.vscode/launch.json`](../../.vscode/launch.json) bietet zusätzlich Profile- und Release-Start.
 
 ### App Check in Debug-Builds
 Debug-Builds nutzen den App-Check-Debug-Provider, Release-Builds Play Integrity (Android) bzw. App Attest (iOS); beide sind in der Konsole registriert. App Attest braucht das Entitlement in `ios/Runner/Runner.entitlements` und die Fähigkeit *App Attest* an der App-ID `com.movies2.ios` im Apple-Developer-Portal, sonst enthält das Provisioning-Profil von Codemagic die Berechtigung nicht und das Signieren schlägt fehl. Damit Debug-Builds gültige Tokens bekommen, muss der Debug-Token in der Konsole registriert sein (solange App Check nur überwacht, laufen Anfragen auch ohne):

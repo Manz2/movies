@@ -1,4 +1,7 @@
 {
     "IDX.aI.enableInlineCompletion": true,
-    "IDX.aI.enableCodebaseIndexing": true
+    "IDX.aI.enableCodebaseIndexing": true,
+    // Gilt für jeden Start über die Dart-Erweiterung (Run-Button, CodeLens, F5).
+    // Der TMDB-Key kommt aus env/app.json (gitignored).
+    "dart.flutterRunAdditionalArgs": ["--dart-define-from-file=env/app.json"]
 }

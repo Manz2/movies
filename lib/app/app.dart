@@ -28,14 +28,22 @@ class App extends ConsumerWidget {
         if (next.hasError) {
           ref
               .read(appLoggerProvider)
-              .warning('Auffrischen der TMDB-Auszüge fehlgeschlagen');
+              .warning(
+                'Auffrischen der TMDB-Auszüge fehlgeschlagen',
+                next.error,
+                next.stackTrace,
+              );
         }
       });
     ref.listen(legacyUserPrefsMigrationProvider, (_, next) {
       if (next.hasError) {
         ref
             .read(appLoggerProvider)
-            .warning('Übernahme der Alt-Prefs fehlgeschlagen');
+            .warning(
+              'Übernahme der Alt-Prefs fehlgeschlagen',
+              next.error,
+              next.stackTrace,
+            );
       }
     });
     final router = ref.watch(routerProvider);
