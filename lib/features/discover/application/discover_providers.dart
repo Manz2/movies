@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math';
 
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -64,21 +65,9 @@ class DiscoverQuery extends _$DiscoverQuery {
   }
 }
 
-/// Ausgewählter Medientyp für die beliebten Titel ohne Suchbegriff.
-@riverpod
-class DiscoverPopularType extends _$DiscoverPopularType {
-  @override
-  MediaType build() => MediaType.movie;
-
-  void setType(MediaType type) {
-    if (state != type) state = type;
-  }
-}
-
 Duration? _noRetry(int retryCount, Object error) => null;
 
-/// Lädt bei leerem Suchbegriff beliebte Titel (`/movie/popular` oder
-/// `/tv/popular`), sonst die kombinierte Suche (`/search/multi`).
+/// Kombinierte Suche (`/search/multi`); ohne Suchbegriff leer.
 ///
 /// Veraltete Antworten werden durch die Provider-Invalidierung bei neuer
 /// Eingabe verworfen. Retries übernimmt bereits der `RetryInterceptor` in
@@ -89,18 +78,67 @@ Future<List<DiscoverResult>> discoverResults(Ref ref) async {
   ref.onDispose(() => cancelled = true);
 
   final query = ref.watch(discoverQueryProvider);
-  final popularType = query.isEmpty
-      ? ref.watch(discoverPopularTypeProvider)
-      : null;
+  if (query.isEmpty) return const [];
 
   final client = await ref.watch(tmdbClientProvider.future);
   if (cancelled) return const [];
 
-  final results = popularType != null
-      ? await client.fetchPopular(popularType)
-      : await client.searchMulti(query);
+  final results = await client.searchMulti(query);
   if (cancelled) return const [];
   return results;
+}
+
+/// Beliebte Filme oder Serien (`/movie/popular` bzw. `/tv/popular`).
+@Riverpod(retry: _noRetry)
+Future<List<DiscoverResult>> discoverPopular(Ref ref, MediaType type) async {
+  final client = await ref.watch(tmdbClientProvider.future);
+  final results = await client.fetchPopular(type);
+  return results.whereType<DiscoverTitle>().toList(growable: false);
+}
+
+/// Zufallsquelle für den großen Titel; in Tests überschreibbar.
+@riverpod
+Random discoverRandom(Ref ref) => Random();
+
+/// Merkt sich über das Schließen des Screens hinaus den zuletzt groß
+/// gezeigten Titel.
+class DiscoverFeaturedHistory {
+  MediaRef? last;
+}
+
+@Riverpod(keepAlive: true)
+DiscoverFeaturedHistory discoverFeaturedHistory(Ref ref) =>
+    DiscoverFeaturedHistory();
+
+/// Zufälliger beliebter Film für den Kopf des Screens, `null` ohne Treffer.
+///
+/// Der Provider lebt so lange wie der Screen: Jeder neue Aufruf würfelt neu
+/// und nimmt nicht denselben Film wie beim letzten Mal. Filme mit Poster
+/// haben Vorrang, weil das Bild den Kopf füllt.
+@Riverpod(retry: _noRetry)
+Future<DiscoverResult?> discoverFeatured(Ref ref) async {
+  final history = ref.watch(discoverFeaturedHistoryProvider);
+  final random = ref.watch(discoverRandomProvider);
+  final popular = await ref.watch(
+    discoverPopularProvider(MediaType.movie).future,
+  );
+  final movies = popular.whereType<DiscoverTitle>().toList();
+  if (movies.isEmpty) return null;
+
+  final withPoster = [
+    for (final movie in movies)
+      if (movie.summary.posterPath?.isNotEmpty ?? false) movie,
+  ];
+  var candidates = withPoster.isEmpty ? movies : withPoster;
+  final others = [
+    for (final movie in candidates)
+      if (movie.ref != history.last) movie,
+  ];
+  if (others.isNotEmpty) candidates = others;
+
+  final featured = candidates[random.nextInt(candidates.length)];
+  history.last = featured.ref;
+  return featured;
 }
 
 /// Menge aller `MediaRef`s in der Bibliothek des aktuellen Nutzers.

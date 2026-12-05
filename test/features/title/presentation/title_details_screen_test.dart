@@ -29,8 +29,8 @@ import 'package:movies/features/title/presentation/title_sections.dart';
 import 'package:movies/features/title/presentation/title_trailer_playback.dart';
 import 'package:movies/features/watchlists/data/watchlist_repository.dart';
 import 'package:movies/l10n/app_localizations.dart';
-import 'package:movies/shared/widgets/hero_header.dart';
 import 'package:movies/shared/widgets/fsk_logo.dart';
+import 'package:movies/shared/widgets/hero_header.dart';
 import 'package:movies/shared/widgets/star_rating_input.dart';
 
 class _MockTmdbClient extends Mock implements TmdbClient {}
@@ -508,9 +508,9 @@ void main() {
     tester,
   ) async {
     final tmdb = _MockTmdbClient();
-    when(() => tmdb.fetchTitleDetails(media)).thenAnswer(
-      (_) async => fullDetails.copyWith(galleryPaths: ['/a.jpg']),
-    );
+    when(
+      () => tmdb.fetchTitleDetails(media),
+    ).thenAnswer((_) async => fullDetails.copyWith(galleryPaths: ['/a.jpg']));
     final router = GoRouter(
       initialLocation: Routes.title(media),
       routes: [

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -11,13 +12,19 @@ import '../../../core/domain/media_ref.dart';
 import '../../../core/error/failure.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/tmdb_rating_format.dart';
+import '../../../shared/widgets/hero_header.dart';
+import '../../../shared/widgets/library_glow.dart';
 import '../../../shared/widgets/library_membership_badge.dart';
-import '../../../shared/widgets/list_row_extent.dart';
 import '../../../shared/widgets/poster_image.dart';
+import '../../../shared/widgets/poster_title_tile.dart';
 import '../application/discover_providers.dart';
 
-/// Suche nach Filmen, Serien und Personen mit 300-ms-Debounce sowie
-/// Einstiegsansicht mit beliebten Titeln.
+/// Platz unter dem Inhalt, damit die schwebende Suche nichts verdeckt.
+const _searchPillClearance = 96.0;
+
+/// Entdecken: Ein zufälliger beliebter Film groß im Kopf, darunter die
+/// beliebten Filme und Serien. Die Suche (300-ms-Debounce) schwebt unten und
+/// ersetzt den Inhalt durch die Treffer.
 class DiscoverScreen extends ConsumerStatefulWidget {
   const DiscoverScreen({this.onSelectTitle, this.onSelectPerson, super.key});
 
@@ -62,9 +69,7 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
       handler(mediaRef);
       return;
     }
-    unawaited(
-      context.push<void>('/title/${mediaRef.type.name}/${mediaRef.tmdbId}'),
-    );
+    unawaited(context.push<void>(Routes.title(mediaRef)));
   }
 
   void _openPerson(int personId) {
@@ -78,76 +83,420 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final debouncedQuery = ref.watch(discoverQueryProvider);
-    final popularType = ref.watch(discoverPopularTypeProvider);
-    final results = ref.watch(discoverResultsProvider);
-    final libraryRefs = ref.watch(discoverLibraryRefsProvider);
-    final hasInput = _searchController.text.isNotEmpty;
-    final showPopularControls = debouncedQuery.isEmpty;
+    final query = ref.watch(discoverQueryProvider);
+    // Auch während der Suche beobachten, damit der große Titel derselbe
+    // bleibt, bis der Screen verlassen wird.
+    final featured = ref.watch(discoverFeaturedProvider);
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.discoverTitle)),
-      body: Column(
+      body: Stack(
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-            child: TextField(
-              controller: _searchController,
-              textInputAction: TextInputAction.search,
-              decoration: InputDecoration(
-                hintText: l10n.discoverSearchHint,
-                prefixIcon: const Icon(Icons.search),
-                suffixIcon: hasInput
-                    ? IconButton(
-                        tooltip: l10n.discoverClearSearch,
-                        icon: const Icon(Icons.clear),
-                        onPressed: _clearSearch,
-                      )
-                    : null,
-                border: const OutlineInputBorder(),
-                isDense: true,
+          Positioned.fill(
+            child: query.isEmpty
+                ? _DiscoverStart(featured: featured, onSelectTitle: _openTitle)
+                : _DiscoverSearch(
+                    query: query,
+                    onSelectTitle: _openTitle,
+                    onSelectPerson: _openPerson,
+                  ),
+          ),
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            child: SafeArea(
+              top: false,
+              minimum: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+              child: _SearchPill(
+                controller: _searchController,
+                onChanged: _onSearchChanged,
+                onClear: _clearSearch,
               ),
-              onChanged: _onSearchChanged,
             ),
           ),
-          if (showPopularControls)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-              child: Row(
-                children: [
-                  Text(
-                    l10n.discoverPopularHeading,
-                    style: Theme.of(context).textTheme.titleMedium,
-                  ),
-                  const Spacer(),
-                  SegmentedButton<MediaType>(
-                    segments: [
-                      ButtonSegment<MediaType>(
-                        value: MediaType.movie,
-                        label: Text(l10n.discoverPopularMovies),
-                      ),
-                      ButtonSegment<MediaType>(
-                        value: MediaType.tv,
-                        label: Text(l10n.discoverPopularTv),
-                      ),
-                    ],
-                    selected: {popularType},
-                    onSelectionChanged: (selection) => ref
-                        .read(discoverPopularTypeProvider.notifier)
-                        .setType(selection.first),
-                  ),
-                ],
+        ],
+      ),
+    );
+  }
+}
+
+/// Einstieg ohne Suchbegriff.
+class _DiscoverStart extends ConsumerWidget {
+  const _DiscoverStart({required this.featured, required this.onSelectTitle});
+
+  final AsyncValue<DiscoverResult?> featured;
+  final void Function(MediaRef ref) onSelectTitle;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final movies = ref.watch(discoverPopularProvider(MediaType.movie));
+    final series = ref.watch(discoverPopularProvider(MediaType.tv));
+    final libraryRefs = ref.watch(discoverLibraryRefsProvider);
+
+    Widget plainPage(Widget body) => Scaffold(
+      appBar: AppBar(title: Text(l10n.discoverTitle)),
+      body: body,
+    );
+
+    void retry() {
+      ref
+        ..invalidate(discoverPopularProvider(MediaType.movie))
+        ..invalidate(discoverPopularProvider(MediaType.tv));
+    }
+
+    List<Widget> rows(BuildContext context) => [
+      for (final (heading, titles) in [
+        (l10n.discoverPopularMovies, movies),
+        (l10n.discoverPopularTv, series),
+      ])
+        ..._popularSection(
+          context,
+          heading: heading,
+          titles: titles,
+          libraryRefs: libraryRefs,
+          onSelectTitle: onSelectTitle,
+          onRetry: retry,
+        ),
+      SizedBox(
+        height: _searchPillClearance + MediaQuery.paddingOf(context).bottom,
+      ),
+    ];
+
+    switch (featured) {
+      case AsyncError(:final error):
+        return plainPage(
+          _DiscoverMessageState(
+            icon: Icons.error_outline,
+            title: l10n.discoverLoadErrorTitle,
+            body: _discoverErrorMessage(l10n, error),
+            actionLabel: l10n.retry,
+            onAction: retry,
+          ),
+        );
+      case AsyncData(value: final DiscoverTitle title):
+        return HeroScaffold(
+          title: l10n.discoverTitle,
+          titleTop: heroHeight(MediaQuery.sizeOf(context).width) - heroOverlap,
+          actions: const [],
+          bodyBuilder: (context, scrollController) => ListView(
+            controller: scrollController,
+            padding: EdgeInsets.zero,
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+            children: [
+              _FeaturedTitle(
+                featured: title,
+                inLibrary: libraryRefs.contains(title.ref),
+                onTap: () => onSelectTitle(title.ref),
               ),
+              ...rows(context),
+            ],
+          ),
+        );
+      case AsyncData():
+        if (series.asData?.value.isEmpty ?? false) {
+          return plainPage(
+            _DiscoverMessageState(
+              icon: Icons.search_off,
+              title: l10n.discoverPopularEmptyTitle,
+              body: l10n.discoverPopularEmptyBody,
             ),
-          Expanded(
-            child: switch (results) {
-              AsyncLoading() => Center(
-                child: Semantics(
-                  label: l10n.loading,
-                  child: const CircularProgressIndicator(),
+          );
+        }
+        return plainPage(
+          ListView(padding: EdgeInsets.zero, children: rows(context)),
+        );
+      default:
+        return plainPage(const _Loading());
+    }
+  }
+}
+
+List<Widget> _popularSection(
+  BuildContext context, {
+  required String heading,
+  required AsyncValue<List<DiscoverResult>> titles,
+  required Set<MediaRef> libraryRefs,
+  required void Function(MediaRef ref) onSelectTitle,
+  required VoidCallback onRetry,
+}) {
+  final l10n = AppLocalizations.of(context);
+  final content = switch (titles) {
+    AsyncData(:final value) when value.isEmpty => null,
+    AsyncData(:final value) => _PopularRow(
+      titles: value.whereType<DiscoverTitle>().toList(),
+      libraryRefs: libraryRefs,
+      onSelectTitle: onSelectTitle,
+    ),
+    AsyncError(:final error) => Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(_discoverErrorMessage(l10n, error)),
+          const SizedBox(height: 8),
+          FilledButton.tonal(onPressed: onRetry, child: Text(l10n.retry)),
+        ],
+      ),
+    ),
+    _ => const SizedBox(height: 120, child: _Loading()),
+  };
+  if (content == null) return const [];
+  return [_SectionHeading(heading), content];
+}
+
+/// Poster des großen Titels über die volle Breite, wie auf der Detailseite.
+class _FeaturedTitle extends StatelessWidget {
+  const _FeaturedTitle({
+    required this.featured,
+    required this.inLibrary,
+    required this.onTap,
+  });
+
+  final DiscoverTitle featured;
+  final bool inLibrary;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final height = heroHeight(MediaQuery.sizeOf(context).width);
+    final summary = featured.summary;
+    final meta = [
+      l10n.discoverFeaturedLabel,
+      if (summary.year case final year?) '$year',
+      if (summary.voteAverage > 0) '★ ${formatTmdbRating(summary.voteAverage)}',
+    ].join(' · ');
+
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light,
+      child: Semantics(
+        button: true,
+        child: InkWell(
+          key: const ValueKey('discover-featured'),
+          onTap: onTap,
+          child: Stack(
+            children: [
+              HeroImage(
+                imagePath: summary.posterPath,
+                height: height,
+                placeholderLabel: l10n.discoverNoImageLabel,
+              ),
+              // Wächst bei großer Schrift über das Bild hinaus, statt
+              // abgeschnitten zu werden.
+              Padding(
+                padding: EdgeInsets.fromLTRB(20, height - heroOverlap, 20, 0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      summary.title,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.headlineLarge?.copyWith(
+                        fontWeight: FontWeight.w800,
+                        height: 1.05,
+                        letterSpacing: -1,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      meta,
+                      style: theme.textTheme.bodyLarge?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                    if (inLibrary) ...[
+                      const SizedBox(height: 8),
+                      const LibraryMembershipBadge(),
+                    ],
+                  ],
                 ),
               ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SectionHeading extends StatelessWidget {
+  const _SectionHeading(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(20, 24, 20, 0),
+    child: Semantics(
+      header: true,
+      child: Text(
+        text,
+        style: Theme.of(context).textTheme.titleLarge
+            ?.copyWith(fontWeight: FontWeight.w800, letterSpacing: -0.5),
+      ),
+    ),
+  );
+}
+
+/// Waagerechte Reihe aus Postern mit Titel darunter; Bibliothekstitel leuchten.
+class _PopularRow extends StatelessWidget {
+  const _PopularRow({
+    required this.titles,
+    required this.libraryRefs,
+    required this.onSelectTitle,
+  });
+
+  static const _width = 126.0;
+  static const _posterHeight = 189.0;
+
+  /// Abstand um die Poster, damit das Leuchten nicht abgeschnitten wird.
+  static const _glowSpace = 16.0;
+  static const _radius = BorderRadius.all(Radius.circular(14));
+
+  final List<DiscoverTitle> titles;
+  final Set<MediaRef> libraryRefs;
+  final void Function(MediaRef ref) onSelectTitle;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final textTheme = Theme.of(context).textTheme;
+    final textHeight = MediaQuery.textScalerOf(context).scale(14) * 1.5;
+
+    return SizedBox(
+      height: _posterHeight + 2 * _glowSpace + textHeight,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.fromLTRB(16, _glowSpace, 16, 0),
+        itemCount: titles.length,
+        separatorBuilder: (_, _) => const SizedBox(width: 12),
+        itemBuilder: (context, index) {
+          final item = titles[index];
+          final inLibrary = libraryRefs.contains(item.ref);
+          final poster = PosterImage(
+            posterPath: item.summary.posterPath,
+            size: ImageSize.w342,
+            width: _width,
+            height: _posterHeight,
+            borderRadius: _radius,
+            placeholderLabel: l10n.discoverNoImageLabel,
+          );
+          void open() => onSelectTitle(item.ref);
+
+          // Das Leuchten allein trägt keine Information für Screenreader.
+          return Semantics(
+            key: ValueKey(item.ref.key),
+            container: true,
+            button: true,
+            label: [
+              item.summary.title,
+              if (inLibrary) l10n.libraryMembershipLabel,
+            ].join(', '),
+            onTap: open,
+            excludeSemantics: true,
+            child: InkWell(
+              onTap: open,
+              child: SizedBox(
+                width: _width,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    inLibrary
+                        ? LibraryGlow(borderRadius: _radius, child: poster)
+                        : poster,
+                    const SizedBox(height: _glowSpace / 2),
+                    Text(
+                      item.summary.title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: textTheme.bodyMedium?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+/// Treffer: Personen als runde Reihe, Titel als zweispaltiges Poster-Raster.
+class _DiscoverSearch extends ConsumerWidget {
+  const _DiscoverSearch({
+    required this.query,
+    required this.onSelectTitle,
+    required this.onSelectPerson,
+  });
+
+  final String query;
+  final void Function(MediaRef ref) onSelectTitle;
+  final void Function(int personId) onSelectPerson;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final results = ref.watch(discoverResultsProvider);
+    final libraryRefs = ref.watch(discoverLibraryRefsProvider);
+    final count = results is AsyncData<List<DiscoverResult>>
+        ? results.value.length
+        : null;
+    final canPop = ModalRoute.of(context)?.canPop ?? false;
+
+    return SafeArea(
+      bottom: false,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: EdgeInsets.fromLTRB(canPop ? 4 : 20, 12, 8, 12),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (canPop) const BackButton(),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Semantics(
+                        header: true,
+                        child: Text(
+                          l10n.discoverTitle,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.headlineLarge?.copyWith(
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: -1,
+                            height: 1.05,
+                          ),
+                        ),
+                      ),
+                      if (count != null)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 4),
+                          child: Text(
+                            l10n.discoverResultCount(count),
+                            style: theme.textTheme.bodyLarge?.copyWith(
+                              color: theme.colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Expanded(
+            child: switch (results) {
+              AsyncLoading() => const _Loading(),
               AsyncError(:final error) => _DiscoverMessageState(
                 icon: Icons.error_outline,
                 title: l10n.discoverLoadErrorTitle,
@@ -158,35 +507,14 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
               AsyncData(:final value) when value.isEmpty =>
                 _DiscoverMessageState(
                   icon: Icons.search_off,
-                  title: debouncedQuery.isEmpty
-                      ? l10n.discoverPopularEmptyTitle
-                      : l10n.discoverNoResultsTitle,
-                  body: debouncedQuery.isEmpty
-                      ? l10n.discoverPopularEmptyBody
-                      : l10n.discoverNoResultsBody(debouncedQuery),
+                  title: l10n.discoverNoResultsTitle,
+                  body: l10n.discoverNoResultsBody(query),
                 ),
-              AsyncData(:final value) => ListView.builder(
-                itemCount: value.length,
-                itemExtent: listRowExtent(
-                  context,
-                  _DiscoverResultRow.itemExtent,
-                ),
-                padding: const EdgeInsets.symmetric(vertical: 4),
-                itemBuilder: (context, index) {
-                  final item = value[index];
-                  final inLibrary = switch (item) {
-                    DiscoverTitle(:final ref) => libraryRefs.contains(ref),
-                    DiscoverPerson() => false,
-                  };
-                  return _DiscoverResultRow(
-                    result: item,
-                    inLibrary: inLibrary,
-                    onTap: () => switch (item) {
-                      DiscoverTitle(:final ref) => _openTitle(ref),
-                      DiscoverPerson(:final personId) => _openPerson(personId),
-                    },
-                  );
-                },
+              AsyncData(:final value) => _ResultList(
+                results: value,
+                libraryRefs: libraryRefs,
+                onSelectTitle: onSelectTitle,
+                onSelectPerson: onSelectPerson,
               ),
             },
           ),
@@ -196,102 +524,246 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
   }
 }
 
-class _DiscoverResultRow extends StatelessWidget {
-  const _DiscoverResultRow({
-    required this.result,
-    required this.inLibrary,
-    required this.onTap,
+class _ResultList extends StatelessWidget {
+  const _ResultList({
+    required this.results,
+    required this.libraryRefs,
+    required this.onSelectTitle,
+    required this.onSelectPerson,
   });
 
-  static const double itemExtent = 104;
+  final List<DiscoverResult> results;
+  final Set<MediaRef> libraryRefs;
+  final void Function(MediaRef ref) onSelectTitle;
+  final void Function(int personId) onSelectPerson;
 
-  final DiscoverResult result;
+  @override
+  Widget build(BuildContext context) {
+    final people = results.whereType<DiscoverPerson>().toList();
+    final titles = results.whereType<DiscoverTitle>().toList();
+    final textScale = MediaQuery.textScalerOf(context).scale(12) / 12;
+
+    return CustomScrollView(
+      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+      slivers: [
+        if (people.isNotEmpty)
+          SliverToBoxAdapter(
+            child: SizedBox(
+              height: 84 + 36 * textScale,
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                itemCount: people.length,
+                separatorBuilder: (_, _) => const SizedBox(width: 14),
+                itemBuilder: (context, index) => _PersonAvatar(
+                  person: people[index],
+                  onTap: () => onSelectPerson(people[index].personId),
+                ),
+              ),
+            ),
+          ),
+        SliverPadding(
+          // Seiten- und Oberabstand lassen dem Leuchten Platz.
+          padding: EdgeInsets.fromLTRB(
+            16,
+            16,
+            16,
+            _searchPillClearance + MediaQuery.paddingOf(context).bottom,
+          ),
+          sliver: SliverGrid.builder(
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 2,
+              mainAxisSpacing: 14,
+              crossAxisSpacing: 14,
+              childAspectRatio: 2 / 3,
+            ),
+            itemCount: titles.length,
+            itemBuilder: (context, index) {
+              final item = titles[index];
+              return _ResultTile(
+                key: ValueKey(item.ref.key),
+                item: item,
+                inLibrary: libraryRefs.contains(item.ref),
+                onTap: () => onSelectTitle(item.ref),
+              );
+            },
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _ResultTile extends StatelessWidget {
+  const _ResultTile({
+    required this.item,
+    required this.inLibrary,
+    required this.onTap,
+    super.key,
+  });
+
+  final DiscoverTitle item;
   final bool inLibrary;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
-
-    final String title;
-    final String subtitle;
-    final String? imagePath;
-    final IconData placeholderIcon;
-    final String placeholderLabel;
-
-    switch (result) {
-      case DiscoverTitle(:final ref, :final summary):
-        title = summary.title;
-        final parts = <String>[
-          switch (ref.type) {
-            MediaType.movie => l10n.discoverMediaTypeMovie,
-            MediaType.tv => l10n.discoverMediaTypeTv,
-          },
-          if (summary.year case final year?) '$year',
-          if (summary.voteAverage > 0)
-            '★ ${formatTmdbRating(summary.voteAverage)}',
-        ];
-        subtitle = parts.join(' · ');
-        imagePath = summary.posterPath;
-        placeholderIcon = Icons.movie_outlined;
-        placeholderLabel = l10n.discoverNoImageLabel;
-      case DiscoverPerson(:final name, :final profilePath):
-        title = name;
-        subtitle = l10n.discoverMediaTypePerson;
-        imagePath = profilePath;
-        placeholderIcon = Icons.person_outline;
-        placeholderLabel = l10n.personNoPhotoLabel;
-    }
-
-    return InkWell(
+    final summary = item.summary;
+    final meta = [
+      switch (item.ref.type) {
+        MediaType.movie => l10n.discoverMediaTypeMovie,
+        MediaType.tv => l10n.discoverMediaTypeTv,
+      },
+      if (summary.year case final year?) '$year',
+      if (summary.voteAverage > 0) '★ ${formatTmdbRating(summary.voteAverage)}',
+    ].join(' · ');
+    final tile = PosterTitleTile(
+      posterPath: summary.posterPath,
+      title: summary.title,
+      subtitle: meta,
+      placeholderLabel: l10n.discoverNoImageLabel,
       onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-        child: Row(
-          children: [
-            PosterImage(
-              posterPath: imagePath,
-              size: ImageSize.w185,
-              width: 56,
-              height: 84,
-              placeholderIcon: placeholderIcon,
-              placeholderLabel: placeholderLabel,
-            ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.titleMedium,
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    subtitle,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                ],
+    );
+
+    // Das Leuchten allein trägt keine Information für Screenreader.
+    return Semantics(
+      container: true,
+      button: true,
+      label: [
+        summary.title,
+        meta,
+        if (inLibrary) l10n.libraryMembershipLabel,
+      ].join(', '),
+      onTap: onTap,
+      excludeSemantics: true,
+      child: inLibrary
+          ? LibraryGlow(borderRadius: PosterTitleTile.radius, child: tile)
+          : tile,
+    );
+  }
+}
+
+class _PersonAvatar extends StatelessWidget {
+  const _PersonAvatar({required this.person, required this.onTap});
+
+  static const _size = 68.0;
+
+  final DiscoverPerson person;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    return Semantics(
+      container: true,
+      button: true,
+      label: '${person.name}, ${l10n.discoverMediaTypePerson}',
+      onTap: onTap,
+      excludeSemantics: true,
+      child: InkWell(
+        onTap: onTap,
+        child: SizedBox(
+          width: 78,
+          child: Column(
+            children: [
+              PosterImage(
+                posterPath: person.profilePath,
+                size: ImageSize.w185,
+                width: _size,
+                height: _size,
+                borderRadius: const BorderRadius.all(Radius.circular(_size)),
+                alignment: Alignment.topCenter,
+                placeholderIcon: Icons.person_outline,
+                placeholderLabel: l10n.personNoPhotoLabel,
               ),
-            ),
-            if (inLibrary) ...[
-              const SizedBox(width: 8),
-              const LibraryMembershipBadge(),
+              const SizedBox(height: 6),
+              Flexible(
+                child: Text(
+                  person.name,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ),
             ],
-          ],
+          ),
         ),
       ),
     );
   }
+}
+
+/// Schwebendes Suchfeld als gefüllte Pille; „×“ leert die Suche.
+class _SearchPill extends StatelessWidget {
+  const _SearchPill({
+    required this.controller,
+    required this.onChanged,
+    required this.onClear,
+  });
+
+  final TextEditingController controller;
+  final ValueChanged<String> onChanged;
+  final VoidCallback onClear;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final colorScheme = Theme.of(context).colorScheme;
+    const radius = BorderRadius.all(Radius.circular(999));
+    const shape = OutlineInputBorder(
+      borderRadius: radius,
+      borderSide: BorderSide.none,
+    );
+    return Material(
+      color: Colors.transparent,
+      elevation: 8,
+      borderRadius: radius,
+      child: TextField(
+        controller: controller,
+        textInputAction: TextInputAction.search,
+        decoration: InputDecoration(
+          hintText: l10n.discoverSearchHint,
+          prefixIcon: const Padding(
+            padding: EdgeInsetsDirectional.only(start: 16, end: 8),
+            child: Icon(Icons.search),
+          ),
+          suffixIcon: controller.text.isNotEmpty
+              ? IconButton(
+                  tooltip: l10n.discoverClearSearch,
+                  icon: const Icon(Icons.clear),
+                  onPressed: onClear,
+                )
+              : null,
+          filled: true,
+          fillColor: colorScheme.surfaceContainerHighest,
+          border: shape,
+          enabledBorder: shape,
+          focusedBorder: shape.copyWith(
+            borderSide: BorderSide(color: colorScheme.primary, width: 1.5),
+          ),
+          contentPadding: const EdgeInsets.symmetric(vertical: 16),
+        ),
+        onChanged: onChanged,
+      ),
+    );
+  }
+}
+
+class _Loading extends StatelessWidget {
+  const _Loading();
+
+  @override
+  Widget build(BuildContext context) => Center(
+    child: Semantics(
+      label: AppLocalizations.of(context).loading,
+      child: const CircularProgressIndicator(),
+    ),
+  );
 }
 
 class _DiscoverMessageState extends StatelessWidget {
@@ -314,8 +786,9 @@ class _DiscoverMessageState extends StatelessWidget {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
+      // Bei Tastatur oder großer Schrift scrollt der Hinweis.
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(24, 24, 24, _searchPillClearance),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [

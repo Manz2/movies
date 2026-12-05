@@ -1,11 +1,11 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/router.dart';
-import '../../../core/domain/image_size.dart';
 import '../../../core/domain/media_ref.dart';
 import '../../../core/domain/person.dart';
 import '../../../core/error/failure.dart';
@@ -15,11 +15,20 @@ import '../../../shared/widgets/hero_header.dart';
 import '../../../shared/widgets/home_app_bar_button.dart';
 import '../../../shared/widgets/library_glow.dart';
 import '../../../shared/widgets/meta_chip.dart';
-import '../../../shared/widgets/poster_image.dart';
+import '../../../shared/widgets/poster_title_tile.dart';
 import '../application/person_providers.dart';
 import '../domain/person_filmography.dart';
 
 const _sectionGap = 28.0;
+
+/// Wie weit der Name in das Foto ragt: nur in den unteren Rand, unter dem
+/// Gesicht.
+const _nameOverlap = 40.0;
+
+/// Höhe des Profilfotos: möglichst das ganze Porträt (2:3), höchstens drei
+/// Viertel des Bildschirms.
+double personHeroHeight(Size screen) =>
+    math.min(screen.width * 1.5, screen.height * 0.75);
 
 /// Detailansicht einer Person im Aufbau der Titel-Detailseite: Profilbild als
 /// Kopf, Lebensdaten, aufklappbare Biografie und die mit der eigenen Bibliothek
@@ -70,6 +79,7 @@ class PersonScreen extends ConsumerWidget {
       ),
       AsyncData(:final value) => HeroScaffold(
         title: value.name,
+        titleTop: personHeroHeight(MediaQuery.sizeOf(context)) - _nameOverlap,
         actions: [homeButton],
         bodyBuilder: (context, scrollController) => _PersonContent(
           scrollController: scrollController,
@@ -124,21 +134,22 @@ class _PersonContent extends StatefulWidget {
 }
 
 class _PersonContentState extends State<_PersonContent> {
-  var _onlyLibrary = false;
+  /// Gewählte Medienart; `null` zeigt Filme und Serien.
+  MediaType? _type;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final person = widget.person;
-    final height = heroHeight(MediaQuery.sizeOf(context).width);
-    final inLibrary = [
+    final height = personHeroHeight(MediaQuery.sizeOf(context));
+    final types = {for (final item in widget.filmography) item.credit.ref.type};
+    // Nur eine Medienart: nichts zu filtern.
+    final type = types.length > 1 ? _type : null;
+    final shown = [
       for (final item in widget.filmography)
-        if (item.inLibrary) item,
+        if (type == null || item.credit.ref.type == type) item,
     ];
-    // Ohne Bibliothekstitel gibt es keinen Filter, also auch kein Filtern.
-    final onlyLibrary = _onlyLibrary && inLibrary.isNotEmpty;
-    final shown = onlyLibrary ? inLibrary : widget.filmography;
 
     return CustomScrollView(
       controller: widget.scrollController,
@@ -152,9 +163,10 @@ class _PersonContentState extends State<_PersonContent> {
                 placeholderLabel: l10n.personNoPhotoLabel,
                 placeholderIcon: Icons.person_outline,
                 alignment: Alignment.topCenter,
+                fadeStops: const [0.68, 0.88, 1],
               ),
               Padding(
-                padding: EdgeInsets.fromLTRB(16, height - heroOverlap, 16, 0),
+                padding: EdgeInsets.fromLTRB(16, height - _nameOverlap, 16, 0),
                 child: _PersonHeader(person: person, now: widget.now),
               ),
             ],
@@ -178,23 +190,25 @@ class _PersonContentState extends State<_PersonContent> {
             ),
           ),
         ),
-        if (inLibrary.isNotEmpty)
+        if (types.length > 1)
           SliverToBoxAdapter(
             child: Padding(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
               child: Wrap(
                 spacing: 8,
                 children: [
-                  _FilterChip(
-                    label: l10n.personFilterAll(widget.filmography.length),
-                    selected: !onlyLibrary,
-                    onSelected: () => setState(() => _onlyLibrary = false),
-                  ),
-                  _FilterChip(
-                    label: l10n.personFilterLibrary(inLibrary.length),
-                    selected: onlyLibrary,
-                    onSelected: () => setState(() => _onlyLibrary = true),
-                  ),
+                  for (final (option, label) in [
+                    (MediaType.movie, l10n.personFilterMovies),
+                    (MediaType.tv, l10n.personFilterTv),
+                  ])
+                    _FilterChip(
+                      label: label,
+                      selected: type == option,
+                      // Erneutes Antippen zeigt wieder alles.
+                      onSelected: () => setState(
+                        () => _type = type == option ? null : option,
+                      ),
+                    ),
                 ],
               ),
             ),
@@ -386,11 +400,10 @@ class _ExpandableBiographyState extends State<_ExpandableBiography> {
   }
 }
 
-/// Poster mit Titel, Rolle und Jahr im Bild; Bibliothekstitel leuchten.
+/// Kachel wie auf der Startseite: Titel, Rolle und Jahr auf weichgezeichnetem
+/// Grund im Poster. Bibliothekstitel leuchten.
 class _FilmographyTile extends StatelessWidget {
   const _FilmographyTile({required this.item, required this.onTap, super.key});
-
-  static const _radius = BorderRadius.all(Radius.circular(10));
 
   final PersonFilmographyItem item;
   final VoidCallback onTap;
@@ -398,77 +411,18 @@ class _FilmographyTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
     final credit = item.credit;
     final roles = _formatCreditRoles(l10n, credit);
     final metadata = _formatCreditMetadata(l10n, credit);
-    final secondaryStyle = theme.textTheme.labelSmall?.copyWith(
-      color: const Color(0xFFD8D6DE),
-    );
 
-    final poster = Material(
-      shape: const RoundedRectangleBorder(borderRadius: _radius),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: LayoutBuilder(
-          builder: (context, constraints) => Stack(
-            fit: StackFit.expand,
-            children: [
-              PosterImage(
-                posterPath: credit.posterPath,
-                size: ImageSize.w342,
-                width: constraints.maxWidth,
-                height: constraints.maxHeight,
-                borderRadius: BorderRadius.zero,
-                placeholderLabel: l10n.discoverNoImageLabel,
-              ),
-              const DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment(0, -0.2),
-                    end: Alignment.bottomCenter,
-                    colors: [Color(0x00000000), Color(0xE0000000)],
-                  ),
-                ),
-              ),
-              Positioned(
-                left: 8,
-                right: 8,
-                bottom: 8,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      credit.title,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.labelLarge?.copyWith(
-                        color: Colors.white,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    if (roles.isNotEmpty)
-                      Text(
-                        roles,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: secondaryStyle,
-                      ),
-                    Text(
-                      metadata,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: secondaryStyle,
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
+    final poster = PosterTitleTile(
+      posterPath: credit.posterPath,
+      title: credit.title,
+      detail: roles.isEmpty ? null : roles,
+      subtitle: metadata,
+      dense: true,
+      placeholderLabel: l10n.discoverNoImageLabel,
+      onTap: onTap,
     );
 
     // Das Leuchten allein trägt keine Information für Screenreader.
@@ -483,7 +437,9 @@ class _FilmographyTile extends StatelessWidget {
       ].join(', '),
       onTap: onTap,
       excludeSemantics: true,
-      child: item.inLibrary ? LibraryGlow(child: poster) : poster,
+      child: item.inLibrary
+          ? LibraryGlow(borderRadius: PosterTitleTile.radius, child: poster)
+          : poster,
     );
   }
 }
@@ -507,7 +463,7 @@ class _PersonLoadingSkeleton extends StatelessWidget {
       children: [
         ColoredBox(
           color: skeletonColor,
-          child: SizedBox(height: heroHeight(MediaQuery.sizeOf(context).width)),
+          child: SizedBox(height: personHeroHeight(MediaQuery.sizeOf(context))),
         ),
         Padding(
           padding: const EdgeInsets.all(16),

@@ -43,14 +43,16 @@ Legende in „Art“: **fehlt** = Funktion der Alt-App gibt es nicht mehr · **a
 | F8 | anders | Pfeil nach **unten** = aufsteigend | Pfeil nach **oben** = aufsteigend | behalten |
 | F9 | anders | „Als Standard speichern“ gilt fürs Gerät | Gilt fürs Konto (Firestore), zusätzlich in den Einstellungen änderbar | **anpassen:** Standardsortierung gilt pro Gerät (nicht pro Konto) – **umgesetzt** |
 
+**Neugestaltung des Filter-Sheets (2026-12-05):** Auf Wunsch des Nutzers im Stil der Startseite neu aufgebaut: großer Kopf mit Trefferzahl, Filtergruppen als weiche Karten, Auswahlpillen, unten „N Titel anzeigen“. F1 (Bottom-Sheet, „×“ verwirft), F3 (FSK-Logos), das automatische Umschalten auf „nur Filme“ aus F4, F6, F7, F8 und F9 gelten weiter. Abgelöst sind: der Dauer-Regler aus F4 (jetzt „bis 90 Min.“, „90–120 Min.“, „2–2,5 Std.“, „über 2,5 Std.“), die halben Sterne aus F5 (jetzt „Alle“, „ab ★ 3 / 3,5 / 4 / 4,5“, „★ 5“) und die Jahresfelder „Von/Bis“ (jetzt Jahrzehnte mit Mehrfachauswahl).
+
 ## Suche (jetzt „Entdecken“)
 
 | # | Art | Vorher | Jetzt | Entscheidung |
 |---|---|---|---|---|
 | S1 | anders | Suchleiste in der AppBar, Suche erst bei „Enter“ mit Lade-Dialog | **Live-Suche beim Tippen** (300 ms Verzögerung), kein Dialog | ✅ gewünscht |
-| S2 | anders | Startliste: beliebte Titel (gemischt) | „Beliebt“ mit Umschalter Filme/Serien | behalten |
+| S2 | anders | Startliste: beliebte Titel (gemischt) | „Beliebt“ mit Umschalter Filme/Serien | abgelöst: zufälliger großer Film und zwei Reihen (siehe Plan, 2026-12-05) |
 | S3 | anders | Treffer: **rundes** Bild + Name | Poster/Foto, darunter „Film · 2023 · ★ 7,5“ bzw. „Person“ | **anpassen:** Darstellung bleibt, aber TMDB-Bewertung als 0–100 (z. B. „★ 79“) – **umgesetzt** |
-| S4 | neu | – | Markierung „In Bibliothek“ bei Treffern, die schon gespeichert sind | **anpassen:** Etikett bleibt, aber grün hinterlegt – einheitlich mit der grünen Markierung im Personen-Karussell (P3) – **umgesetzt** |
+| S4 | neu | – | Markierung „In Bibliothek“ bei Treffern, die schon gespeichert sind | **anpassen:** Etikett bleibt, aber grün hinterlegt – einheitlich mit der grünen Markierung im Personen-Karussell (P3) – **umgesetzt** – seit 2026-12-05 in Reihen und Treffern als grünes Leuchten, das Etikett nur noch beim großen Titel |
 
 ## Detailseite Film/Serie
 
@@ -91,7 +93,7 @@ Legende in „Art“: **fehlt** = Funktion der Alt-App gibt es nicht mehr · **a
 | W1 | anders | Auge-Symbol öffnet **direkt die aktuelle Watchlist**; Wechsel über Dialog „Watchlist auswählen“ | Eigene Seite „Watchlists“ mit Chips zum Wechseln oben; Deep-Link je Liste | behalten |
 | W2 | neu | – | Watchlist umbenennen | behalten |
 | W3 | anders | Watchlist löschen: Dialog, danach Snackbar mit „undo“ | Dialog, **kein** Rückgängig | **zurück** – **umgesetzt** |
-| W4 | anders | Eintrag entfernen: Wischen → **Bestätigungsdialog**, kein Rückgängig | Wischen, **kein Dialog**, Snackbar mit „Rückgängig“ | **zurück**, Rückgängig bleibt – **umgesetzt** |
+| W4 | anders | Eintrag entfernen: Wischen → **Bestätigungsdialog**, kein Rückgängig | Wischen, **kein Dialog**, Snackbar mit „Rückgängig“ | **zurück**, Rückgängig bleibt – **umgesetzt** Seit dem Cover-Raster (2026-12-05) per langem Drücken statt Wischen. |
 | W5 | anders | Eintrag: **rundes** Cover + Titel | Poster, Titel, Typ, Pfeil | behalten |
 | W6 | fehlt | Runterziehen zum Aktualisieren | Entfällt (live) | behalten (kein Pull-to-Refresh) |
 
@@ -126,7 +128,7 @@ Legende in „Art“: **fehlt** = Funktion der Alt-App gibt es nicht mehr · **a
 
 - **Nur Raster (B4):** Listenansicht, Umschalter und `LibraryViewMode` (Gerät, Einstellungen) entfallen. Wischlöschen gab es bisher nur in der Liste – im Raster braucht Löschen mit Rückfrage (B7) eine eigene Geste (z. B. langes Drücken) oder bleibt auf der Detailseite. In der Bibliotheks-Session klären. **Geklärt:** Langes Drücken auf ein Cover öffnet die Rückfrage.
 - **Sortierung pro Gerät (F9):** `settings.defaultSort`/`ascending` liegen heute in Firestore (`users/{uid}`, Rules, Alt-Prefs-Übernahme nach ADR-0015). Der Umzug in die Geräte-Einstellungen ändert Datenmodell und Rules → ADR, Rules-Tests, Doku 03/04/06. `currentWatchlistId` bleibt im Konto.
-- **Grün einheitlich (S4, P3):** `LibraryMembershipBadge` in `lib/shared/widgets` stellt Etikett und Haken mit derselben kontrastreichen Grün-Palette bereit. Die Helligkeit des Themes bestimmt Vorder- und Hintergrund. Der Posterrahmen übernimmt die Akzentfarbe des Hakens.
+- **Grün einheitlich (S4, P3):** `LibraryMembershipBadge` in `lib/shared/widgets` stellt Etikett und Haken mit derselben kontrastreichen Grün-Palette bereit. Die Helligkeit des Themes bestimmt Vorder- und Hintergrund. Der Posterrahmen übernimmt die Akzentfarbe des Hakens. **Abgelöst (P3):** Die Personenseite zeigt statt Rahmen und Haken ein weiches Leuchten (`LibraryGlow`) in einem Raster; Entdecken nutzt dasselbe Leuchten, das Etikett steht nur noch beim großen Titel.
 
 ## Vorgaben für die Umsetzung
 

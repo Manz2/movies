@@ -6,6 +6,36 @@ import 'library_entry.dart';
 
 part 'library_filter.freezed.dart';
 
+/// Wählbare Laufzeitbereiche des Filters; die Grenzen sind inklusiv.
+enum RuntimePreset {
+  short(null, 90),
+  medium(91, 120),
+  long(121, 150),
+  veryLong(151, null);
+
+  const RuntimePreset(this.minMinutes, this.maxMinutes);
+
+  final int? minMinutes;
+  final int? maxMinutes;
+}
+
+/// Wählbare Erscheinungszeiträume (neueste zuerst); die Grenzen sind inklusiv.
+enum ReleasePeriod {
+  from2020(2020, null),
+  from2010(2010, 2019),
+  from2000(2000, 2009),
+  before2000(null, 1999);
+
+  const ReleasePeriod(this.firstYear, this.lastYear);
+
+  final int? firstYear;
+  final int? lastYear;
+
+  bool contains(int year) =>
+      (firstYear == null || year >= firstYear!) &&
+      (lastYear == null || year <= lastYear!);
+}
+
 /// Lokaler Such-, Filter- und Sortierzustand der Bibliothek.
 ///
 /// Ist [sortBy] oder [ascending] `null`, gilt die Standardsortierung des Geräts
@@ -20,8 +50,7 @@ abstract class LibraryFilter with _$LibraryFilter {
     int? maxRuntimeMinutes,
     @Default(0) double minPrivateRating,
     @Default(<int>{}) Set<int> genreIds,
-    int? minYear,
-    int? maxYear,
+    @Default(<ReleasePeriod>{}) Set<ReleasePeriod> releasePeriods,
     SortOption? sortBy,
     bool? ascending,
   }) = _LibraryFilter;
@@ -31,9 +60,14 @@ abstract class LibraryFilter with _$LibraryFilter {
   /// Bekannte deutsche FSK-Freigaben für die Filterauswahl.
   static const fskValues = <String>['0', '6', '12', '16', '18'];
 
-  /// Untere und obere Grenze des Laufzeit-Sliders in Minuten.
-  static const minRuntimeBound = 30;
-  static const maxRuntimeBound = 180;
+  /// Gewählter Laufzeitbereich, falls die Grenzen genau einem entsprechen.
+  RuntimePreset? get runtimePreset => RuntimePreset.values
+      .where(
+        (preset) =>
+            preset.minMinutes == minRuntimeMinutes &&
+            preset.maxMinutes == maxRuntimeMinutes,
+      )
+      .firstOrNull;
 
   bool get hasActiveFilters =>
       mediaType != null ||
@@ -42,8 +76,7 @@ abstract class LibraryFilter with _$LibraryFilter {
       maxRuntimeMinutes != null ||
       minPrivateRating > 0 ||
       genreIds.isNotEmpty ||
-      minYear != null ||
-      maxYear != null;
+      releasePeriods.isNotEmpty;
 
   bool get hasSearchQuery => searchQuery.trim().isNotEmpty;
 
@@ -56,7 +89,7 @@ abstract class LibraryFilter with _$LibraryFilter {
     if (minRuntimeMinutes != null || maxRuntimeMinutes != null) count++;
     if (minPrivateRating > 0) count++;
     if (genreIds.isNotEmpty) count++;
-    if (minYear != null || maxYear != null) count++;
+    if (releasePeriods.isNotEmpty) count++;
     return count;
   }
 }
@@ -145,11 +178,12 @@ bool _matches(LibraryEntry entry, LibraryFilter filter, String query) {
       !filter.genreIds.every(summary.genreIds.contains)) {
     return false;
   }
-  if (filter.minYear != null || filter.maxYear != null) {
+  if (filter.releasePeriods.isNotEmpty) {
     final year = summary.year;
     if (year == null) return false;
-    if (filter.minYear != null && year < filter.minYear!) return false;
-    if (filter.maxYear != null && year > filter.maxYear!) return false;
+    if (!filter.releasePeriods.any((period) => period.contains(year))) {
+      return false;
+    }
   }
   return true;
 }

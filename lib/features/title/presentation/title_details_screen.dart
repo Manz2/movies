@@ -216,6 +216,7 @@ class _TitleDetailsScreenState extends ConsumerState<TitleDetailsScreen> {
 
     final detailPage = HeroScaffold(
       title: summary?.title ?? '',
+      titleTop: height - heroOverlap,
       actions: [HomeAppBarButton(onPressed: () => context.go(Routes.home))],
       bodyBuilder: (context, scrollController) => ListView(
         controller: scrollController,

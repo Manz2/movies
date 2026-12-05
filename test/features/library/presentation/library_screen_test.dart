@@ -19,7 +19,6 @@ import 'package:movies/features/library/presentation/library_screen.dart';
 import 'package:movies/l10n/app_localizations.dart';
 import 'package:movies/l10n/app_localizations_de.dart';
 import 'package:movies/shared/widgets/fsk_logo.dart';
-import 'package:movies/shared/widgets/star_rating_input.dart';
 
 import '../../../helpers/fake_prefs.dart';
 
@@ -466,7 +465,7 @@ void main() {
 
       await tester.tap(find.text(l10n.libraryMediaTypeTvPlural));
       await tester.pumpAndSettle();
-      await tester.tap(find.text(l10n.libraryFilterApply));
+      await tester.tap(find.text(l10n.libraryFilterShowResults(1)));
       await tester.pumpAndSettle();
 
       expect(find.text('Game of Thrones'), findsOneWidget);
@@ -653,7 +652,10 @@ void main() {
     },
   );
 
-  Future<void> openFilterSheet(WidgetTester tester) async {
+  Future<void> openFilterSheet(
+    WidgetTester tester, {
+    Size size = const Size(800, 1800),
+  }) async {
     final auth = StreamController<AuthUser?>.broadcast();
     final repo = _PendingWriteLibraryRepository([
       _entry(id: 1, title: 'Twelve', fsk: '12', privateRating: 3),
@@ -667,7 +669,7 @@ void main() {
       tester,
       authStream: auth.stream,
       repositories: {'a': repo},
-      size: const Size(800, 1800),
+      size: size,
     );
     auth.add(const AuthUser(uid: 'a', emailVerified: true));
     await tester.pumpAndSettle();
@@ -675,8 +677,8 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  Future<void> apply(WidgetTester tester) async {
-    await tester.tap(find.text(l10n.libraryFilterApply));
+  Future<void> apply(WidgetTester tester, {required int results}) async {
+    await tester.tap(find.text(l10n.libraryFilterShowResults(results)));
     await tester.pumpAndSettle();
   }
 
@@ -695,58 +697,86 @@ void main() {
     expect(logo('12').active, isTrue);
     expect(logo('16').active, isFalse);
 
-    await apply(tester);
+    await apply(tester, results: 1);
     expect(find.text('Twelve'), findsOneWidget);
     expect(find.text('Sixteen'), findsNothing);
     semantics.dispose();
   });
 
-  testWidgets('minimum rating is set with half stars', (tester) async {
+  testWidgets('the result count follows the draft before applying', (
+    tester,
+  ) async {
     await openFilterSheet(tester);
+    expect(find.text(l10n.libraryFilterResultSummary(2, 2)), findsOneWidget);
 
-    final left = tester.getTopLeft(
-      find.descendant(
-        of: find.byType(StarRatingInput),
-        matching: find.byType(Row),
-      ),
-    );
-    // Left half of the fourth star.
-    await tester.tapAt(left + const Offset(3 * 48 + 12, 24));
+    await tester.tap(find.text(l10n.libraryFilterPrivateRatingFrom('3,5')));
     await tester.pumpAndSettle();
-    expect(
-      find.text(l10n.libraryFilterPrivateRatingFrom('3,5')),
-      findsOneWidget,
-    );
+    expect(find.text(l10n.libraryFilterResultSummary(1, 2)), findsOneWidget);
 
-    await apply(tester);
+    await apply(tester, results: 1);
     expect(find.text('Sixteen'), findsOneWidget);
     expect(find.text('Twelve'), findsNothing);
   });
 
-  testWidgets('narrowing the runtime switches the type to movies', (
+  testWidgets('five stars can be selected as a filter', (tester) async {
+    await openFilterSheet(tester);
+
+    await tester.tap(find.text(l10n.libraryFilterPrivateRatingMax));
+    await tester.pumpAndSettle();
+
+    expect(find.text(l10n.libraryFilterShowResults(0)), findsOneWidget);
+  });
+
+  testWidgets('the close button sits at the right edge of the sheet', (
     tester,
   ) async {
-    await openFilterSheet(tester);
-    Set<MediaType?> selectedType() => tester
-        .widget<SegmentedButton<MediaType?>>(
-          find.byType(SegmentedButton<MediaType?>),
-        )
-        .selected;
+    await openFilterSheet(tester, size: const Size(390, 900));
 
-    await tester.tap(find.text(l10n.libraryMediaTypeTvPlural));
-    await tester.pumpAndSettle();
-    expect(selectedType(), {MediaType.tv});
-
-    final rect = tester.getRect(find.byType(RangeSlider));
-    await tester.tapAt(Offset(rect.left + rect.width * 0.3, rect.center.dy));
-    await tester.pumpAndSettle();
-    expect(selectedType(), {MediaType.movie});
+    final close = tester.getRect(find.byTooltip(l10n.libraryFilterClose));
+    expect(close.right, moreOrLessEquals(390 - 16, epsilon: 4));
+    expect(
+      tester.getRect(find.text(l10n.libraryFilterReset)).right,
+      greaterThan(close.left - 24),
+    );
   });
+
+  testWidgets('choosing a runtime switches the type to movies', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await openFilterSheet(tester);
+    Matcher selected(bool value) => isSemantics(isSelected: value);
+    final tv = find.text(l10n.libraryMediaTypeTvPlural);
+    final movies = find.text(l10n.libraryMediaTypeMoviesPlural);
+
+    await tester.tap(tv);
+    await tester.pumpAndSettle();
+    expect(tester.getSemantics(tv), selected(true));
+
+    await tester.tap(find.text(l10n.libraryFilterRuntimeShort));
+    await tester.pumpAndSettle();
+    expect(tester.getSemantics(movies), selected(true));
+    expect(tester.getSemantics(tv), selected(false));
+    // Ohne gespeicherte Laufzeit passt kein Titel.
+    expect(find.text(l10n.libraryFilterShowResults(0)), findsOneWidget);
+    semantics.dispose();
+  });
+
+  for (final scale in [25 / 16, 3.0]) {
+    testWidgets('filter sheet does not overflow at text scale $scale', (
+      tester,
+    ) async {
+      tester.platformDispatcher.textScaleFactorTestValue = scale;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await openFilterSheet(tester, size: const Size(320, 640));
+
+      expect(tester.takeException(), isNull);
+      expect(find.text(l10n.libraryFilterShowResults(2)), findsOneWidget);
+    });
+  }
 
   testWidgets('saving the default sort writes to this device', (tester) async {
     await openFilterSheet(tester);
 
-    await tester.tap(find.byTooltip(l10n.librarySortDescending));
+    await tester.tap(find.text(l10n.librarySortDescending));
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.text(l10n.librarySortSaveDefault));
     await tester.tap(find.text(l10n.librarySortSaveDefault));

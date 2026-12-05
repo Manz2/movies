@@ -298,4 +298,9 @@ void main() {
         expect(requests, hasLength(1));
         expect(
           requests.single.queryParameters['append_to_response'],
-          
+          'combined_credits',
+        );
+      },
+    );
+  });
+}

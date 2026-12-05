@@ -205,27 +205,45 @@ void main() {
       expect(actionAndDrama.map((e) => e.ref), [darkKnight.ref]);
     });
 
-    test('filters by year range and excludes entries without year', () {
-      final range = applyLibraryFilter(
+    test('filters by release periods (OR) and excludes entries without year', () {
+      final nineties = applyLibraryFilter(
         all,
-        const LibraryFilter(minYear: 1990, maxYear: 2005),
+        const LibraryFilter(releasePeriods: {ReleasePeriod.before2000}),
       );
-      expect(range.map((e) => e.ref), [shortComedy.ref]);
+      expect(nineties.map((e) => e.ref), [batman.ref]);
 
-      final minOnly = applyLibraryFilter(
+      final combined = applyLibraryFilter(
         all,
-        const LibraryFilter(minYear: 2000),
+        const LibraryFilter(
+          releasePeriods: {ReleasePeriod.before2000, ReleasePeriod.from2000},
+        ),
       );
+      expect(combined, isNot(contains(migratedSeries)));
       expect(
-        minOnly.map((e) => e.ref),
-        unorderedEquals([shortComedy.ref, darkKnight.ref]),
+        combined.map((e) => e.summary.year),
+        everyElement(lessThan(2010)),
       );
+    });
 
-      final maxOnly = applyLibraryFilter(
-        all,
-        const LibraryFilter(maxYear: 1995),
-      );
-      expect(maxOnly.map((e) => e.ref), [batman.ref]);
+    test('release periods and runtime presets have inclusive bounds', () {
+      expect(ReleasePeriod.before2000.contains(1999), isTrue);
+      expect(ReleasePeriod.before2000.contains(2000), isFalse);
+      expect(ReleasePeriod.from2000.contains(2009), isTrue);
+      expect(ReleasePeriod.from2010.contains(2010), isTrue);
+      expect(ReleasePeriod.from2020.contains(2020), isTrue);
+      for (final preset in RuntimePreset.values) {
+        final filter = LibraryFilter(
+          minRuntimeMinutes: preset.minMinutes,
+          maxRuntimeMinutes: preset.maxMinutes,
+        );
+        expect(filter.runtimePreset, preset);
+        expect(filter.activeFilterCount, 1);
+      }
+      expect(const LibraryFilter().runtimePreset, isNull);
+      // Die Bereiche über 90 Minuten schließen lückenlos aneinander an.
+      expect(RuntimePreset.long.minMinutes, 121);
+      expect(RuntimePreset.long.maxMinutes, 150);
+      expect(RuntimePreset.veryLong.minMinutes, 151);
     });
   });
 

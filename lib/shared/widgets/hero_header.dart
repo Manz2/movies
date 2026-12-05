@@ -21,6 +21,7 @@ class HeroImage extends StatelessWidget {
     required this.placeholderLabel,
     this.placeholderIcon = Icons.movie_outlined,
     this.alignment = Alignment.center,
+    this.fadeStops = const [0.4, 0.72, 1],
     super.key,
   });
 
@@ -31,6 +32,10 @@ class HeroImage extends StatelessWidget {
 
   /// Bestimmt den sichtbaren Ausschnitt, z. B. oben für Porträts.
   final Alignment alignment;
+
+  /// Anteile der Höhe, an denen der untere Verlauf beginnt, überwiegend deckt
+  /// und endet.
+  final List<double> fadeStops;
 
   @override
   Widget build(BuildContext context) {
@@ -67,7 +72,7 @@ class HeroImage extends StatelessWidget {
               gradient: LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
-                stops: const [0.4, 0.72, 1],
+                stops: fadeStops,
                 colors: [
                   surface.withValues(alpha: 0),
                   surface.withValues(alpha: 0.6),
@@ -89,12 +94,17 @@ class HeroImage extends StatelessWidget {
 class HeroScaffold extends StatefulWidget {
   const HeroScaffold({
     required this.title,
+    required this.titleTop,
     required this.actions,
     required this.bodyBuilder,
     super.key,
   });
 
   final String title;
+
+  /// Abstand der Seitenüberschrift vom oberen Rand; ist sie hinter der AppBar
+  /// verschwunden, übernimmt diese den [title].
+  final double titleTop;
   final List<Widget> actions;
 
   /// Muss den übergebenen Controller an die scrollende Liste weitergeben.
@@ -108,8 +118,6 @@ class HeroScaffold extends StatefulWidget {
 class _HeroScaffoldState extends State<HeroScaffold> {
   final _controller = ScrollController();
 
-  /// Zuletzt berechnete Höhe; bestimmt, ab wann die AppBar deckend wird.
-  double _height = 0;
   var _scrolledAway = false;
 
   @override
@@ -125,7 +133,7 @@ class _HeroScaffoldState extends State<HeroScaffold> {
   }
 
   void _onScroll() {
-    final threshold = _height - heroOverlap - kToolbarHeight;
+    final threshold = widget.titleTop - kToolbarHeight;
     final scrolledAway = _controller.offset > threshold;
     if (scrolledAway != _scrolledAway) {
       setState(() => _scrolledAway = scrolledAway);
@@ -135,7 +143,6 @@ class _HeroScaffoldState extends State<HeroScaffold> {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
-    _height = heroHeight(MediaQuery.sizeOf(context).width);
     final opaque = _scrolledAway;
 
     return Scaffold(

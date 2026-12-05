@@ -242,69 +242,88 @@ class AppLocalizationsDe extends AppLocalizations {
   String get libraryNoPosterLabel => 'Kein Poster verfügbar';
 
   @override
-  String get libraryFilterTitle => 'Filter & Sortierung';
+  String get libraryFilterTitle => 'Filter';
 
   @override
-  String get libraryFilterApply => 'Anwenden';
+  String libraryFilterResultSummary(int count, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$count von $total Titeln',
+      one: '$count von 1 Titel',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String libraryFilterShowResults(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Titel anzeigen',
+      one: '1 Titel anzeigen',
+      zero: 'Keine Treffer',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get libraryFilterClose => 'Schließen';
 
   @override
   String get libraryFilterReset => 'Zurücksetzen';
 
   @override
-  String get libraryFilterMediaType => 'Typ';
-
-  @override
-  String get libraryFilterFsk => 'FSK';
+  String get libraryFilterFsk => 'Altersfreigabe';
 
   @override
   String get libraryFilterRuntime => 'Laufzeit';
 
   @override
-  String get libraryFilterRuntimeAny => 'Beliebig';
+  String get libraryFilterRuntimeShort => 'bis 90 Min.';
 
   @override
-  String libraryFilterRuntimeRange(int min, int max) {
-    return '$min–$max Min.';
-  }
+  String get libraryFilterRuntimeMedium => '90–120 Min.';
 
   @override
-  String libraryFilterRuntimeFrom(int min) {
-    return 'Ab $min Min.';
-  }
+  String get libraryFilterRuntimeLong => '2–2,5 Std.';
 
   @override
-  String libraryFilterRuntimeTo(int max) {
-    return 'Bis $max Min.';
-  }
+  String get libraryFilterRuntimeVeryLong => 'über 2,5 Std.';
 
   @override
-  String get libraryFilterPrivateRating => 'Mindestbewertung';
+  String get libraryFilterPrivateRating => 'Deine Bewertung';
 
   @override
-  String get libraryFilterPrivateRatingAny => 'Alle Bewertungen';
+  String get libraryFilterPrivateRatingAny => 'Alle';
 
   @override
   String libraryFilterPrivateRatingFrom(String rating) {
-    return 'Ab $rating ★';
+    return 'ab ★ $rating';
   }
+
+  @override
+  String get libraryFilterPrivateRatingMax => '★ 5';
 
   @override
   String get libraryFilterGenres => 'Genres';
 
   @override
-  String get libraryFilterShowMoreGenres => 'Mehr anzeigen';
+  String get libraryFilterShowMoreGenres => 'Mehr';
 
   @override
-  String get libraryFilterShowFewerGenres => 'Weniger anzeigen';
+  String get libraryFilterShowFewerGenres => 'Weniger';
 
   @override
-  String get libraryFilterYear => 'Erscheinungsjahr';
+  String get libraryFilterYear => 'Erschienen';
 
   @override
-  String get libraryFilterYearFrom => 'Von';
+  String libraryFilterDecade(String decade) {
+    return '${decade}er';
+  }
 
   @override
-  String get libraryFilterYearTo => 'Bis';
+  String get libraryFilterBefore2000 => 'Vor 2000';
 
   @override
   String get libraryFilterSort => 'Sortierung';
@@ -316,7 +335,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get librarySortDescending => 'Absteigend';
 
   @override
-  String get librarySortSaveDefault => 'Sortierung als Standard speichern';
+  String get librarySortSaveDefault => 'Als Standard speichern';
 
   @override
   String get librarySortDefaultSaved => 'Standard-Sortierung gespeichert.';
@@ -772,13 +791,25 @@ class AppLocalizationsDe extends AppLocalizations {
   String get discoverClearSearch => 'Suche leeren';
 
   @override
-  String get discoverPopularHeading => 'Beliebt';
+  String get discoverPopularMovies => 'Beliebte Filme';
 
   @override
-  String get discoverPopularMovies => 'Filme';
+  String get discoverPopularTv => 'Beliebte Serien';
 
   @override
-  String get discoverPopularTv => 'Serien';
+  String get discoverFeaturedLabel => 'Gerade beliebt';
+
+  @override
+  String discoverResultCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Treffer',
+      one: '1 Treffer',
+      zero: '0 Treffer',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get discoverMediaTypeMovie => 'Film';
@@ -869,14 +900,10 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String personFilterAll(int count) {
-    return 'Alle ($count)';
-  }
+  String get personFilterMovies => 'Filme';
 
   @override
-  String personFilterLibrary(int count) {
-    return 'In deiner Bibliothek ($count)';
-  }
+  String get personFilterTv => 'Serien';
 
   @override
   String get personNoPhotoLabel => 'Kein Profilbild verfügbar';

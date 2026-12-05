@@ -490,14 +490,26 @@ abstract class AppLocalizations {
   /// No description provided for @libraryFilterTitle.
   ///
   /// In de, this message translates to:
-  /// **'Filter & Sortierung'**
+  /// **'Filter'**
   String get libraryFilterTitle;
 
-  /// No description provided for @libraryFilterApply.
+  /// No description provided for @libraryFilterResultSummary.
   ///
   /// In de, this message translates to:
-  /// **'Anwenden'**
-  String get libraryFilterApply;
+  /// **'{total, plural, =1{{count} von 1 Titel} other{{count} von {total} Titeln}}'**
+  String libraryFilterResultSummary(int count, int total);
+
+  /// No description provided for @libraryFilterShowResults.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =0{Keine Treffer} =1{1 Titel anzeigen} other{{count} Titel anzeigen}}'**
+  String libraryFilterShowResults(int count);
+
+  /// No description provided for @libraryFilterClose.
+  ///
+  /// In de, this message translates to:
+  /// **'Schließen'**
+  String get libraryFilterClose;
 
   /// No description provided for @libraryFilterReset.
   ///
@@ -505,16 +517,10 @@ abstract class AppLocalizations {
   /// **'Zurücksetzen'**
   String get libraryFilterReset;
 
-  /// No description provided for @libraryFilterMediaType.
-  ///
-  /// In de, this message translates to:
-  /// **'Typ'**
-  String get libraryFilterMediaType;
-
   /// No description provided for @libraryFilterFsk.
   ///
   /// In de, this message translates to:
-  /// **'FSK'**
+  /// **'Altersfreigabe'**
   String get libraryFilterFsk;
 
   /// No description provided for @libraryFilterRuntime.
@@ -523,47 +529,53 @@ abstract class AppLocalizations {
   /// **'Laufzeit'**
   String get libraryFilterRuntime;
 
-  /// No description provided for @libraryFilterRuntimeAny.
+  /// No description provided for @libraryFilterRuntimeShort.
   ///
   /// In de, this message translates to:
-  /// **'Beliebig'**
-  String get libraryFilterRuntimeAny;
+  /// **'bis 90 Min.'**
+  String get libraryFilterRuntimeShort;
 
-  /// No description provided for @libraryFilterRuntimeRange.
+  /// No description provided for @libraryFilterRuntimeMedium.
   ///
   /// In de, this message translates to:
-  /// **'{min}–{max} Min.'**
-  String libraryFilterRuntimeRange(int min, int max);
+  /// **'90–120 Min.'**
+  String get libraryFilterRuntimeMedium;
 
-  /// No description provided for @libraryFilterRuntimeFrom.
+  /// No description provided for @libraryFilterRuntimeLong.
   ///
   /// In de, this message translates to:
-  /// **'Ab {min} Min.'**
-  String libraryFilterRuntimeFrom(int min);
+  /// **'2–2,5 Std.'**
+  String get libraryFilterRuntimeLong;
 
-  /// No description provided for @libraryFilterRuntimeTo.
+  /// No description provided for @libraryFilterRuntimeVeryLong.
   ///
   /// In de, this message translates to:
-  /// **'Bis {max} Min.'**
-  String libraryFilterRuntimeTo(int max);
+  /// **'über 2,5 Std.'**
+  String get libraryFilterRuntimeVeryLong;
 
   /// No description provided for @libraryFilterPrivateRating.
   ///
   /// In de, this message translates to:
-  /// **'Mindestbewertung'**
+  /// **'Deine Bewertung'**
   String get libraryFilterPrivateRating;
 
   /// No description provided for @libraryFilterPrivateRatingAny.
   ///
   /// In de, this message translates to:
-  /// **'Alle Bewertungen'**
+  /// **'Alle'**
   String get libraryFilterPrivateRatingAny;
 
   /// No description provided for @libraryFilterPrivateRatingFrom.
   ///
   /// In de, this message translates to:
-  /// **'Ab {rating} ★'**
+  /// **'ab ★ {rating}'**
   String libraryFilterPrivateRatingFrom(String rating);
+
+  /// No description provided for @libraryFilterPrivateRatingMax.
+  ///
+  /// In de, this message translates to:
+  /// **'★ 5'**
+  String get libraryFilterPrivateRatingMax;
 
   /// No description provided for @libraryFilterGenres.
   ///
@@ -574,32 +586,32 @@ abstract class AppLocalizations {
   /// No description provided for @libraryFilterShowMoreGenres.
   ///
   /// In de, this message translates to:
-  /// **'Mehr anzeigen'**
+  /// **'Mehr'**
   String get libraryFilterShowMoreGenres;
 
   /// No description provided for @libraryFilterShowFewerGenres.
   ///
   /// In de, this message translates to:
-  /// **'Weniger anzeigen'**
+  /// **'Weniger'**
   String get libraryFilterShowFewerGenres;
 
   /// No description provided for @libraryFilterYear.
   ///
   /// In de, this message translates to:
-  /// **'Erscheinungsjahr'**
+  /// **'Erschienen'**
   String get libraryFilterYear;
 
-  /// No description provided for @libraryFilterYearFrom.
+  /// No description provided for @libraryFilterDecade.
   ///
   /// In de, this message translates to:
-  /// **'Von'**
-  String get libraryFilterYearFrom;
+  /// **'{decade}er'**
+  String libraryFilterDecade(String decade);
 
-  /// No description provided for @libraryFilterYearTo.
+  /// No description provided for @libraryFilterBefore2000.
   ///
   /// In de, this message translates to:
-  /// **'Bis'**
-  String get libraryFilterYearTo;
+  /// **'Vor 2000'**
+  String get libraryFilterBefore2000;
 
   /// No description provided for @libraryFilterSort.
   ///
@@ -622,7 +634,7 @@ abstract class AppLocalizations {
   /// No description provided for @librarySortSaveDefault.
   ///
   /// In de, this message translates to:
-  /// **'Sortierung als Standard speichern'**
+  /// **'Als Standard speichern'**
   String get librarySortSaveDefault;
 
   /// No description provided for @librarySortDefaultSaved.
@@ -1411,23 +1423,29 @@ abstract class AppLocalizations {
   /// **'Suche leeren'**
   String get discoverClearSearch;
 
-  /// No description provided for @discoverPopularHeading.
-  ///
-  /// In de, this message translates to:
-  /// **'Beliebt'**
-  String get discoverPopularHeading;
-
   /// No description provided for @discoverPopularMovies.
   ///
   /// In de, this message translates to:
-  /// **'Filme'**
+  /// **'Beliebte Filme'**
   String get discoverPopularMovies;
 
   /// No description provided for @discoverPopularTv.
   ///
   /// In de, this message translates to:
-  /// **'Serien'**
+  /// **'Beliebte Serien'**
   String get discoverPopularTv;
+
+  /// No description provided for @discoverFeaturedLabel.
+  ///
+  /// In de, this message translates to:
+  /// **'Gerade beliebt'**
+  String get discoverFeaturedLabel;
+
+  /// No description provided for @discoverResultCount.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =0{0 Treffer} =1{1 Treffer} other{{count} Treffer}}'**
+  String discoverResultCount(int count);
 
   /// No description provided for @discoverMediaTypeMovie.
   ///
@@ -1579,17 +1597,17 @@ abstract class AppLocalizations {
   /// **'{age} Jahre'**
   String personAge(int age);
 
-  /// No description provided for @personFilterAll.
+  /// No description provided for @personFilterMovies.
   ///
   /// In de, this message translates to:
-  /// **'Alle ({count})'**
-  String personFilterAll(int count);
+  /// **'Filme'**
+  String get personFilterMovies;
 
-  /// No description provided for @personFilterLibrary.
+  /// No description provided for @personFilterTv.
   ///
   /// In de, this message translates to:
-  /// **'In deiner Bibliothek ({count})'**
-  String personFilterLibrary(int count);
+  /// **'Serien'**
+  String get personFilterTv;
 
   /// No description provided for @personNoPhotoLabel.
   ///

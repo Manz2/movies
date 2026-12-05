@@ -91,26 +91,15 @@ void main() {
   });
 
   group('discoverResultsProvider', () {
-    test('lädt Popular ohne Suchbegriff und wechselt zwischen Film und Serie', () async {
+    test('bleibt ohne Suchbegriff leer, ohne TMDB aufzurufen', () async {
       final client = _MockTmdbClient();
-      when(
-        () => client.fetchPopular(MediaType.movie),
-      ).thenAnswer((_) async => const [_batman]);
-      when(
-        () => client.fetchPopular(MediaType.tv),
-      ).thenAnswer((_) async => const [_got]);
-
       final container = ProviderContainer(
         overrides: [tmdbClientProvider.overrideWith((_) async => client)],
       );
       addTearDown(container.dispose);
 
-      final movies = await container.read(discoverResultsProvider.future);
-      expect(movies, const [_batman]);
-
-      container.read(discoverPopularTypeProvider.notifier).setType(MediaType.tv);
-      final tv = await container.read(discoverResultsProvider.future);
-      expect(tv, const [_got]);
+      expect(await container.read(discoverResultsProvider.future), isEmpty);
+      verifyZeroInteractions(client);
     });
 
     test('ignoriert veraltete Suchantworten bei schnellem Tippen', () async {
@@ -119,13 +108,9 @@ void main() {
       final slowFirst = Completer<List<DiscoverResult>>();
       final fastSecond = Completer<List<DiscoverResult>>();
 
-      when(
-        () => client.fetchPopular(MediaType.movie),
-      ).thenAnswer((_) async => const []);
       when(() => client.searchMulti('bat')).thenAnswer((_) => slowFirst.future);
-      when(
-        () => client.searchMulti('batman'),
-      ).thenAnswer((_) => fastSecond.future);
+      when(() => client.searchMulti('batman'))
+          .thenAnswer((_) => fastSecond.future);
 
       final container = ProviderContainer(
         overrides: [
@@ -159,7 +144,72 @@ void main() {
 
       slowFirst.complete(const [_got]);
       await Future<void>.delayed(Duration.zero);
-      expect(container.read(discoverResultsProvider).asData?.value, const [_batman]);
+      expect(container.read(discoverResultsProvider).asData?.value, const [
+        _batman,
+      ]);
+    });
+  });
+
+  group('discoverFeaturedProvider', () {
+    const joker = DiscoverResult.title(
+      ref: MediaRef(type: MediaType.movie, tmdbId: 475557),
+      summary: TitleSummary(title: 'Joker', posterPath: '/joker.jpg'),
+    );
+    const dune = DiscoverResult.title(
+      ref: MediaRef(type: MediaType.movie, tmdbId: 438631),
+      summary: TitleSummary(title: 'Dune', posterPath: '/dune.jpg'),
+    );
+
+    test(
+      'zeigt bei jedem neuen Aufruf einen anderen Film mit Poster',
+      () async {
+        final client = _MockTmdbClient();
+        when(() => client.fetchPopular(MediaType.movie))
+            .thenAnswer((_) async => const [_batman, joker, dune]);
+        final container = ProviderContainer(
+          overrides: [tmdbClientProvider.overrideWith((_) async => client)],
+        );
+        addTearDown(container.dispose);
+
+        String? previous;
+        for (var visit = 0; visit < 20; visit++) {
+          final sub = container.listen(discoverFeaturedProvider, (_, _) {});
+          final featured = await container.read(
+            discoverFeaturedProvider.future,
+          );
+          final title = (featured! as DiscoverTitle).summary.title;
+          expect(title, isNot('Batman'), reason: 'ohne Poster nachrangig');
+          expect(title, isNot(previous));
+          previous = title;
+          // Screen verlassen: der Provider wird verworfen.
+          sub.close();
+          await container.pump();
+        }
+      },
+    );
+
+    test('behält den einzigen Film und liefert ohne Filme null', () async {
+      final client = _MockTmdbClient();
+      when(() => client.fetchPopular(MediaType.movie))
+          .thenAnswer((_) async => const [_batman]);
+      final container = ProviderContainer(
+        overrides: [tmdbClientProvider.overrideWith((_) async => client)],
+      );
+      addTearDown(container.dispose);
+
+      for (var visit = 0; visit < 2; visit++) {
+        final sub = container.listen(discoverFeaturedProvider, (_, _) {});
+        expect(await container.read(discoverFeaturedProvider.future), _batman);
+        sub.close();
+        await container.pump();
+      }
+
+      when(() => client.fetchPopular(MediaType.movie))
+          .thenAnswer((_) async => const []);
+      container.invalidate(discoverPopularProvider(MediaType.movie));
+      final sub = container.listen(discoverFeaturedProvider, (_, _) {});
+      addTearDown(sub.close);
+      expect(await container.read(discoverFeaturedProvider.future), isNull);
     });
   });
 }

@@ -7,7 +7,6 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:movies/app/router.dart';
-import 'package:movies/core/domain/image_size.dart';
 import 'package:movies/core/domain/media_ref.dart';
 import 'package:movies/core/domain/person.dart';
 import 'package:movies/core/domain/title.dart';
@@ -20,9 +19,10 @@ import 'package:movies/features/library/application/library_providers.dart';
 import 'package:movies/features/library/domain/library_entry.dart';
 import 'package:movies/features/person/presentation/person_screen.dart';
 import 'package:movies/l10n/app_localizations.dart';
+import 'package:movies/shared/widgets/hero_header.dart';
 import 'package:movies/shared/widgets/home_app_bar_button.dart';
-import 'package:movies/shared/widgets/library_membership_badge.dart';
-import 'package:movies/shared/widgets/poster_image.dart';
+import 'package:movies/shared/widgets/library_glow.dart';
+import 'package:movies/shared/widgets/meta_chip.dart';
 
 import '../../../helpers/fixtures.dart';
 
@@ -48,6 +48,13 @@ LibraryEntry _libraryEntry(MediaRef ref, String title) => LibraryEntry(
   updatedAt: DateTime.utc(2026, 1, 1),
   summary: TitleSummary(title: title),
 );
+
+/// Setzt Fenster und `MediaQuery` gemeinsam auf [size].
+void _useScreen(WidgetTester tester, Size size) {
+  tester.view.physicalSize = size;
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+}
 
 void main() {
   late _MockTmdbClient client;
@@ -148,33 +155,33 @@ void main() {
     expect(find.text('Tim Burton'), findsWidgets);
   });
 
-  testWidgets('zeigt ein großes Profilfoto über Name und Lebensdaten', (
+  testWidgets('zeigt das Profilfoto als Kopf mit Name und Eckdaten', (
     tester,
   ) async {
+    _useScreen(tester, const Size(390, 1600));
     when(() => client.fetchPersonDetails(510)).thenAnswer((_) async => _person);
 
     await pumpApp(tester);
     await tester.pumpAndSettle();
 
-    final photo = find.byWidgetPredicate(
-      (widget) => widget is PosterImage && widget.size == ImageSize.w780,
-    );
+    final photo = find.byType(HeroImage);
     final photoRect = tester.getRect(photo);
-    expect(photoRect.left, tester.getTopLeft(find.byType(Scaffold)).dx);
-    expect(photoRect.width, tester.getSize(find.byType(Scaffold)).width);
-    expect(photoRect.height, 300);
-    expect(tester.widget<PosterImage>(photo).posterPath, _person.profilePath);
+    final width = tester.getSize(find.byType(Scaffold)).width;
+    expect(photoRect.top, 0);
+    expect(photoRect.width, width);
+    expect(photoRect.height, personHeroHeight(const Size(390, 1600)));
+    // Das Porträt wird nicht beschnitten.
+    expect(photoRect.height, width * 1.5);
+    expect(tester.widget<HeroImage>(photo).imagePath, _person.profilePath);
 
     final name = find.descendant(
       of: find.byType(CustomScrollView),
       matching: find.text('Tim Burton'),
     );
-    final birth = find.text('Geboren am 25.08.1958 (68 Jahre)');
-    expect(tester.getTopLeft(name).dy, greaterThan(photoRect.bottom));
-    expect(
-      tester.getTopLeft(birth).dy,
-      greaterThan(tester.getBottomLeft(name).dy),
-    );
+    expect(tester.getTopLeft(name).dy, photoRect.bottom - 40);
+    expect(find.widgetWithText(MetaChip, 'Regie'), findsOneWidget);
+    expect(find.text('68 Jahre'), findsOneWidget);
+    expect(find.text('* 25.08.1958'), findsOneWidget);
 
     final expand = find.text('Mehr anzeigen');
     await tester.ensureVisible(expand);
@@ -183,11 +190,22 @@ void main() {
     expect(find.text('Weniger anzeigen'), findsOneWidget);
   });
 
-  testWidgets('ordnet Bibliothekstitel zuerst ins horizontale Karussell ein', (
+  testWidgets('nennt bei Verstorbenen das Alter zum Todestag', (tester) async {
+    when(() => client.fetchPersonDetails(510)).thenAnswer(
+      (_) async => _person.copyWith(deathday: DateTime.utc(2000, 1, 1)),
+    );
+
+    await pumpApp(tester);
+    await tester.pumpAndSettle();
+
+    expect(find.text('41 Jahre'), findsOneWidget);
+    expect(find.text('† 01.01.2000'), findsOneWidget);
+  });
+
+  testWidgets('zeigt Bibliothekstitel zuerst und leuchtend im Raster', (
     tester,
   ) async {
-    await tester.binding.setSurfaceSize(const Size(320, 740));
-    addTearDown(() => tester.binding.setSurfaceSize(null));
+    _useScreen(tester, const Size(390, 1600));
     final locations = <String>[];
     when(() => client.fetchPersonDetails(510)).thenAnswer((_) async => _person);
 
@@ -197,57 +215,66 @@ void main() {
       navigatedLocations: locations,
     );
     await tester.pumpAndSettle();
-    await tester.drag(find.byType(CustomScrollView), const Offset(0, -500));
-    await tester.pumpAndSettle();
 
-    final carousel = find.byWidgetPredicate(
-      (widget) =>
-          widget is ListView && widget.scrollDirection == Axis.horizontal,
-    );
     final batman = find.text('Batman');
     final wednesday = find.text('Wednesday');
     expect(
       tester.getTopLeft(batman).dx,
       lessThan(tester.getTopLeft(wednesday).dx),
     );
-    expect(tester.getTopLeft(batman).dy, tester.getTopLeft(wednesday).dy);
     expect(find.text('Regie · Cameo · Reporter'), findsOneWidget);
     expect(find.text('Gastrolle'), findsOneWidget);
 
-    final badge = find.byType(LibraryMembershipBadge);
-    expect(badge, findsOneWidget);
-    expect(tester.widget<LibraryMembershipBadge>(badge).compact, isTrue);
-    final check = tester.widget<Icon>(find.byIcon(Icons.check));
-    expect(check.color, LibraryMembershipBadge.accentOf(tester.element(badge)));
-    final border = tester.widget<DecoratedBox>(
-      find.descendant(
-        of: carousel,
-        matching: find.byWidgetPredicate(
-          (widget) =>
-              widget is DecoratedBox &&
-              widget.position == DecorationPosition.foreground &&
-              widget.decoration is BoxDecoration &&
-              (widget.decoration as BoxDecoration).border != null,
-        ),
-      ),
+    expect(find.byType(LibraryGlow), findsOneWidget);
+    expect(
+      find.descendant(of: find.byType(LibraryGlow), matching: batman),
+      findsOneWidget,
     );
     expect(
-      (border.decoration as BoxDecoration).border,
-      Border.all(color: check.color!, width: 3),
-    );
-
-    await tester.drag(carousel, const Offset(-240, 0));
-    await tester.pumpAndSettle();
-    expect(
-      find.text('Edward mit den Scherenhänden').hitTestable(),
+      find.bySemanticsLabel(RegExp(r'^Batman, .*In Bibliothek$')),
       findsOneWidget,
     );
 
-    await tester.drag(carousel, const Offset(240, 0));
-    await tester.pumpAndSettle();
     await tester.tap(batman);
     await tester.pumpAndSettle();
     expect(locations, ['/title/movie/268']);
+  });
+
+  testWidgets('filtert die Filmografie nach Filmen und Serien', (tester) async {
+    _useScreen(tester, const Size(390, 1600));
+    when(() => client.fetchPersonDetails(510)).thenAnswer((_) async => _person);
+
+    await pumpApp(tester);
+    await tester.pumpAndSettle();
+
+    final movies = find.widgetWithText(ChoiceChip, 'Filme');
+    final series = find.widgetWithText(ChoiceChip, 'Serien');
+
+    await tester.tap(movies);
+    await tester.pumpAndSettle();
+    expect(find.text('Batman'), findsOneWidget);
+    expect(find.text('Wednesday'), findsNothing);
+
+    await tester.tap(series);
+    await tester.pumpAndSettle();
+    expect(find.text('Batman'), findsNothing);
+    expect(find.text('Wednesday'), findsOneWidget);
+
+    await tester.tap(series);
+    await tester.pumpAndSettle();
+    expect(find.text('Batman'), findsOneWidget);
+    expect(find.text('Wednesday'), findsOneWidget);
+  });
+
+  testWidgets('zeigt ohne Bibliothekstitel kein Leuchten', (tester) async {
+    _useScreen(tester, const Size(320, 1600));
+    when(() => client.fetchPersonDetails(510)).thenAnswer((_) async => _person);
+
+    await pumpApp(tester);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Wednesday'), findsOneWidget);
+    expect(find.byType(LibraryGlow), findsNothing);
   });
 
   testWidgets('öffnet die Bibliothek über den Home-Knopf in der AppBar', (

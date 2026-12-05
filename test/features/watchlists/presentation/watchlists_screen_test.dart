@@ -23,6 +23,7 @@ import 'package:movies/features/watchlists/domain/watchlist.dart';
 import 'package:movies/features/watchlists/presentation/watchlists_screen.dart';
 import 'package:movies/l10n/app_localizations.dart';
 import 'package:movies/l10n/app_localizations_de.dart';
+import 'package:movies/shared/widgets/poster_title_tile.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class _Prefs extends Mock implements SharedPreferencesWithCache {}
@@ -52,8 +53,7 @@ class _FakeWatchlistRepository extends Fake implements WatchlistRepository {
   final List<Watchlist> _lists;
   final Map<String, List<WatchlistItem>> _items;
   final _listsController = StreamController<List<Watchlist>>.broadcast();
-  final _itemControllers =
-      <String, StreamController<List<WatchlistItem>>>{};
+  final _itemControllers = <String, StreamController<List<WatchlistItem>>>{};
 
   final createCompleters = <Completer<Watchlist>>[];
   final renameCompleters = <Completer<void>>[];
@@ -80,11 +80,12 @@ class _FakeWatchlistRepository extends Fake implements WatchlistRepository {
         StreamController<List<WatchlistItem>>.broadcast,
       );
 
-  void emitLists() => _listsController.add(List<Watchlist>.unmodifiable(_lists));
+  void emitLists() =>
+      _listsController.add(List<Watchlist>.unmodifiable(_lists));
 
-  void emitItems(String id) => _controllerFor(
-    id,
-  ).add(List<WatchlistItem>.unmodifiable(_items[id] ?? const []));
+  void emitItems(String id) =>
+      _controllerFor(id)
+          .add(List<WatchlistItem>.unmodifiable(_items[id] ?? const []));
 
   @override
   Stream<List<Watchlist>> watchAll() async* {
@@ -245,35 +246,54 @@ WatchlistItem _item({
   addedAt: DateTime.utc(2026, 2, id % 28 + 1),
 );
 
+Future<void> _chooseListAction(WidgetTester tester, String label) async {
+  await tester.tap(find.byIcon(Icons.more_horiz));
+  await tester.pumpAndSettle();
+  await tester.tap(find.text(label));
+  await tester.pumpAndSettle();
+}
+
+/// Hochformat wie auf dem Telefon, damit die erste Rasterreihe sichtbar ist.
+void _usePhoneSize(WidgetTester tester) {
+  tester.view.physicalSize = const Size(390, 844);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+}
+
 Future<void> _pumpApp(
   WidgetTester tester, {
   required Widget child,
   required _FakeWatchlistRepository repo,
   _FakeUserSettingsRepository? settingsRepo,
   Stream<AuthUser?>? auth,
-}) => tester.pumpWidget(
-  ProviderScope(
-    retry: (_, _) => null,
-    overrides: [
-      if (auth != null)
-        authStateProvider.overrideWith((_) => auth)
-      else
-        currentUidProvider.overrideWithValue('uid-1'),
-      appLoggerProvider.overrideWithValue(_SilentLogger()),
-      watchlistRepositoryProvider.overrideWithValue(repo),
-      if (settingsRepo != null)
-        userSettingsRepositoryProvider.overrideWithValue(settingsRepo)
-      else
-        userSettingsProvider.overrideWithValue(const AsyncData(UserSettings())),
-    ],
-    child: MaterialApp(
-      locale: const Locale('de'),
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
-      home: child,
+}) {
+  _usePhoneSize(tester);
+  return tester.pumpWidget(
+    ProviderScope(
+      retry: (_, _) => null,
+      overrides: [
+        if (auth != null)
+          authStateProvider.overrideWith((_) => auth)
+        else
+          currentUidProvider.overrideWithValue('uid-1'),
+        appLoggerProvider.overrideWithValue(_SilentLogger()),
+        watchlistRepositoryProvider.overrideWithValue(repo),
+        if (settingsRepo != null)
+          userSettingsRepositoryProvider.overrideWithValue(settingsRepo)
+        else
+          userSettingsProvider.overrideWithValue(
+            const AsyncData(UserSettings()),
+          ),
+      ],
+      child: MaterialApp(
+        locale: const Locale('de'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: child,
+      ),
     ),
-  ),
-);
+  );
+}
 
 void main() {
   final l10n = AppLocalizationsDe();
@@ -328,9 +348,7 @@ void main() {
       initialLists: [wl1, wl2],
       initialItems: {
         'wl-1': [_item(id: 268, title: 'Batman')],
-        'wl-2': [
-          _item(id: 1399, title: 'Game of Thrones', type: MediaType.tv),
-        ],
+        'wl-2': [_item(id: 1399, title: 'Game of Thrones', type: MediaType.tv)],
       },
     );
     final settingsRepo = _FakeUserSettingsRepository();
@@ -385,8 +403,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // Rename wl-1.
-    await tester.tap(find.byTooltip(l10n.watchlistsRenameAction));
-    await tester.pumpAndSettle();
+    await _chooseListAction(tester, l10n.watchlistsRenameAction);
     await tester.enterText(find.byType(TextField), 'Neu');
     await tester.tap(find.text(l10n.watchlistsSave));
     await tester.pumpAndSettle();
@@ -395,8 +412,7 @@ void main() {
     expect(find.widgetWithText(ChoiceChip, 'Neu'), findsOneWidget);
 
     // Delete wl-1 -> confirm dialog -> advances to wl-2.
-    await tester.tap(find.byTooltip(l10n.watchlistsDeleteAction));
-    await tester.pumpAndSettle();
+    await _chooseListAction(tester, l10n.watchlistsDeleteAction);
     expect(find.text(l10n.watchlistsDeleteConfirmTitle), findsOneWidget);
 
     await tester.tap(find.text(l10n.watchlistsDelete));
@@ -437,8 +453,7 @@ void main() {
     await tester.pumpAndSettle();
 
     for (final list in [first, second]) {
-      await tester.tap(find.byTooltip(l10n.watchlistsDeleteAction));
-      await tester.pumpAndSettle();
+      await _chooseListAction(tester, l10n.watchlistsDeleteAction);
       await tester.tap(find.text(l10n.watchlistsDelete));
       await tester.pumpAndSettle();
       expect(
@@ -456,7 +471,7 @@ void main() {
     expect(await repo.deleteCleanup[second.id], isFalse);
   });
 
-  testWidgets('swipe confirms removal, then offers offline undo', (
+  testWidgets('long press confirms removal, then offers offline undo', (
     tester,
   ) async {
     final wl1 = _watchlist('wl-1', 'Favoriten');
@@ -473,7 +488,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Batman'), findsOneWidget);
 
-    await tester.drag(find.byType(Dismissible), const Offset(-500, 0));
+    await tester.longPress(find.text('Batman'));
     await tester.pumpAndSettle();
     expect(
       find.text(l10n.watchlistsRemoveItemConfirmMessage('Batman')),
@@ -486,7 +501,7 @@ void main() {
     expect(repo.removedItems, isEmpty);
     expect(find.text('Batman'), findsOneWidget);
 
-    await tester.drag(find.byType(Dismissible), const Offset(-500, 0));
+    await tester.longPress(find.text('Batman'));
     await tester.pumpAndSettle();
     await tester.tap(find.text(l10n.watchlistsRemoveItemAction));
     await tester.pumpAndSettle();
@@ -507,7 +522,7 @@ void main() {
     expect(find.text('Batman'), findsOneWidget);
   });
 
-  testWidgets('changing accounts closes an open swipe confirmation', (
+  testWidgets('changing accounts closes an open removal confirmation', (
     tester,
   ) async {
     final auth = StreamController<AuthUser?>();
@@ -529,7 +544,7 @@ void main() {
     );
     auth.add(const AuthUser(uid: 'a', emailVerified: true));
     await tester.pumpAndSettle();
-    await tester.drag(find.byType(Dismissible), const Offset(-500, 0));
+    await tester.longPress(find.text('Batman'));
     await tester.pumpAndSettle();
     expect(find.text(l10n.watchlistsRemoveItemConfirmTitle), findsOneWidget);
 
@@ -538,6 +553,41 @@ void main() {
     expect(find.text(l10n.watchlistsRemoveItemConfirmTitle), findsNothing);
     expect(find.text('Batman'), findsOneWidget);
     expect(repo.removedItems, isEmpty);
+  });
+
+  testWidgets('shows items as a two column grid and opens the search', (
+    tester,
+  ) async {
+    final repo = _FakeWatchlistRepository(
+      initialLists: [_watchlist('wl-1', 'Favoriten')],
+      initialItems: {
+        'wl-1': [
+          _item(id: 268, title: 'Batman'),
+          _item(id: 1399, title: 'Game of Thrones', type: MediaType.tv),
+        ],
+      },
+    );
+    addTearDown(repo.dispose);
+    var openedDiscover = 0;
+
+    await _pumpApp(
+      tester,
+      child: WatchlistsScreen(onOpenDiscover: () => openedDiscover++),
+      repo: repo,
+    );
+    await tester.pumpAndSettle();
+
+    Offset tileOf(String title) =>
+        tester.getTopLeft(find.widgetWithText(PosterTitleTile, title));
+    final first = tileOf('Batman');
+    final second = tileOf('Game of Thrones');
+    // Eine Reihe, zwei Spalten.
+    expect(second.dy, first.dy);
+    expect(second.dx, isNot(first.dx));
+    expect(find.text(l10n.watchlistsMediaTypeTv), findsOneWidget);
+
+    await tester.tap(find.byTooltip(l10n.discoverOpenTooltip));
+    expect(openedDiscover, 1);
   });
 
   testWidgets('shows error states for watchlists and items with retry', (
@@ -606,6 +656,7 @@ void main() {
       ],
     );
     addTearDown(router.dispose);
+    _usePhoneSize(tester);
 
     await tester.pumpWidget(
       ProviderScope(

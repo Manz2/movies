@@ -59,8 +59,10 @@ class LibraryFilterNotifier extends _$LibraryFilterNotifier {
     state = state.copyWith(genreIds: next);
   }
 
-  void setYearRange({int? minYear, int? maxYear}) {
-    state = state.copyWith(minYear: minYear, maxYear: maxYear);
+  void toggleReleasePeriod(ReleasePeriod period) {
+    final next = {...state.releasePeriods};
+    if (!next.remove(period)) next.add(period);
+    state = state.copyWith(releasePeriods: next);
   }
 
   void setSortOption(SortOption sortOption) {
@@ -113,6 +115,21 @@ int libraryTotalCount(Ref ref) {
     if (!pendingDeletions.contains(entry.ref)) count++;
   }
   return count;
+}
+
+/// Trefferzahl, die [draft] nach dem Anwenden hätte. Die Sortierung ändert
+/// daran nichts.
+@riverpod
+int libraryFilterPreviewCount(Ref ref, LibraryFilter draft) {
+  final entries = ref.watch(libraryProvider).value;
+  if (entries == null) return 0;
+  final pendingDeletions = ref
+      .watch(libraryActionsProvider)
+      .pendingDeletionRefs;
+  return applyLibraryFilter([
+    for (final entry in entries)
+      if (!pendingDeletions.contains(entry.ref)) entry,
+  ], draft).length;
 }
 
 /// Abgeleitete Trefferliste aus [libraryProvider], [libraryFilterProvider] und

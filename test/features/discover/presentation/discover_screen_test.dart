@@ -16,6 +16,7 @@ import 'package:movies/features/discover/presentation/discover_screen.dart';
 import 'package:movies/features/library/application/library_providers.dart';
 import 'package:movies/features/library/domain/library_entry.dart';
 import 'package:movies/l10n/app_localizations.dart';
+import 'package:movies/shared/widgets/library_glow.dart';
 import 'package:movies/shared/widgets/library_membership_badge.dart';
 
 import '../../../helpers/fixtures.dart';
@@ -54,6 +55,10 @@ void main() {
 
   setUp(() {
     client = _MockTmdbClient();
+    when(() => client.fetchPopular(MediaType.movie))
+        .thenAnswer((_) async => const [_batmanResult]);
+    when(() => client.fetchPopular(MediaType.tv))
+        .thenAnswer((_) async => const [_gotResult]);
   });
 
   Future<void> pumpApp(
@@ -73,10 +78,7 @@ void main() {
           path: '/title/:type/:id',
           builder: (_, state) {
             navigatedLocations?.add(state.uri.toString());
-            return Scaffold(
-              appBar: AppBar(),
-              body: Text('Title ${state.uri}'),
-            );
+            return Scaffold(appBar: AppBar(), body: Text('Title ${state.uri}'));
           },
         ),
         GoRoute(
@@ -106,44 +108,42 @@ void main() {
     );
   }
 
-  testWidgets('zeigt Popular, wechselt Film/Serie und markiert Bibliothekstitel', (
+  testWidgets('zeigt großen Film, beide Reihen und markiert Bibliothekstitel', (
     tester,
   ) async {
-    when(
-      () => client.fetchPopular(MediaType.movie),
-    ).thenAnswer((_) async => const [_batmanResult]);
-    when(
-      () => client.fetchPopular(MediaType.tv),
-    ).thenAnswer((_) async => const [_gotResult]);
+    tester.view.physicalSize = const Size(390, 1400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final locations = <String>[];
 
     await pumpApp(
       tester,
       libraryEntries: [_libraryEntry(_refBatman, 'Batman')],
+      navigatedLocations: locations,
     );
     await tester.pumpAndSettle();
 
-    expect(find.text('Beliebt'), findsOneWidget);
-    expect(find.text('Batman'), findsOneWidget);
-    expect(find.text('In Bibliothek'), findsOneWidget);
-
-    await tester.tap(find.text('Serien'));
-    await tester.pumpAndSettle();
-
+    expect(find.text('Beliebte Filme'), findsOneWidget);
+    expect(find.text('Beliebte Serien'), findsOneWidget);
+    expect(find.text('Gerade beliebt · 1989 · ★ 72'), findsOneWidget);
     expect(find.text('Game of Thrones'), findsOneWidget);
-    expect(find.text('In Bibliothek'), findsNothing);
+    expect(find.byType(LibraryMembershipBadge), findsOneWidget);
+    expect(find.byType(LibraryGlow), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('discover-featured')));
+    await tester.pumpAndSettle();
+    expect(locations, ['/title/movie/268']);
   });
 
   for (final theme in [AppTheme.light(), AppTheme.dark()]) {
     testWidgets(
-      'zeigt Suchbewertung und grünes Etikett bei ${theme.brightness}',
+      'zeigt Suchbewertung und grünes Leuchten bei ${theme.brightness}',
       (tester) async {
         final results = mapMultiSearchResults(
           TmdbMultiSearchResponseDto.fromJson(
             loadJsonFixture('tmdb/search_multi.json'),
           ),
         );
-        when(() => client.fetchPopular(MediaType.movie))
-            .thenAnswer((_) async => const []);
         when(() => client.searchMulti('bat')).thenAnswer((_) async => results);
 
         await pumpApp(
@@ -157,26 +157,10 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(find.text('Film · 1989 · ★ 72'), findsOneWidget);
-        final badge = find.byType(LibraryMembershipBadge);
-        expect(badge, findsOneWidget);
-        final label = find.descendant(
-          of: badge,
-          matching: find.text('In Bibliothek'),
-        );
-        final foreground = tester.widget<Text>(label).style!.color!;
-        final box = tester.widget<DecoratedBox>(
-          find.descendant(of: badge, matching: find.byType(DecoratedBox)),
-        );
-        final background = (box.decoration as BoxDecoration).color!;
-        expect(background.g, greaterThan(background.r));
-        expect(background.g, greaterThan(background.b));
-        final luminances = [
-          foreground.computeLuminance(),
-          background.computeLuminance(),
-        ]..sort();
+        expect(find.byType(LibraryGlow), findsOneWidget);
         expect(
-          (luminances.last + 0.05) / (luminances.first + 0.05),
-          greaterThanOrEqualTo(4.5),
+          find.bySemanticsLabel('Batman, Film · 1989 · ★ 72, In Bibliothek'),
+          findsOneWidget,
         );
       },
     );
@@ -185,12 +169,8 @@ void main() {
   testWidgets('debounced Suche nach 300 ms, keine Treffer und Clear-Button', (
     tester,
   ) async {
-    when(
-      () => client.fetchPopular(MediaType.movie),
-    ).thenAnswer((_) async => const [_batmanResult]);
-    when(
-      () => client.searchMulti('unbekannt'),
-    ).thenAnswer((_) async => const []);
+    when(() => client.searchMulti('unbekannt'))
+        .thenAnswer((_) async => const []);
 
     await pumpApp(tester);
     await tester.pumpAndSettle();
@@ -214,7 +194,7 @@ void main() {
     await tester.tap(find.byTooltip('Suche leeren'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Batman'), findsOneWidget);
+    expect(find.text('Beliebte Filme'), findsOneWidget);
   });
 
   testWidgets('zeigt lokalisierten Fehlerzustand und lädt bei Retry neu', (
@@ -239,36 +219,36 @@ void main() {
     await tester.tap(find.text('Erneut versuchen'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Batman'), findsOneWidget);
+    expect(find.text('Beliebte Filme'), findsOneWidget);
   });
 
-  testWidgets('navigiert bei Tap auf Titel zu /title/... und auf Person zu /person/...', (
-    tester,
-  ) async {
-    final locations = <String>[];
-    when(
-      () => client.fetchPopular(MediaType.movie),
-    ).thenAnswer((_) async => const []);
-    when(
-      () => client.searchMulti('tim'),
-    ).thenAnswer((_) async => const [_batmanResult, _burtonResult]);
+  testWidgets(
+    'navigiert bei Tap auf Titel zu /title/... und auf Person zu /person/...',
+    (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final locations = <String>[];
+      when(() => client.searchMulti('tim'))
+          .thenAnswer((_) async => const [_batmanResult, _burtonResult]);
 
-    await pumpApp(tester, navigatedLocations: locations);
-    await tester.pumpAndSettle();
+      await pumpApp(tester, navigatedLocations: locations);
+      await tester.pumpAndSettle();
 
-    await tester.enterText(find.byType(TextField), 'tim');
-    await tester.pump(const Duration(milliseconds: 300));
-    await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), 'tim');
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Batman'));
-    await tester.pumpAndSettle();
-    expect(locations, ['/title/movie/268']);
+      await tester.tap(find.text('Batman'));
+      await tester.pumpAndSettle();
+      expect(locations, ['/title/movie/268']);
 
-    await tester.tap(find.byType(BackButton));
-    await tester.pumpAndSettle();
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Tim Burton'));
-    await tester.pumpAndSettle();
-    expect(locations, ['/title/movie/268', '/person/510']);
-  });
+      await tester.tap(find.text('Tim Burton'));
+      await tester.pumpAndSettle();
+      expect(locations, ['/title/movie/268', '/person/510']);
+    },
+  );
 }

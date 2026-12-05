@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$LibraryFilter {
 
- String get searchQuery; MediaType? get mediaType; Set<String> get fskRatings; int? get minRuntimeMinutes; int? get maxRuntimeMinutes; double get minPrivateRating; Set<int> get genreIds; int? get minYear; int? get maxYear; SortOption? get sortBy; bool? get ascending;
+ String get searchQuery; MediaType? get mediaType; Set<String> get fskRatings; int? get minRuntimeMinutes; int? get maxRuntimeMinutes; double get minPrivateRating; Set<int> get genreIds; Set<ReleasePeriod> get releasePeriods; SortOption? get sortBy; bool? get ascending;
 /// Create a copy of LibraryFilter
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -27,20 +27,20 @@ $LibraryFilterCopyWith<LibraryFilter> get copyWith => _$LibraryFilterCopyWithImp
 @override
 bool operator ==(Object other) {
   final _this = this as LibraryFilter;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is LibraryFilter&&(identical(other.searchQuery, _this.searchQuery) || other.searchQuery == _this.searchQuery)&&(identical(other.mediaType, _this.mediaType) || other.mediaType == _this.mediaType)&&const DeepCollectionEquality().equals(other.fskRatings, _this.fskRatings)&&(identical(other.minRuntimeMinutes, _this.minRuntimeMinutes) || other.minRuntimeMinutes == _this.minRuntimeMinutes)&&(identical(other.maxRuntimeMinutes, _this.maxRuntimeMinutes) || other.maxRuntimeMinutes == _this.maxRuntimeMinutes)&&(identical(other.minPrivateRating, _this.minPrivateRating) || other.minPrivateRating == _this.minPrivateRating)&&const DeepCollectionEquality().equals(other.genreIds, _this.genreIds)&&(identical(other.minYear, _this.minYear) || other.minYear == _this.minYear)&&(identical(other.maxYear, _this.maxYear) || other.maxYear == _this.maxYear)&&(identical(other.sortBy, _this.sortBy) || other.sortBy == _this.sortBy)&&(identical(other.ascending, _this.ascending) || other.ascending == _this.ascending));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is LibraryFilter&&(identical(other.searchQuery, _this.searchQuery) || other.searchQuery == _this.searchQuery)&&(identical(other.mediaType, _this.mediaType) || other.mediaType == _this.mediaType)&&const DeepCollectionEquality().equals(other.fskRatings, _this.fskRatings)&&(identical(other.minRuntimeMinutes, _this.minRuntimeMinutes) || other.minRuntimeMinutes == _this.minRuntimeMinutes)&&(identical(other.maxRuntimeMinutes, _this.maxRuntimeMinutes) || other.maxRuntimeMinutes == _this.maxRuntimeMinutes)&&(identical(other.minPrivateRating, _this.minPrivateRating) || other.minPrivateRating == _this.minPrivateRating)&&const DeepCollectionEquality().equals(other.genreIds, _this.genreIds)&&const DeepCollectionEquality().equals(other.releasePeriods, _this.releasePeriods)&&(identical(other.sortBy, _this.sortBy) || other.sortBy == _this.sortBy)&&(identical(other.ascending, _this.ascending) || other.ascending == _this.ascending));
 }
 
 
 @override
 int get hashCode {
   final _this = this as LibraryFilter;
-  return Object.hash(runtimeType,_this.searchQuery,_this.mediaType,const DeepCollectionEquality().hash(_this.fskRatings),_this.minRuntimeMinutes,_this.maxRuntimeMinutes,_this.minPrivateRating,const DeepCollectionEquality().hash(_this.genreIds),_this.minYear,_this.maxYear,_this.sortBy,_this.ascending);
+  return Object.hash(runtimeType,_this.searchQuery,_this.mediaType,const DeepCollectionEquality().hash(_this.fskRatings),_this.minRuntimeMinutes,_this.maxRuntimeMinutes,_this.minPrivateRating,const DeepCollectionEquality().hash(_this.genreIds),const DeepCollectionEquality().hash(_this.releasePeriods),_this.sortBy,_this.ascending);
 }
 
 @override
 String toString() {
   final _this = this as LibraryFilter;
-  return 'LibraryFilter(searchQuery: ${_this.searchQuery}, mediaType: ${_this.mediaType}, fskRatings: ${_this.fskRatings}, minRuntimeMinutes: ${_this.minRuntimeMinutes}, maxRuntimeMinutes: ${_this.maxRuntimeMinutes}, minPrivateRating: ${_this.minPrivateRating}, genreIds: ${_this.genreIds}, minYear: ${_this.minYear}, maxYear: ${_this.maxYear}, sortBy: ${_this.sortBy}, ascending: ${_this.ascending})';
+  return 'LibraryFilter(searchQuery: ${_this.searchQuery}, mediaType: ${_this.mediaType}, fskRatings: ${_this.fskRatings}, minRuntimeMinutes: ${_this.minRuntimeMinutes}, maxRuntimeMinutes: ${_this.maxRuntimeMinutes}, minPrivateRating: ${_this.minPrivateRating}, genreIds: ${_this.genreIds}, releasePeriods: ${_this.releasePeriods}, sortBy: ${_this.sortBy}, ascending: ${_this.ascending})';
 }
 
 
@@ -51,7 +51,7 @@ abstract mixin class $LibraryFilterCopyWith<$Res>  {
   factory $LibraryFilterCopyWith(LibraryFilter value, $Res Function(LibraryFilter) _then) = _$LibraryFilterCopyWithImpl;
 @useResult
 $Res call({
- String searchQuery, MediaType? mediaType, Set<String> fskRatings, int? minRuntimeMinutes, int? maxRuntimeMinutes, double minPrivateRating, Set<int> genreIds, int? minYear, int? maxYear, SortOption? sortBy, bool? ascending
+ String searchQuery, MediaType? mediaType, Set<String> fskRatings, int? minRuntimeMinutes, int? maxRuntimeMinutes, double minPrivateRating, Set<int> genreIds, Set<ReleasePeriod> releasePeriods, SortOption? sortBy, bool? ascending
 });
 
 
@@ -68,7 +68,7 @@ class _$LibraryFilterCopyWithImpl<$Res>
 
 /// Create a copy of LibraryFilter
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? searchQuery = null,Object? mediaType = freezed,Object? fskRatings = null,Object? minRuntimeMinutes = freezed,Object? maxRuntimeMinutes = freezed,Object? minPrivateRating = null,Object? genreIds = null,Object? minYear = freezed,Object? maxYear = freezed,Object? sortBy = freezed,Object? ascending = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? searchQuery = null,Object? mediaType = freezed,Object? fskRatings = null,Object? minRuntimeMinutes = freezed,Object? maxRuntimeMinutes = freezed,Object? minPrivateRating = null,Object? genreIds = null,Object? releasePeriods = null,Object? sortBy = freezed,Object? ascending = freezed,}) {
   return _then(LibraryFilter(
 searchQuery: null == searchQuery ? _self.searchQuery : searchQuery // ignore: cast_nullable_to_non_nullable
 as String,mediaType: freezed == mediaType ? _self.mediaType : mediaType // ignore: cast_nullable_to_non_nullable
@@ -77,9 +77,8 @@ as Set<String>,minRuntimeMinutes: freezed == minRuntimeMinutes ? _self.minRuntim
 as int?,maxRuntimeMinutes: freezed == maxRuntimeMinutes ? _self.maxRuntimeMinutes : maxRuntimeMinutes // ignore: cast_nullable_to_non_nullable
 as int?,minPrivateRating: null == minPrivateRating ? _self.minPrivateRating : minPrivateRating // ignore: cast_nullable_to_non_nullable
 as double,genreIds: null == genreIds ? _self.genreIds : genreIds // ignore: cast_nullable_to_non_nullable
-as Set<int>,minYear: freezed == minYear ? _self.minYear : minYear // ignore: cast_nullable_to_non_nullable
-as int?,maxYear: freezed == maxYear ? _self.maxYear : maxYear // ignore: cast_nullable_to_non_nullable
-as int?,sortBy: freezed == sortBy ? _self.sortBy : sortBy // ignore: cast_nullable_to_non_nullable
+as Set<int>,releasePeriods: null == releasePeriods ? _self.releasePeriods : releasePeriods // ignore: cast_nullable_to_non_nullable
+as Set<ReleasePeriod>,sortBy: freezed == sortBy ? _self.sortBy : sortBy // ignore: cast_nullable_to_non_nullable
 as SortOption?,ascending: freezed == ascending ? _self.ascending : ascending // ignore: cast_nullable_to_non_nullable
 as bool?,
   ));
@@ -166,10 +165,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String searchQuery,  MediaType? mediaType,  Set<String> fskRatings,  int? minRuntimeMinutes,  int? maxRuntimeMinutes,  double minPrivateRating,  Set<int> genreIds,  int? minYear,  int? maxYear,  SortOption? sortBy,  bool? ascending)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String searchQuery,  MediaType? mediaType,  Set<String> fskRatings,  int? minRuntimeMinutes,  int? maxRuntimeMinutes,  double minPrivateRating,  Set<int> genreIds,  Set<ReleasePeriod> releasePeriods,  SortOption? sortBy,  bool? ascending)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _LibraryFilter() when $default != null:
-return $default(_that.searchQuery,_that.mediaType,_that.fskRatings,_that.minRuntimeMinutes,_that.maxRuntimeMinutes,_that.minPrivateRating,_that.genreIds,_that.minYear,_that.maxYear,_that.sortBy,_that.ascending);case _:
+return $default(_that.searchQuery,_that.mediaType,_that.fskRatings,_that.minRuntimeMinutes,_that.maxRuntimeMinutes,_that.minPrivateRating,_that.genreIds,_that.releasePeriods,_that.sortBy,_that.ascending);case _:
   return orElse();
 
 }
@@ -187,10 +186,10 @@ return $default(_that.searchQuery,_that.mediaType,_that.fskRatings,_that.minRunt
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String searchQuery,  MediaType? mediaType,  Set<String> fskRatings,  int? minRuntimeMinutes,  int? maxRuntimeMinutes,  double minPrivateRating,  Set<int> genreIds,  int? minYear,  int? maxYear,  SortOption? sortBy,  bool? ascending)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String searchQuery,  MediaType? mediaType,  Set<String> fskRatings,  int? minRuntimeMinutes,  int? maxRuntimeMinutes,  double minPrivateRating,  Set<int> genreIds,  Set<ReleasePeriod> releasePeriods,  SortOption? sortBy,  bool? ascending)  $default,) {final _that = this;
 switch (_that) {
 case _LibraryFilter():
-return $default(_that.searchQuery,_that.mediaType,_that.fskRatings,_that.minRuntimeMinutes,_that.maxRuntimeMinutes,_that.minPrivateRating,_that.genreIds,_that.minYear,_that.maxYear,_that.sortBy,_that.ascending);case _:
+return $default(_that.searchQuery,_that.mediaType,_that.fskRatings,_that.minRuntimeMinutes,_that.maxRuntimeMinutes,_that.minPrivateRating,_that.genreIds,_that.releasePeriods,_that.sortBy,_that.ascending);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -207,10 +206,10 @@ return $default(_that.searchQuery,_that.mediaType,_that.fskRatings,_that.minRunt
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String searchQuery,  MediaType? mediaType,  Set<String> fskRatings,  int? minRuntimeMinutes,  int? maxRuntimeMinutes,  double minPrivateRating,  Set<int> genreIds,  int? minYear,  int? maxYear,  SortOption? sortBy,  bool? ascending)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String searchQuery,  MediaType? mediaType,  Set<String> fskRatings,  int? minRuntimeMinutes,  int? maxRuntimeMinutes,  double minPrivateRating,  Set<int> genreIds,  Set<ReleasePeriod> releasePeriods,  SortOption? sortBy,  bool? ascending)?  $default,) {final _that = this;
 switch (_that) {
 case _LibraryFilter() when $default != null:
-return $default(_that.searchQuery,_that.mediaType,_that.fskRatings,_that.minRuntimeMinutes,_that.maxRuntimeMinutes,_that.minPrivateRating,_that.genreIds,_that.minYear,_that.maxYear,_that.sortBy,_that.ascending);case _:
+return $default(_that.searchQuery,_that.mediaType,_that.fskRatings,_that.minRuntimeMinutes,_that.maxRuntimeMinutes,_that.minPrivateRating,_that.genreIds,_that.releasePeriods,_that.sortBy,_that.ascending);case _:
   return null;
 
 }
@@ -222,7 +221,7 @@ return $default(_that.searchQuery,_that.mediaType,_that.fskRatings,_that.minRunt
 
 
 class _LibraryFilter extends LibraryFilter {
-  const _LibraryFilter({this.searchQuery = '', this.mediaType,  Set<String> fskRatings = const <String>{}, this.minRuntimeMinutes, this.maxRuntimeMinutes, this.minPrivateRating = 0,  Set<int> genreIds = const <int>{}, this.minYear, this.maxYear, this.sortBy, this.ascending}): _fskRatings = fskRatings,_genreIds = genreIds,super._();
+  const _LibraryFilter({this.searchQuery = '', this.mediaType,  Set<String> fskRatings = const <String>{}, this.minRuntimeMinutes, this.maxRuntimeMinutes, this.minPrivateRating = 0,  Set<int> genreIds = const <int>{},  Set<ReleasePeriod> releasePeriods = const <ReleasePeriod>{}, this.sortBy, this.ascending}): _fskRatings = fskRatings,_genreIds = genreIds,_releasePeriods = releasePeriods,super._();
   
 
 @override@JsonKey() final  String searchQuery;
@@ -244,8 +243,13 @@ class _LibraryFilter extends LibraryFilter {
   return EqualUnmodifiableSetView(_genreIds);
 }
 
-@override final  int? minYear;
-@override final  int? maxYear;
+ final  Set<ReleasePeriod> _releasePeriods;
+@override@JsonKey() Set<ReleasePeriod> get releasePeriods {
+  if (_releasePeriods is EqualUnmodifiableSetView) return _releasePeriods;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableSetView(_releasePeriods);
+}
+
 @override final  SortOption? sortBy;
 @override final  bool? ascending;
 
@@ -259,18 +263,18 @@ _$LibraryFilterCopyWith<_LibraryFilter> get copyWith => __$LibraryFilterCopyWith
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _LibraryFilter&&(identical(other.searchQuery, searchQuery) || other.searchQuery == searchQuery)&&(identical(other.mediaType, mediaType) || other.mediaType == mediaType)&&const DeepCollectionEquality().equals(other.fskRatings, _fskRatings)&&(identical(other.minRuntimeMinutes, minRuntimeMinutes) || other.minRuntimeMinutes == minRuntimeMinutes)&&(identical(other.maxRuntimeMinutes, maxRuntimeMinutes) || other.maxRuntimeMinutes == maxRuntimeMinutes)&&(identical(other.minPrivateRating, minPrivateRating) || other.minPrivateRating == minPrivateRating)&&const DeepCollectionEquality().equals(other.genreIds, _genreIds)&&(identical(other.minYear, minYear) || other.minYear == minYear)&&(identical(other.maxYear, maxYear) || other.maxYear == maxYear)&&(identical(other.sortBy, sortBy) || other.sortBy == sortBy)&&(identical(other.ascending, ascending) || other.ascending == ascending));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _LibraryFilter&&(identical(other.searchQuery, searchQuery) || other.searchQuery == searchQuery)&&(identical(other.mediaType, mediaType) || other.mediaType == mediaType)&&const DeepCollectionEquality().equals(other.fskRatings, _fskRatings)&&(identical(other.minRuntimeMinutes, minRuntimeMinutes) || other.minRuntimeMinutes == minRuntimeMinutes)&&(identical(other.maxRuntimeMinutes, maxRuntimeMinutes) || other.maxRuntimeMinutes == maxRuntimeMinutes)&&(identical(other.minPrivateRating, minPrivateRating) || other.minPrivateRating == minPrivateRating)&&const DeepCollectionEquality().equals(other.genreIds, _genreIds)&&const DeepCollectionEquality().equals(other.releasePeriods, _releasePeriods)&&(identical(other.sortBy, sortBy) || other.sortBy == sortBy)&&(identical(other.ascending, ascending) || other.ascending == ascending));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,searchQuery,mediaType,const DeepCollectionEquality().hash(_fskRatings),minRuntimeMinutes,maxRuntimeMinutes,minPrivateRating,const DeepCollectionEquality().hash(_genreIds),minYear,maxYear,sortBy,ascending);
+    return Object.hash(runtimeType,searchQuery,mediaType,const DeepCollectionEquality().hash(_fskRatings),minRuntimeMinutes,maxRuntimeMinutes,minPrivateRating,const DeepCollectionEquality().hash(_genreIds),const DeepCollectionEquality().hash(_releasePeriods),sortBy,ascending);
 }
 
 @override
 String toString() {
-    return 'LibraryFilter(searchQuery: $searchQuery, mediaType: $mediaType, fskRatings: $fskRatings, minRuntimeMinutes: $minRuntimeMinutes, maxRuntimeMinutes: $maxRuntimeMinutes, minPrivateRating: $minPrivateRating, genreIds: $genreIds, minYear: $minYear, maxYear: $maxYear, sortBy: $sortBy, ascending: $ascending)';
+    return 'LibraryFilter(searchQuery: $searchQuery, mediaType: $mediaType, fskRatings: $fskRatings, minRuntimeMinutes: $minRuntimeMinutes, maxRuntimeMinutes: $maxRuntimeMinutes, minPrivateRating: $minPrivateRating, genreIds: $genreIds, releasePeriods: $releasePeriods, sortBy: $sortBy, ascending: $ascending)';
 }
 
 
@@ -281,7 +285,7 @@ abstract mixin class _$LibraryFilterCopyWith<$Res> implements $LibraryFilterCopy
   factory _$LibraryFilterCopyWith(_LibraryFilter value, $Res Function(_LibraryFilter) _then) = __$LibraryFilterCopyWithImpl;
 @override @useResult
 $Res call({
- String searchQuery, MediaType? mediaType, Set<String> fskRatings, int? minRuntimeMinutes, int? maxRuntimeMinutes, double minPrivateRating, Set<int> genreIds, int? minYear, int? maxYear, SortOption? sortBy, bool? ascending
+ String searchQuery, MediaType? mediaType, Set<String> fskRatings, int? minRuntimeMinutes, int? maxRuntimeMinutes, double minPrivateRating, Set<int> genreIds, Set<ReleasePeriod> releasePeriods, SortOption? sortBy, bool? ascending
 });
 
 
@@ -298,7 +302,7 @@ class __$LibraryFilterCopyWithImpl<$Res>
 
 /// Create a copy of LibraryFilter
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? searchQuery = null,Object? mediaType = freezed,Object? fskRatings = null,Object? minRuntimeMinutes = freezed,Object? maxRuntimeMinutes = freezed,Object? minPrivateRating = null,Object? genreIds = null,Object? minYear = freezed,Object? maxYear = freezed,Object? sortBy = freezed,Object? ascending = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? searchQuery = null,Object? mediaType = freezed,Object? fskRatings = null,Object? minRuntimeMinutes = freezed,Object? maxRuntimeMinutes = freezed,Object? minPrivateRating = null,Object? genreIds = null,Object? releasePeriods = null,Object? sortBy = freezed,Object? ascending = freezed,}) {
   return _then(_LibraryFilter(
 searchQuery: null == searchQuery ? _self.searchQuery : searchQuery // ignore: cast_nullable_to_non_nullable
 as String,mediaType: freezed == mediaType ? _self.mediaType : mediaType // ignore: cast_nullable_to_non_nullable
@@ -307,9 +311,8 @@ as Set<String>,minRuntimeMinutes: freezed == minRuntimeMinutes ? _self.minRuntim
 as int?,maxRuntimeMinutes: freezed == maxRuntimeMinutes ? _self.maxRuntimeMinutes : maxRuntimeMinutes // ignore: cast_nullable_to_non_nullable
 as int?,minPrivateRating: null == minPrivateRating ? _self.minPrivateRating : minPrivateRating // ignore: cast_nullable_to_non_nullable
 as double,genreIds: null == genreIds ? _self._genreIds : genreIds // ignore: cast_nullable_to_non_nullable
-as Set<int>,minYear: freezed == minYear ? _self.minYear : minYear // ignore: cast_nullable_to_non_nullable
-as int?,maxYear: freezed == maxYear ? _self.maxYear : maxYear // ignore: cast_nullable_to_non_nullable
-as int?,sortBy: freezed == sortBy ? _self.sortBy : sortBy // ignore: cast_nullable_to_non_nullable
+as Set<int>,releasePeriods: null == releasePeriods ? _self._releasePeriods : releasePeriods // ignore: cast_nullable_to_non_nullable
+as Set<ReleasePeriod>,sortBy: freezed == sortBy ? _self.sortBy : sortBy // ignore: cast_nullable_to_non_nullable
 as SortOption?,ascending: freezed == ascending ? _self.ascending : ascending // ignore: cast_nullable_to_non_nullable
 as bool?,
   ));
