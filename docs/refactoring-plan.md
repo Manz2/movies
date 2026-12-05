@@ -1,6 +1,6 @@
 # Refactoring-Plan „movies“
 
-> **Status:** in Umsetzung – Phase 0.5 umgesetzt (Codemagic-Lauf steht aus); Performance-Baseline aus Phase 0 offen.
+> **Status:** in Umsetzung – Phase 0.5 umgesetzt (Codemagic-Lauf steht aus); Phase 1: Functions- und Oscar-Teil umgesetzt (Functions noch nicht deployt), App-Teil offen; Performance-Baseline aus Phase 0 offen.
 > Dieses Dokument ist die verbindliche Quelle für den Fortschritt des Refactorings.
 > Jede Session hakt hier ab, was erledigt ist, und trägt Abweichungen unter [Entscheidungen & Abweichungen](#entscheidungen--abweichungen) ein.
 > Die **Zielarchitektur** ist nicht hier, sondern unter [`docs/architecture/`](architecture/README.md) beschrieben; Begründungen stehen in den [ADRs](adr/README.md).
@@ -59,8 +59,9 @@ Siehe [Struktur & Schichten](architecture/02-structure-and-layers.md), [State & 
 - [ ] `app/router.dart` (go_router, Auth-Redirect), `app/theme.dart`.
 - [ ] Fehler-Reporting: `firebase_crashlytics`, iOS-dSYM-Upload, `AppLogger`, `uid` als Crashlytics-User-ID.
 - [ ] `core/`: `MediaRef`, `Failure`, `TmdbClient` (Dio, API-Key-Interceptor, 429-Backoff, Cache-Interceptor), DTOs + Mapper, Firestore-Provider (Persistenz, `withConverter`), `currentUidProvider`, Geräte-Settings (`SharedPreferencesWithCache`).
-- [ ] Oscar-Preprocessing-Script → `assets/data/oscar_wins.json`.
-- [ ] Cloud Functions modernisieren: aktuelle `firebase-admin`/`firebase-functions`, `fetch` statt `axios`, `strict` TS, ESLint, Struktur `functions/src/{alerts,users,lib}/`, Region `europe-west3`, Tests.
+- [x] Oscar-Preprocessing-Script (`oscars/build_oscar_wins.py`) → `assets/data/oscar_wins.json`. Für alle 5264 IMDb-IDs gegen die alte SQLite-Abfrage verglichen: keine Abweichung.
+- [x] Cloud Functions modernisieren: aktuelle `firebase-admin`/`firebase-functions`, `fetch` statt `axios`, `strict` TS, ESLint, Struktur `functions/src/{alerts,users,lib}/`, Region `europe-west3`, Tests ([ADR-0010](adr/0010-functions-toolchain.md)).
+- [ ] Cloud Function in `europe-west3` deployen und die alte in `us-central1` löschen (nur auf ausdrückliche Anweisung, siehe [Deploy der Functions](architecture/08-environments-config-ci.md#deploy-der-functions)).
 - [ ] Alter Code unter `lib/src/` bleibt lauffähig; neue Screens werden Route für Route umgehängt.
 
 ### Phase 2 – Firestore & Migration
@@ -121,6 +122,12 @@ Neue Einträge oben anfügen. Größere Entscheidungen zusätzlich als ADR festh
 
 | Datum | Phase | Entscheidung / Abweichung | ADR |
 |---|---|---|---|
+| 2026-12-05 | 1 | Functions-Tests mit Vitest statt Jest: Jest kann unter Node 22 das ESM-Paket `jose` nicht laden, das `firebase-admin` nachlädt. `firebase-functions-test` wird per `overrides` auf `firebase-admin` 14 gehoben; TypeScript bleibt auf 6.0.x (`typescript-eslint` unterstützt 7 noch nicht). | 0010 |
+| 2026-12-05 | 1 | `checkAvailability` fachlich unverändert (RTDB, seriell, ohne Deduplizierung/Backoff). Abweichungen nur beim Logging: strukturierter Logger, FCM-Token gekürzt, TMDB-Fehler ohne URL (die alten `axios`-Fehler enthielten den API-Key). | – |
+| 2026-12-05 | 1 | Der Push-Text nennt weiterhin **nicht** „(Daten: JustWatch)“, obwohl die TMDB-Regeln das verlangen; kommt mit dem Umbau in Phase 3. | – |
+| 2026-12-05 | 1 | `TMDB_API_KEY` der Function kommt weiterhin aus `functions/.env`; Umstieg auf den Secret Manager ist offen. | – |
+| 2026-12-05 | 1 | `functions/src/users/` ist bis `onUserDeleted` (Phase 2) ein leerer Platzhalter. | – |
+| 2026-12-05 | 1 | Oscar-Script liest die nicht eingecheckte `oscars/oscars.csv` und zählt wie die alte Abfrage (jede Gewinner-Zeile für jeden genannten Film). `convert.py` und `oscars_data.db` bleiben bis Phase 4. | 0006 |
 | 2026-12-05 | 0.5 | Review-Nachbesserung: `ios-testflight` setzt die Build-Nummer jetzt auf „letzte TestFlight-Build-Nummer + 1“ (vorher wurde sie berechnet, aber nicht genutzt – Uploads mit doppelter Nummer wären abgelehnt worden). `checks` startet nur noch bei Push auf `main` und PRs mit Ziel `main`, statt bei jedem Push zusätzlich zum PR-Build. | – |
 | 2026-12-05 | 0.5 | Firestore-Datenbank musste nicht angelegt werden: `(default)` existiert seit 2025-05-13 in `europe-west3`. Anonymer Lesezugriff liefert „Permission denied“; die deployten Rules sind nicht im Repo und werden in Phase 2 ersetzt. | – |
 | 2026-12-05 | 0.5 | `custom_lint` entfällt: `riverpod_lint` ≥ 3.1 ist ein Analyzer-Plugin (`plugins:` in `analysis_options.yaml`). `missing_provider_scope` ist in `lib/main.dart` bis Phase 1 per `ignore` ausgenommen. | 0001 |
