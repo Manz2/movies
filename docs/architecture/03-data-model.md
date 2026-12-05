@@ -120,7 +120,7 @@ Eigenschaften:
 Cast, Regie, Beschreibung, Trailer, Provider und Empfehlungen werden **nicht** in Firestore abgelegt. Sie kommen über den [TMDB-Client](05-external-services.md#tmdb) und dessen HTTP-Cache.
 
 ## Migration aus der Realtime Database
-Einmaliges Admin-Script `functions/scripts/migrate-rtdb-to-firestore.ts` (mit `--dry-run`, erst gegen den Emulator):
+Einmaliges Admin-Script `functions/scripts/migrate-rtdb-to-firestore.ts`. Da es nur Prod gibt ([ADR-0009](../adr/0009-nur-prod-umgebung.md)), läuft es in vier Schritten: (1) RTDB-Backup ziehen, (2) Testlauf mit dem Backup im lokalen Emulator, (3) `--dry-run` gegen Prod (liest nur, gibt einen Bericht pro Nutzer aus), (4) echter Lauf. Die RTDB wird nur gelesen und bleibt bis zur Abschaltung in Phase 4 als Rückfallebene erhalten.
 
 | RTDB (alt) | Firestore (neu) | Regel |
 |---|---|---|

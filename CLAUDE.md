@@ -46,8 +46,13 @@ Details: [`docs/architecture/02-structure-and-layers.md`](docs/architecture/02-s
   - Keine Monetarisierung ohne kommerzielle TMDB-Lizenz.
 - Pro Detailseite ein TMDB-Request (`append_to_response`); 429 immer mit Backoff behandeln.
 
-## Umgebungen & Sicherheit
-- Entwicklung und Tests **nie gegen Prod** (`movies-1430c`). Lokal: Emulator, sonst `movies-dev`. Firebase-Befehle immer mit `-P dev` bzw. `-P prod`.
+## Umgebung & Sicherheit
+- Es gibt **nur Prod** (`movies-1430c`), keine Dev-Umgebung ([ADR-0009](docs/adr/0009-nur-prod-umgebung.md)). Der Emulator dient nur automatisierten Tests.
+- Weil jede Änderung echte Nutzer trifft:
+  - Rules erst nach grünen Emulator-Tests deployen; Deploys immer einzeln mit `--only …`, nie ein komplettes `firebase deploy`.
+  - Deploys sind Änderungen an Prod: nur auf ausdrückliche Anweisung.
+  - Vor jedem Skript, das Daten ändert (z. B. Migration): Backup, Testlauf im Emulator, `--dry-run` gegen Prod.
+  - Manuelle Tests nur mit dem eigenen Test-Account.
 - Secrets (TMDB-Key) nur in `env/*.json` (gitignored) bzw. CI-/Functions-Secrets. Nie committen.
 - Security Rules ändern nur mit passenden Rules-Tests.
 
@@ -55,7 +60,7 @@ Details: [`docs/architecture/02-structure-and-layers.md`](docs/architecture/02-s
 Zielzustand nach Phase 0.5/1 (Details: [`docs/architecture/08-environments-config-ci.md`](docs/architecture/08-environments-config-ci.md)):
 
 ```powershell
-flutter run --dart-define-from-file=env/dev.json
+flutter run --dart-define-from-file=env/app.json
 ```
 ```powershell
 dart run build_runner build -d
@@ -65,9 +70,6 @@ flutter analyze
 ```
 ```powershell
 flutter test
-```
-```powershell
-firebase emulators:start
 ```
 ```powershell
 npm --prefix functions run lint; npm --prefix functions run build; npm --prefix functions test

@@ -43,10 +43,10 @@ Ergänzt um Feldvalidierung je Collection (Typen, erlaubte Felder, `privateRatin
 - Die Cloud Function `onUserDeleted` löscht `users/{uid}` **rekursiv** (Firestore löscht Subcollections nicht automatisch) und während der Übergangszeit die RTDB-Daten. Damit ist die Löschung auch bei Verbindungsabbruch auf dem Gerät vollständig (DSGVO).
 
 ## App Check
-`firebase_app_check` mit Play Integrity (Android) bzw. App Attest (iOS), Debug-Provider für Entwicklung und Emulator. Schützt Firestore und Functions davor, dass jemand mit einem gültigen Account per Skript an der App vorbei Last und Kosten erzeugt. Einführung zuerst im **Monitoring-Modus**, Erzwingen erst, wenn die Metriken nur noch verifizierte Anfragen zeigen.
+`firebase_app_check` mit Play Integrity (Android) bzw. App Attest (iOS), Debug-Provider für Debug-Builds (Debug-Token des eigenen Geräts in der Konsole registrieren). Schützt Firestore und Functions davor, dass jemand mit einem gültigen Account per Skript an der App vorbei Last und Kosten erzeugt. Einführung zuerst im **Monitoring-Modus**, Erzwingen erst, wenn die Metriken nur noch verifizierte Anfragen zeigen.
 
 ## Secrets & Schlüssel
-- Firebase-Konfiguration (`firebase_options_*.dart`, `google-services.json`, `GoogleService-Info.plist`) ist kein Geheimnis; Schutz erfolgt über Rules und App Check.
+- Firebase-Konfiguration (`firebase_options.dart`, `google-services.json`, `GoogleService-Info.plist`) ist kein Geheimnis; Schutz erfolgt über Rules und App Check.
 - Der TMDB-API-Key kommt per `--dart-define-from-file` aus `env/<env>.json` (gitignored) und ist im App-Binary auslesbar – bewusst akzeptiert ([ADR-0005](../adr/0005-tmdb-key-im-client.md)).
 - Der TMDB-Key der Cloud Functions liegt als Secret im Functions-Environment, nie im Repo.
 

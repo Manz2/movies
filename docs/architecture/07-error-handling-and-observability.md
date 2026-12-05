@@ -30,7 +30,7 @@ Regeln:
 - In `bootstrap.dart`: `FlutterError.onError = FirebaseCrashlytics.instance.recordFlutterFatalError` und `PlatformDispatcher.instance.onError` → `recordError(fatal: true)`.
 - iOS: dSYM-Upload im Build (Codemagic), damit Stacktraces symbolisiert sind.
 - `uid` als Crashlytics-User-ID beim Login setzen, beim Logout zurücksetzen.
-- In der Dev-Umgebung ist die Sammlung deaktiviert, außer zum gezielten Testen.
+- In Debug-Builds ist die Sammlung deaktiviert (`setCrashlyticsCollectionEnabled(!kDebugMode)`), damit Entwicklungsfehler die Prod-Auswertung nicht verfälschen. Zum gezielten Testen einen Release-Build verwenden.
 
 ## Cloud Functions
 Strukturierte Logs über `firebase-functions/logger` (keine Tokens im Klartext, nur gekürzt). Fehler pro Titel brechen den Lauf nicht ab; am Ende eine Zusammenfassung (geprüfte Titel, gesendete Pushes, entfernte Tokens, Fehler).

@@ -17,4 +17,5 @@ Architecture Decision Records halten fest, **warum** eine Entscheidung getroffen
 | [0005](0005-tmdb-key-im-client.md) | TMDB-API-Key bleibt im Client | angenommen |
 | [0006](0006-oscar-daten-als-json-map.md) | Oscar-Daten als JSON-Map statt SQLite | angenommen |
 | [0007](0007-feature-first-schichtenarchitektur.md) | Feature-first-Struktur mit Schichten | angenommen |
-| [0008](0008-getrennte-umgebungen-dev-prod.md) | Getrennte Umgebungen dev/prod mit Emulator | angenommen |
+| [0008](0008-getrennte-umgebungen-dev-prod.md) | Getrennte Umgebungen dev/prod mit Emulator | abgelöst durch 0009 |
+| [0009](0009-nur-prod-umgebung.md) | Nur eine Umgebung (Prod), Emulator nur für Tests | angenommen |

@@ -7,13 +7,13 @@
 ```
 lib/
   main.dart                 # ruft nur bootstrap() auf
-  bootstrap.dart            # Umgebung, Firebase, App Check, Crashlytics, ProviderScope
+  bootstrap.dart            # Konfiguration, Firebase, App Check, Crashlytics, ProviderScope
   app/
     app.dart                # MaterialApp.router
     router.dart             # go_router, Auth-Redirect, Deep-Links
     theme.dart
   core/                     # featureübergreifende Infrastruktur, kennt keine Features
-    config/                 # AppConfig aus --dart-define (Umgebung, TMDB-Key, Emulator)
+    config/                 # AppConfig aus --dart-define (TMDB-Key)
     domain/                 # MediaRef, MediaType, ImageSize, Genre-Map
     error/                  # Failure (sealed), AppLogger
     firebase/               # Firestore-/Auth-Provider, currentUidProvider, Converter

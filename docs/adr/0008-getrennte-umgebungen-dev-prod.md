@@ -1,6 +1,6 @@
 # ADR-0008: Getrennte Umgebungen dev/prod mit Emulator
 
-- **Status:** angenommen
+- **Status:** abgelöst durch [ADR-0009](0009-nur-prod-umgebung.md)
 - **Datum:** 2026-12-05
 
 ## Kontext

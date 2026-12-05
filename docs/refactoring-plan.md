@@ -33,7 +33,7 @@ Grundentscheidungen: **Riverpod 3** ([ADR-0001](adr/0001-riverpod-als-state-mana
 - **Bugs:** `Movie.fromJson` setzt `id: json['id'] ?? 0` (int in String); Dummy-Film mit `"title"`/`"description"` als Fallback; `setWatchlist` erzeugt neue IDs; `logout` nicht awaited; `globalAppContext` als globaler Navigator-Hack; zwei fast identische Detail-Views; Interface mit 12× `UnimplementedError`; Duplikate in der DB möglich.
 - **Cloud Function** `checkAvailability` liest täglich den gesamten `users`-Baum und ruft TMDB pro Token × Film seriell auf.
 - **TMDB-Compliance:** Daten werden unbegrenzt gespeichert (ToS: max. 6 Monate); JustWatch-Attribution für Provider-Daten fehlt.
-- **Betrieb:** nur ein Firebase-Projekt (Entwicklung gegen Prod), Crashlytics-Gradle-Plugin ohne Dart-Paket, kein Passwort-Reset, keine E-Mail-Verifizierung, CI ohne Analyse/Tests.
+- **Betrieb:** nur ein Firebase-Projekt (bewusst beibehalten, siehe [ADR-0009](adr/0009-nur-prod-umgebung.md)), Crashlytics-Gradle-Plugin ohne Dart-Paket, kein Passwort-Reset, keine E-Mail-Verifizierung, CI ohne Analyse/Tests.
 
 ## Phasen
 
@@ -43,19 +43,18 @@ Jede Phase läuft in einer eigenen Session und auf einem eigenen Branch (`refact
 - [x] `database.rules.json` auf `auth.uid === $uid` beschränken und deployen (Cloud Function nutzt Admin-SDK und ist nicht betroffen). Separater Commit. Rules-Tests: `npm --prefix functions run test:rules` (12 Fälle). Live geprüft: anonymer Lesezugriff auf Prod liefert „Permission denied“.
 - [ ] Performance-Baseline messen (Profile-Build, DevTools): Kaltstart → erste Liste, Tap → Detailseite sichtbar, Filter anwenden. Messvorgehen und Tabelle stehen in [`perf-baseline.md`](perf-baseline.md); **Werte fehlen noch** (benötigt Testgerät).
 
-### Phase 0.5 – Umgebungen, Repo & CI
-Siehe [Umgebungen, Konfiguration & CI](architecture/08-environments-config-ci.md).
-- [ ] Zweites Firebase-Projekt `movies-dev`; `.firebaserc` mit Aliassen `dev`/`prod`; `flutterfire configure` je Projekt.
-- [ ] Firebase Emulator Suite (Auth, Firestore, RTDB, Functions) in `firebase.json`.
-- [ ] Konfiguration über `--dart-define-from-file=env/<env>.json` (gitignored, Vorlage `env/example.json`); `lib/src/secrets.dart` und base64-Restore in Codemagic entfernen.
-- [ ] Firestore-Datenbanken in `europe-west3` (bzw. `eur3`) anlegen – **nicht mehr änderbar**.
+### Phase 0.5 – Konfiguration, Repo & CI
+Siehe [Umgebung, Konfiguration & CI](architecture/08-environments-config-ci.md). Es gibt **nur Prod** (`movies-1430c`), keine Dev-Umgebung ([ADR-0009](adr/0009-nur-prod-umgebung.md)).
+- [ ] Firebase Emulator Suite (Auth, Firestore, RTDB, Functions) in `firebase.json` – nur für automatisierte Tests, nicht als Entwicklungsumgebung.
+- [ ] Konfiguration über `--dart-define-from-file=env/app.json` (gitignored, Vorlage `env/example.json`); `lib/src/secrets.dart` und base64-Restore in Codemagic entfernen.
+- [ ] Firestore-Datenbank in `movies-1430c` in `europe-west3` (bzw. `eur3`) anlegen – **nicht mehr änderbar**.
 - [ ] Repo-Hygiene: `Placeholder.docx`, `oscars/build/`, `.idx/` entfernen und ignorieren; `flutter_launcher_icons` nach `dev_dependencies`; `custom_lint` + `riverpod_lint`.
 - [ ] Codemagic-Workflow `checks` (bei jedem Push/PR): `flutter analyze`, `flutter test`, Functions `npm ci && npm run lint && npm run build && npm test`. iOS-Release-Workflow nutzt `--dart-define-from-file`.
 
 ### Phase 1 – Fundament
 Siehe [Struktur & Schichten](architecture/02-structure-and-layers.md), [State & Datenfluss](architecture/04-state-and-data-flow.md), [Fehlerbehandlung](architecture/07-error-handling-and-observability.md).
 - [ ] Neue Dependencies, `build_runner`, strengere Lints, `l10n.yaml` + `app_de.arb`.
-- [ ] `bootstrap.dart`: Umgebungswahl, Emulator-Anbindung (dev), App Check, Crashlytics-Handler, `ProviderScope`.
+- [ ] `bootstrap.dart`: Konfiguration laden, App Check (Debug-Provider in Debug-Builds), Crashlytics-Handler (in Debug-Builds aus), `ProviderScope`.
 - [ ] `app/router.dart` (go_router, Auth-Redirect), `app/theme.dart`.
 - [ ] Fehler-Reporting: `firebase_crashlytics`, iOS-dSYM-Upload, `AppLogger`, `uid` als Crashlytics-User-ID.
 - [ ] `core/`: `MediaRef`, `Failure`, `TmdbClient` (Dio, API-Key-Interceptor, 429-Backoff, Cache-Interceptor), DTOs + Mapper, Firestore-Provider (Persistenz, `withConverter`), `currentUidProvider`, Geräte-Settings (`SharedPreferencesWithCache`).
@@ -66,7 +65,7 @@ Siehe [Struktur & Schichten](architecture/02-structure-and-layers.md), [State & 
 ### Phase 2 – Firestore & Migration
 Siehe [Datenmodell](architecture/03-data-model.md), [Sicherheit & Multi-Tenancy](architecture/06-security-and-multi-tenancy.md).
 - [ ] `firestore.rules`, `firestore.indexes.json`, `firebase.json` erweitern; Rules-Tests mit `@firebase/rules-unit-testing`.
-- [ ] Migrationsscript `functions/scripts/migrate-rtdb-to-firestore.ts` mit Dry-Run (Mapping siehe [Datenmodell › Migration](architecture/03-data-model.md#migration-aus-der-realtime-database)); Testlauf gegen Emulator mit RTDB-Export.
+- [ ] Migrationsscript `functions/scripts/migrate-rtdb-to-firestore.ts` (Mapping siehe [Datenmodell › Migration](architecture/03-data-model.md#migration-aus-der-realtime-database)). Ablauf gegen Prod: RTDB-Backup ziehen → Testlauf mit dem Backup im lokalen Emulator → `--dry-run` gegen Prod (nur lesen, Bericht) → echter Lauf. Die RTDB bleibt dabei unverändert und ist bis Phase 4 das Sicherheitsnetz.
 - [ ] Repositories für Library, Watchlists, Alerts, UserSettings (Streams + Commands), alle auf `currentUidProvider` aufgebaut.
 - [ ] Cloud Function `onUserDeleted` (`recursiveDelete`).
 - [ ] App Check in der Firebase-Konsole registrieren (Monitoring-Modus).
@@ -87,9 +86,9 @@ Je Feature: Domain → Data → Provider → Screen → Tests → Doku.
 - [ ] `lib/src/` löschen; `json_store`, `sqflite`, `http`, `firebase_database`, ggf. `flutter_rating` entfernen.
 - [ ] `oscars_data.db` aus den Assets entfernen.
 - [ ] RTDB nach Übergangsfrist abschalten, `database.rules.json` entfernen.
-- [ ] CI: `integration_test` gegen Emulator in `checks`; optional Functions-Deploy nach `dev` bei Merge auf `main`.
+- [ ] CI: `integration_test` gegen Emulator in `checks`.
 - [ ] App Check von Monitoring auf Erzwingen umstellen.
-- [ ] README neu (Setup, Umgebungen, Release, TMDB-Lizenzhinweis); Architektur-Doku auf Status „umgesetzt“ prüfen.
+- [ ] README neu (Setup, Konfiguration, Release, TMDB-Lizenzhinweis); Architektur-Doku auf Status „umgesetzt“ prüfen.
 
 ## Tests
 Details: [Teststrategie](architecture/09-testing.md).
@@ -102,8 +101,8 @@ Details: [Teststrategie](architecture/09-testing.md).
 
 ## Verifikation (Abnahme)
 1. `dart run build_runner build -d`, `flutter analyze` (0 Issues), `flutter test` grün; Codemagic `checks` grün.
-2. Dev-Build läuft gegen Emulator bzw. `movies-dev`, Prod-Build mit `env/prod.json`; Test-Crash erscheint symbolisiert in Crashlytics; Firestore-Standort = `europe-west3`/`eur3`.
-3. Migration: Dry-Run gegen Emulator, Stichprobenvergleich Filme/Watchlists pro Nutzer; dann echter Lauf.
+2. App startet mit `env/app.json` (kein `secrets.dart` mehr); Test-Crash aus einem Release-Build erscheint symbolisiert in Crashlytics; Firestore-Standort = `europe-west3`/`eur3`.
+3. Migration: Backup vorhanden, Testlauf im Emulator und Dry-Run-Bericht gegen Prod plausibel (Anzahl Filme/Watchlists pro Nutzer), dann echter Lauf und Stichprobenvergleich in der Konsole.
 4. Rules-Tests: fremde UID und unauthentifiziert → denied (inkl. Subcollections).
 5. Manuell: Account A → Logout → Account B zeigt keine Daten von A; B löschen → `users/{B}` leer.
 6. Performance gegen Baseline: Liste < 300 ms nach erstem Frame aus dem Cache (auch im Flugmodus), Detailseite sofort sichtbar, Inhalte mit 1 Request (0 bei Cache-Hit).
@@ -121,6 +120,7 @@ Neue Einträge oben anfügen. Größere Entscheidungen zusätzlich als ADR festh
 
 | Datum | Phase | Entscheidung / Abweichung | ADR |
 |---|---|---|---|
+| 2026-12-05 | Planung | Keine Dev-Umgebung: Hobby-Projekt, alles läuft gegen Prod (`movies-1430c`). Absicherung über Emulator für automatisierte Tests, Backups und Dry-Runs vor Datenänderungen, eigenen Test-Account. Ersetzt ADR-0008. | 0009 |
 | 2026-12-05 | 0 | RTDB enthält neben `users` noch Alt-Knoten auf oberster Ebene (`junk`, `movies`, `watchlists`) aus einer früheren App-Version. Sie sind nach dem Hotfix für Clients nicht mehr erreichbar (nur Admin-SDK). In Phase 2 entscheiden: mitmigrieren oder löschen. | – |
 | 2026-12-05 | 0 | Rules-Test für die RTDB liegt in `functions/test/rules/` (vorgezogen aus Phase 2, da CLAUDE.md Tests für jede Rules-Änderung verlangt); `@firebase/rules-unit-testing` und `firebase` als devDependencies der Functions. | – |
 | 2026-12-05 | 0 | Performance-Baseline nur vorbereitet, nicht gemessen (kein Gerät verfügbar). Muss vor Phase 3 nachgeholt werden, solange die Alt-App noch existiert. | – |
