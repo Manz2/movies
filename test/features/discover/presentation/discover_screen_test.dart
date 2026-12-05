@@ -4,15 +4,21 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:movies/app/router.dart';
+import 'package:movies/app/theme.dart';
 import 'package:movies/core/domain/discover_result.dart';
 import 'package:movies/core/domain/media_ref.dart';
 import 'package:movies/core/domain/title.dart';
 import 'package:movies/core/error/failure.dart';
+import 'package:movies/core/network/tmdb/tmdb_discover_mapper.dart';
+import 'package:movies/core/network/tmdb/tmdb_dtos.dart';
 import 'package:movies/core/network/tmdb_client.dart';
 import 'package:movies/features/discover/presentation/discover_screen.dart';
 import 'package:movies/features/library/application/library_providers.dart';
 import 'package:movies/features/library/domain/library_entry.dart';
 import 'package:movies/l10n/app_localizations.dart';
+import 'package:movies/shared/widgets/library_membership_badge.dart';
+
+import '../../../helpers/fixtures.dart';
 
 class _MockTmdbClient extends Mock implements TmdbClient {}
 
@@ -54,6 +60,7 @@ void main() {
     WidgetTester tester, {
     List<LibraryEntry> libraryEntries = const [],
     List<String>? navigatedLocations,
+    ThemeData? theme,
   }) {
     final router = GoRouter(
       initialLocation: Routes.discover,
@@ -89,6 +96,7 @@ void main() {
           libraryProvider.overrideWithValue(AsyncData(libraryEntries)),
         ],
         child: MaterialApp.router(
+          theme: theme,
           locale: const Locale('de'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
@@ -124,6 +132,55 @@ void main() {
     expect(find.text('Game of Thrones'), findsOneWidget);
     expect(find.text('In Bibliothek'), findsNothing);
   });
+
+  for (final theme in [AppTheme.light(), AppTheme.dark()]) {
+    testWidgets(
+      'zeigt Suchbewertung und grünes Etikett bei ${theme.brightness}',
+      (tester) async {
+        final results = mapMultiSearchResults(
+          TmdbMultiSearchResponseDto.fromJson(
+            loadJsonFixture('tmdb/search_multi.json'),
+          ),
+        );
+        when(() => client.fetchPopular(MediaType.movie))
+            .thenAnswer((_) async => const []);
+        when(() => client.searchMulti('bat')).thenAnswer((_) async => results);
+
+        await pumpApp(
+          tester,
+          libraryEntries: [_libraryEntry(_refBatman, 'Batman')],
+          theme: theme,
+        );
+        await tester.pumpAndSettle();
+        await tester.enterText(find.byType(TextField), 'bat');
+        await tester.pump(const Duration(milliseconds: 300));
+        await tester.pumpAndSettle();
+
+        expect(find.text('Film · 1989 · ★ 72'), findsOneWidget);
+        final badge = find.byType(LibraryMembershipBadge);
+        expect(badge, findsOneWidget);
+        final label = find.descendant(
+          of: badge,
+          matching: find.text('In Bibliothek'),
+        );
+        final foreground = tester.widget<Text>(label).style!.color!;
+        final box = tester.widget<DecoratedBox>(
+          find.descendant(of: badge, matching: find.byType(DecoratedBox)),
+        );
+        final background = (box.decoration as BoxDecoration).color!;
+        expect(background.g, greaterThan(background.r));
+        expect(background.g, greaterThan(background.b));
+        final luminances = [
+          foreground.computeLuminance(),
+          background.computeLuminance(),
+        ]..sort();
+        expect(
+          (luminances.last + 0.05) / (luminances.first + 0.05),
+          greaterThanOrEqualTo(4.5),
+        );
+      },
+    );
+  }
 
   testWidgets('debounced Suche nach 300 ms, keine Treffer und Clear-Button', (
     tester,

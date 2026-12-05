@@ -116,7 +116,7 @@ Auf Wunsch vor den Gerätetests und dem ersten Release begonnen (Branch `refacto
 Viele UI-Entscheidungen der Phase 3 waren nicht abgestimmt. Die Gegenüberstellung mit `legacy-1.2.0` und die Entscheidungen je Punkt stehen in [`ui-abgleich-legacy.md`](ui-abgleich-legacy.md). Umsetzung je Screen in einer eigenen Session (Branch `refactor/ui-<screen>`), sauber nach der Zielarchitektur statt kopiert aus der Alt-App, Doku im selben PR.
 - [x] Bibliothek + Filter (B4, B5, B7, F3, F4, F5, F9 mit E2) – zuerst, weil F9 das Datenmodell ändert. Rules-Deploy ([ADR-0020](adr/0020-standardsortierung-pro-geraet.md)) und Prüfung auf einem Gerät stehen aus
 - [x] Detailseite (A3, D1, D2, D3, D4, D8, D9, D11)
-- [ ] Person + Entdecken (P1, P3, S3, S4)
+- [x] Person + Entdecken (P1, P3, A3, S3, S4)
 - [x] Watchlists (W3, W4)
 - [ ] Einstellungen + Login (E4, L1)
 
@@ -150,6 +150,7 @@ Neue Einträge oben anfügen. Größere Entscheidungen zusätzlich als ADR festh
 
 | Datum | Phase | Entscheidung / Abweichung | ADR |
 |---|---|---|---|
+| 2026-12-05 | UI-Abgleich (Person + Entdecken) | Das Profilfoto nutzt eine 300 px hohe Fläche über die gesamte Breite. Die Filmografie lädt Posterkarten beim horizontalen Scrollen und führt Bibliothekstitel zuerst. Etikett, Haken und Posterrahmen teilen sich die helligkeitsabhängige Palette von `LibraryMembershipBadge`. Entdecken nutzt denselben TMDB-Formatierer wie die Detailseite. | – |
 | 2026-12-05 | UI-Abgleich (Detailseite) | Watchlist-Auswahl fügt nur fehlende Einträge hinzu. Der erste Trailer startet beim Drehen ins Querformat eingebettet, beim Verlassen pausiert er. Die Orientierung ersetzt den Query-Parameter `autoplay`. | [0021](adr/0021-youtube-trailer-player.md) |
 | 2026-12-05 | UI-Abgleich (Watchlists) | Wischen öffnet eine Rückfrage. Beide Löschaktionen bieten UID-gebundenes Undo. Beim Listen-Undo wird das Eltern-Dokument vor den gespeicherten Einträgen in die Offline-Queue gestellt. Die endgültige Bereinigung wartet auf das Ende der Rückgängig-Frist. | [0016](adr/0016-offline-schreibpfade.md) |
 | 2026-12-05 | UI-Abgleich (Bibliothek) | Gelöscht wird im Raster per langem Drücken mit Rückfrage. Die Standardsortierung liegt auf dem Gerät; die Altfelder `defaultSort`/`ascending` bleiben in Firestore und in den Rules erlaubt. Die neuen Rules sind noch nicht deployt. `SettingsActions` entfällt, `SortOption` liegt in `core/domain`. F4 schaltet beim Einschränken der Dauer auf „Filme“; anders als in der Alt-App setzt die Wahl von „Serien“ die Dauer nicht zurück. | [0020](adr/0020-standardsortierung-pro-geraet.md) |

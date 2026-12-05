@@ -1,6 +1,6 @@
 # UI-Abgleich: Alt-App (1.2.0) ↔ neue App
 
-> **Status:** entschieden (2026-12-05) – Umsetzung in Arbeit, Screen für Screen; Bibliothek + Filter sowie Detailseite (A3, D1, D2, D3, D4, D8, D9, D11) umgesetzt – Stand `main` 2026-12-05 gegen Tag `legacy-1.2.0`. Entscheidungen: **behalten** (neu bleibt), **zurück** (Verhalten/Optik wie vorher), **anpassen** (Mischform, siehe Notiz).
+> **Status:** entschieden (2026-12-05) – Umsetzung in Arbeit, Screen für Screen; Bibliothek + Filter sowie Detailseite (A3, D1, D2, D3, D4, D8, D9, D11) sowie Person + Entdecken (P1, P3, A3, S3, S4) umgesetzt – Stand 2026-12-05 gegen Tag `legacy-1.2.0`. Entscheidungen: **behalten** (neu bleibt), **zurück** (Verhalten/Optik wie vorher), **anpassen** (Mischform, siehe Notiz).
 
 Legende in „Art“: **fehlt** = Funktion der Alt-App gibt es nicht mehr · **anders** = gleiche Funktion, andere Bedienung/Optik · **neu** = gab es vorher nicht · **Pflicht** = durch TMDB/JustWatch-Regeln oder eine Architekturentscheidung vorgegeben.
 
@@ -10,7 +10,7 @@ Legende in „Art“: **fehlt** = Funktion der Alt-App gibt es nicht mehr · **a
 |---|---|---|---|---|
 | A1 | anders | Standard-Material-Theme (Flutter-Blau), Dark-Theme `ThemeData.dark()` | Eigenes Material-3-Theme mit Indigo als Grundfarbe | behalten |
 | A2 | anders | Antippen eines Titels öffnet erst einen Lade-Spinner, dann die Detailseite | Detailseite öffnet sofort, Inhalte laden mit Platzhaltern nach | behalten |
-| A3 | fehlt | „Home“-Knopf in der AppBar von Detail- und Personenseite (zurück zur Startseite) | Nur Zurück-Pfeil | **zurück** – **umgesetzt** auf der Detailseite; Personenseite folgt in Session 3 |
+| A3 | fehlt | „Home“-Knopf in der AppBar von Detail- und Personenseite (zurück zur Startseite) | Nur Zurück-Pfeil | **zurück** – **umgesetzt** auf der Detail- und Personenseite |
 | A4 | anders | Schriftgröße (15–25) setzt die Textgröße einzelner Texte | Gleicher Bereich, skaliert aber alle Texte der App | behalten |
 | A5 | anders | Texte gemischt Deutsch/Englisch („Settings“, „Director“, „Cast“, „undo“, „Light Theme“) | Alles Deutsch | behalten |
 
@@ -48,8 +48,8 @@ Legende in „Art“: **fehlt** = Funktion der Alt-App gibt es nicht mehr · **a
 |---|---|---|---|---|
 | S1 | anders | Suchleiste in der AppBar, Suche erst bei „Enter“ mit Lade-Dialog | **Live-Suche beim Tippen** (300 ms Verzögerung), kein Dialog | ✅ gewünscht |
 | S2 | anders | Startliste: beliebte Titel (gemischt) | „Beliebt“ mit Umschalter Filme/Serien | behalten |
-| S3 | anders | Treffer: **rundes** Bild + Name | Poster/Foto, darunter „Film · 2023 · ★ 7,5“ bzw. „Person“ | **anpassen:** Darstellung bleibt, aber TMDB-Bewertung als 0–100 (z. B. „★ 79“) |
-| S4 | neu | – | Markierung „In Bibliothek“ bei Treffern, die schon gespeichert sind | **anpassen:** Etikett bleibt, aber grün hinterlegt – einheitlich mit der grünen Markierung im Personen-Karussell (P3) |
+| S3 | anders | Treffer: **rundes** Bild + Name | Poster/Foto, darunter „Film · 2023 · ★ 7,5“ bzw. „Person“ | **anpassen:** Darstellung bleibt, aber TMDB-Bewertung als 0–100 (z. B. „★ 79“) – **umgesetzt** |
+| S4 | neu | – | Markierung „In Bibliothek“ bei Treffern, die schon gespeichert sind | **anpassen:** Etikett bleibt, aber grün hinterlegt – einheitlich mit der grünen Markierung im Personen-Karussell (P3) – **umgesetzt** |
 
 ## Detailseite Film/Serie
 
@@ -76,9 +76,9 @@ Legende in „Art“: **fehlt** = Funktion der Alt-App gibt es nicht mehr · **a
 
 | # | Art | Vorher | Jetzt | Entscheidung |
 |---|---|---|---|---|
-| P1 | anders | Großes Foto über die volle Breite | Kleines Foto links, Name und Lebensdaten rechts daneben | **zurück** |
+| P1 | anders | Großes Foto über die volle Breite | Kleines Foto links, Name und Lebensdaten rechts daneben | **zurück** – **umgesetzt** |
 | P2 | anders | „Alter: 54“ bzw. „Verstorben am: …“ | „Geboren am … (54 Jahre)“ / „Gestorben am … (… Jahre)“ | behalten |
-| P3 | anders | **Filmografie als horizontales Poster-Karussell; Titel aus der Bibliothek mit grünem Leuchtrahmen und grünem Haken**, zuerst einsortiert | Vertikale Liste (Poster, Titel, Typ · Jahr, Rolle); Titel aus der Bibliothek mit Etikett „In Bibliothek“ in Theme-Farbe (nicht grün), ebenfalls zuerst | **zurück** |
+| P3 | anders | **Filmografie als horizontales Poster-Karussell; Titel aus der Bibliothek mit grünem Leuchtrahmen und grünem Haken**, zuerst einsortiert | Vertikale Liste (Poster, Titel, Typ · Jahr, Rolle); Titel aus der Bibliothek mit Etikett „In Bibliothek“ in Theme-Farbe (nicht grün), ebenfalls zuerst | **zurück** – **umgesetzt** |
 | P4 | anders | Über „Director“ geöffnet: Überschrift „Directed:“, nur Regiearbeiten | Immer alle Arbeiten; Rolle „Regie“ steht am Eintrag | behalten |
 
 ## Watchlists
@@ -123,7 +123,7 @@ Legende in „Art“: **fehlt** = Funktion der Alt-App gibt es nicht mehr · **a
 
 - **Nur Raster (B4):** Listenansicht, Umschalter und `LibraryViewMode` (Gerät, Einstellungen) entfallen. Wischlöschen gab es bisher nur in der Liste – im Raster braucht Löschen mit Rückfrage (B7) eine eigene Geste (z. B. langes Drücken) oder bleibt auf der Detailseite. In der Bibliotheks-Session klären. **Geklärt:** Langes Drücken auf ein Cover öffnet die Rückfrage.
 - **Sortierung pro Gerät (F9):** `settings.defaultSort`/`ascending` liegen heute in Firestore (`users/{uid}`, Rules, Alt-Prefs-Übernahme nach ADR-0015). Der Umzug in die Geräte-Einstellungen ändert Datenmodell und Rules → ADR, Rules-Tests, Doku 03/04/06. `currentWatchlistId` bleibt im Konto.
-- **Grün einheitlich (S4, P3):** Eine gemeinsame Markierung „In Bibliothek“ in `lib/shared/widgets` statt zweier Varianten; Grün als Theme-Erweiterung, nicht als hart kodierte Farbe.
+- **Grün einheitlich (S4, P3):** `LibraryMembershipBadge` in `lib/shared/widgets` stellt Etikett und Haken mit derselben kontrastreichen Grün-Palette bereit. Die Helligkeit des Themes bestimmt Vorder- und Hintergrund. Der Posterrahmen übernimmt die Akzentfarbe des Hakens.
 
 ## Vorgaben für die Umsetzung
 
@@ -135,7 +135,7 @@ Legende in „Art“: **fehlt** = Funktion der Alt-App gibt es nicht mehr · **a
 |---|---|
 | Bibliothek + Filter | B4, B5, B7, F3, F4, F5, F9 (mit E2) |
 | Detailseite | A3, D1, D2, D3, D4, D8, D9, D11 |
-| Person + Entdecken | P1, P3, S3, S4 (gemeinsame Grün-Markierung) |
+| Person + Entdecken | P1, P3, A3, S3, S4 (gemeinsame Grün-Markierung) |
 | Watchlists | W3, W4 |
 | Einstellungen + Login | E4, L1 (E2 nach der Bibliotheks-Session) |
 

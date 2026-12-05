@@ -378,7 +378,7 @@
   "discoverMediaTypeMovie": "Film",
   "discoverMediaTypeTv": "Serie",
   "discoverMediaTypePerson": "Person",
-  "discoverInLibrary": "In Bibliothek",
+  "libraryMembershipLabel": "In Bibliothek",
   "discoverNoResultsTitle": "Keine Treffer",
   "discoverNoResultsBody": "Für „{query}“ wurden keine Filme, Serien oder Personen gefunden.",
   "@discoverNoResultsBody": {
@@ -440,7 +440,6 @@
   "personFilmographyTitle": "Filmografie",
   "personFilmographyEmpty": "Keine Einträge in der Filmografie.",
   "personRoleDirector": "Regie",
-  "personInLibrary": "In Bibliothek",
   "personNoPhotoLabel": "Kein Profilbild verfügbar",
   "pushChannelName": "Verfügbarkeit",
   "settingsOpenAction": "Einstellungen öffnen",

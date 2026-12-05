@@ -7,48 +7,39 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:movies/app/router.dart';
+import 'package:movies/core/domain/image_size.dart';
 import 'package:movies/core/domain/media_ref.dart';
 import 'package:movies/core/domain/person.dart';
 import 'package:movies/core/domain/title.dart';
 import 'package:movies/core/error/failure.dart';
+import 'package:movies/core/network/tmdb/tmdb_dtos.dart';
+import 'package:movies/core/network/tmdb/tmdb_person_mapper.dart';
 import 'package:movies/core/network/tmdb_client.dart';
 import 'package:movies/core/time/clock_provider.dart';
 import 'package:movies/features/library/application/library_providers.dart';
 import 'package:movies/features/library/domain/library_entry.dart';
 import 'package:movies/features/person/presentation/person_screen.dart';
 import 'package:movies/l10n/app_localizations.dart';
+import 'package:movies/shared/widgets/home_app_bar_button.dart';
+import 'package:movies/shared/widgets/library_membership_badge.dart';
+import 'package:movies/shared/widgets/poster_image.dart';
+
+import '../../../helpers/fixtures.dart';
 
 class _MockTmdbClient extends Mock implements TmdbClient {}
 
 const _refBatman = MediaRef(type: MediaType.movie, tmdbId: 268);
-const _refWednesday = MediaRef(type: MediaType.tv, tmdbId: 1399);
 
 final _longBio = List.filled(
   5,
   'Tim Burton prägte das moderne Fantasy-Kino.',
 ).join(' ');
 
-final _person = PersonDetails(
-  personId: 510,
-  name: 'Tim Burton',
-  biography: _longBio,
-  birthday: DateTime.utc(1958, 8, 25),
-  filmography: const [
-    PersonFilmographyEntry(
-      ref: _refWednesday,
-      title: 'Wednesday',
-      year: 2022,
-      characters: ['Gastrolle'],
-    ),
-    PersonFilmographyEntry(
-      ref: _refBatman,
-      title: 'Batman',
-      year: 1989,
-      isDirector: true,
-      characters: ['Cameo'],
-    ),
-  ],
-);
+final _person = mapPersonDetails(
+  TmdbPersonDetailsDto.fromJson(
+    loadJsonFixture('tmdb/person_510_details.json'),
+  ),
+).copyWith(biography: _longBio);
 
 LibraryEntry _libraryEntry(MediaRef ref, String title) => LibraryEntry(
   ref: ref,
@@ -74,6 +65,10 @@ void main() {
     final router = GoRouter(
       initialLocation: Routes.person(personId),
       routes: [
+        GoRoute(
+          path: Routes.home,
+          builder: (_, _) => const Scaffold(body: Text('Bibliothek')),
+        ),
         GoRoute(
           path: Routes.personPath,
           builder: (_, state) {
@@ -115,7 +110,8 @@ void main() {
     tester,
   ) async {
     final completer = Completer<PersonDetails>();
-    when(() => client.fetchPersonDetails(510)).thenAnswer((_) => completer.future);
+    when(() => client.fetchPersonDetails(510))
+        .thenAnswer((_) => completer.future);
 
     await pumpApp(tester);
     await tester.pump();
@@ -152,9 +148,46 @@ void main() {
     expect(find.text('Tim Burton'), findsWidgets);
   });
 
-  testWidgets('zeigt Lebensdaten, aufklappbare Biografie, Bibliothek zuerst und Navigation', (
+  testWidgets('zeigt ein großes Profilfoto über Name und Lebensdaten', (
     tester,
   ) async {
+    when(() => client.fetchPersonDetails(510)).thenAnswer((_) async => _person);
+
+    await pumpApp(tester);
+    await tester.pumpAndSettle();
+
+    final photo = find.byWidgetPredicate(
+      (widget) => widget is PosterImage && widget.size == ImageSize.w780,
+    );
+    final photoRect = tester.getRect(photo);
+    expect(photoRect.left, tester.getTopLeft(find.byType(Scaffold)).dx);
+    expect(photoRect.width, tester.getSize(find.byType(Scaffold)).width);
+    expect(photoRect.height, 300);
+    expect(tester.widget<PosterImage>(photo).posterPath, _person.profilePath);
+
+    final name = find.descendant(
+      of: find.byType(CustomScrollView),
+      matching: find.text('Tim Burton'),
+    );
+    final birth = find.text('Geboren am 25.08.1958 (68 Jahre)');
+    expect(tester.getTopLeft(name).dy, greaterThan(photoRect.bottom));
+    expect(
+      tester.getTopLeft(birth).dy,
+      greaterThan(tester.getBottomLeft(name).dy),
+    );
+
+    final expand = find.text('Mehr anzeigen');
+    await tester.ensureVisible(expand);
+    await tester.tap(expand);
+    await tester.pumpAndSettle();
+    expect(find.text('Weniger anzeigen'), findsOneWidget);
+  });
+
+  testWidgets('ordnet Bibliothekstitel zuerst ins horizontale Karussell ein', (
+    tester,
+  ) async {
+    await tester.binding.setSurfaceSize(const Size(320, 740));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
     final locations = <String>[];
     when(() => client.fetchPersonDetails(510)).thenAnswer((_) async => _person);
 
@@ -164,22 +197,78 @@ void main() {
       navigatedLocations: locations,
     );
     await tester.pumpAndSettle();
-
-    expect(find.text('Geboren am 25.08.1958 (68 Jahre)'), findsOneWidget);
-    expect(find.text('Mehr anzeigen'), findsOneWidget);
-    await tester.tap(find.text('Mehr anzeigen'));
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, -500));
     await tester.pumpAndSettle();
-    expect(find.text('Weniger anzeigen'), findsOneWidget);
 
-    // Batman (in Bibliothek) steht über Wednesday.
-    final batmanY = tester.getTopLeft(find.text('Batman')).dy;
-    final wednesdayY = tester.getTopLeft(find.text('Wednesday')).dy;
-    expect(batmanY, lessThan(wednesdayY));
-    expect(find.text('In Bibliothek'), findsOneWidget);
-    expect(find.text('Regie · Cameo'), findsOneWidget);
+    final carousel = find.byWidgetPredicate(
+      (widget) =>
+          widget is ListView && widget.scrollDirection == Axis.horizontal,
+    );
+    final batman = find.text('Batman');
+    final wednesday = find.text('Wednesday');
+    expect(
+      tester.getTopLeft(batman).dx,
+      lessThan(tester.getTopLeft(wednesday).dx),
+    );
+    expect(tester.getTopLeft(batman).dy, tester.getTopLeft(wednesday).dy);
+    expect(find.text('Regie · Cameo · Reporter'), findsOneWidget);
+    expect(find.text('Gastrolle'), findsOneWidget);
 
-    await tester.tap(find.text('Batman'));
+    final badge = find.byType(LibraryMembershipBadge);
+    expect(badge, findsOneWidget);
+    expect(tester.widget<LibraryMembershipBadge>(badge).compact, isTrue);
+    final check = tester.widget<Icon>(find.byIcon(Icons.check));
+    expect(check.color, LibraryMembershipBadge.accentOf(tester.element(badge)));
+    final border = tester.widget<DecoratedBox>(
+      find.descendant(
+        of: carousel,
+        matching: find.byWidgetPredicate(
+          (widget) =>
+              widget is DecoratedBox &&
+              widget.position == DecorationPosition.foreground &&
+              widget.decoration is BoxDecoration &&
+              (widget.decoration as BoxDecoration).border != null,
+        ),
+      ),
+    );
+    expect(
+      (border.decoration as BoxDecoration).border,
+      Border.all(color: check.color!, width: 3),
+    );
+
+    await tester.drag(carousel, const Offset(-240, 0));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Edward mit den Scherenhänden').hitTestable(),
+      findsOneWidget,
+    );
+
+    await tester.drag(carousel, const Offset(240, 0));
+    await tester.pumpAndSettle();
+    await tester.tap(batman);
     await tester.pumpAndSettle();
     expect(locations, ['/title/movie/268']);
+  });
+
+  testWidgets('öffnet die Bibliothek über den Home-Knopf in der AppBar', (
+    tester,
+  ) async {
+    when(() => client.fetchPersonDetails(510)).thenAnswer((_) async => _person);
+
+    await pumpApp(tester);
+    await tester.pumpAndSettle();
+
+    expect(
+      find.descendant(
+        of: find.byType(AppBar),
+        matching: find.byType(HomeAppBarButton),
+      ),
+      findsOneWidget,
+    );
+    await tester.tap(find.byType(HomeAppBarButton));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Bibliothek'), findsOneWidget);
+    expect(find.byType(PersonScreen), findsNothing);
   });
 }

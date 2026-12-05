@@ -756,7 +756,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get discoverMediaTypePerson => 'Person';
 
   @override
-  String get discoverInLibrary => 'In Bibliothek';
+  String get libraryMembershipLabel => 'In Bibliothek';
 
   @override
   String get discoverNoResultsTitle => 'Keine Treffer';
@@ -828,9 +828,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get personRoleDirector => 'Regie';
-
-  @override
-  String get personInLibrary => 'In Bibliothek';
 
   @override
   String get personNoPhotoLabel => 'Kein Profilbild verfügbar';

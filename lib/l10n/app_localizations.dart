@@ -1405,11 +1405,11 @@ abstract class AppLocalizations {
   /// **'Person'**
   String get discoverMediaTypePerson;
 
-  /// No description provided for @discoverInLibrary.
+  /// No description provided for @libraryMembershipLabel.
   ///
   /// In de, this message translates to:
   /// **'In Bibliothek'**
-  String get discoverInLibrary;
+  String get libraryMembershipLabel;
 
   /// No description provided for @discoverNoResultsTitle.
   ///
@@ -1530,12 +1530,6 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Regie'**
   String get personRoleDirector;
-
-  /// No description provided for @personInLibrary.
-  ///
-  /// In de, this message translates to:
-  /// **'In Bibliothek'**
-  String get personInLibrary;
 
   /// No description provided for @personNoPhotoLabel.
   ///
