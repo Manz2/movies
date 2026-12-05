@@ -11,6 +11,19 @@ double _contrast(Color a, Color b) {
 }
 
 void main() {
+  test('system bars leave the Android navigation bar transparent', () {
+    for (final brightness in Brightness.values) {
+      final style = AppTheme.overlayStyleFor(brightness);
+      final icons = brightness == Brightness.dark
+          ? Brightness.light
+          : Brightness.dark;
+      expect(style.systemNavigationBarColor, Colors.transparent);
+      expect(style.systemNavigationBarContrastEnforced, isFalse);
+      expect(style.systemNavigationBarIconBrightness, icons);
+      expect(style.statusBarIconBrightness, icons);
+    }
+  });
+
   test('only Matinee is light, only "system" follows the platform', () {
     for (final design in AppDesign.values) {
       expect(AppTheme.modeFor(design), switch (design) {

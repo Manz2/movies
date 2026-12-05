@@ -75,12 +75,10 @@ class App extends ConsumerWidget {
       builder: (context, child) {
         final media = MediaQuery.of(context);
         const base = DeviceSettings.defaultFontSize;
-        // Die Symbole der Statusleiste richten sich nach dem Design, nicht
-        // nach dem System; Seiten ohne AppBar hätten sonst unlesbare.
+        // Die Systemleisten richten sich nach dem Design, nicht nach dem
+        // System; Seiten ohne AppBar hätten sonst unlesbare Symbole.
         return AnnotatedRegion<SystemUiOverlayStyle>(
-          value: Theme.of(context).brightness == Brightness.dark
-              ? SystemUiOverlayStyle.light
-              : SystemUiOverlayStyle.dark,
+          value: AppTheme.overlayStyleFor(Theme.of(context).brightness),
           child: MediaQuery(
             data: fontSize == base
                 ? media

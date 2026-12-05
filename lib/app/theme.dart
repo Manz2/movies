@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/settings/app_design.dart';
@@ -36,6 +37,20 @@ abstract final class AppTheme {
     AppDesign.velvet ||
     AppDesign.credits => ThemeMode.dark,
   };
+
+  /// Stil der Systemleisten passend zur Helligkeit des Designs. Die Vorlagen
+  /// von Flutter färben die Android-Navigationsleiste schwarz.
+  static SystemUiOverlayStyle overlayStyleFor(Brightness brightness) {
+    final dark = brightness == Brightness.dark;
+    final base = dark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark;
+    return base.copyWith(
+      systemNavigationBarColor: Colors.transparent,
+      systemNavigationBarIconBrightness: dark
+          ? Brightness.light
+          : Brightness.dark,
+      systemNavigationBarContrastEnforced: false,
+    );
+  }
 
   static const _matinee = _Palette(
     brightness: Brightness.light,

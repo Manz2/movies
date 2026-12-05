@@ -4,6 +4,7 @@ import 'package:firebase_app_check/firebase_app_check.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -16,6 +17,8 @@ import 'firebase_options.dart';
 /// Geräte-Einstellungen laden, `ProviderScope`.
 Future<void> bootstrap() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // Vor Android 15 nötig, damit der Inhalt hinter die Navigationsleiste reicht.
+  unawaited(SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge));
   assert(
     AppConfig.tmdbApiKey.isNotEmpty,
     'TMDB_API_KEY fehlt: mit --dart-define-from-file=env/app.json starten.',
