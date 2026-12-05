@@ -1,6 +1,6 @@
 # Refactoring-Plan „movies“
 
-> **Status:** in Umsetzung – Phase 0.
+> **Status:** in Umsetzung – Phase 0.5 umgesetzt (Codemagic-Lauf steht aus); Performance-Baseline aus Phase 0 offen.
 > Dieses Dokument ist die verbindliche Quelle für den Fortschritt des Refactorings.
 > Jede Session hakt hier ab, was erledigt ist, und trägt Abweichungen unter [Entscheidungen & Abweichungen](#entscheidungen--abweichungen) ein.
 > Die **Zielarchitektur** ist nicht hier, sondern unter [`docs/architecture/`](architecture/README.md) beschrieben; Begründungen stehen in den [ADRs](adr/README.md).
@@ -45,11 +45,12 @@ Jede Phase läuft in einer eigenen Session und auf einem eigenen Branch (`refact
 
 ### Phase 0.5 – Konfiguration, Repo & CI
 Siehe [Umgebung, Konfiguration & CI](architecture/08-environments-config-ci.md). Es gibt **nur Prod** (`movies-1430c`), keine Dev-Umgebung ([ADR-0009](adr/0009-nur-prod-umgebung.md)).
-- [ ] Firebase Emulator Suite (Auth, Firestore, RTDB, Functions) in `firebase.json` – nur für automatisierte Tests, nicht als Entwicklungsumgebung.
-- [ ] Konfiguration über `--dart-define-from-file=env/app.json` (gitignored, Vorlage `env/example.json`); `lib/src/secrets.dart` und base64-Restore in Codemagic entfernen.
-- [ ] Firestore-Datenbank in `movies-1430c` in `europe-west3` (bzw. `eur3`) anlegen – **nicht mehr änderbar**.
-- [ ] Repo-Hygiene: `Placeholder.docx`, `oscars/build/`, `.idx/` entfernen und ignorieren; `flutter_launcher_icons` nach `dev_dependencies`; `custom_lint` + `riverpod_lint`.
-- [ ] Codemagic-Workflow `checks` (bei jedem Push/PR): `flutter analyze`, `flutter test`, Functions `npm ci && npm run lint && npm run build && npm test`. iOS-Release-Workflow nutzt `--dart-define-from-file`.
+- [x] Firebase Emulator Suite (Auth, Firestore, RTDB, Functions) in `firebase.json` – nur für automatisierte Tests, nicht als Entwicklungsumgebung. Bisher nur der RTDB-Emulator genutzt (`test:rules`); die übrigen wurden noch nicht gestartet.
+- [x] Konfiguration über `--dart-define-from-file=env/app.json` (gitignored, Vorlage `env/example.json`); `lib/src/secrets.dart` und base64-Restore in Codemagic entfernen.
+- [x] Firestore-Datenbank in `movies-1430c` in `europe-west3` (bzw. `eur3`) anlegen – **nicht mehr änderbar**. Existierte bereits in `europe-west3`.
+- [x] Repo-Hygiene: `Placeholder.docx`, `oscars/build/`, `.idx/` entfernen und ignorieren; `flutter_launcher_icons` nach `dev_dependencies`; `custom_lint` + `riverpod_lint`.
+- [x] Codemagic-Workflow `checks` (bei jedem Push/PR): `flutter analyze`, `flutter test`, Functions `npm ci && npm run lint && npm run build && npm test`. iOS-Release-Workflow nutzt `--dart-define-from-file`.
+- [ ] In Codemagic `TMDB_API_KEY` setzen, Webhook prüfen und `checks` einmal grün laufen lassen (nach dem Push).
 
 ### Phase 1 – Fundament
 Siehe [Struktur & Schichten](architecture/02-structure-and-layers.md), [State & Datenfluss](architecture/04-state-and-data-flow.md), [Fehlerbehandlung](architecture/07-error-handling-and-observability.md).
@@ -120,6 +121,12 @@ Neue Einträge oben anfügen. Größere Entscheidungen zusätzlich als ADR festh
 
 | Datum | Phase | Entscheidung / Abweichung | ADR |
 |---|---|---|---|
+| 2026-12-05 | 0.5 | Firestore-Datenbank musste nicht angelegt werden: `(default)` existiert seit 2025-05-13 in `europe-west3`. Anonymer Lesezugriff liefert „Permission denied“; die deployten Rules sind nicht im Repo und werden in Phase 2 ersetzt. | – |
+| 2026-12-05 | 0.5 | `custom_lint` entfällt: `riverpod_lint` ≥ 3.1 ist ein Analyzer-Plugin (`plugins:` in `analysis_options.yaml`). `missing_provider_scope` ist in `lib/main.dart` bis Phase 1 per `ignore` ausgenommen. | 0001 |
+| 2026-12-05 | 0.5 | Functions haben noch keine `lint`-/`test`-Skripte (kommen in Phase 1); `checks` ruft sie mit `--if-present` auf und führt zusätzlich `test:rules` aus. `build_runner`-Prüfung folgt mit Phase 1. | – |
+| 2026-12-05 | 0.5 | `ios-testflight` hat keine Abhängigkeit auf einen anderen Workflow, sondern führt dieselben Prüfschritte selbst aus (YAML-Anker). | – |
+| 2026-12-05 | 0.5 | Damit `checks` grün sein kann: TMDB-Tests von Live-API auf Fixtures umgestellt, 5 Analyzer-Hinweise im Altbestand behoben (`getToken` nur per `ignore`, Umstieg in Phase 3). | – |
+| 2026-12-05 | 0.5 | `lib/core/config/app_config.dart` bereits jetzt angelegt (vorgezogen aus Phase 1), weil auch die Alt-App den Key daraus liest. | – |
 | 2026-12-05 | Planung | Keine Dev-Umgebung: Hobby-Projekt, alles läuft gegen Prod (`movies-1430c`). Absicherung über Emulator für automatisierte Tests, Backups und Dry-Runs vor Datenänderungen, eigenen Test-Account. Ersetzt ADR-0008. | 0009 |
 | 2026-12-05 | 0 | RTDB enthält neben `users` noch Alt-Knoten auf oberster Ebene (`junk`, `movies`, `watchlists`) aus einer früheren App-Version. Sie sind nach dem Hotfix für Clients nicht mehr erreichbar (nur Admin-SDK). In Phase 2 entscheiden: mitmigrieren oder löschen. | – |
 | 2026-12-05 | 0 | Rules-Test für die RTDB liegt in `functions/test/rules/` (vorgezogen aus Phase 2, da CLAUDE.md Tests für jede Rules-Änderung verlangt); `@firebase/rules-unit-testing` und `firebase` als devDependencies der Functions. | – |

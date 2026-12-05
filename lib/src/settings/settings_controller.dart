@@ -111,6 +111,8 @@ class SettingsController with ChangeNotifier {
   Future<void> removeNotifications() async {
     DbServiceFirebase dbServiceFirebase = DbServiceFirebase(uid!);
     FirebaseMessaging messaging = FirebaseMessaging.instance;
+    // Altbestand: Umstieg auf register()/onRegistered erst mit Phase 3 (Alerts).
+    // ignore: deprecated_member_use
     String? token = await messaging.getToken();
     await dbServiceFirebase.removeAllNotifications(token!);
   }

@@ -4,9 +4,9 @@ import 'package:movies/src/movie/movie.controller.dart';
 class WatchlistDialog extends StatelessWidget {
   const WatchlistDialog({
     super.key,
-    required double fontSize,
+    required this._fontSize,
     required this.controller,
-  }) : _fontSize = fontSize;
+  });
 
   final double _fontSize;
   final MovieController controller;

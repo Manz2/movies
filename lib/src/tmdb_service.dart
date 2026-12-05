@@ -3,14 +3,14 @@ import 'dart:io';
 
 import 'package:http/http.dart' as http;
 import 'package:logger/logger.dart';
+import 'package:movies/core/config/app_config.dart';
 import 'package:movies/src/home/movie.dart';
 import 'package:movies/src/home/test_movie.dart';
 import 'package:movies/src/movie/movie_model.dart';
 import 'package:movies/src/search/search_model.dart';
-import 'package:movies/src/secrets.dart';
 
 class TmdbService {
-  final String apiKey = tmdbAPIKey;
+  final String apiKey = AppConfig.tmdbApiKey;
   final String baseUrl = 'https://api.themoviedb.org/3';
   Logger logger = Logger();
 
