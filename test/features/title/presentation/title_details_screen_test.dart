@@ -33,6 +33,8 @@ import 'package:movies/shared/widgets/fsk_logo.dart';
 import 'package:movies/shared/widgets/hero_header.dart';
 import 'package:movies/shared/widgets/star_rating_input.dart';
 
+import '../../../helpers/animations.dart';
+
 class _MockTmdbClient extends Mock implements TmdbClient {}
 
 class _MockMessagingTokenService extends Mock
@@ -88,6 +90,8 @@ void main() {
       ),
     ],
   );
+
+  setUp(disableAnimations);
 
   Future<void> pumpScreen(
     WidgetTester tester, {

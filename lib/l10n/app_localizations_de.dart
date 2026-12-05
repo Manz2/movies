@@ -571,6 +571,12 @@ class AppLocalizationsDe extends AppLocalizations {
   String get titleCastHeading => 'Besetzung';
 
   @override
+  String get titleCastShowAll => 'Alle anzeigen';
+
+  @override
+  String get titleCastEmpty => 'Keine Besetzung vorhanden.';
+
+  @override
   String get titleProvidersHeading => 'Verfügbar bei';
 
   @override
@@ -647,7 +653,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get titleFskDescription18 =>
-      'Ausweis, bitte! Hier fliegt mehr Ketchup als in jeder Pommesbude. Eltern haften für ihre Albträume.';
+      'Die gute Nachricht: Am Ende sind alle Probleme gelöst. Die schlechte: weil niemand mehr da ist, der welche haben könnte. Bitte nicht beim Essen schauen – es sei denn, du wolltest ohnehin Vegetarier werden.';
 
   @override
   String get titleFskDescriptionUnknown => 'Keine FSK-Information verfügbar.';

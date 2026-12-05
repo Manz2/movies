@@ -72,7 +72,19 @@ void main() {
     test('Cast nach order sortiert', () {
       expect(details.cast.first.name, 'Michael Keaton');
       expect(details.cast.first.character, 'Batman / Bruce Wayne');
-      expect(details.cast.length, lessThanOrEqualTo(maxCastMembers));
+    });
+
+    test('Cast wird nicht gekürzt', () {
+      final json = loadJsonFixture('tmdb/movie_268_details.json');
+      (json['credits'] as Map<String, dynamic>)['cast'] = [
+        for (var i = 0; i < 45; i++) {'id': i + 1, 'name': 'P$i', 'order': i},
+      ];
+      final full = mapMovieDetails(
+        TmdbMovieDetailsDto.fromJson(json),
+        fetchedAt: fetchedAt,
+      );
+
+      expect(full.cast, hasLength(45));
     });
 
     test('Trailer: nur YouTube-Trailer, deutsch zuerst, ohne Duplikate', () {
@@ -207,5 +219,22 @@ void main() {
     test('Personen in Empfehlungen werden übersprungen', () {
       expect(details.recommendations, isEmpty);
     });
+  });
+
+  test('Pornografie (adult) fehlt in den Empfehlungen', () {
+    final details = mapMovieDetails(
+      TmdbMovieDetailsDto.fromJson(const {
+        'id': 1,
+        'recommendations': {
+          'results': [
+            {'id': 2, 'title': 'A', 'adult': true},
+            {'id': 3, 'title': 'B', 'adult': false},
+          ],
+        },
+      }),
+      fetchedAt: DateTime.utc(2026),
+    );
+
+    expect(details.recommendations.map((title) => title.ref.tmdbId), [3]);
   });
 }

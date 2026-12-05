@@ -24,6 +24,7 @@ import 'package:movies/shared/widgets/home_app_bar_button.dart';
 import 'package:movies/shared/widgets/library_glow.dart';
 import 'package:movies/shared/widgets/meta_chip.dart';
 
+import '../../../helpers/animations.dart';
 import '../../../helpers/fixtures.dart';
 
 class _MockTmdbClient extends Mock implements TmdbClient {}
@@ -69,6 +70,7 @@ void main() {
     List<LibraryEntry> libraryEntries = const [],
     List<String>? navigatedLocations,
   }) {
+    disableAnimations();
     final router = GoRouter(
       initialLocation: Routes.person(personId),
       routes: [

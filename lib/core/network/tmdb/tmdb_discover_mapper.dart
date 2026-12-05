@@ -26,7 +26,7 @@ List<DiscoverResult> mapMultiSearchResults(TmdbMultiSearchResponseDto dto) {
     }
     if (mediaType == null) continue;
     final parsedType = MediaType.tryParse(mediaType);
-    if (parsedType == null) continue;
+    if (parsedType == null || item.adult) continue;
     final title = _blankToNull(item.title) ?? _blankToNull(item.name) ?? '';
     results.add(
       DiscoverResult.title(
@@ -51,7 +51,7 @@ List<DiscoverResult> mapPopularTitles(
 ) {
   final results = <DiscoverResult>[];
   for (final item in dto.results) {
-    if (item.id <= 0) continue;
+    if (item.id <= 0 || item.adult) continue;
     final title = _blankToNull(item.title) ?? _blankToNull(item.name) ?? '';
     results.add(
       DiscoverResult.title(

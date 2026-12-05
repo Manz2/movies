@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/domain/image_size.dart';
@@ -14,6 +16,9 @@ import 'title_labels.dart';
 
 /// Abstand zwischen den Abschnitten der Detailseite.
 const titleSectionGap = 28.0;
+
+/// Anzahl Darsteller in der Besetzungsreihe der Detailseite.
+const castPreviewCount = 20;
 
 /// Titel, TMDB-Wertung und Metadaten am unteren Rand des Posters.
 class TitleHeaderSection extends StatelessWidget {
@@ -581,16 +586,19 @@ class _SectionHeading extends StatelessWidget {
   }
 }
 
-/// Runde Porträts der Besetzung; Tap navigiert zu `/person/:id`.
+/// Runde Porträts der ersten [castPreviewCount] Darsteller; Tap navigiert zu
+/// `/person/:id`. Bei längerer Besetzung führt „Alle anzeigen“ zur Liste.
 class TitleCastSection extends StatelessWidget {
   const TitleCastSection({
     required this.cast,
     required this.onOpenPerson,
+    required this.onShowAll,
     super.key,
   });
 
   final List<CastMember> cast;
   final ValueChanged<int> onOpenPerson;
+  final VoidCallback onShowAll;
 
   static const _photo = 100.0;
 
@@ -604,12 +612,23 @@ class TitleCastSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _SectionHeading(title: l10n.titleCastHeading),
+        _SectionHeading(
+          title: l10n.titleCastHeading,
+          action: cast.length > castPreviewCount
+              ? TextButton(
+                  style: TextButton.styleFrom(
+                    visualDensity: VisualDensity.compact,
+                  ),
+                  onPressed: onShowAll,
+                  child: Text(l10n.titleCastShowAll),
+                )
+              : null,
+        ),
         SizedBox(
           height: _photo + 8 + textHeight,
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
-            itemCount: cast.length,
+            itemCount: math.min(cast.length, castPreviewCount),
             separatorBuilder: (_, _) => const SizedBox(width: 8),
             itemBuilder: (_, index) {
               final member = cast[index];

@@ -279,6 +279,7 @@ TmdbRecommendationsDto _$TmdbRecommendationsDtoFromJson(
 TmdbListItemDto _$TmdbListItemDtoFromJson(Map<String, dynamic> json) =>
     TmdbListItemDto(
       id: (json['id'] as num).toInt(),
+      adult: json['adult'] as bool? ?? false,
       mediaType: json['media_type'] as String?,
       title: json['title'] as String?,
       name: json['name'] as String?,
@@ -354,6 +355,7 @@ TmdbMultiSearchItemDto _$TmdbMultiSearchItemDtoFromJson(
   Map<String, dynamic> json,
 ) => TmdbMultiSearchItemDto(
   id: (json['id'] as num).toInt(),
+  adult: json['adult'] as bool? ?? false,
   mediaType: json['media_type'] as String?,
   title: json['title'] as String?,
   name: json['name'] as String?,
@@ -432,6 +434,7 @@ TmdbPersonCastCreditDto _$TmdbPersonCastCreditDtoFromJson(
   Map<String, dynamic> json,
 ) => TmdbPersonCastCreditDto(
   id: (json['id'] as num).toInt(),
+  adult: json['adult'] as bool? ?? false,
   mediaType: json['media_type'] as String?,
   title: json['title'] as String?,
   name: json['name'] as String?,
@@ -446,6 +449,7 @@ TmdbPersonCrewCreditDto _$TmdbPersonCrewCreditDtoFromJson(
   Map<String, dynamic> json,
 ) => TmdbPersonCrewCreditDto(
   id: (json['id'] as num).toInt(),
+  adult: json['adult'] as bool? ?? false,
   mediaType: json['media_type'] as String?,
   title: json['title'] as String?,
   name: json['name'] as String?,

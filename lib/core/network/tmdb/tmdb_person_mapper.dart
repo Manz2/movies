@@ -10,6 +10,7 @@ PersonDetails mapPersonDetails(TmdbPersonDetailsDto dto) {
 
   for (final credit
       in dto.combinedCredits?.cast ?? const <TmdbPersonCastCreditDto>[]) {
+    if (credit.adult) continue;
     final ref = _parseCreditRef(credit.mediaType, credit.id);
     if (ref == null) continue;
     final acc = merged.putIfAbsent(ref, () => _CreditAccumulator(ref: ref));
@@ -24,7 +25,7 @@ PersonDetails mapPersonDetails(TmdbPersonDetailsDto dto) {
 
   for (final credit
       in dto.combinedCredits?.crew ?? const <TmdbPersonCrewCreditDto>[]) {
-    if (credit.job != 'Director') continue;
+    if (credit.job != 'Director' || credit.adult) continue;
     final ref = _parseCreditRef(credit.mediaType, credit.id);
     if (ref == null) continue;
     final acc = merged.putIfAbsent(ref, () => _CreditAccumulator(ref: ref));

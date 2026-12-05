@@ -16,6 +16,8 @@ class PosterImage extends StatelessWidget {
     this.borderRadius = const BorderRadius.all(Radius.circular(8)),
     this.fit = BoxFit.cover,
     this.alignment = Alignment.center,
+    this.loadingPlaceholder,
+    this.fallback,
     super.key,
   });
 
@@ -29,17 +31,28 @@ class PosterImage extends StatelessWidget {
   final BoxFit fit;
   final Alignment alignment;
 
+  /// Ersetzt den Platzhalter während des Ladens, samt eigener Semantik.
+  final Widget? loadingPlaceholder;
+
+  /// Ersetzt den Platzhalter bei fehlendem Pfad oder Ladefehler, samt eigener
+  /// Semantik.
+  final Widget? fallback;
+
   @override
   Widget build(BuildContext context) {
     final url = size.url(posterPath);
     final memCacheWidth = _memCacheWidth(context);
+    final iconPlaceholder = _PosterPlaceholder(
+      label: placeholderLabel,
+      icon: placeholderIcon,
+      width: width,
+      height: height,
+    );
+    Widget sized(Widget? custom) => custom == null
+        ? iconPlaceholder
+        : SizedBox(width: width, height: height, child: custom);
     final child = url == null
-        ? _PosterPlaceholder(
-            label: placeholderLabel,
-            icon: placeholderIcon,
-            width: width,
-            height: height,
-          )
+        ? sized(fallback)
         : CachedNetworkImage(
             imageUrl: url,
             width: width,
@@ -48,18 +61,8 @@ class PosterImage extends StatelessWidget {
             alignment: alignment,
             memCacheWidth: memCacheWidth,
             errorListener: (_) {},
-            placeholder: (_, _) => _PosterPlaceholder(
-              label: placeholderLabel,
-              icon: placeholderIcon,
-              width: width,
-              height: height,
-            ),
-            errorWidget: (_, _, _) => _PosterPlaceholder(
-              label: placeholderLabel,
-              icon: placeholderIcon,
-              width: width,
-              height: height,
-            ),
+            placeholder: (_, _) => sized(loadingPlaceholder),
+            errorWidget: (_, _, _) => sized(fallback),
           );
 
     return ClipRRect(borderRadius: borderRadius, child: child);

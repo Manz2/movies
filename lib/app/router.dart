@@ -13,6 +13,7 @@ import '../features/library/presentation/library_screen.dart';
 import '../features/person/presentation/person_gallery_screen.dart';
 import '../features/person/presentation/person_screen.dart';
 import '../features/settings/presentation/settings_screen.dart';
+import '../features/title/presentation/title_cast_screen.dart';
 import '../features/title/presentation/title_details_screen.dart';
 import '../features/title/presentation/title_gallery_screen.dart';
 import '../features/watchlists/presentation/watchlists_screen.dart';
@@ -32,6 +33,7 @@ abstract final class Routes {
   static const personImagesPattern = '/person/:id/images';
   static const titlePattern = '/title/:type/:id';
   static const titleImagesPattern = '/title/:type/:id/images';
+  static const titleCastPattern = '/title/:type/:id/cast';
   static const watchlists = '/watchlists';
   static const settings = '/settings';
   static const watchlistPath = '/watchlists/:id';
@@ -43,6 +45,9 @@ abstract final class Routes {
       '${person(id)}/images?start=$start';
 
   static String title(MediaRef ref) => '/title/${ref.type.name}/${ref.tmdbId}';
+
+  /// Vollständige Besetzung eines Titels.
+  static String titleCast(MediaRef ref) => '${title(ref)}/cast';
 
   static String watchlist(String id) => '/watchlists/$id';
 
@@ -168,6 +173,16 @@ GoRouter router(Ref ref) {
             mediaRef: mediaRef,
             initialIndex: int.tryParse(start) ?? 0,
           );
+        },
+      ),
+      GoRoute(
+        path: Routes.titleCastPattern,
+        builder: (_, state) {
+          final type = state.pathParameters['type'] ?? '';
+          final id = state.pathParameters['id'] ?? '';
+          final mediaRef = MediaRef.tryFromParts(type, id);
+          if (mediaRef == null) return const InvalidTitleRouteScreen();
+          return TitleCastScreen(mediaRef: mediaRef);
         },
       ),
       GoRoute(path: Routes.settings, builder: (_, _) => const SettingsScreen()),

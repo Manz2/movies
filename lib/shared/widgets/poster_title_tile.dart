@@ -14,6 +14,7 @@ class PosterTitleTile extends StatelessWidget {
     required this.placeholderLabel,
     this.subtitle,
     this.detail,
+    this.placeholderIcon = Icons.movie_outlined,
     this.dense = false,
     this.onTap,
     this.onLongPress,
@@ -32,6 +33,7 @@ class PosterTitleTile extends StatelessWidget {
   final String? posterPath;
   final String title;
   final String placeholderLabel;
+  final IconData placeholderIcon;
   final String? subtitle;
 
   /// Weitere Zeile zwischen Titel und [subtitle], bei Bedarf gekürzt.
@@ -56,6 +58,7 @@ class PosterTitleTile extends StatelessWidget {
       height: double.infinity,
       borderRadius: BorderRadius.zero,
       placeholderLabel: placeholderLabel,
+      placeholderIcon: placeholderIcon,
     );
 
     return ClipRRect(

@@ -79,7 +79,7 @@ class TmdbClient {
   Future<List<DiscoverResult>> searchMulti(String query, {int page = 1}) async {
     final json = await _getJson(
       '/search/multi',
-      queryParameters: {'query': query, 'page': page},
+      queryParameters: {'query': query, 'page': page, 'include_adult': false},
     );
     return _parse(
       () => mapMultiSearchResults(TmdbMultiSearchResponseDto.fromJson(json)),

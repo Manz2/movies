@@ -251,6 +251,7 @@ void main() {
       expect(requests, hasLength(1));
       expect(requests.single.queryParameters['query'], 'batman');
       expect(requests.single.queryParameters['page'], 1);
+      expect(requests.single.queryParameters['include_adult'], false);
       expect(requests.single.queryParameters['language'], 'de-DE');
     });
 
@@ -278,29 +279,26 @@ void main() {
       expect(requests, hasLength(2));
     });
 
-    test(
-      'fetchPersonDetails nutzt append_to_response und Cache',
-      () async {
-        adapter.onGet(
-          '/person/510',
-          (server) => server.replyCallback(200, (request) {
-            requests.add(request);
-            return loadJsonFixture('tmdb/person_510_details.json');
-          }),
-        );
+    test('fetchPersonDetails nutzt append_to_response und Cache', () async {
+      adapter.onGet(
+        '/person/510',
+        (server) => server.replyCallback(200, (request) {
+          requests.add(request);
+          return loadJsonFixture('tmdb/person_510_details.json');
+        }),
+      );
 
-        final person = await client.fetchPersonDetails(510);
-        final cached = await client.fetchPersonDetails(510);
+      final person = await client.fetchPersonDetails(510);
+      final cached = await client.fetchPersonDetails(510);
 
-        expect(person.name, 'Tim Burton');
-        expect(person.filmography, hasLength(3));
-        expect(cached, person);
-        expect(requests, hasLength(1));
-        expect(
-          requests.single.queryParameters['append_to_response'],
-          'combined_credits,images',
-        );
-      },
-    );
+      expect(person.name, 'Tim Burton');
+      expect(person.filmography, hasLength(3));
+      expect(cached, person);
+      expect(requests, hasLength(1));
+      expect(
+        requests.single.queryParameters['append_to_response'],
+        'combined_credits,images',
+      );
+    });
   });
 }

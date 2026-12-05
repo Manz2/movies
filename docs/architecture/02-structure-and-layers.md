@@ -32,7 +32,7 @@ lib/
   shared/
     app_colors.dart         # ThemeExtension für Farben ohne ColorScheme-Rolle
     tmdb_rating_format.dart # TMDB-Wertung für die Anzeige auf 0–100 skalieren
-    widgets/                # wiederverwendbare, featurefreie Widgets und Helfer (PosterImage, FskLogo, StarRatingInput, ConfirmDialog, listRowExtent, HeroScaffold/HeroImage, MetaChip, LibraryGlow, PosterTitleTile)
+    widgets/                # wiederverwendbare, featurefreie Widgets und Helfer (PosterImage, FskLogo, StarRatingInput, ConfirmDialog, listRowExtent, HeroScaffold/HeroImage, MetaChip, LibraryGlow, PosterTitleTile, SwarmPlaceholder)
   l10n/                     # app_de.arb + generierte AppLocalizations
 ```
 

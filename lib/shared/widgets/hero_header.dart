@@ -22,6 +22,8 @@ class HeroImage extends StatelessWidget {
     this.placeholderIcon = Icons.movie_outlined,
     this.alignment = Alignment.center,
     this.fadeStops = const [0.4, 0.72, 1],
+    this.loadingPlaceholder,
+    this.fallback,
     super.key,
   });
 
@@ -36,6 +38,10 @@ class HeroImage extends StatelessWidget {
   /// Anteile der Höhe, an denen der untere Verlauf beginnt, überwiegend deckt
   /// und endet.
   final List<double> fadeStops;
+
+  /// Siehe [PosterImage.loadingPlaceholder] und [PosterImage.fallback].
+  final Widget? loadingPlaceholder;
+  final Widget? fallback;
 
   @override
   Widget build(BuildContext context) {
@@ -55,6 +61,8 @@ class HeroImage extends StatelessWidget {
             height: height,
             borderRadius: BorderRadius.zero,
             alignment: alignment,
+            loadingPlaceholder: loadingPlaceholder,
+            fallback: fallback,
           ),
           // Oben abdunkeln, damit Statusleiste und AppBar-Symbole lesbar bleiben.
           const DecoratedBox(

@@ -1093,6 +1093,18 @@ abstract class AppLocalizations {
   /// **'Besetzung'**
   String get titleCastHeading;
 
+  /// No description provided for @titleCastShowAll.
+  ///
+  /// In de, this message translates to:
+  /// **'Alle anzeigen'**
+  String get titleCastShowAll;
+
+  /// No description provided for @titleCastEmpty.
+  ///
+  /// In de, this message translates to:
+  /// **'Keine Besetzung vorhanden.'**
+  String get titleCastEmpty;
+
   /// No description provided for @titleProvidersHeading.
   ///
   /// In de, this message translates to:
@@ -1216,7 +1228,7 @@ abstract class AppLocalizations {
   /// No description provided for @titleFskDescription18.
   ///
   /// In de, this message translates to:
-  /// **'Ausweis, bitte! Hier fliegt mehr Ketchup als in jeder Pommesbude. Eltern haften für ihre Albträume.'**
+  /// **'Die gute Nachricht: Am Ende sind alle Probleme gelöst. Die schlechte: weil niemand mehr da ist, der welche haben könnte. Bitte nicht beim Essen schauen – es sei denn, du wolltest ohnehin Vegetarier werden.'**
   String get titleFskDescription18;
 
   /// No description provided for @titleFskDescriptionUnknown.

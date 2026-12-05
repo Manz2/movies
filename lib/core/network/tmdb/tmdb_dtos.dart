@@ -348,6 +348,7 @@ class TmdbRecommendationsDto {
 class TmdbListItemDto {
   const TmdbListItemDto({
     required this.id,
+    this.adult = false,
     this.mediaType,
     this.title,
     this.name,
@@ -362,6 +363,9 @@ class TmdbListItemDto {
       _$TmdbListItemDtoFromJson(json);
 
   final int id;
+
+  /// TMDB-Kennzeichen für Pornografie; solche Titel werden nirgends gelistet.
+  final bool adult;
   final String? mediaType;
   final String? title;
   final String? name;
@@ -443,6 +447,7 @@ class TmdbMultiSearchResponseDto {
 class TmdbMultiSearchItemDto {
   const TmdbMultiSearchItemDto({
     required this.id,
+    this.adult = false,
     this.mediaType,
     this.title,
     this.name,
@@ -459,6 +464,9 @@ class TmdbMultiSearchItemDto {
       _$TmdbMultiSearchItemDtoFromJson(json);
 
   final int id;
+
+  /// TMDB-Kennzeichen für Pornografie; solche Titel werden nirgends gelistet.
+  final bool adult;
   final String? mediaType;
   final String? title;
   final String? name;
@@ -535,6 +543,7 @@ class TmdbCombinedCreditsDto {
 class TmdbPersonCastCreditDto {
   const TmdbPersonCastCreditDto({
     required this.id,
+    this.adult = false,
     this.mediaType,
     this.title,
     this.name,
@@ -549,6 +558,9 @@ class TmdbPersonCastCreditDto {
       _$TmdbPersonCastCreditDtoFromJson(json);
 
   final int id;
+
+  /// TMDB-Kennzeichen für Pornografie; solche Titel werden nirgends gelistet.
+  final bool adult;
   final String? mediaType;
   final String? title;
   final String? name;
@@ -563,6 +575,7 @@ class TmdbPersonCastCreditDto {
 class TmdbPersonCrewCreditDto {
   const TmdbPersonCrewCreditDto({
     required this.id,
+    this.adult = false,
     this.mediaType,
     this.title,
     this.name,
@@ -577,6 +590,9 @@ class TmdbPersonCrewCreditDto {
       _$TmdbPersonCrewCreditDtoFromJson(json);
 
   final int id;
+
+  /// TMDB-Kennzeichen für Pornografie; solche Titel werden nirgends gelistet.
+  final bool adult;
   final String? mediaType;
   final String? title;
   final String? name;

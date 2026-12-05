@@ -20,6 +20,7 @@ import '../application/title_providers.dart';
 import 'title_external_launcher.dart';
 import 'title_gallery_section.dart';
 import 'title_labels.dart';
+import 'title_placeholder.dart';
 import 'title_sections.dart';
 import 'title_trailer_playback.dart';
 import 'title_watchlist_dialog.dart';
@@ -35,6 +36,7 @@ class TitleDetailsScreen extends ConsumerStatefulWidget {
     this.onOpenPerson,
     this.onOpenTitle,
     this.onOpenImage,
+    this.onOpenCast,
     super.key,
   });
 
@@ -44,6 +46,9 @@ class TitleDetailsScreen extends ConsumerStatefulWidget {
 
   /// Bekommt den Index des angetippten Szenenbildes.
   final ValueChanged<int>? onOpenImage;
+
+  /// Öffnet die vollständige Besetzung.
+  final VoidCallback? onOpenCast;
 
   @override
   ConsumerState<TitleDetailsScreen> createState() => _TitleDetailsScreenState();
@@ -152,6 +157,15 @@ class _TitleDetailsScreenState extends ConsumerState<TitleDetailsScreen> {
     );
   }
 
+  void _openCast() {
+    final custom = widget.onOpenCast;
+    if (custom != null) {
+      custom();
+      return;
+    }
+    unawaited(context.push<void>(Routes.titleCast(widget.mediaRef)));
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -213,6 +227,12 @@ class _TitleDetailsScreenState extends ConsumerState<TitleDetailsScreen> {
     final isCurrent = ModalRoute.isCurrentOf(context) ?? true;
 
     final height = heroHeight(MediaQuery.sizeOf(context).width);
+    // Ohne Auszug ist noch offen, ob es ein Poster gibt.
+    final posterPending = summary == null && detailsAsync.isLoading;
+    final noPoster = TitlePlaceholder(
+      type: widget.mediaRef.type,
+      animate: posterPending,
+    );
 
     final detailPage = HeroScaffold(
       title: summary?.title ?? '',
@@ -230,6 +250,15 @@ class _TitleDetailsScreenState extends ConsumerState<TitleDetailsScreen> {
                 imagePath: summary?.posterPath,
                 height: height,
                 placeholderLabel: l10n.libraryNoPosterLabel,
+                loadingPlaceholder: TitlePlaceholder(
+                  type: widget.mediaRef.type,
+                ),
+                fallback: posterPending
+                    ? noPoster
+                    : Semantics(
+                        label: l10n.libraryNoPosterLabel,
+                        child: noPoster,
+                      ),
               ),
               if (summary != null)
                 Padding(
@@ -324,6 +353,7 @@ class _TitleDetailsScreenState extends ConsumerState<TitleDetailsScreen> {
                         TitleCastSection(
                           cast: value.cast,
                           onOpenPerson: _navigateToPerson,
+                          onShowAll: _openCast,
                         ),
                       ],
                       if (value.galleryPaths.isNotEmpty) ...[

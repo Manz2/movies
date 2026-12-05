@@ -19,8 +19,12 @@ import '../application/person_providers.dart';
 import '../domain/person_filmography.dart';
 import 'person_error_message.dart';
 import 'person_gallery_section.dart';
+import 'portrait_placeholder.dart';
 
 const _sectionGap = 28.0;
+
+/// Verlauf am unteren Rand des Porträts, beim Laden wie danach.
+const _heroFadeStops = [0.68, 0.88, 1.0];
 
 /// Wie weit der Name in das Foto ragt: nur in den unteren Rand, unter dem
 /// Gesicht.
@@ -66,8 +70,15 @@ class PersonScreen extends ConsumerWidget {
     );
 
     return switch (details) {
-      AsyncLoading() => plainPage(
-        Semantics(label: l10n.loading, child: const _PersonLoadingSkeleton()),
+      // Derselbe Aufbau wie nach dem Laden, damit das Porträt nicht springt.
+      AsyncLoading() => HeroScaffold(
+        title: l10n.personTitle,
+        titleTop: personHeroHeight(MediaQuery.sizeOf(context)) - _nameOverlap,
+        actions: [homeButton],
+        bodyBuilder: (context, scrollController) => Semantics(
+          label: l10n.loading,
+          child: _PersonLoadingSkeleton(scrollController: scrollController),
+        ),
       ),
       AsyncError(:final error) => plainPage(
         _PersonMessageState(
@@ -169,7 +180,14 @@ class _PersonContentState extends State<_PersonContent> {
                 placeholderLabel: l10n.personNoPhotoLabel,
                 placeholderIcon: Icons.person_outline,
                 alignment: Alignment.topCenter,
-                fadeStops: const [0.68, 0.88, 1],
+                fadeStops: _heroFadeStops,
+                loadingPlaceholder: const PortraitPlaceholder(),
+                // Ohne Foto steht die Figur still, sonst sähe es nach
+                // endlosem Laden aus.
+                fallback: Semantics(
+                  label: l10n.personNoPhotoLabel,
+                  child: const PortraitPlaceholder(animate: false),
+                ),
               ),
               Padding(
                 padding: EdgeInsets.fromLTRB(16, height - _nameOverlap, 16, 0),
@@ -462,7 +480,9 @@ class _FilmographyTile extends StatelessWidget {
 }
 
 class _PersonLoadingSkeleton extends StatelessWidget {
-  const _PersonLoadingSkeleton();
+  const _PersonLoadingSkeleton({required this.scrollController});
+
+  final ScrollController scrollController;
 
   @override
   Widget build(BuildContext context) {
@@ -476,32 +496,38 @@ class _PersonLoadingSkeleton extends StatelessWidget {
       ),
     );
 
-    return ListView(
-      children: [
-        ColoredBox(
-          color: skeletonColor,
-          child: SizedBox(height: personHeroHeight(MediaQuery.sizeOf(context))),
-        ),
-        Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              box(width: 180, height: 24),
-              const SizedBox(height: 6),
-              box(width: 220, height: 20),
-              const SizedBox(height: 24),
-              box(width: 120, height: 20),
-              const SizedBox(height: 10),
-              box(height: 14),
-              const SizedBox(height: 8),
-              box(height: 14),
-              const SizedBox(height: 8),
-              box(width: 220, height: 14),
-            ],
+    final height = personHeroHeight(MediaQuery.sizeOf(context));
+
+    return SingleChildScrollView(
+      controller: scrollController,
+      child: Stack(
+        children: [
+          HeroImage(
+            imagePath: null,
+            height: height,
+            placeholderLabel: '',
+            fadeStops: _heroFadeStops,
+            fallback: const PortraitPlaceholder(),
           ),
-        ),
-      ],
+          Padding(
+            padding: EdgeInsets.fromLTRB(16, height - _nameOverlap, 16, 16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                box(width: 180, height: 32),
+                const SizedBox(height: 12),
+                box(width: 220, height: 24),
+                const SizedBox(height: 24),
+                box(height: 14),
+                const SizedBox(height: 8),
+                box(height: 14),
+                const SizedBox(height: 8),
+                box(width: 220, height: 14),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

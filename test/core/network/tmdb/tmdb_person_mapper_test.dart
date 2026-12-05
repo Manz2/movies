@@ -23,14 +23,11 @@ void main() {
 
       // Wednesday (2022), Edward (1990), Batman (1989) — Producer & unknown gefiltert.
       expect(details.filmography, hasLength(3));
-      expect(
-        details.filmography.map((entry) => entry.ref).toList(),
-        [
-          const MediaRef(type: MediaType.tv, tmdbId: 1399),
-          const MediaRef(type: MediaType.movie, tmdbId: 162),
-          const MediaRef(type: MediaType.movie, tmdbId: 268),
-        ],
-      );
+      expect(details.filmography.map((entry) => entry.ref).toList(), [
+        const MediaRef(type: MediaType.tv, tmdbId: 1399),
+        const MediaRef(type: MediaType.movie, tmdbId: 162),
+        const MediaRef(type: MediaType.movie, tmdbId: 268),
+      ]);
 
       final batman = details.filmography[2];
       expect(batman.title, 'Batman');
@@ -66,5 +63,32 @@ void main() {
       expect(details.knownForDepartment, isNull);
       expect(details.filmography, isEmpty);
     });
+  });
+
+  test('Pornografie (adult) fehlt in der Filmografie', () {
+    final details = mapPersonDetails(
+      TmdbPersonDetailsDto.fromJson(const {
+        'id': 1,
+        'name': 'X',
+        'combined_credits': {
+          'cast': [
+            {'id': 1, 'media_type': 'movie', 'title': 'A', 'adult': true},
+            {'id': 2, 'media_type': 'tv', 'name': 'B', 'adult': true},
+            {'id': 3, 'media_type': 'movie', 'title': 'C', 'adult': false},
+          ],
+          'crew': [
+            {
+              'id': 4,
+              'media_type': 'movie',
+              'title': 'D',
+              'job': 'Director',
+              'adult': true,
+            },
+          ],
+        },
+      }),
+    );
+
+    expect(details.filmography.map((entry) => entry.ref.tmdbId), [3]);
   });
 }

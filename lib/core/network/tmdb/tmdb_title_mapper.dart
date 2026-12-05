@@ -6,9 +6,6 @@ import 'tmdb_dtos.dart';
 /// Land für FSK und Streaming-Anbieter.
 const _country = 'DE';
 
-/// Maximale Anzahl Darsteller auf der Detailseite.
-const maxCastMembers = 20;
-
 /// Maximale Anzahl Szenenbilder in der Galerie.
 const maxGalleryImages = 30;
 
@@ -48,7 +45,7 @@ TitleDetails mapMovieDetails(
     backdropPath: _blankToNull(dto.backdropPath),
     galleryPaths: _galleryPaths(dto.images),
     cast: [
-      for (final member in castDtos.take(maxCastMembers))
+      for (final member in castDtos)
         CastMember(
           personId: member.id,
           name: member.name,
@@ -93,7 +90,7 @@ TitleDetails mapTvDetails(TmdbTvDetailsDto dto, {required DateTime fetchedAt}) {
     backdropPath: _blankToNull(dto.backdropPath),
     galleryPaths: _galleryPaths(dto.images),
     cast: [
-      for (final member in castDtos.take(maxCastMembers))
+      for (final member in castDtos)
         CastMember(
           personId: member.id,
           name: member.name,
@@ -242,8 +239,8 @@ List<RecommendedTitle> _recommendations(
     final type = item.mediaType == null
         ? fallbackType
         : MediaType.tryParse(item.mediaType!);
-    // Personen o. Ä. in gemischten Listen überspringen.
-    if (type == null) continue;
+    // Personen o. Ä. in gemischten Listen und Pornografie überspringen.
+    if (type == null || item.adult) continue;
     result.add(
       RecommendedTitle(
         ref: MediaRef(type: type, tmdbId: item.id),
