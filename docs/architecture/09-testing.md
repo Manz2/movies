@@ -1,6 +1,6 @@
 # 09 – Teststrategie
 
-> **Status:** geplant
+> **Status:** in Umsetzung – Functions-Tests für `checkAvailability` und RTDB-Rules-Tests stehen.
 
 ## Testpyramide
 | Ebene | Was | Werkzeuge | Ort |
@@ -11,13 +11,15 @@
 | Widget | Screens mit überschriebenen Providern | `flutter_test`, `ProviderScope(overrides: …)` | `test/<feature>/presentation` |
 | Integration | End-to-End-Flows gegen Emulator | `integration_test` | `integration_test/` |
 | Rules | Firestore Security Rules | `@firebase/rules-unit-testing` | `functions/test/rules` |
-| Functions | `checkAvailability`, `onUserDeleted`, Migration-Mapping | `firebase-functions-test`, Jest/Vitest | `functions/test` |
+| Functions | `checkAvailability`, `onUserDeleted`, Migration-Mapping | `firebase-functions-test`, Vitest | `functions/test` |
 
 ## Konventionen
 - **Keine Live-API-Aufrufe in Tests.** TMDB-Antworten liegen als JSON-Fixtures unter `test/fixtures/tmdb/` (z. B. `movie_268_full.json`).
 - Teststruktur spiegelt `lib/`: `lib/features/library/domain/library_filter.dart` → `test/features/library/domain/library_filter_test.dart`.
 - Jeder Bugfix bekommt einen Test, der den Fehler reproduziert.
 - Tests sind deterministisch: Zeit über einen `clockProvider` (Paket `clock`) steuerbar.
+
+Functions-Tests mocken `firebase-admin` und `fetch` (kein Emulator, keine Live-Aufrufe); `npm test` prüft vorher die Typen von Code und Tests.
 
 ## Pflicht-Testfälle (Auszug)
 - Filter/Sort: alle `SortOption`s, Filter sind nicht kumulativ, Zähler basiert auf ungefilterter Liste.
