@@ -60,16 +60,16 @@ void main() {
       ),
     );
     await tester.pumpWidget(
-      RepaintBoundary(
-        key: boundary,
-        child: ProviderScope(
-          overrides: [
-            currentUidProvider.overrideWithValue('user-a'),
-            watchlistsProvider.overrideWithValue(AsyncData(watchlists)),
-            for (final list in watchlists)
-              watchlistItemsProvider(list.id)
-                  .overrideWithValue(const AsyncData(<WatchlistItem>[])),
-          ],
+      ProviderScope(
+        overrides: [
+          currentUidProvider.overrideWithValue('user-a'),
+          watchlistsProvider.overrideWithValue(AsyncData(watchlists)),
+          for (final list in watchlists)
+            watchlistItemsProvider(list.id)
+                .overrideWithValue(const AsyncData(<WatchlistItem>[])),
+        ],
+        child: RepaintBoundary(
+          key: boundary,
           child: MaterialApp(
             theme: theme,
             locale: const Locale('de'),
