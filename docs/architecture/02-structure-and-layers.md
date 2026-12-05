@@ -1,6 +1,6 @@
 # 02 – Struktur & Schichten
 
-> **Status:** geplant
+> **Status:** in Umsetzung – `bootstrap.dart`, `app/` und `core/` stehen (Phase 1); `features/` und `shared/` folgen in Phase 3
 
 ## Ordnerstruktur (feature-first)
 
@@ -12,13 +12,15 @@ lib/
     app.dart                # MaterialApp.router
     router.dart             # go_router, Auth-Redirect, Deep-Links
     theme.dart
+    placeholder_screens.dart  # nur bis Phase 3 (Splash, Login-/Home-Platzhalter)
   core/                     # featureübergreifende Infrastruktur, kennt keine Features
     config/                 # AppConfig aus --dart-define (TMDB-Key)
-    domain/                 # MediaRef, MediaType, ImageSize, Genre-Map
+    domain/                 # MediaRef, MediaType, ImageSize, Genre-Map, TMDB-Titelmodelle (title.dart)
     error/                  # Failure (sealed), AppLogger
-    firebase/               # Firestore-/Auth-Provider, currentUidProvider, Converter
-    network/                # TmdbClient, Interceptors (API-Key, Retry/429, Cache)
+    firebase/               # Firestore-/Auth-Provider, currentUidProvider, Converter, Failure-Mapping, Crashlytics-User-ID
+    network/                # TmdbClient, Interceptors (API-Key, Cache-TTL, Retry/429), tmdb/ (DTOs + Mapper)
     settings/               # Geräte-Settings (SharedPreferencesWithCache)
+    time/                   # clockProvider
   features/
     <feature>/
       domain/               # Entities, Value Objects, reine Funktionen (kein Flutter, kein Firebase)
@@ -27,8 +29,13 @@ lib/
       presentation/         # Screens, Widgets, UI-State
   shared/
     widgets/                # wiederverwendbare, featurefreie Widgets
-  l10n/                     # ARB-Dateien
+  l10n/                     # app_de.arb + generierte AppLocalizations
+  src/                      # Altbestand, nur Nachschlagewerk bis Phase 4 (ADR-0011)
 ```
+
+TMDB-Titelmodelle (`TitleSummary`, `TitleDetails` …) liegen in `core/domain`, weil `TmdbClient` sie liefert und mehrere Features (Library, Title, Watchlists) sie nutzen. Die TMDB-DTOs liegen in `core/network/tmdb/` und werden außerhalb von `core/network` nicht importiert.
+
+Material-Widgets kommen aus `package:material_ui/material_ui.dart` (`package:flutter/material.dart` ist seit Flutter 3.47 abgekündigt).
 
 Features: `auth`, `library`, `title`, `discover`, `person`, `watchlists`, `alerts`, `settings`, `oscars`.
 
@@ -73,4 +80,4 @@ Weitere Regeln:
 | Firestore-Doc-IDs für Titel | `MediaRef.key` | `movie_268`, `tv_1399` |
 
 ## Code-Generierung
-`freezed`, `json_serializable`, `riverpod_generator` und `go_router_builder` erzeugen `*.g.dart`/`*.freezed.dart`. Generierte Dateien werden **eingecheckt**, damit CI und Reviews ohne Generierungsschritt funktionieren. Nach Änderungen: `dart run build_runner build -d`.
+`freezed`, `json_serializable` und `riverpod_generator` erzeugen `*.g.dart`/`*.freezed.dart` (Konfiguration in `build.yaml`: nur für `lib/{app,core,features,shared}`, JSON-Felder in `snake_case`). `go_router_builder` wird vorerst nicht genutzt ([ADR-0012](../adr/0012-ergaenzende-pakete-phase-1.md)). `gen-l10n` erzeugt `lib/l10n/app_localizations*.dart` bei `flutter pub get`. Generierte Dateien werden **eingecheckt**, damit Reviews ohne Generierungsschritt funktionieren; CI (`checks`) bricht ab, wenn sie veraltet sind. Nach Änderungen: `dart run build_runner build`.

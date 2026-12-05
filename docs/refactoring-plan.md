@@ -1,6 +1,6 @@
 # Refactoring-Plan „movies“
 
-> **Status:** in Umsetzung – Phase 0.5 umgesetzt (Codemagic-Lauf steht aus); Performance-Baseline aus Phase 0 offen.
+> **Status:** in Umsetzung – Phase 1 (App-Teil) umgesetzt: `main` startet nur noch die neue App ([ADR-0011](adr/0011-neue-app-ersetzt-alt-app-ab-phase-1.md)), **keine Releases von `main` bis zum Ende von Phase 3**. Offen: Konsolen-Schritte (Crashlytics, App-Check-Debug-Token), Codemagic-Läufe, Performance-Baseline aus Phase 0. Functions/Oscar-Teil von Phase 1 läuft auf `refactor/phase-1-functions`.
 > Dieses Dokument ist die verbindliche Quelle für den Fortschritt des Refactorings.
 > Jede Session hakt hier ab, was erledigt ist, und trägt Abweichungen unter [Entscheidungen & Abweichungen](#entscheidungen--abweichungen) ein.
 > Die **Zielarchitektur** ist nicht hier, sondern unter [`docs/architecture/`](architecture/README.md) beschrieben; Begründungen stehen in den [ADRs](adr/README.md).
@@ -41,7 +41,7 @@ Jede Phase läuft in einer eigenen Session und auf einem eigenen Branch (`refact
 
 ### Phase 0 – Sicherheits-Hotfix & Baseline
 - [x] `database.rules.json` auf `auth.uid === $uid` beschränken und deployen (Cloud Function nutzt Admin-SDK und ist nicht betroffen). Separater Commit. Rules-Tests: `npm --prefix functions run test:rules` (12 Fälle). Live geprüft: anonymer Lesezugriff auf Prod liefert „Permission denied“.
-- [ ] Performance-Baseline messen (Profile-Build, DevTools): Kaltstart → erste Liste, Tap → Detailseite sichtbar, Filter anwenden. Messvorgehen und Tabelle stehen in [`perf-baseline.md`](perf-baseline.md); **Werte fehlen noch** (benötigt Testgerät).
+- [ ] Performance-Baseline messen (Profile-Build, DevTools): Kaltstart → erste Liste, Tap → Detailseite sichtbar, Filter anwenden. Messvorgehen und Tabelle stehen in [`perf-baseline.md`](perf-baseline.md); **Werte fehlen noch** (benötigt Testgerät). Seit Phase 1 startet `main` die Alt-App nicht mehr → mit einem Build vom Tag `legacy-1.2.0` messen.
 
 ### Phase 0.5 – Konfiguration, Repo & CI
 Siehe [Umgebung, Konfiguration & CI](architecture/08-environments-config-ci.md). Es gibt **nur Prod** (`movies-1430c`), keine Dev-Umgebung ([ADR-0009](adr/0009-nur-prod-umgebung.md)).
@@ -54,26 +54,33 @@ Siehe [Umgebung, Konfiguration & CI](architecture/08-environments-config-ci.md).
 
 ### Phase 1 – Fundament
 Siehe [Struktur & Schichten](architecture/02-structure-and-layers.md), [State & Datenfluss](architecture/04-state-and-data-flow.md), [Fehlerbehandlung](architecture/07-error-handling-and-observability.md).
-- [ ] Neue Dependencies, `build_runner`, strengere Lints, `l10n.yaml` + `app_de.arb`.
-- [ ] `bootstrap.dart`: Konfiguration laden, App Check (Debug-Provider in Debug-Builds), Crashlytics-Handler (in Debug-Builds aus), `ProviderScope`.
-- [ ] `app/router.dart` (go_router, Auth-Redirect), `app/theme.dart`.
-- [ ] Fehler-Reporting: `firebase_crashlytics`, iOS-dSYM-Upload, `AppLogger`, `uid` als Crashlytics-User-ID.
-- [ ] `core/`: `MediaRef`, `Failure`, `TmdbClient` (Dio, API-Key-Interceptor, 429-Backoff, Cache-Interceptor), DTOs + Mapper, Firestore-Provider (Persistenz, `withConverter`), `currentUidProvider`, Geräte-Settings (`SharedPreferencesWithCache`).
+- [x] Neue Dependencies, `build_runner` (+ `build.yaml`), strengere Lints, `l10n.yaml` + `app_de.arb`. Zusatzpakete: [ADR-0012](adr/0012-ergaenzende-pakete-phase-1.md).
+- [x] `bootstrap.dart`: Konfiguration laden, App Check (Debug-Provider in Debug-Builds, optional fester Debug-Token aus `env/app.json`), Crashlytics-Handler (in Debug-Builds aus), `ProviderScope`.
+- [x] `app/router.dart` (go_router, Auth-Redirect Splash/Login/Home), `app/theme.dart` (Material 3), `app/app.dart`; Platzhalter-Screens bis Phase 3.
+- [x] Fehler-Reporting: `firebase_crashlytics`, iOS-dSYM-Upload in `ios-testflight`, `AppLogger`, `uid` als Crashlytics-User-ID (`crashlyticsUserSyncProvider`).
+- [x] `core/`: `MediaRef`, `Failure`, `TmdbClient` (Dio, API-Key-Interceptor, 429-Backoff, Cache-Interceptor), DTOs + Mapper für die Detailseite, Firestore-Provider (Persistenz, `withConverter`), `currentUidProvider`, Geräte-Settings (`SharedPreferencesWithCache`).
+- [x] Tests: Mapper mit Fixtures (Movie, TV, fehlende Felder), `TmdbClient` mit `http_mock_adapter` (429 → Retry → Erfolg, 3× 429, 404, Netzwerkfehler, Cache-Treffer), `MediaRef`, Failure-Mapping, Router-Redirect. 48 Tests, `flutter analyze` ohne Issues.
+- [x] `main` startet nur noch die neue App; `lib/src/` bleibt als Nachschlagewerk liegen (nicht analysiert, nicht gebaut). Tag `legacy-1.2.0` auf dem letzten Alt-App-Stand ([ADR-0011](adr/0011-neue-app-ersetzt-alt-app-ab-phase-1.md)).
+- [x] Codemagic: `build_runner`-Diff-Prüfung in `checks`, dSYM-Upload und Release-Sperre für `main` in `ios-testflight`; Release-Anleitung in [`release.md`](release.md).
+- [ ] Apple-Developer-Portal (manuell, durch den Nutzer): Fähigkeit *App Attest* an der App-ID `com.movies2.ios` aktivieren – Voraussetzung für den nächsten iOS-Build (neues Entitlement).
+- [ ] Firebase-Konsole (manuell, durch den Nutzer): Crashlytics aktivieren, App-Check-Debug-Token registrieren (siehe [Umgebung › App Check](architecture/08-environments-config-ci.md#app-check-in-debug-builds)).
+- [ ] Codemagic `checks` mit `build_runner`-Prüfung einmal grün laufen lassen (nach dem Push). dSYM-Upload wird beim ersten Release der neuen App geprüft (Test-Crash symbolisiert in Crashlytics).
 - [ ] Oscar-Preprocessing-Script → `assets/data/oscar_wins.json`.
 - [ ] Cloud Functions modernisieren: aktuelle `firebase-admin`/`firebase-functions`, `fetch` statt `axios`, `strict` TS, ESLint, Struktur `functions/src/{alerts,users,lib}/`, Region `europe-west3`, Tests.
-- [ ] Alter Code unter `lib/src/` bleibt lauffähig; neue Screens werden Route für Route umgehängt.
 
 ### Phase 2 – Firestore & Migration
 Siehe [Datenmodell](architecture/03-data-model.md), [Sicherheit & Multi-Tenancy](architecture/06-security-and-multi-tenancy.md).
 - [ ] `firestore.rules`, `firestore.indexes.json`, `firebase.json` erweitern; Rules-Tests mit `@firebase/rules-unit-testing`.
-- [ ] Migrationsscript `functions/scripts/migrate-rtdb-to-firestore.ts` (Mapping siehe [Datenmodell › Migration](architecture/03-data-model.md#migration-aus-der-realtime-database)). Ablauf gegen Prod: RTDB-Backup ziehen → Testlauf mit dem Backup im lokalen Emulator → `--dry-run` gegen Prod (nur lesen, Bericht) → echter Lauf. Die RTDB bleibt dabei unverändert und ist bis Phase 4 das Sicherheitsnetz.
+- [ ] Migrationsscript `functions/scripts/migrate-rtdb-to-firestore.ts` (Mapping siehe [Datenmodell › Migration](architecture/03-data-model.md#migration-aus-der-realtime-database)). Ablauf gegen Prod: RTDB-Backup ziehen → Testlauf mit dem Backup im lokalen Emulator → `--dry-run` gegen Prod (nur lesen, Bericht) → echter Lauf. Die RTDB bleibt dabei unverändert und ist bis Phase 4 das Sicherheitsnetz. **Das Script muss wiederholbar (idempotent) sein:** Die App-Store-Version (Tag `legacy-1.2.0`) schreibt bis zum ersten Release der neuen App weiter in die RTDB; direkt vor diesem Release läuft die Migration ein letztes Mal ([ADR-0011](adr/0011-neue-app-ersetzt-alt-app-ab-phase-1.md)).
 - [ ] Repositories für Library, Watchlists, Alerts, UserSettings (Streams + Commands), alle auf `currentUidProvider` aufgebaut.
 - [ ] Cloud Function `onUserDeleted` (`recursiveDelete`).
-- [ ] App Check in der Firebase-Konsole registrieren (Monitoring-Modus).
-- [ ] Einmalige Übernahme lokaler Prefs (`current_watchlist`, Default-Sort) nach `users/{uid}.settings` beim ersten Start der neuen Version.
+- [ ] App Check in der Firebase-Konsole registrieren (Monitoring-Modus). Apps sind bereits registriert (Android: Play Integrity, iOS: App Attest, Stand 2026-12-05); offen: im Tab *APIs* bestätigen, dass kein Dienst erzwungen wird – die App-Store-Version sendet keine App-Check-Tokens.
+- [ ] Einmalige Übernahme lokaler Prefs (`current_watchlist`, Default-Sort) nach `users/{uid}.settings` beim ersten Start der neuen Version; dabei auch `font_size` der Alt-App nach `device.font_size` (Geräte-Settings) übernehmen. Achtung: Die Alt-App nutzt die Legacy-API von `shared_preferences` (Schlüssel mit Präfix `flutter.`).
 
 ### Phase 3 – Features portieren
-Je Feature: Domain → Data → Provider → Screen → Tests → Doku.
+Je Feature: Domain → Data → Provider → Screen → Tests → Doku. Die Features ersetzen die Platzhalter-Screens aus Phase 1.
+
+**Bis zum Ende von Phase 3 kein Release von `main`:** `ios-testflight` nicht von `main` starten (der Workflow bricht dort ab). Notfall-Hotfixes der App-Store-Version auf einem Branch vom Tag `legacy-1.2.0` ([ADR-0011](adr/0011-neue-app-ersetzt-alt-app-ab-phase-1.md)).
 - [ ] **Auth:** Login, Registrierung, Passwort vergessen, E-Mail-Verifizierung (Bestandsnutzer einmalig auffordern, nicht aussperren), Fehlermeldungen je `FirebaseAuthException.code`, Re-Auth vor Account-Löschung.
 - [ ] **Library:** Liste + Cover-Ansicht, Suche, Filter-Sheet, Swipe-to-delete mit Undo.
 - [ ] **Title-Details:** eine View (Autoplay als Parameter); Rating, Hinzufügen, Watchlist-Dialog, Alert-Toggle, Oscars, JustWatch-Attribution, Auszug-Abgleich (`tmdbFetchedAt`).
@@ -82,6 +89,7 @@ Je Feature: Domain → Data → Provider → Screen → Tests → Doku.
 - [ ] **Watchlists.**
 - [ ] **Alerts/Push:** FCM-Handling → go_router-Deep-Link `/title/:type/:id` (ersetzt `globalAppContext`); Cloud Function `checkAvailability` auf Firestore umschreiben.
 - [ ] **Settings:** Geräte- vs. Nutzer-Einstellungen, Logout-Ablauf, Account löschen, „Über“-Bereich mit TMDB- und JustWatch-Attribution.
+- [ ] **Erstes Release der neuen App:** letzter Migrationslauf (RTDB → Firestore), Release-Sperre in `codemagic.yaml` entfernen, Test-Crash aus dem Release-Build symbolisiert in Crashlytics prüfen.
 
 ### Phase 4 – Aufräumen
 - [ ] `lib/src/` löschen; `json_store`, `sqflite`, `http`, `firebase_database`, ggf. `flutter_rating` entfernen.
@@ -101,7 +109,7 @@ Details: [Teststrategie](architecture/09-testing.md).
 - `integration_test`: Login → suchen → hinzufügen → in Bibliothek → bewerten → löschen/Undo.
 
 ## Verifikation (Abnahme)
-1. `dart run build_runner build -d`, `flutter analyze` (0 Issues), `flutter test` grün; Codemagic `checks` grün.
+1. `dart run build_runner build`, `flutter analyze` (0 Issues), `flutter test` grün; Codemagic `checks` grün.
 2. App startet mit `env/app.json` (kein `secrets.dart` mehr); Test-Crash aus einem Release-Build erscheint symbolisiert in Crashlytics; Firestore-Standort = `europe-west3`/`eur3`.
 3. Migration: Backup vorhanden, Testlauf im Emulator und Dry-Run-Bericht gegen Prod plausibel (Anzahl Filme/Watchlists pro Nutzer), dann echter Lauf und Stichprobenvergleich in der Konsole.
 4. Rules-Tests: fremde UID und unauthentifiziert → denied (inkl. Subcollections).
@@ -121,6 +129,13 @@ Neue Einträge oben anfügen. Größere Entscheidungen zusätzlich als ADR festh
 
 | Datum | Phase | Entscheidung / Abweichung | ADR |
 |---|---|---|---|
+| 2026-12-05 | 1 | **Alt-App wird nicht mehr gestartet** (Entscheidung des Nutzers statt „Alter Code bleibt lauffähig“): `main` startet nur die neue App mit Platzhalter-Screens; keine Releases von `main` bis Ende Phase 3; Tag `legacy-1.2.0` für Notfall-Hotfixes; Migration in Phase 2 wiederholbar, letzter Lauf vor dem ersten Release. `lib/src/` ist aus der Analyse ausgeschlossen und kompiliert nicht mehr (`globalAppContext` aus `main.dart` entfernt). Alt-Tests (`tmdb_service_test`, `widget_test`) und ihre Fixtures entfernt. `ios-testflight` bricht auf `main` ab (`ALLOW_MAIN_RELEASE=true` hebt das auf). | 0011 |
+| 2026-12-05 | 1 | ADR-Nummer 0010 ist im parallelen Branch `refactor/phase-1-functions` vergeben; die ADRs dieses Branches beginnen bei 0011. | – |
+| 2026-12-05 | 1 | TMDB-Titelmodelle (`TitleSummary`, `TitleDetails`, `CastMember`, `PersonCredit`, `WatchProviders`, `RecommendedTitle`) liegen in `core/domain/title.dart`, DTOs und Mapper in `core/network/tmdb/`, weil `TmdbClient` (core) sie liefert und mehrere Features sie nutzen; `core` darf keine Features importieren. `TitleDetails` hat zusätzlich `ref` und `backdropPath`; Empfehlungen sind `RecommendedTitle` (Ref + Auszug) statt reiner `TitleSummary`, damit sie navigierbar sind. | – |
+| 2026-12-05 | 1 | HTTP-Cache: Die Detailseite (ein Request inkl. Watch-Providern) hat **1 Tag** TTL statt 7 Tagen, weil Provider-Daten darin stecken. Die TTL setzt ein eigener `CacheTtlInterceptor` per `Cache-Control` vor dem Speichern. Statt echtem Stale-While-Revalidate gilt: abgelaufene Einträge werden bei Netzwerkfehlern bis 7 Tage als Rückfall genutzt (`hitCacheOnNetworkFailure`). | – |
+| 2026-12-05 | 1 | `go_router_builder` wird (noch) nicht genutzt; Routen als Konstanten in `Routes`. Der Redirect auf `/verify-email` kommt mit dem Auth-Feature in Phase 3. | 0012 |
+| 2026-12-05 | 1 | App Check in Release-Builds: iOS App Attest, Android Play Integrity – passend zur bestehenden Registrierung in der Konsole (beide Apps sind dort bereits registriert; der Phase-2-Punkt „App Check registrieren“ ist damit vorgezogen erledigt, sofern nichts erzwungen ist). `Runner.entitlements` enthält `com.apple.developer.devicecheck.appattest-environment = production`; die Fähigkeit *App Attest* muss an der App-ID im Apple-Developer-Portal aktiviert sein (manuell, vor dem nächsten iOS-Build). | – |
+| 2026-12-05 | 1 | Flutter 3.50 kündigt `package:flutter/material.dart` ab → neuer Code nutzt `material_ui`/`cupertino_ui`. `build_runner` ignoriert `-d` inzwischen; Befehl in der Doku ist jetzt `dart run build_runner build`. | 0012 |
 | 2026-12-05 | 0.5 | Review-Nachbesserung: `ios-testflight` setzt die Build-Nummer jetzt auf „letzte TestFlight-Build-Nummer + 1“ (vorher wurde sie berechnet, aber nicht genutzt – Uploads mit doppelter Nummer wären abgelehnt worden). `checks` startet nur noch bei Push auf `main` und PRs mit Ziel `main`, statt bei jedem Push zusätzlich zum PR-Build. | – |
 | 2026-12-05 | 0.5 | Firestore-Datenbank musste nicht angelegt werden: `(default)` existiert seit 2025-05-13 in `europe-west3`. Anonymer Lesezugriff liefert „Permission denied“; die deployten Rules sind nicht im Repo und werden in Phase 2 ersetzt. | – |
 | 2026-12-05 | 0.5 | `custom_lint` entfällt: `riverpod_lint` ≥ 3.1 ist ein Analyzer-Plugin (`plugins:` in `analysis_options.yaml`). `missing_provider_scope` ist in `lib/main.dart` bis Phase 1 per `ignore` ausgenommen. | 0001 |

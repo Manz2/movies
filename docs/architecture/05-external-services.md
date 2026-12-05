@@ -1,16 +1,17 @@
 # 05 – Externe Dienste
 
-> **Status:** geplant
+> **Status:** in Umsetzung – `TmdbClient` mit Interceptors, DTOs und Mapper für die Detailseite (Phase 1); Oscar-Daten und Functions im Branch `refactor/phase-1-functions`
 
 ## TMDB
 
 ### Client
-- Ein `TmdbClient` auf Basis von `dio`, bereitgestellt über `tmdbClientProvider` (eine Instanz, Keep-Alive-Verbindungen).
-- Interceptors, in dieser Reihenfolge:
+- Ein `TmdbClient` (`core/network/tmdb_client.dart`) auf Basis von `dio`, bereitgestellt über `tmdbClientProvider` (eine Instanz, Keep-Alive-Verbindungen). Er liefert Domain-Modelle oder wirft `Failure`.
+- Interceptors, in dieser Reihenfolge (`createTmdbDio`):
   1. **API-Key/Sprache:** hängt `api_key` und `language=de-DE` an.
-  2. **Cache:** `dio_cache_interceptor` mit File-Store, Stale-While-Revalidate. TTL: Details 7 Tage, Watch-Provider 1 Tag, Suche/Popular 1 Stunde.
-  3. **Retry:** bei HTTP 429 `Retry-After` respektieren, sonst exponentieller Backoff; bei Netzwerkfehlern ebenfalls; max. 3 Versuche.
-- Antworten werden in DTOs (`freezed`/`json_serializable`) geparst und über Mapper in Domain-Modelle übersetzt. DTOs verlassen `data/` nicht.
+  2. **Cache-TTL:** überschreibt `Cache-Control` erfolgreicher Antworten mit der TTL des Endpunkts: Detailseite (`/movie/{id}`, `/tv/{id}`, enthält die Watch-Provider) **1 Tag**, Suche/Popular/Trending 1 Stunde, alles andere 7 Tage.
+  3. **Cache:** `dio_cache_interceptor` mit `FileCacheStore` im App-Cache-Verzeichnis. Bei Netzwerkfehlern werden abgelaufene Einträge bis 7 Tage als Rückfall genutzt (kein echtes Stale-While-Revalidate).
+  4. **Retry:** nur GET; bei HTTP 429 `Retry-After` (Sekunden) respektieren, sonst exponentieller Backoff ab 500 ms mit Jitter, max. 10 s; bei Netzwerkfehlern (Timeouts, Verbindungsfehler) ebenfalls; max. 3 Versuche. Danach `TmdbFailure(429)` bzw. `NetworkFailure`.
+- Antworten werden in DTOs (`json_serializable`, `core/network/tmdb/tmdb_dtos.dart`) geparst und über Mapper (`tmdb_title_mapper.dart`) in Domain-Modelle übersetzt. DTOs verlassen `core/network` nicht. Unerwartetes JSON wird zu `UnexpectedFailure`.
 - Der API-Key liegt im Client und wird per `--dart-define` eingebunden ([ADR-0005](../adr/0005-tmdb-key-im-client.md)).
 
 ### Ein Request pro Detailseite
@@ -21,6 +22,8 @@ GET /3/tv/{id}?append_to_response=aggregate_credits,content_ratings,videos,recom
     &include_video_language=de,en,null
 ```
 Aus dieser einen Antwort werden Cast, Regie, FSK (DE), Trailer (YouTube), Provider (DE) und Empfehlungen gemappt. Früher waren dafür bis zu 9 Requests nötig.
+
+Mapping-Regeln: FSK aus dem deutschen Kinostart (Typ 3), sonst der ersten deutschen Freigabe bzw. `content_ratings` DE; Regie bei Filmen aus `credits.crew` (`Director`), bei Serien die Person mit den meisten Folgen als `Director` in `aggregate_credits`; Trailer nur YouTube, Typ `Trailer` (ohne Trailer: `Teaser`), Deutsch vor Englisch vor Rest; max. 20 Darsteller; Provider nach `display_priority`; `tmdbFetchedAt` = Abrufzeit aus `clockProvider`.
 
 ### Bilder
 URLs werden in der Presentation aus `posterPath` + `ImageSize` gebaut: `w92`/`w185` für Listen, `w342` für die Cover-Ansicht, `w780` für Hintergründe. `cached_network_image` mit passender `memCacheWidth`.

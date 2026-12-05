@@ -43,7 +43,7 @@ Ergänzt um Feldvalidierung je Collection (Typen, erlaubte Felder, `privateRatin
 - Die Cloud Function `onUserDeleted` löscht `users/{uid}` **rekursiv** (Firestore löscht Subcollections nicht automatisch) und während der Übergangszeit die RTDB-Daten. Damit ist die Löschung auch bei Verbindungsabbruch auf dem Gerät vollständig (DSGVO).
 
 ## App Check
-`firebase_app_check` mit Play Integrity (Android) bzw. App Attest (iOS), Debug-Provider für Debug-Builds (Debug-Token des eigenen Geräts in der Konsole registrieren). Schützt Firestore und Functions davor, dass jemand mit einem gültigen Account per Skript an der App vorbei Last und Kosten erzeugt. Einführung zuerst im **Monitoring-Modus**, Erzwingen erst, wenn die Metriken nur noch verifizierte Anfragen zeigen.
+`firebase_app_check` mit Play Integrity (Android) bzw. App Attest (iOS; Entitlement `com.apple.developer.devicecheck.appattest-environment = production` in `Runner.entitlements`, Fähigkeit *App Attest* an der App-ID `com.movies2.ios`) – beide so in der Konsole registriert, Debug-Provider für Debug-Builds (Debug-Token des eigenen Geräts in der Konsole registrieren, siehe [Umgebung](08-environments-config-ci.md#app-check-in-debug-builds)). Aktiviert in `bootstrap.dart` seit Phase 1. Schützt Firestore und Functions davor, dass jemand mit einem gültigen Account per Skript an der App vorbei Last und Kosten erzeugt. Einführung zuerst im **Monitoring-Modus**, Erzwingen erst, wenn die Metriken nur noch verifizierte Anfragen zeigen.
 
 ## Secrets & Schlüssel
 - Firebase-Konfiguration (`firebase_options.dart`, `google-services.json`, `GoogleService-Info.plist`) ist kein Geheimnis; Schutz erfolgt über Rules und App Check.

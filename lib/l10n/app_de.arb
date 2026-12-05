@@ -1,0 +1,51 @@
+{
+  "@@locale": "de",
+  "appTitle": "movies",
+  "@appTitle": {
+    "description": "Name der App, z. B. im App-Switcher."
+  },
+  "loading": "Lädt …",
+  "@loading": {
+    "description": "Hinweis, während Daten geladen werden."
+  },
+  "placeholderHomeTitle": "Neue App im Aufbau",
+  "@placeholderHomeTitle": {
+    "description": "Überschrift des Platzhalter-Startscreens bis Phase 3."
+  },
+  "placeholderHomeBody": "Bibliothek, Suche und Watchlists werden gerade neu gebaut.",
+  "@placeholderHomeBody": {
+    "description": "Text des Platzhalter-Startscreens bis Phase 3."
+  },
+  "placeholderLoginTitle": "Anmeldung",
+  "@placeholderLoginTitle": {
+    "description": "Überschrift des Platzhalter-Login-Screens bis Phase 3."
+  },
+  "placeholderLoginBody": "Die Anmeldung wird gerade neu gebaut.",
+  "@placeholderLoginBody": {
+    "description": "Text des Platzhalter-Login-Screens bis Phase 3."
+  },
+  "errorNetwork": "Keine Verbindung. Bitte später erneut versuchen.",
+  "@errorNetwork": {
+    "description": "Meldung bei NetworkFailure."
+  },
+  "errorTmdb": "Die Filmdaten konnten nicht geladen werden.",
+  "@errorTmdb": {
+    "description": "Meldung bei TmdbFailure."
+  },
+  "errorNotFound": "Nicht gefunden.",
+  "@errorNotFound": {
+    "description": "Meldung bei NotFoundFailure."
+  },
+  "errorPermission": "Keine Berechtigung. Bitte erneut anmelden.",
+  "@errorPermission": {
+    "description": "Meldung bei PermissionFailure."
+  },
+  "errorAuth": "Anmeldung fehlgeschlagen.",
+  "@errorAuth": {
+    "description": "Allgemeine Meldung bei AuthFailure; die Meldungen je Code folgen in Phase 3."
+  },
+  "errorUnexpected": "Etwas ist schiefgelaufen.",
+  "@errorUnexpected": {
+    "description": "Meldung bei UnexpectedFailure."
+  }
+}

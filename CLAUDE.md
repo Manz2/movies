@@ -8,7 +8,8 @@ Ein kompletter Neuaufbau läuft in Phasen. **Vor jeder Arbeit lesen:**
 2. [`docs/architecture/`](docs/architecture/README.md) – Zielarchitektur (verbindlich für neuen Code)
 3. [`docs/adr/`](docs/adr/README.md) – Begründungen der Kernentscheidungen
 
-`lib/src/` ist **Altbestand**: dort nur Hotfixes, keine neuen Features. Neuer Code entsteht ausschließlich nach der Zielstruktur (`lib/app`, `lib/core`, `lib/features`, `lib/shared`). Am Ende wird `lib/src/` gelöscht.
+Seit Phase 1 startet `main` nur noch die **neue App** (Platzhalter-Screens bis Phase 3). `lib/src/` ist **Altbestand** und nur noch Nachschlagewerk: wird nicht gestartet, nicht analysiert, nicht gebaut; gelöscht in Phase 4 ([ADR-0011](docs/adr/0011-neue-app-ersetzt-alt-app-ab-phase-1.md)). Neuer Code entsteht ausschließlich nach der Zielstruktur (`lib/app`, `lib/core`, `lib/features`, `lib/shared`).
+- **Keine Releases von `main` bis zum Ende von Phase 3** (`ios-testflight` bricht auf `main` ab). Notfall-Hotfixes der App-Store-Version nur auf einem Branch vom Tag `legacy-1.2.0`. Release-Ablauf: [`docs/release.md`](docs/release.md).
 
 ## Arbeitsweise im Refactoring
 - Eine Session bearbeitet **eine Phase** (in Phase 3: ein Feature) auf einem eigenen Branch `refactor/phase-<n>-<kurzname>`.
@@ -57,13 +58,13 @@ Details: [`docs/architecture/02-structure-and-layers.md`](docs/architecture/02-s
 - Security Rules ändern nur mit passenden Rules-Tests.
 
 ## Befehle
-Konfiguration: `env/example.json` nach `env/app.json` kopieren und den TMDB-Key eintragen. `build_runner` und die Functions-Skripte `lint`/`test` kommen erst mit Phase 1 (Details: [`docs/architecture/08-environments-config-ci.md`](docs/architecture/08-environments-config-ci.md)):
+Konfiguration: `env/example.json` nach `env/app.json` kopieren und den TMDB-Key eintragen (optional `APP_CHECK_DEBUG_TOKEN`). Generierte Dateien (`*.g.dart`, `*.freezed.dart`, `lib/l10n/app_localizations*.dart`) werden eingecheckt; CI prüft, dass sie aktuell sind. Die Functions-Skripte `lint`/`test` kommen mit dem Functions-Teil von Phase 1 (Details: [`docs/architecture/08-environments-config-ci.md`](docs/architecture/08-environments-config-ci.md)):
 
 ```powershell
 flutter run --dart-define-from-file=env/app.json
 ```
 ```powershell
-dart run build_runner build -d
+dart run build_runner build
 ```
 ```powershell
 flutter analyze

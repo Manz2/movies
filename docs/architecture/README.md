@@ -1,7 +1,7 @@
 # Architektur
 
-> **Status:** geplant. Beschreibt die **Zielarchitektur** des Refactorings (siehe [Refactoring-Plan](../refactoring-plan.md)).
-> Der Code unter `lib/src/` ist Altbestand und folgt diesen Regeln noch nicht. Sobald ein Teil umgesetzt ist, wird der Status im jeweiligen Dokument angepasst.
+> **Status:** in Umsetzung. Beschreibt die **Zielarchitektur** des Refactorings (siehe [Refactoring-Plan](../refactoring-plan.md)).
+> Der Code unter `lib/src/` ist Altbestand, wird seit Phase 1 nicht mehr gestartet und folgt diesen Regeln nicht. Sobald ein Teil umgesetzt ist, wird der Status im jeweiligen Dokument angepasst.
 
 Gliederung angelehnt an [arc42](https://arc42.org/) in schlanker Form, Diagramme nach dem [C4-Modell](https://c4model.com/).
 

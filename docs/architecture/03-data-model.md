@@ -1,6 +1,6 @@
 # 03 – Datenmodell
 
-> **Status:** geplant
+> **Status:** in Umsetzung – `MediaRef` und die TMDB-Titelmodelle stehen (Phase 1, `core/domain`); Firestore-Schema und Repositories folgen in Phase 2
 
 ## Grundprinzip
 **Nutzerdaten und TMDB-Daten werden getrennt.** Firestore enthält die Daten des Nutzers (Bewertung, Zeitpunkte, Listen) plus einen **schlanken TMDB-Auszug**, der für Liste, Filter und Sortierung gebraucht wird. Alles andere (Beschreibung, Cast, Trailer, Provider, Empfehlungen) wird bei Bedarf von TMDB geladen und nur im HTTP-Cache gehalten. Begründung: [ADR-0004](../adr/0004-tmdb-auszug-pro-nutzer-denormalisiert.md).
@@ -33,13 +33,19 @@ classDiagram
     DateTime? tmdbFetchedAt
   }
   class TitleDetails {
+    MediaRef ref
     TitleSummary summary
     String overview
+    String? backdropPath
     List~CastMember~ cast
-    Person? director
+    PersonCredit? director
     List~String~ youtubeTrailerKeys
     WatchProviders providers
-    List~TitleSummary~ recommendations
+    List~RecommendedTitle~ recommendations
+  }
+  class RecommendedTitle {
+    MediaRef ref
+    TitleSummary summary
   }
   class Watchlist {
     String id
@@ -66,6 +72,7 @@ classDiagram
   LibraryEntry --> MediaRef
   LibraryEntry --> TitleSummary
   TitleDetails --> TitleSummary
+  TitleDetails --> RecommendedTitle
   Watchlist "1" --> "*" WatchlistItem
   WatchlistItem --> MediaRef
   Alert --> MediaRef

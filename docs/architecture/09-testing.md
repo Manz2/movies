@@ -1,6 +1,6 @@
 # 09 – Teststrategie
 
-> **Status:** geplant
+> **Status:** in Umsetzung – Unit-/Repository-Tests für `core` (Mapper, `TmdbClient`, `MediaRef`, Failure-Mapping, Retry) und ein Widget-Test für Router/App (Phase 1)
 
 ## Testpyramide
 | Ebene | Was | Werkzeuge | Ort |
@@ -14,7 +14,8 @@
 | Functions | `checkAvailability`, `onUserDeleted`, Migration-Mapping | `firebase-functions-test`, Jest/Vitest | `functions/test` |
 
 ## Konventionen
-- **Keine Live-API-Aufrufe in Tests.** TMDB-Antworten liegen als JSON-Fixtures unter `test/fixtures/tmdb/` (z. B. `movie_268_full.json`).
+- **Keine Live-API-Aufrufe in Tests.** TMDB-Antworten liegen als JSON-Fixtures unter `test/fixtures/tmdb/` (`movie_268_details.json`, `tv_1399_details.json` – echte `append_to_response`-Antworten, gekürzt; `movie_minimal_details.json` für fehlende Felder). Laden über `test/helpers/fixtures.dart`.
+- `TmdbClient`-Tests nutzen `createTmdbDio` mit `MemCacheStore`, `DioAdapter` (`UrlRequestMatcher`) und einem injizierten `sleep`, damit Retries ohne echte Wartezeit laufen.
 - Teststruktur spiegelt `lib/`: `lib/features/library/domain/library_filter.dart` → `test/features/library/domain/library_filter_test.dart`.
 - Jeder Bugfix bekommt einen Test, der den Fehler reproduziert.
 - Tests sind deterministisch: Zeit über einen `clockProvider` (Paket `clock`) steuerbar.

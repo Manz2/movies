@@ -1,6 +1,6 @@
 # Performance-Baseline (Alt-App)
 
-> **Status:** Messung offen. Vorgehen steht fest, Werte fehlen noch (kein Testgerät in der Session verfügbar, in der Phase 0 umgesetzt wurde).
+> **Status:** Messung offen. Vorgehen steht fest, Werte fehlen noch (kein Testgerät in der Session verfügbar, in der Phase 0 umgesetzt wurde). Seit Phase 1 startet `main` die Alt-App nicht mehr: Messung mit einem Profile-Build vom Tag `legacy-1.2.0` (`git switch --detach legacy-1.2.0`).
 > Zweck: Vergleichswerte für die [Performance-Budgets](architecture/10-performance.md) der neuen Architektur.
 
 ## Rahmenbedingungen festhalten

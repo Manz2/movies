@@ -1,6 +1,6 @@
 # 08 – Umgebung, Konfiguration & CI
 
-> **Status:** in Umsetzung – Konfiguration, Emulator und CI-Workflows stehen (Phase 0.5); `build_runner`-Prüfung, dSYM-Upload und Integrationstests folgen.
+> **Status:** in Umsetzung – Konfiguration, Emulator und CI-Workflows stehen (Phase 0.5); `build_runner`-Prüfung, dSYM-Upload und Release-Sperre für `main` (Phase 1). Integrationstests folgen in Phase 4.
 
 ## Umgebung
 Es gibt **eine** Umgebung: das Firebase-Projekt `movies-1430c` (Prod). Auch Debug-Builds auf dem eigenen Gerät arbeiten gegen Prod. Begründung: Hobby-Projekt, ein zweites Projekt lohnt den Pflegeaufwand nicht ([ADR-0009](../adr/0009-nur-prod-umgebung.md)).
@@ -29,43 +29,63 @@ env/app.json       # gitignored, echte Werte
 ```
 ```json
 {
-  "TMDB_API_KEY": "<key>"
+  "TMDB_API_KEY": "<key>",
+  "APP_CHECK_DEBUG_TOKEN": ""
 }
 ```
+
+| Variable | Pflicht | Bedeutung |
+|---|---|---|
+| `TMDB_API_KEY` | ja | TMDB-API-Key ([ADR-0005](../adr/0005-tmdb-key-im-client.md)) |
+| `APP_CHECK_DEBUG_TOKEN` | nein | fester App-Check-Debug-Token für Debug-Builds; leer → das SDK erzeugt pro Installation einen Token und gibt ihn im Log aus |
 [`core/config/app_config.dart`](../../lib/core/config/app_config.dart) liest die Werte per `String.fromEnvironment`; Debug-Builds brechen ohne `TMDB_API_KEY` mit einem Assert ab. Firebase-Optionen kommen aus `lib/firebase_options.dart` (generiert von `flutterfire configure`). Starten:
 
 ```powershell
 flutter run --dart-define-from-file=env/app.json
 ```
 
+### App Check in Debug-Builds
+Debug-Builds nutzen den App-Check-Debug-Provider, Release-Builds Play Integrity (Android) bzw. App Attest (iOS); beide sind in der Konsole registriert. App Attest braucht das Entitlement in `ios/Runner/Runner.entitlements` und die Fähigkeit *App Attest* an der App-ID `com.movies2.ios` im Apple-Developer-Portal, sonst enthält das Provisioning-Profil von Codemagic die Berechtigung nicht und das Signieren schlägt fehl. Damit Debug-Builds gültige Tokens bekommen, muss der Debug-Token in der Konsole registriert sein (solange App Check nur überwacht, laufen Anfragen auch ohne):
+1. [Firebase-Konsole](https://console.firebase.google.com/project/movies-1430c/appcheck/apps) → *App Check* → Tab *Apps*.
+2. Mit der Maus über die Zeile der App (iOS `com.movies2.ios` bzw. Android `com.movies2.android`) fahren; ganz rechts erscheint das Drei-Punkte-Menü → *Debug-Tokens verwalten* → *Debug-Token hinzufügen*.
+3. Entweder *Generieren* und den Wert als `APP_CHECK_DEBUG_TOKEN` in `env/app.json` eintragen (gilt für alle Geräte/Simulatoren), oder den Token eintragen, den die App beim ersten Start ins Log schreibt („Firebase App Check debug token: …“).
+
+Der Token ist ein Geheimnis: nur in `env/app.json`, nie im Repo; nach Ende der Entwicklung in der Konsole widerrufen.
+
 Für Integrationstests setzt der Test selbst die Emulator-Anbindung (`useFirestoreEmulator`, `useAuthEmulator`); die App-Konfiguration kennt keinen Emulator-Schalter.
 
 Die Firestore-Datenbank `(default)` liegt in `europe-west3` (Native-Modus, angelegt am 2025-05-13); der Standort ist **nicht mehr änderbar**. Cloud Functions laufen in derselben Region.
 
 ## Statische Analyse
-`flutter analyze` muss ohne Issues durchlaufen (auch Infos lassen den Lauf scheitern). `riverpod_lint` ist als Analyzer-Plugin unter `plugins:` in `analysis_options.yaml` eingebunden; `custom_lint` wird nicht benötigt.
+`flutter analyze` muss ohne Issues durchlaufen (auch Infos lassen den Lauf scheitern). Grundlage ist `flutter_lints`, verschärft durch `strict-casts`, `strict-inference`, `strict-raw-types` und zusätzliche Regeln (u. a. `avoid_dynamic_calls`, `unawaited_futures`, `discarded_futures`, `avoid_catches_without_on_clauses`, `prefer_single_quotes`, `directives_ordering`). Ausgeschlossen sind generierter Code und `lib/src/` (Altbestand, [ADR-0011](../adr/0011-neue-app-ersetzt-alt-app-ab-phase-1.md)). `riverpod_lint` ist als Analyzer-Plugin unter `plugins:` in `analysis_options.yaml` eingebunden; `custom_lint` wird nicht benötigt.
 
 ## Code-Generierung
 ```powershell
-dart run build_runner build -d
+dart run build_runner build
 ```
-Generierte Dateien werden eingecheckt (siehe [Struktur](02-structure-and-layers.md#code-generierung)).
+(`-d`/`--delete-conflicting-outputs` ist in aktuellen `build_runner`-Versionen entfallen.) Generierte Dateien werden eingecheckt (siehe [Struktur](02-structure-and-layers.md#code-generierung)); `checks` führt `build_runner` aus und bricht ab, wenn sich unter `lib/` danach etwas ändert.
 
 ## CI (Codemagic)
-Definiert in [`codemagic.yaml`](../../codemagic.yaml).
+Definiert in [`codemagic.yaml`](../../codemagic.yaml). Schritt-für-Schritt-Anleitung für Releases und Hotfixes: [Release](../release.md).
 
 | Workflow | Auslöser | Schritte |
 |---|---|---|
-| `checks` | Push auf `main`, PR mit Ziel `main` | `flutter pub get` → `flutter analyze` → `flutter test` → Functions: `npm ci`, `lint`, `build`, `test` (`lint`/`test` mit `--if-present`, Skripte folgen in Phase 1), `test:rules` |
-| `ios-testflight` | manuell | dieselben Prüfschritte → `env/app.json` aus `TMDB_API_KEY` schreiben → letzte TestFlight-Build-Nummer abfragen → `flutter build ipa --build-number=<letzte + 1> --dart-define-from-file=env/app.json` → Upload zu TestFlight |
+| `checks` | Push auf `main`, PR mit Ziel `main` | `flutter pub get` → `dart run build_runner build` → Abbruch, falls `git status -- lib` Änderungen zeigt → `flutter analyze` → `flutter test` → Functions: `npm ci`, `lint`, `build`, `test` (`lint`/`test` mit `--if-present`, Skripte folgen in Phase 1), `test:rules` |
+| `ios-testflight` | manuell | Release-Sperre für `main` → dieselben Prüfschritte → `env/app.json` aus `TMDB_API_KEY` schreiben → letzte TestFlight-Build-Nummer abfragen → `flutter build ipa --build-number=<letzte + 1> --dart-define-from-file=env/app.json` → dSYMs mit `Pods/FirebaseCrashlytics/upload-symbols` zu Crashlytics hochladen → Upload zu TestFlight |
 | `integration` (Phase 4) | PR auf `main` | Emulator starten, `integration_test` ausführen |
 
-Noch offen: Prüfung auf `build_runner`-Diff in `checks` (Phase 1) und dSYM-Upload zu Crashlytics (Phase 1).
+### Keine Releases von `main` bis Ende Phase 3
+Seit Phase 1 startet `main` nur noch die neue App mit Platzhalter-Screens ([ADR-0011](../adr/0011-neue-app-ersetzt-alt-app-ab-phase-1.md)). **`ios-testflight` nicht von `main` starten**; der erste Schritt des Workflows bricht dort ab. Für das erste Release der neuen App die Sperre entfernen (oder einmalig die Variable `ALLOW_MAIN_RELEASE=true` setzen).
+
+Notfall-Hotfix der App-Store-Version: Branch vom Tag `legacy-1.2.0` anlegen (`git switch -c hotfix/<name> legacy-1.2.0`), Fix committen, `ios-testflight` für diesen Branch starten. Der Stand dort enthält noch die Codemagic-Konfiguration von Phase 0.5.
+
+### dSYM-Upload
+Release-Builds erzeugen dSYMs (`DEBUG_INFORMATION_FORMAT = dwarf-with-dsym`). `ios-testflight` lädt sie nach `flutter build ipa` aus `build/ios/archive/Runner.xcarchive/dSYMs` mit dem Skript `upload-symbols` aus dem CocoaPod `FirebaseCrashlytics` hoch (Konfiguration aus `ios/Runner/GoogleService-Info.plist`, kein zusätzliches Secret). Geprüft wird das beim ersten Release der neuen App mit einem Test-Crash.
 
 ### Einstellungen in der Codemagic-Oberfläche
 | Was | Wert |
 |---|---|
-| Env-Gruppe `movies` | `TMDB_API_KEY` (als *secret*). `SECRETS_B64` wird nicht mehr gebraucht |
+| Env-Gruppe `movies` | `TMDB_API_KEY` (als *secret*). `SECRETS_B64` wird nicht mehr gebraucht. `ALLOW_MAIN_RELEASE` erst zum ersten Release der neuen App |
 | Integration | App-Store-Connect-Key `Codemagic API Key BuyNow` (unverändert) |
 | Repository-Webhook | nötig, damit `checks` bei Push auf `main` und bei PRs startet |
 

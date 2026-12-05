@@ -1,6 +1,0 @@
-{
-  "cast": [
-    { "id": 2232, "name": "Michael Keaton", "character": "Batman", "profile_path": "/keaton.jpg" }
-  ],
-  "crew": [{ "id": 510, "name": "Tim Burton", "job": "Director", "profile_path": null }]
-}
