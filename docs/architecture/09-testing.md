@@ -1,6 +1,6 @@
 # 09 – Teststrategie
 
-> **Status:** in Umsetzung – Tests für Functions, RTDB-Rules, `core` und Router/App (Phase 1), Firestore-Rules und Backend-Integration (Phase 2a), Offline-Schreibpfade und Prefs-Übernahme (Phase 2b, [ADR-0014](../adr/0014-firestore-fake-fuer-repository-tests.md)), Repository, Fehlertexte, Router und Auth-Screens (Phase 3.1) sowie Library-Filter/Sort, Provider-Mandantentrennung und Library-Widgets (Phase 3.2) umgesetzt.
+> **Status:** in Umsetzung – Tests für Functions, RTDB-Rules, `core` und Router/App (Phase 1), Firestore-Rules und Backend-Integration (Phase 2a), Offline-Schreibpfade und Prefs-Übernahme (Phase 2b, [ADR-0014](../adr/0014-firestore-fake-fuer-repository-tests.md)), Repository, Fehlertexte, Router und Auth-Screens (Phase 3.1), Library-Filter/Sort, Provider-Mandantentrennung und Library-Widgets (Phase 3.2) sowie Oscars-Lookup, Auszug-Abgleich, Title-Actions, Alert-Toggle und Title-Details-Widgets (Phase 3.3) umgesetzt.
 
 ## Testpyramide
 | Ebene | Was | Werkzeuge | Ort |
@@ -26,6 +26,7 @@
 ## Pflicht-Testfälle (Auszug)
 - Filter/Sort: alle sechs `SortOption`s in beiden Richtungen inkl. Default-Sortierung aus `UserSettings`, Suche und Filter greifen nicht-kumulativ auf die vollständige Quellliste zu, Gesamtzähler basiert auf der ungefilterten Liste, fehlende optionale Migrationsfelder (`year`, `runtimeMinutes`, `fsk`, `posterPath`, `tmdbFetchedAt`) werden sauber behandelt und beim Sortieren ans Ende gestellt, Gleichstand bleibt stabil (auch bei > 32 Einträgen).
 - Library-Widgets: Ansichtswechsel zwischen lazy Liste (`w185`) und Cover-Grid (`w342`) mit Persistenz in den Geräte-Settings, leere Bibliothek, Suche ohne Treffer, Ladefehler mit Retry, Filter-Sheet (inkl. deaktiviertem Speichern der Standardsortierung ohne geladenen `UserSettings`-Snapshot) sowie Wischlöschen/Undo mit bewusst offenen Schreib-Futures, verzögertem lokalem Snapshot plus Rebuild, asynchroner `Failure`-Anzeige und UID-Wechsel bzw. Abmeldung bei offenem Undo.
+- Title-Details & Oscars: O(1)-Lookup über `oscarWinsProvider` (inkl. realer JSON-Asset-Prüfung, unbekannter/`null`-IMDb-ID und einmaligem Laden), Auszug-Abgleich (`reconcileLibraryEntrySummary` unter Erhalt von `privateRating` und `addedAt`), Offline-Schreibverhalten bei offenen Futures, Alert-Toggle (`put`/`addToken`/`removeToken`/`delete` und verweigerte Berechtigung) mit gemocktem `MessagingTokenService` und Mandantentrennung (UID A → B), sowie Widget-Tests für sofortige Bibliotheksanzeige während TMDB lädt, JustWatch-Attribution, Fehlerzustand mit Retry, Hinzufügen/Bewerten, Watchlist-Dialog, Alert-Toggle und ungültige `/title/:type/:id`-Routen.
 - Mapper: Movie und TV inkl. FSK-Ermittlung (DE), Regie aus `credits` bzw. `aggregate_credits`, Trailer-Auswahl, fehlende Felder.
 - `TmdbClient`: 429 → Retry → Erfolg; 3× 429 → `TmdbFailure`.
 - Refresher: wählt Einträge > 150 Tage und ohne `tmdbFetchedAt`, max. 20, Parallelität 4.
