@@ -318,6 +318,10 @@ void main() {
     testWidgets('tapping a library entry opens TitleDetailsScreen and invalid title params show fallback', (
       tester,
     ) async {
+      // Handyformat: Im Standardfenster liegt der Kacheltext außerhalb.
+      tester.view.physicalSize = const Size(400, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
       const media = MediaRef(type: MediaType.movie, tmdbId: 268);
       final firestore = FakeFirebaseFirestore();
       final now = DateTime.utc(2026, 12, 5);

@@ -21,7 +21,7 @@ Legende in „Art“: **fehlt** = Funktion der Alt-App gibt es nicht mehr · **a
 | B1 | anders | Titel „Movies“, Anzahl als Zahl rechts in der AppBar | Titel „Bibliothek“, darunter „N Titel“ | behalten |
 | B2 | anders | Listeneintrag: **rundes** Cover + Titel | Rechteckiges Poster, Titel, Zeile „Film · 2023 · 125 Min. · FSK 12“, eigene Bewertung als ★-Zahl rechts | entfällt (Listenansicht fällt weg, B4) |
 | B3 | anders | Cover-Ansicht: horizontales Karussell mit bildschirmhohen Covern, ohne Suche | Raster (mehrere Spalten) mit Poster, Titel, Jahr, Bewertung; Suche bleibt sichtbar | behalten, als einzige Ansicht (B4) |
-| B4 | neu | Ansicht beginnt immer als Liste | Gewählte Ansicht wird auf dem Gerät gespeichert | **anpassen:** nur noch die Raster-Ansicht mit festen 3 Titeln pro Reihe, keine Listenansicht und kein Umschalter – **umgesetzt** |
+| B4 | neu | Ansicht beginnt immer als Liste | Gewählte Ansicht wird auf dem Gerät gespeichert | **anpassen:** nur noch die Raster-Ansicht mit festen 3 Titeln pro Reihe (seit 2026-12-05: 2), keine Listenansicht und kein Umschalter – **umgesetzt** |
 | B5 | anders | Suchfeld blendet sich beim Runterscrollen aus | Suchfeld steht fest oben, mit „×“ zum Leeren | **zurück** – **umgesetzt** |
 | B6 | anders | AppBar: Ansicht · Anzahl · **Auge** (öffnet direkt die aktuelle Watchlist) · Einstellungen · Filter | AppBar: **Watchlists** (Lesezeichen-Symbol) · Ansicht · Filter mit Zähler aktiver Filter · Einstellungen | behalten |
 | B7 | anders | Wischen (beide Richtungen) → **Bestätigungsdialog** → gelöscht, Snackbar mit „undo“ | Wischen nur nach links, **kein Dialog**, Snackbar mit „Rückgängig“ | **zurück** – **umgesetzt** |

@@ -62,7 +62,7 @@ flowchart TB
 1. `libraryProvider` öffnet einen Snapshot-Listener auf `users/{uid}/library`.
 2. Firestore liefert zwischengespeicherte Daten, sobald sie lokal verfügbar sind, und aktualisiert sie bei Verbindung zum Server.
 3. Danach liefert Firestore nur Änderungen (Deltas). Es gibt **keinen eigenen Sync-Code** ([ADR-0003](../adr/0003-keine-eigene-lokale-datenbank.md)).
-4. Die Bibliothek ist ein Raster mit drei Titeln pro Reihe. Das Suchfeld ist ein `SliverFloatingHeader`: Es blendet beim Scrollen nach unten aus und beim Scrollen nach oben wieder ein.
+4. Die Bibliothek ist ein Raster mit zwei Titeln pro Reihe. Titel und Jahr liegen auf dem Poster, das nur dahinter weich gezeichnet und abgedunkelt ist. Seitenkopf und Suchfeld bilden zusammen einen `SliverFloatingHeader`: Er blendet beim Scrollen nach unten aus und beim Scrollen nach oben wieder ein.
 5. `filteredLibraryProvider` filtert, sortiert und durchsucht die unveränderte Quellliste aus `libraryProvider` über `applyLibraryFilter` im Speicher (ein Durchlauf, stabile Reihenfolge bei Gleichstand, fehlende optionale Felder beim Sortieren am Ende). `libraryTotalCountProvider` liefert den Gesamtzähler stets aus der ungefilterten Quellliste. `libraryFilterProvider` und `libraryActionsProvider` beobachten `currentUidProvider` und setzen Filter, Suche und offene Undo-Tokens bei Abmeldung oder Kontowechsel zurück.
 
 ## Schreibpfad

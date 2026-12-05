@@ -159,53 +159,59 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
       body: CustomScrollView(
         keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
         slivers: [
-          SliverToBoxAdapter(
-            child: _LibraryHeader(
-              countLabel: hasLibraryData
-                  ? l10n.libraryTotalCount(totalCount)
-                  : null,
-              activeFilterCount: activeFilterCount,
-              onOpenWatchlists: () {
-                if (widget.onOpenWatchlists case final callback?) {
-                  callback();
-                  return;
-                }
-                final router = GoRouter.maybeOf(context);
-                if (router != null) {
-                  unawaited(router.push<void>('/watchlists'));
-                }
-              },
-              onOpenFilters: () => unawaited(showLibraryFilterSheet(context)),
-              onOpenSettings: () {
-                if (widget.onOpenSettings case final callback?) {
-                  callback();
-                  return;
-                }
-                final router = GoRouter.maybeOf(context);
-                if (router != null) {
-                  unawaited(router.push<void>(Routes.settings));
-                }
-              },
-            ),
-          ),
-          if (filtered is AsyncData && !emptyLibrary)
-            // Blendet beim Scrollen nach unten aus und nach oben wieder ein.
-            SliverFloatingHeader(
-              child: ColoredBox(
-                color: Theme.of(context).scaffoldBackgroundColor,
-                child: SafeArea(
-                  top: false,
-                  bottom: false,
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
-                    child: _SearchPill(
-                      controller: _searchController,
-                      hasQuery: hasSearchQuery,
-                    ),
+          // Seitenkopf samt Suche blendet beim Scrollen nach unten aus und
+          // nach oben wieder ein.
+          SliverFloatingHeader(
+            child: ColoredBox(
+              color: Theme.of(context).scaffoldBackgroundColor,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _LibraryHeader(
+                    countLabel: hasLibraryData
+                        ? l10n.libraryTotalCount(totalCount)
+                        : null,
+                    activeFilterCount: activeFilterCount,
+                    onOpenWatchlists: () {
+                      if (widget.onOpenWatchlists case final callback?) {
+                        callback();
+                        return;
+                      }
+                      final router = GoRouter.maybeOf(context);
+                      if (router != null) {
+                        unawaited(router.push<void>('/watchlists'));
+                      }
+                    },
+                    onOpenFilters: () =>
+                        unawaited(showLibraryFilterSheet(context)),
+                    onOpenSettings: () {
+                      if (widget.onOpenSettings case final callback?) {
+                        callback();
+                        return;
+                      }
+                      final router = GoRouter.maybeOf(context);
+                      if (router != null) {
+                        unawaited(router.push<void>(Routes.settings));
+                      }
+                    },
                   ),
-                ),
+                  if (filtered is AsyncData && !emptyLibrary)
+                    SafeArea(
+                      top: false,
+                      bottom: false,
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                        child: _SearchPill(
+                          controller: _searchController,
+                          hasQuery: hasSearchQuery,
+                        ),
+                      ),
+                    ),
+                ],
               ),
             ),
+          ),
           switch (filtered) {
             AsyncLoading() => SliverFillRemaining(
               hasScrollBody: false,
@@ -282,7 +288,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
 }
 
 /// Großer Seitenkopf: Titel mit Anzahl, rechts Watchlists, Filter (mit Zähler
-/// aktiver Filter) und Einstellungen. Scrollt mit dem Inhalt weg.
+/// aktiver Filter) und Einstellungen.
 class _LibraryHeader extends StatelessWidget {
   const _LibraryHeader({
     required this.countLabel,
@@ -306,7 +312,7 @@ class _LibraryHeader extends StatelessWidget {
     return SafeArea(
       bottom: false,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 12, 8, 16),
+        padding: const EdgeInsets.fromLTRB(20, 12, 8, 20),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [

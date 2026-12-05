@@ -163,8 +163,15 @@ void main() {
     WidgetTester tester, {
     required Stream<AuthUser?> authStream,
     required Map<String, LibraryRepository> repositories,
-  }) => tester.pumpWidget(
-    ProviderScope(
+    // Handyformat: Im Standardfenster (800×600) liegt der Text der Kacheln
+    // außerhalb des Bildschirms.
+    Size size = const Size(400, 900),
+  }) {
+    tester.view.physicalSize = size;
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    return tester.pumpWidget(
+      ProviderScope(
       retry: (_, _) => null,
       overrides: [
         authStateProvider.overrideWith((ref) => authStream),
@@ -181,9 +188,10 @@ void main() {
         home: LibraryScreen(),
       ),
     ),
-  );
+    );
+  }
 
-  testWidgets('shows a grid with three titles per row and w342 posters', (
+  testWidgets('shows a grid with two titles per row and w500 posters', (
     tester,
   ) async {
     final auth = StreamController<AuthUser?>.broadcast();
@@ -202,29 +210,32 @@ void main() {
     auth.add(const AuthUser(uid: 'a', emailVerified: true));
     await tester.pumpAndSettle();
 
-    // Newest first: Four, Three, Two in the first row, One below.
+    // Newest first: Four and Three in the first row, Two and One below.
     Offset position(int id) =>
         tester.getTopLeft(find.byKey(ValueKey('movie_$id')));
     expect(position(3).dy, position(4).dy);
-    expect(position(2).dy, position(4).dy);
-    expect(position(1).dy, greaterThan(position(4).dy));
-    expect(position(1).dx, position(4).dx);
+    expect(position(2).dy, greaterThan(position(4).dy));
+    expect(position(1).dy, position(2).dy);
+    expect(position(2).dx, position(4).dx);
 
-    final image = tester.widget<CachedNetworkImage>(
+    // Das Poster und seine weichgezeichnete Kopie; Titel ohne Poster haben
+    // keine.
+    final images = tester.widgetList<CachedNetworkImage>(
       find.byType(CachedNetworkImage),
     );
-    expect(image.imageUrl, 'https://image.tmdb.org/t/p/w342/one.jpg');
-    expect(image.memCacheWidth, isNotNull);
+    expect(images, hasLength(2));
+    for (final image in images) {
+      expect(image.imageUrl, 'https://image.tmdb.org/t/p/w500/one.jpg');
+      expect(image.memCacheWidth, isNotNull);
+    }
+    expect(find.byType(ImageFiltered), findsOneWidget);
   });
 
   for (final scale in [25 / 16, 3.0]) {
     testWidgets('grid does not overflow when narrow at text scale $scale', (
       tester,
     ) async {
-      tester.view.physicalSize = const Size(320, 640);
-      tester.view.devicePixelRatio = 1;
       tester.platformDispatcher.textScaleFactorTestValue = scale;
-      addTearDown(tester.view.reset);
       addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
       final auth = StreamController<AuthUser?>.broadcast();
       final repo = _PendingWriteLibraryRepository([
@@ -241,7 +252,12 @@ void main() {
         await repo.dispose();
       });
 
-      await pumpApp(tester, authStream: auth.stream, repositories: {'a': repo});
+      await pumpApp(
+        tester,
+        authStream: auth.stream,
+        repositories: {'a': repo},
+        size: const Size(320, 640),
+      );
       auth.add(const AuthUser(uid: 'a', emailVerified: true));
       await tester.pumpAndSettle();
 
@@ -250,7 +266,7 @@ void main() {
     });
   }
 
-  testWidgets('search field hides on scroll down and returns on scroll up', (
+  testWidgets('header and search hide on scroll down and return on scroll up', (
     tester,
   ) async {
     final auth = StreamController<AuthUser?>.broadcast();
@@ -267,16 +283,22 @@ void main() {
     await tester.pumpAndSettle();
     final search = find.byType(TextField).hitTestable();
     expect(search, findsOneWidget);
+    final title = find.text(l10n.libraryTitle).hitTestable();
+    final settings = find.byTooltip(l10n.settingsOpenAction).hitTestable();
 
     final grid = find.byType(CustomScrollView);
     await tester.drag(grid, const Offset(0, -900));
     await tester.pumpAndSettle();
     expect(search, findsNothing);
+    expect(title, findsNothing);
+    expect(settings, findsNothing);
 
     // A short way up is enough; there is no need to reach the top.
-    await tester.drag(grid, const Offset(0, 120));
+    await tester.drag(grid, const Offset(0, 240));
     await tester.pumpAndSettle();
     expect(search, findsOneWidget);
+    expect(title, findsOneWidget);
+    expect(settings, findsOneWidget);
     expect(find.byKey(const ValueKey('movie_28')), findsNothing);
   });
 
@@ -632,9 +654,6 @@ void main() {
   );
 
   Future<void> openFilterSheet(WidgetTester tester) async {
-    tester.view.physicalSize = const Size(800, 1800);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
     final auth = StreamController<AuthUser?>.broadcast();
     final repo = _PendingWriteLibraryRepository([
       _entry(id: 1, title: 'Twelve', fsk: '12', privateRating: 3),
@@ -644,7 +663,12 @@ void main() {
       await auth.close();
       await repo.dispose();
     });
-    await pumpApp(tester, authStream: auth.stream, repositories: {'a': repo});
+    await pumpApp(
+      tester,
+      authStream: auth.stream,
+      repositories: {'a': repo},
+      size: const Size(800, 1800),
+    );
     auth.add(const AuthUser(uid: 'a', emailVerified: true));
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip(l10n.libraryOpenFilters));
