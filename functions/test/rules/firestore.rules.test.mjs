@@ -34,6 +34,8 @@ const documents = {
 for (const [path, data] of Object.entries(documents)) {
   test(`owner access and tenant isolation: ${path}`, async () => {
     const ownDoc = doc(owner, path);
+    const parent = path.includes('/items/') ? ownDoc.parent.parent : null;
+    if (parent) await assertSucceeds(setDoc(parent, watchlist));
     await assertSucceeds(setDoc(ownDoc, data));
     await assertSucceeds(getDoc(ownDoc));
     for (const outsider of [stranger, anonymous]) {
@@ -43,8 +45,22 @@ for (const [path, data] of Object.entries(documents)) {
       await assertFails(deleteDoc(target));
     }
     await assertSucceeds(deleteDoc(ownDoc));
+    if (parent) await assertSucceeds(deleteDoc(parent));
   });
 }
+
+test('watchlist item writes require an existing parent, and orphan cleanup is allowed', async () => {
+  const parent = doc(owner, userPath, 'watchlists/parent-check');
+  const ref = doc(collection(parent, 'items'), 'movie_268');
+  await assertFails(setDoc(ref, item));
+  await assertSucceeds(setDoc(parent, watchlist));
+  await assertSucceeds(setDoc(ref, item));
+  await assertSucceeds(updateDoc(ref, { title: 'Updated' }));
+  await assertSucceeds(deleteDoc(parent));
+  await assertFails(updateDoc(ref, { title: 'Orphan' }));
+  await assertSucceeds(getDoc(ref));
+  await assertSucceeds(deleteDoc(ref));
+});
 
 test('collection queries stay inside the owner subtree', async () => {
   for (const path of ['library', 'watchlists', 'watchlists/w1/items', 'alerts']) {
@@ -103,8 +119,11 @@ test('settings, watchlists, items and alerts validate their own fields', async (
   await assertFails(setDoc(doc(owner, userPath), { name: 'unexpected' }));
   await assertFails(setDoc(doc(owner, userPath, 'watchlists/w1'), { name: 'missing timestamp' }));
   await assertFails(setDoc(doc(owner, userPath, 'watchlists/w1'), { ...watchlist, entries: [] }));
-  await assertFails(setDoc(doc(owner, userPath, 'watchlists/w1/items/tv_268'), item));
-  await assertFails(setDoc(doc(owner, userPath, 'watchlists/w1/items/movie_268'), { ...item, title: 9 }));
+  const parent = doc(owner, userPath, 'watchlists/item-validation');
+  await assertSucceeds(setDoc(parent, watchlist));
+  await assertFails(setDoc(doc(collection(parent, 'items'), 'tv_268'), item));
+  await assertFails(setDoc(doc(collection(parent, 'items'), 'movie_268'), { ...item, title: 9 }));
+  await assertSucceeds(deleteDoc(parent));
   await assertFails(setDoc(doc(owner, userPath, 'alerts/movie_269'), alert));
   const alertRef = doc(owner, userPath, 'alerts/movie_268');
   for (const tokens of ['token', ['valid', 42], [null], [{ value: 'token' }], [''], ['a b'], ['a\tb']]) {

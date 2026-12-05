@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -11,27 +10,9 @@ import 'package:movies/core/firebase/firebase_providers.dart';
 import 'package:movies/features/settings/application/legacy_user_prefs_migration.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../helpers/offline_firestore.dart';
+
 class _User extends Mock implements User {}
-
-class _OfflineFirestore extends FakeFirebaseFirestore {
-  bool offline = true;
-
-  @override
-  Future<T> runTransaction<T>(
-    TransactionHandler<T> transactionHandler, {
-    Duration timeout = const Duration(seconds: 30),
-    int maxAttempts = 5,
-  }) async {
-    if (offline) {
-      throw FirebaseException(plugin: 'cloud_firestore', code: 'unavailable');
-    }
-    return super.runTransaction(
-      transactionHandler,
-      timeout: timeout,
-      maxAttempts: maxAttempts,
-    );
-  }
-}
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -88,7 +69,7 @@ void main() {
   test(
     'a failed import retries for its original account after switching',
     () async {
-      final firestore = _OfflineFirestore();
+      final firestore = OfflineFirestore();
       final auth = StreamController<User?>.broadcast();
       addTearDown(auth.close);
       final a = _User();

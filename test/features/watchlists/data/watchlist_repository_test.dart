@@ -1,14 +1,14 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:movies/core/domain/media_ref.dart';
-import 'package:movies/core/error/failure.dart';
 import 'package:movies/features/watchlists/data/watchlist_repository.dart';
 import 'package:movies/features/watchlists/domain/watchlist.dart';
 
+import '../../../helpers/offline_firestore.dart';
+
 void main() {
   test('watchlists use generated IDs and items use media keys', () async {
-    final firestore = FakeFirebaseFirestore();
+    final firestore = OfflineFirestore();
     final repository = WatchlistRepository(firestore, 'a');
     final now = DateTime.utc(2026).toLocal();
     final list = await repository.create('Films and TV', now);
@@ -47,9 +47,9 @@ void main() {
     expect(await repository.watchItems(list.id).first, isEmpty);
     expect(await repository.watchAll().first, [second]);
     expect(await repository.watchItems(second.id).first, [item]);
-    await expectLater(
-      repository.putItem(list.id, item),
-      throwsA(isA<NotFoundFailure>()),
-    );
+    // The fake does not enforce the parent rule. The emulator tests cover
+    // rejection when the server receives a write for a missing watchlist.
+    await repository.putItem(list.id, item);
+    expect(await repository.watchItems(list.id).first, [item]);
   });
 }

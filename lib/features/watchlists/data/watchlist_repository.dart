@@ -1,7 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../../../core/domain/media_ref.dart';
-import '../../../core/error/failure.dart';
 import '../../../core/firebase/firestore_converter.dart';
 import '../../../core/firebase/firestore_operation.dart';
 import '../domain/watchlist.dart';
@@ -69,13 +68,7 @@ class WatchlistRepository {
   });
 
   Future<void> putItem(String watchlistId, WatchlistItem item) =>
-      firestoreCommand(
-        () => _firestore.runTransaction((transaction) async {
-          final parent = await transaction.get(_watchlists.doc(watchlistId));
-          if (!parent.exists) throw const Failure.notFound();
-          transaction.set(_items(watchlistId).doc(item.ref.key), item);
-        }),
-      );
+      firestoreCommand(() => _items(watchlistId).doc(item.ref.key).set(item));
 
   Future<void> removeItem(String watchlistId, MediaRef ref) =>
       firestoreCommand(() => _items(watchlistId).doc(ref.key).delete());

@@ -22,11 +22,21 @@ class UserSettingsRepository {
     () => _user.snapshots().map((doc) => doc.data() ?? const UserSettings()),
   );
 
-  Future<void> setSort(SortOption sort, {required bool ascending}) =>
-      _update((_) => {'defaultSort': sort.name, 'ascending': ascending});
+  /// Pass the latest locally visible settings for this user.
+  Future<void> setSort(
+    SortOption sort, {
+    required bool ascending,
+    required UserSettings current,
+  }) => _save(current.copyWith(defaultSort: sort, ascending: ascending));
 
-  Future<void> setCurrentWatchlist(String? id) =>
-      _update((_) => {'currentWatchlistId': id});
+  /// Pass the latest locally visible settings for this user.
+  Future<void> setCurrentWatchlist(
+    String? id, {
+    required UserSettings current,
+  }) => _save(current.copyWith(currentWatchlistId: id));
+
+  Future<void> _save(UserSettings settings) =>
+      firestoreCommand(() => _user.set(settings, SetOptions(merge: true)));
 
   /// Fills only missing fields, including when another device writes settings
   /// while the transaction is in progress.
@@ -34,25 +44,19 @@ class UserSettingsRepository {
     SortOption? sort,
     bool? ascending,
     String? currentWatchlistId,
-  }) => _update(
-    (existing) => {
-      if (sort != null && !existing.containsKey('defaultSort'))
-        'defaultSort': sort.name,
-      if (ascending != null && !existing.containsKey('ascending'))
-        'ascending': ascending,
-      if (currentWatchlistId != null &&
-          !existing.containsKey('currentWatchlistId'))
-        'currentWatchlistId': currentWatchlistId,
-    },
-  );
-
-  Future<void> _update(
-    Map<String, Object?> Function(Map<String, dynamic>) changes,
-  ) => firestoreCommand(
+  }) => firestoreCommand(
     () => _firestore.runTransaction((transaction) async {
       final snapshot = await transaction.get(_raw);
       final existing = _settingsMap(snapshot.data());
-      final patch = changes(existing);
+      final patch = {
+        if (sort != null && !existing.containsKey('defaultSort'))
+          'defaultSort': sort.name,
+        if (ascending != null && !existing.containsKey('ascending'))
+          'ascending': ascending,
+        if (currentWatchlistId != null &&
+            !existing.containsKey('currentWatchlistId'))
+          'currentWatchlistId': currentWatchlistId,
+      };
       if (patch.isEmpty) return;
       final data = {
         'settings': {

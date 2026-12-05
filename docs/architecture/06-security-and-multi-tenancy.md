@@ -1,6 +1,6 @@
 # 06 – Sicherheit & Multi-Tenancy
 
-> **Status:** in Umsetzung – RTDB-Rules (Phase 0); App Check, `currentUidProvider` und Crashlytics-User-ID (Phase 1); Firestore-Rules und serverseitige Account-Löschung lokal umgesetzt (Phase 2a); App-seitige Mandantentrennung der Repositories getestet (Phase 2b). Deploys sowie der clientseitige Logout- und Löschablauf (Phase 3) stehen aus.
+> **Status:** in Umsetzung – RTDB-Rules (Phase 0); App Check, `currentUidProvider` und Crashlytics-User-ID (Phase 1); Firestore-Rules und serverseitige Account-Löschung lokal umgesetzt (Phase 2a); App-seitige Mandantentrennung und Rules-Prüfung der Eltern-Watchlist getestet (Phase 2b). Deploys sowie der clientseitige Logout- und Löschablauf (Phase 3) stehen aus.
 
 ## Mandantentrennung
 Jeder Nutzer ist ein Mandant. Alle Daten liegen unter `users/{uid}/…`; es gibt keine geteilten Collections, in die Clients schreiben. Die Trennung wird auf drei Ebenen durchgesetzt:
@@ -17,6 +17,8 @@ Der Flutter-Provider-Test wechselt bei laufenden Abonnements von A direkt zu B. 
 [`firestore.rules`](../../firestore.rules) erlaubt Zugriff auf `users/{uid}`, `library`, `watchlists`, `watchlists/{id}/items` und `alerts` nur bei `isOwner(uid)`. Unbekannte Pfade einschließlich `_rtdbMigration` sind für Clients gesperrt. Collection-Abfragen bleiben auf die eigene UID begrenzt.
 
 Beim Anlegen und Ändern prüfen die Rules Pflichtfelder, erlaubte Felder und deren Typen gemäß [Datenmodell](03-data-model.md#firestore-schema). `privateRating` liegt zwischen 0 und 5. Die Titel-Doc-ID muss zu `type` und `tmdbId` passen. `genreIds` ist eine Liste aus höchstens 10 positiven Ganzzahlen. Eine feste Liste bekannter TMDB-Genre-IDs gibt es bewusst nicht, damit ein neues TMDB-Genre keine Schreibzugriffe blockiert. `tokens` akzeptiert nicht-leere Strings ohne Leerraum und erlaubt als Ergebnis eines Token-Entfernens auch eine leere Liste.
+
+Bei Create und Update eines Watchlist-Items prüfen die Rules zusätzlich per `exists()`, ob `users/{uid}/watchlists/{watchlistId}` existiert. Eigentümer dürfen verwaiste Items weiterhin lesen und löschen, damit die Bereinigung nach dem Löschen der Watchlist wiederholbar bleibt.
 
 Die [Teststrategie](09-testing.md#ausführen) beschreibt die Emulator-Tests. Der erste Deploy setzt zusätzlich einen Vergleich mit den aktiven Prod-Rules voraus. Siehe [Umgebung und CI](08-environments-config-ci.md#deploy-der-firestore-rules).
 

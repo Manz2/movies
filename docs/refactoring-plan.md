@@ -75,10 +75,10 @@ Siehe [Datenmodell](architecture/03-data-model.md), [Sicherheit & Multi-Tenancy]
 - [x] Phase 2a: Wiederholbares Migrationsscript `functions/scripts/migrate-rtdb-to-firestore.ts` mit Dry-Run, Mapping-Tests und Emulatorlauf mit anonymisierter Fixture. [Datenmodell und Mapping](architecture/03-data-model.md#migration-aus-der-realtime-database)
 - [x] Phase 2b: Repositories für Library, Watchlists und Items, Alerts und UserSettings mit Streams und Commands. UID-Wechsel A → B im Provider-Test mit Fake Firestore geprüft.
 - [x] Phase 2a: Cloud Function `onUserDeleted` in `europe-west3`; rekursive Firestore- und RTDB-Löschung mit Unit- und Emulator-Tests.
-- [ ] Offline-Fix aus dem Review von Phase 2b (eigener Branch `refactor/phase-2-offline-writes`):
+- [x] Offline-Fix aus dem Review von Phase 2b (eigener Branch `refactor/phase-2-offline-writes`):
   - `WatchlistRepository.putItem` ohne Transaktion (einfaches `set`); dass die Watchlist existiert, prüfen die Rules per `exists()` auf das Eltern-Dokument, mit Rules-Test.
   - `UserSettingsRepository.setSort`/`setCurrentWatchlist` ohne Transaktion: vollständige `settings`-Map per `set(..., merge)` schreiben. Nur `importLegacy` bleibt eine Transaktion.
-  - In [State & Datenfluss](architecture/04-state-and-data-flow.md) festhalten: Schreib-Futures von Firestore werden offline erst bei Server-Bestätigung fertig; die UI wartet nicht auf sie.
+  - [State & Datenfluss](architecture/04-state-and-data-flow.md#schreibpfad) beschreibt die ausstehende Server-Bestätigung und die lokale Anzeige der Änderungen.
 - [ ] Prod-Schritte nach Freigabe: aktive Firestore-Rules auslesen und den Diff vorlegen, Rules und Functions einzeln deployen. Vor der Migration Backup, Emulatorlauf mit dem Backup und Prod-Dry-Run abstimmen. [Deploy und Migration](architecture/08-environments-config-ci.md#deploy-der-firestore-rules)
 - [ ] App Check in der Firebase-Konsole registrieren (Monitoring-Modus). Apps sind bereits registriert (Android: Play Integrity, iOS: App Attest, Stand 2026-12-05); offen: im Tab *APIs* bestätigen, dass kein Dienst erzwungen wird – die App-Store-Version sendet keine App-Check-Tokens.
 - [x] Phase 2b: Alt-Prefs beim ersten Start übernehmen. `current_watchlist` und Default-Sort gehen an das erste angemeldete Konto, `font_size` nach `device.font_size`. [ADR-0015](adr/0015-alt-prefs-einmal-pro-geraet-uebernehmen.md)
@@ -135,7 +135,8 @@ Neue Einträge oben anfügen. Größere Entscheidungen zusätzlich als ADR festh
 
 | Datum | Phase | Entscheidung / Abweichung | ADR |
 |---|---|---|---|
-| 2026-12-05 | 2b | Settings-Änderungen und Watchlist-Item-Schreibvorgänge mit Elternprüfung nutzen Transaktionen. Watchlist-Löschen entfernt das Eltern-Dokument und räumt Items in wiederholbaren Batches auf. Review: Transaktionen brauchen eine Serververbindung und widersprechen Offline-first; Umbau als offener Punkt in Phase 2 eingetragen. | – |
+| 2026-12-05 | 2b | Review-Fix: Watchlist-Items und vollständige Settings-Maps gehen per `set` in die Firestore-Offline-Queue. Settings-Commands erhalten den aktuellen lokalen Stand vom Aufrufer. Die Rules prüfen die Eltern-Watchlist, der Alt-Prefs-Import bleibt transaktional. | [0016](adr/0016-offline-schreibpfade.md) |
+| 2026-12-05 | 2b | Settings-Änderungen und Watchlist-Item-Schreibvorgänge mit Elternprüfung nutzen Transaktionen. Watchlist-Löschen entfernt das Eltern-Dokument und räumt Items in wiederholbaren Batches auf. Review: Transaktionen brauchen eine Serververbindung und widersprechen Offline-first; Umbau im Offline-Fix umgesetzt. | – |
 | 2026-12-05 | 2b | Firestore-Repositories und Mandantenwechsel werden im Flutter-Testlauf mit `fake_cloud_firestore` geprüft. | [0014](adr/0014-firestore-fake-fuer-repository-tests.md) |
 | 2026-12-05 | 2b | Alt-Prefs werden einem Konto pro Gerät zugeordnet; der Import ergänzt fehlende Felder. Die Abbildung der Sortierrichtung erhält die Reihenfolge der Alt-App. | [0015](adr/0015-alt-prefs-einmal-pro-geraet-uebernehmen.md) |
 | 2026-12-05 | 2a | Review: Zeitangaben der Alt-App ohne Offset werden als `Europe/Berlin` gelesen (nicht UTC). Die Rules prüfen `genreIds` nur noch auf höchstens 10 positive Ganzzahlen statt auf eine feste Liste bekannter TMDB-Genres, damit neue Genres keine Schreibzugriffe blockieren; die Migration kappt auf 10. | – |
