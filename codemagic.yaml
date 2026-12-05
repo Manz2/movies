@@ -27,10 +27,19 @@ workflows:
     instance_type: mac_mini_m2
     max_build_duration: 30
 
+    # Push nur auf main, dazu PRs mit Ziel main. So startet ein Push auf einen
+    # PR-Branch den Workflow einmal (als PR-Build) statt zweimal.
     triggering:
       events:
         - push
         - pull_request
+      branch_patterns:
+        - pattern: main
+          include: true
+          source: true   # Push auf main
+        - pattern: main
+          include: true
+          source: false  # PR mit Ziel main
       cancel_previous_builds: true
 
     environment:
@@ -94,7 +103,14 @@ workflows:
           xcode-project use-profiles
       - name: Flutter build ipa
         script: |
+          set -e
+          # TestFlight verlangt eine neue Build-Nummer: letzte hochgeladene + 1.
+          # Gibt es noch keinen Build, startet die Zählung bei 1.
+          LATEST_BUILD=$(app-store-connect get-latest-testflight-build-number \
+            --platform=IOS "$APP_STORE_APPLE_ID") || LATEST_BUILD=0
+          echo "Letzte TestFlight-Build-Nummer: $LATEST_BUILD"
           flutter build ipa --release \
+            --build-number=$((LATEST_BUILD + 1)) \
             --dart-define-from-file=env/app.json \
             --export-options-plist=/Users/builder/export_options.plist
 

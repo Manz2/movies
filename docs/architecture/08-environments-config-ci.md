@@ -56,8 +56,8 @@ Definiert in [`codemagic.yaml`](../../codemagic.yaml).
 
 | Workflow | Auslöser | Schritte |
 |---|---|---|
-| `checks` | jeder Push / PR | `flutter pub get` → `flutter analyze` → `flutter test` → Functions: `npm ci`, `lint`, `build`, `test` (`lint`/`test` mit `--if-present`, Skripte folgen in Phase 1), `test:rules` |
-| `ios-testflight` | manuell | dieselben Prüfschritte → `env/app.json` aus `TMDB_API_KEY` schreiben → `flutter build ipa --dart-define-from-file=env/app.json` → Upload zu TestFlight |
+| `checks` | Push auf `main`, PR mit Ziel `main` | `flutter pub get` → `flutter analyze` → `flutter test` → Functions: `npm ci`, `lint`, `build`, `test` (`lint`/`test` mit `--if-present`, Skripte folgen in Phase 1), `test:rules` |
+| `ios-testflight` | manuell | dieselben Prüfschritte → `env/app.json` aus `TMDB_API_KEY` schreiben → letzte TestFlight-Build-Nummer abfragen → `flutter build ipa --build-number=<letzte + 1> --dart-define-from-file=env/app.json` → Upload zu TestFlight |
 | `integration` (Phase 4) | PR auf `main` | Emulator starten, `integration_test` ausführen |
 
 Noch offen: Prüfung auf `build_runner`-Diff in `checks` (Phase 1) und dSYM-Upload zu Crashlytics (Phase 1).
@@ -67,10 +67,10 @@ Noch offen: Prüfung auf `build_runner`-Diff in `checks` (Phase 1) und dSYM-Uplo
 |---|---|
 | Env-Gruppe `movies` | `TMDB_API_KEY` (als *secret*). `SECRETS_B64` wird nicht mehr gebraucht |
 | Integration | App-Store-Connect-Key `Codemagic API Key BuyNow` (unverändert) |
-| Repository-Webhook | nötig, damit `checks` bei Push/PR startet |
+| Repository-Webhook | nötig, damit `checks` bei Push auf `main` und bei PRs startet |
 
 Secrets (TMDB-Key, Signing) liegen nur in Codemagic-Env-Gruppen bzw. im Functions-Secret-Manager.
 
 ## Versionierung & Branches
-- Version in `pubspec.yaml` (`x.y.z+build`), Build-Nummer setzt Codemagic.
+- Versionsname (`x.y.z`) kommt aus `pubspec.yaml`. Die Build-Nummer setzt Codemagic beim iOS-Build auf „letzte TestFlight-Build-Nummer + 1“; der `+build`-Teil in `pubspec.yaml` wird dabei überschrieben.
 - Refactoring-Branches: `refactor/phase-<n>-<kurzname>`, Merge nach `main`.
