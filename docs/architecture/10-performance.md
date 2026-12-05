@@ -1,6 +1,6 @@
 # 10 – Performance
 
-> **Status:** in Umsetzung – Offline-first-Lesepfad, schlanke Dokumente, `TmdbClient`-HTTP-Cache, Oscar-JSON-Map, lazy Cover-Grid, `PosterImage` mit `ImageSize`/`memCacheWidth`, abgeleiteter Filter-/Sort-Provider (Phase 3.2) sowie 300-ms-Such-Debounce, nicht-blockierendes Person-Skeleton und lazy Filmografie (`SliverFixedExtentList`, Phase 3) umgesetzt. Ausgangswerte und Profile-Build-Messung auf einem Testgerät (`docs/perf-baseline.md`) stehen aus. Die Bibliothek hat seit dem UI-Abgleich nur noch das Cover-Grid.
+> **Status:** in Umsetzung – Offline-first-Lesepfad, schlanke Dokumente, `TmdbClient`-HTTP-Cache, Oscar-JSON-Map, lazy Cover-Grid, `PosterImage` mit `ImageSize`/`memCacheWidth`, abgeleiteter Filter-/Sort-Provider (Phase 3.2) sowie 300-ms-Such-Debounce, nicht-blockierendes Person-Skeleton und lazy Filmografie (seit dem UI-Abgleich horizontal mit `ListView.separated`) umgesetzt. Ausgangswerte und Profile-Build-Messung auf einem Testgerät (`docs/perf-baseline.md`) stehen aus. Die Bibliothek hat seit dem UI-Abgleich nur noch das Cover-Grid.
 
 ## Budgets
 Gemessen im Profile-Build auf einem realen Gerät.

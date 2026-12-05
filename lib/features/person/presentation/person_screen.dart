@@ -4,25 +4,26 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../app/router.dart';
 import '../../../core/domain/image_size.dart';
 import '../../../core/domain/media_ref.dart';
 import '../../../core/domain/person.dart';
 import '../../../core/error/failure.dart';
 import '../../../core/time/clock_provider.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../../shared/widgets/home_app_bar_button.dart';
+import '../../../shared/widgets/library_membership_badge.dart';
 import '../../../shared/widgets/list_row_extent.dart';
 import '../../../shared/widgets/poster_image.dart';
 import '../application/person_providers.dart';
 import '../domain/person_filmography.dart';
 
+const double _profilePhotoHeight = 300;
+
 /// Detailansicht einer Person mit Profilbild, Lebensdaten, aufklappbarer
 /// Biografie und mit der eigenen Bibliothek abgeglichener Filmografie.
 class PersonScreen extends ConsumerWidget {
-  const PersonScreen({
-    required this.personId,
-    this.onSelectTitle,
-    super.key,
-  });
+  const PersonScreen({required this.personId, this.onSelectTitle, super.key});
 
   final int personId;
   final void Function(MediaRef ref)? onSelectTitle;
@@ -52,6 +53,7 @@ class PersonScreen extends ConsumerWidget {
               ? titleText
               : l10n.personTitle,
         ),
+        actions: [HomeAppBarButton(onPressed: () => context.go(Routes.home))],
       ),
       body: switch (details) {
         AsyncLoading() => Semantics(
@@ -84,7 +86,10 @@ class InvalidPersonScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.personTitle)),
+      appBar: AppBar(
+        title: Text(l10n.personTitle),
+        actions: [HomeAppBarButton(onPressed: () => context.go(Routes.home))],
+      ),
       body: _PersonMessageState(
         icon: Icons.person_off_outlined,
         title: l10n.personInvalidIdTitle,
@@ -117,40 +122,34 @@ class _PersonContent extends StatelessWidget {
     return CustomScrollView(
       slivers: [
         SliverToBoxAdapter(
+          child: LayoutBuilder(
+            builder: (context, constraints) => PosterImage(
+              posterPath: person.profilePath,
+              size: ImageSize.w780,
+              width: constraints.maxWidth,
+              height: _profilePhotoHeight,
+              borderRadius: BorderRadius.zero,
+              placeholderIcon: Icons.person_outline,
+              placeholderLabel: l10n.personNoPhotoLabel,
+            ),
+          ),
+        ),
+        SliverToBoxAdapter(
           child: Padding(
             padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-            child: Row(
+            child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                PosterImage(
-                  posterPath: person.profilePath,
-                  size: ImageSize.w342,
-                  width: 108,
-                  height: 162,
-                  placeholderIcon: Icons.person_outline,
-                  placeholderLabel: l10n.personNoPhotoLabel,
-                ),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        person.name,
-                        style: theme.textTheme.headlineSmall,
-                      ),
-                      for (final line in lifeLines) ...[
-                        const SizedBox(height: 6),
-                        Text(
-                          line,
-                          style: theme.textTheme.bodyMedium?.copyWith(
-                            color: colorScheme.onSurfaceVariant,
-                          ),
-                        ),
-                      ],
-                    ],
+                Text(person.name, style: theme.textTheme.headlineSmall),
+                for (final line in lifeLines) ...[
+                  const SizedBox(height: 6),
+                  Text(
+                    line,
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      color: colorScheme.onSurfaceVariant,
+                    ),
                   ),
-                ),
+                ],
               ],
             ),
           ),
@@ -194,16 +193,24 @@ class _PersonContent extends StatelessWidget {
             ),
           )
         else
-          SliverFixedExtentList.builder(
-            itemExtent: listRowExtent(context, _FilmographyRow.itemExtent),
-            itemCount: filmography.length,
-            itemBuilder: (context, index) {
-              final item = filmography[index];
-              return _FilmographyRow(
-                item: item,
-                onTap: () => onSelectTitle(item.credit.ref),
-              );
-            },
+          SliverToBoxAdapter(
+            child: SizedBox(
+              height:
+                  _FilmographyCard.posterHeight + listRowExtent(context, 100),
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                itemCount: filmography.length,
+                separatorBuilder: (_, _) => const SizedBox(width: 12),
+                itemBuilder: (context, index) {
+                  final item = filmography[index];
+                  return _FilmographyCard(
+                    item: item,
+                    onTap: () => onSelectTitle(item.credit.ref),
+                  );
+                },
+              ),
+            ),
           ),
         const SliverPadding(padding: EdgeInsets.only(bottom: 24)),
       ],
@@ -229,7 +236,8 @@ class _ExpandableBiographyState extends State<_ExpandableBiography> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final isLong = widget.text.length > _ExpandableBiography._toggleLengthThreshold;
+    final isLong =
+        widget.text.length > _ExpandableBiography._toggleLengthThreshold;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -254,10 +262,12 @@ class _ExpandableBiographyState extends State<_ExpandableBiography> {
   }
 }
 
-class _FilmographyRow extends StatelessWidget {
-  const _FilmographyRow({required this.item, required this.onTap});
+class _FilmographyCard extends StatelessWidget {
+  const _FilmographyCard({required this.item, required this.onTap});
 
-  static const double itemExtent = 104;
+  static const double posterHeight = 180;
+  static const double _width = 120;
+  static const _radius = BorderRadius.all(Radius.circular(8));
 
   final PersonFilmographyItem item;
   final VoidCallback onTap;
@@ -266,95 +276,71 @@ class _FilmographyRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
     final credit = item.credit;
-    final metadata = _formatCreditMetadata(l10n, credit);
     final roles = _formatCreditRoles(l10n, credit);
+    final secondaryStyle = theme.textTheme.bodySmall?.copyWith(
+      color: theme.colorScheme.onSurfaceVariant,
+    );
 
-    return ColoredBox(
-      color: item.inLibrary
-          ? colorScheme.secondaryContainer.withValues(alpha: 0.35)
-          : Colors.transparent,
+    return SizedBox(
+      width: _width,
       child: InkWell(
         onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-          child: Row(
-            children: [
-              PosterImage(
-                posterPath: credit.posterPath,
-                size: ImageSize.w185,
-                width: 56,
-                height: 84,
-                placeholderLabel: l10n.discoverNoImageLabel,
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      credit.title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.titleMedium,
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      metadata,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: colorScheme.onSurfaceVariant,
-                      ),
-                    ),
-                    if (roles.isNotEmpty) ...[
-                      const SizedBox(height: 2),
-                      Text(
-                        roles,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.bodySmall?.copyWith(
-                          color: colorScheme.onSurfaceVariant,
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-              if (item.inLibrary) ...[
-                const SizedBox(width: 8),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 4,
-                  ),
+        borderRadius: _radius,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Stack(
+              children: [
+                DecoratedBox(
+                  position: DecorationPosition.foreground,
                   decoration: BoxDecoration(
-                    color: colorScheme.secondaryContainer,
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: _radius,
+                    border: item.inLibrary
+                        ? Border.all(
+                            color: LibraryMembershipBadge.accentOf(context),
+                            width: 3,
+                          )
+                        : null,
                   ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        Icons.bookmark_added_outlined,
-                        size: 16,
-                        color: colorScheme.onSecondaryContainer,
-                      ),
-                      const SizedBox(width: 4),
-                      Text(
-                        l10n.personInLibrary,
-                        style: theme.textTheme.labelSmall?.copyWith(
-                          color: colorScheme.onSecondaryContainer,
-                        ),
-                      ),
-                    ],
+                  child: PosterImage(
+                    posterPath: credit.posterPath,
+                    size: ImageSize.w342,
+                    width: _width,
+                    height: posterHeight,
+                    borderRadius: _radius,
+                    placeholderLabel: l10n.discoverNoImageLabel,
                   ),
                 ),
+                if (item.inLibrary)
+                  const PositionedDirectional(
+                    top: 6,
+                    end: 6,
+                    child: LibraryMembershipBadge(compact: true),
+                  ),
               ],
-            ],
-          ),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              credit.title,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.titleSmall,
+            ),
+            Text(
+              _formatCreditMetadata(l10n, credit),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: secondaryStyle,
+            ),
+            if (roles.isNotEmpty)
+              Text(
+                roles,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: secondaryStyle,
+              ),
+          ],
         ),
       ),
     );
@@ -377,57 +363,30 @@ class _PersonLoadingSkeleton extends StatelessWidget {
     );
 
     return ListView(
-      padding: const EdgeInsets.all(16),
       children: [
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            box(width: 108, height: 162),
-            const SizedBox(width: 16),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  box(width: 180, height: 24),
-                  const SizedBox(height: 12),
-                  box(width: 140, height: 16),
-                  const SizedBox(height: 8),
-                  box(width: 110, height: 16),
-                ],
-              ),
-            ),
-          ],
+        ColoredBox(
+          color: skeletonColor,
+          child: const SizedBox(height: _profilePhotoHeight),
         ),
-        const SizedBox(height: 24),
-        box(width: 120, height: 20),
-        const SizedBox(height: 10),
-        box(height: 14),
-        const SizedBox(height: 8),
-        box(height: 14),
-        const SizedBox(height: 8),
-        box(width: 220, height: 14),
-        const SizedBox(height: 24),
-        box(width: 120, height: 20),
-        const SizedBox(height: 12),
-        for (var i = 0; i < 4; i++) ...[
-          Row(
+        Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              box(width: 56, height: 84),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    box(width: 160, height: 18),
-                    const SizedBox(height: 8),
-                    box(width: 110, height: 14),
-                  ],
-                ),
-              ),
+              box(width: 180, height: 24),
+              const SizedBox(height: 6),
+              box(width: 220, height: 20),
+              const SizedBox(height: 24),
+              box(width: 120, height: 20),
+              const SizedBox(height: 10),
+              box(height: 14),
+              const SizedBox(height: 8),
+              box(height: 14),
+              const SizedBox(height: 8),
+              box(width: 220, height: 14),
             ],
           ),
-          const SizedBox(height: 12),
-        ],
+        ),
       ],
     );
   }

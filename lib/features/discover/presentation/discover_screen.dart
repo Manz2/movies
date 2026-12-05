@@ -10,6 +10,8 @@ import '../../../core/domain/image_size.dart';
 import '../../../core/domain/media_ref.dart';
 import '../../../core/error/failure.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../../shared/tmdb_rating_format.dart';
+import '../../../shared/widgets/library_membership_badge.dart';
 import '../../../shared/widgets/list_row_extent.dart';
 import '../../../shared/widgets/poster_image.dart';
 import '../application/discover_providers.dart';
@@ -231,7 +233,7 @@ class _DiscoverResultRow extends StatelessWidget {
           },
           if (summary.year case final year?) '$year',
           if (summary.voteAverage > 0)
-            '★ ${summary.voteAverage.toStringAsFixed(1).replaceAll('.', ',')}',
+            '★ ${formatTmdbRating(summary.voteAverage)}',
         ];
         subtitle = parts.join(' · ');
         imagePath = summary.posterPath;
@@ -285,36 +287,7 @@ class _DiscoverResultRow extends StatelessWidget {
             ),
             if (inLibrary) ...[
               const SizedBox(width: 8),
-              Tooltip(
-                message: l10n.discoverInLibrary,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 4,
-                  ),
-                  decoration: BoxDecoration(
-                    color: colorScheme.secondaryContainer,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        Icons.bookmark_added_outlined,
-                        size: 16,
-                        color: colorScheme.onSecondaryContainer,
-                      ),
-                      const SizedBox(width: 4),
-                      Text(
-                        l10n.discoverInLibrary,
-                        style: theme.textTheme.labelSmall?.copyWith(
-                          color: colorScheme.onSecondaryContainer,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
+              const LibraryMembershipBadge(),
             ],
           ],
         ),
