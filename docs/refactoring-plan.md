@@ -114,7 +114,7 @@ Auf Wunsch vor den Gerätetests und dem ersten Release begonnen (Branch `refacto
 
 ### UI-Abgleich mit der Alt-App
 Viele UI-Entscheidungen der Phase 3 waren nicht abgestimmt. Die Gegenüberstellung mit `legacy-1.2.0` und die Entscheidungen je Punkt stehen in [`ui-abgleich-legacy.md`](ui-abgleich-legacy.md). Umsetzung je Screen in einer eigenen Session (Branch `refactor/ui-<screen>`), sauber nach der Zielarchitektur statt kopiert aus der Alt-App, Doku im selben PR.
-- [ ] Bibliothek + Filter (B4, B5, B7, F3, F4, F5, F9 mit E2) – zuerst, weil F9 das Datenmodell ändert
+- [x] Bibliothek + Filter (B4, B5, B7, F3, F4, F5, F9 mit E2) – zuerst, weil F9 das Datenmodell ändert. Rules-Deploy ([ADR-0020](adr/0020-standardsortierung-pro-geraet.md)) und Prüfung auf einem Gerät stehen aus
 - [ ] Detailseite (A3, D1, D2, D4, D8, D9, D11)
 - [ ] Person + Entdecken (P1, P3, S4)
 - [ ] Watchlists (W3, W4)
@@ -150,6 +150,7 @@ Neue Einträge oben anfügen. Größere Entscheidungen zusätzlich als ADR festh
 
 | Datum | Phase | Entscheidung / Abweichung | ADR |
 |---|---|---|---|
+| 2026-12-05 | UI-Abgleich (Bibliothek) | Gelöscht wird im Raster per langem Drücken mit Rückfrage. Die Standardsortierung liegt auf dem Gerät; die Altfelder `defaultSort`/`ascending` bleiben in Firestore und in den Rules erlaubt. Die neuen Rules sind noch nicht deployt. `SettingsActions` entfällt, `SortOption` liegt in `core/domain`. F4 schaltet beim Einschränken der Dauer auf „Filme“; anders als in der Alt-App setzt die Wahl von „Serien“ die Dauer nicht zurück. | [0020](adr/0020-standardsortierung-pro-geraet.md) |
 | 2026-12-05 | UI-Abgleich | UI der neuen App mit der Alt-App abgeglichen ([Liste](ui-abgleich-legacy.md)). Einige Punkte gehen zurück auf das alte Verhalten (u. a. halbe Sterne, FSK-Logos, Trailer per Drehen, grüne Bibliotheks-Markierung, Rückfragen beim Löschen). Die Bibliothek zeigt nur noch ein Raster mit 3 Titeln pro Reihe. Die Standardsortierung gilt wieder pro Gerät. Umsetzung je Screen, nach Zielarchitektur. | – |
 | 2026-12-05 | 4 | Phase 4 vor Abschluss von Phase 3 begonnen (Wunsch des Nutzers; Gerätetests folgen gesammelt). RTDB-Abschaltung und App-Check-Erzwingung bleiben bis nach dem Release offen. Der Integrationstest läuft in einem eigenen Workflow statt in `checks`. Die lokale, ignorierte `lib/src/secrets.dart` liegt jetzt unter `local-backups/legacy-secrets.dart.txt`. | [0019](adr/0019-integrationstests-gegen-emulator.md) |
 | 2026-12-05 | 3 (Welle 2) | `StaleSummaryRefresher`, App-Seite von Alerts/Push und Settings auf Wunsch gemeinsam auf einem Branch `refactor/phase-3-wave-2` (statt je Feature ein Branch). Der Refresher schreibt per `updateSummary` statt `put`, damit Bewertung und gelöschte Einträge unberührt bleiben, und bricht beim ersten Netzfehler ab. Titel, die TMDB nicht mehr kennt (404), bleiben veraltet und werden bei jedem Start erneut gewählt. `getToken()` bleibt trotz Abkündigung: `register()` liefert eine Installation-ID, Alerts und Function arbeiten mit FCM-Tokens. Die bisher wirkungslose Einstellung `fontSize` skaliert jetzt den Text; feste Listenzeilenhöhen wachsen mit. Ein Token-Wechsel (`onTokenRefresh`) aktualisiert bestehende Alerts nicht. | – |

@@ -15,7 +15,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$DeviceSettings {
 
- ThemeMode get themeMode; double get fontSize; LibraryViewMode get libraryViewMode;
+ ThemeMode get themeMode; double get fontSize; SortOption get defaultSort; bool get sortAscending;
 /// Create a copy of DeviceSettings
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -27,20 +27,20 @@ $DeviceSettingsCopyWith<DeviceSettings> get copyWith => _$DeviceSettingsCopyWith
 @override
 bool operator ==(Object other) {
   final _this = this as DeviceSettings;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is DeviceSettings&&(identical(other.themeMode, _this.themeMode) || other.themeMode == _this.themeMode)&&(identical(other.fontSize, _this.fontSize) || other.fontSize == _this.fontSize)&&(identical(other.libraryViewMode, _this.libraryViewMode) || other.libraryViewMode == _this.libraryViewMode));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is DeviceSettings&&(identical(other.themeMode, _this.themeMode) || other.themeMode == _this.themeMode)&&(identical(other.fontSize, _this.fontSize) || other.fontSize == _this.fontSize)&&(identical(other.defaultSort, _this.defaultSort) || other.defaultSort == _this.defaultSort)&&(identical(other.sortAscending, _this.sortAscending) || other.sortAscending == _this.sortAscending));
 }
 
 
 @override
 int get hashCode {
   final _this = this as DeviceSettings;
-  return Object.hash(runtimeType,_this.themeMode,_this.fontSize,_this.libraryViewMode);
+  return Object.hash(runtimeType,_this.themeMode,_this.fontSize,_this.defaultSort,_this.sortAscending);
 }
 
 @override
 String toString() {
   final _this = this as DeviceSettings;
-  return 'DeviceSettings(themeMode: ${_this.themeMode}, fontSize: ${_this.fontSize}, libraryViewMode: ${_this.libraryViewMode})';
+  return 'DeviceSettings(themeMode: ${_this.themeMode}, fontSize: ${_this.fontSize}, defaultSort: ${_this.defaultSort}, sortAscending: ${_this.sortAscending})';
 }
 
 
@@ -51,7 +51,7 @@ abstract mixin class $DeviceSettingsCopyWith<$Res>  {
   factory $DeviceSettingsCopyWith(DeviceSettings value, $Res Function(DeviceSettings) _then) = _$DeviceSettingsCopyWithImpl;
 @useResult
 $Res call({
- ThemeMode themeMode, double fontSize, LibraryViewMode libraryViewMode
+ ThemeMode themeMode, double fontSize, SortOption defaultSort, bool sortAscending
 });
 
 
@@ -68,12 +68,13 @@ class _$DeviceSettingsCopyWithImpl<$Res>
 
 /// Create a copy of DeviceSettings
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? themeMode = null,Object? fontSize = null,Object? libraryViewMode = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? themeMode = null,Object? fontSize = null,Object? defaultSort = null,Object? sortAscending = null,}) {
   return _then(DeviceSettings(
 themeMode: null == themeMode ? _self.themeMode : themeMode // ignore: cast_nullable_to_non_nullable
 as ThemeMode,fontSize: null == fontSize ? _self.fontSize : fontSize // ignore: cast_nullable_to_non_nullable
-as double,libraryViewMode: null == libraryViewMode ? _self.libraryViewMode : libraryViewMode // ignore: cast_nullable_to_non_nullable
-as LibraryViewMode,
+as double,defaultSort: null == defaultSort ? _self.defaultSort : defaultSort // ignore: cast_nullable_to_non_nullable
+as SortOption,sortAscending: null == sortAscending ? _self.sortAscending : sortAscending // ignore: cast_nullable_to_non_nullable
+as bool,
   ));
 }
 
@@ -158,10 +159,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( ThemeMode themeMode,  double fontSize,  LibraryViewMode libraryViewMode)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( ThemeMode themeMode,  double fontSize,  SortOption defaultSort,  bool sortAscending)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _DeviceSettings() when $default != null:
-return $default(_that.themeMode,_that.fontSize,_that.libraryViewMode);case _:
+return $default(_that.themeMode,_that.fontSize,_that.defaultSort,_that.sortAscending);case _:
   return orElse();
 
 }
@@ -179,10 +180,10 @@ return $default(_that.themeMode,_that.fontSize,_that.libraryViewMode);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( ThemeMode themeMode,  double fontSize,  LibraryViewMode libraryViewMode)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( ThemeMode themeMode,  double fontSize,  SortOption defaultSort,  bool sortAscending)  $default,) {final _that = this;
 switch (_that) {
 case _DeviceSettings():
-return $default(_that.themeMode,_that.fontSize,_that.libraryViewMode);case _:
+return $default(_that.themeMode,_that.fontSize,_that.defaultSort,_that.sortAscending);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -199,10 +200,10 @@ return $default(_that.themeMode,_that.fontSize,_that.libraryViewMode);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( ThemeMode themeMode,  double fontSize,  LibraryViewMode libraryViewMode)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( ThemeMode themeMode,  double fontSize,  SortOption defaultSort,  bool sortAscending)?  $default,) {final _that = this;
 switch (_that) {
 case _DeviceSettings() when $default != null:
-return $default(_that.themeMode,_that.fontSize,_that.libraryViewMode);case _:
+return $default(_that.themeMode,_that.fontSize,_that.defaultSort,_that.sortAscending);case _:
   return null;
 
 }
@@ -214,12 +215,13 @@ return $default(_that.themeMode,_that.fontSize,_that.libraryViewMode);case _:
 
 
 class _DeviceSettings implements DeviceSettings {
-  const _DeviceSettings({this.themeMode = ThemeMode.system, this.fontSize = DeviceSettings.defaultFontSize, this.libraryViewMode = LibraryViewMode.list});
+  const _DeviceSettings({this.themeMode = ThemeMode.system, this.fontSize = DeviceSettings.defaultFontSize, this.defaultSort = SortOption.added, this.sortAscending = false});
   
 
 @override@JsonKey() final  ThemeMode themeMode;
 @override@JsonKey() final  double fontSize;
-@override@JsonKey() final  LibraryViewMode libraryViewMode;
+@override@JsonKey() final  SortOption defaultSort;
+@override@JsonKey() final  bool sortAscending;
 
 /// Create a copy of DeviceSettings
 /// with the given fields replaced by the non-null parameter values.
@@ -231,18 +233,18 @@ _$DeviceSettingsCopyWith<_DeviceSettings> get copyWith => __$DeviceSettingsCopyW
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _DeviceSettings&&(identical(other.themeMode, themeMode) || other.themeMode == themeMode)&&(identical(other.fontSize, fontSize) || other.fontSize == fontSize)&&(identical(other.libraryViewMode, libraryViewMode) || other.libraryViewMode == libraryViewMode));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _DeviceSettings&&(identical(other.themeMode, themeMode) || other.themeMode == themeMode)&&(identical(other.fontSize, fontSize) || other.fontSize == fontSize)&&(identical(other.defaultSort, defaultSort) || other.defaultSort == defaultSort)&&(identical(other.sortAscending, sortAscending) || other.sortAscending == sortAscending));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,themeMode,fontSize,libraryViewMode);
+    return Object.hash(runtimeType,themeMode,fontSize,defaultSort,sortAscending);
 }
 
 @override
 String toString() {
-    return 'DeviceSettings(themeMode: $themeMode, fontSize: $fontSize, libraryViewMode: $libraryViewMode)';
+    return 'DeviceSettings(themeMode: $themeMode, fontSize: $fontSize, defaultSort: $defaultSort, sortAscending: $sortAscending)';
 }
 
 
@@ -253,7 +255,7 @@ abstract mixin class _$DeviceSettingsCopyWith<$Res> implements $DeviceSettingsCo
   factory _$DeviceSettingsCopyWith(_DeviceSettings value, $Res Function(_DeviceSettings) _then) = __$DeviceSettingsCopyWithImpl;
 @override @useResult
 $Res call({
- ThemeMode themeMode, double fontSize, LibraryViewMode libraryViewMode
+ ThemeMode themeMode, double fontSize, SortOption defaultSort, bool sortAscending
 });
 
 
@@ -270,12 +272,13 @@ class __$DeviceSettingsCopyWithImpl<$Res>
 
 /// Create a copy of DeviceSettings
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? themeMode = null,Object? fontSize = null,Object? libraryViewMode = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? themeMode = null,Object? fontSize = null,Object? defaultSort = null,Object? sortAscending = null,}) {
   return _then(_DeviceSettings(
 themeMode: null == themeMode ? _self.themeMode : themeMode // ignore: cast_nullable_to_non_nullable
 as ThemeMode,fontSize: null == fontSize ? _self.fontSize : fontSize // ignore: cast_nullable_to_non_nullable
-as double,libraryViewMode: null == libraryViewMode ? _self.libraryViewMode : libraryViewMode // ignore: cast_nullable_to_non_nullable
-as LibraryViewMode,
+as double,defaultSort: null == defaultSort ? _self.defaultSort : defaultSort // ignore: cast_nullable_to_non_nullable
+as SortOption,sortAscending: null == sortAscending ? _self.sortAscending : sortAscending // ignore: cast_nullable_to_non_nullable
+as bool,
   ));
 }
 

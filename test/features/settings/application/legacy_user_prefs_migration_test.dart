@@ -36,11 +36,7 @@ void main() {
       await container.read(legacyUserPrefsMigrationProvider.future);
       final user = firestore.doc('users/a');
       expect((await user.get()).data(), {
-        'settings': {
-          'defaultSort': 'privateRating',
-          'ascending': false,
-          'currentWatchlistId': 'legacy-list',
-        },
+        'settings': {'currentWatchlistId': 'legacy-list'},
       });
 
       await user.delete();
@@ -101,16 +97,11 @@ void main() {
     },
   );
 
-  test('imports only missing fields and ignores an empty watchlist', () async {
-    SharedPreferences.setMockInitialValues({
-      'flutter.current_watchlist': '',
-      'flutter.default_sort_by': 'Alphabetisch',
-      'flutter.default_accending': true,
-    });
+  test('keeps an existing watchlist and former sort fields', () async {
     final firestore = FakeFirebaseFirestore();
     final user = firestore.doc('users/a');
     await user.set({
-      'settings': {'currentWatchlistId': 'remote'},
+      'settings': {'currentWatchlistId': 'remote', 'defaultSort': 'year'},
     });
     final container = ProviderContainer.test(
       overrides: [
@@ -120,11 +111,23 @@ void main() {
     );
     await container.read(legacyUserPrefsMigrationProvider.future);
     expect((await user.get()).data(), {
-      'settings': {
-        'defaultSort': 'title',
-        'ascending': true,
-        'currentWatchlistId': 'remote',
-      },
+      'settings': {'currentWatchlistId': 'remote', 'defaultSort': 'year'},
     });
+  });
+
+  test('writes nothing without a legacy watchlist', () async {
+    SharedPreferences.setMockInitialValues({
+      'flutter.current_watchlist': '',
+      'flutter.default_sort_by': 'Alphabetisch',
+    });
+    final firestore = FakeFirebaseFirestore();
+    final container = ProviderContainer.test(
+      overrides: [
+        firestoreProvider.overrideWithValue(firestore),
+        currentUidProvider.overrideWith((ref) => 'a'),
+      ],
+    );
+    await container.read(legacyUserPrefsMigrationProvider.future);
+    expect((await firestore.doc('users/a').get()).exists, isFalse);
   });
 }

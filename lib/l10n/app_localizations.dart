@@ -325,18 +325,6 @@ abstract class AppLocalizations {
   /// **'{count, plural, =0{0 Titel} =1{1 Titel} other{{count} Titel}}'**
   String libraryTotalCount(int count);
 
-  /// No description provided for @librarySwitchToCoverView.
-  ///
-  /// In de, this message translates to:
-  /// **'Cover-Ansicht'**
-  String get librarySwitchToCoverView;
-
-  /// No description provided for @librarySwitchToListView.
-  ///
-  /// In de, this message translates to:
-  /// **'Listenansicht'**
-  String get librarySwitchToListView;
-
   /// No description provided for @libraryOpenFilters.
   ///
   /// In de, this message translates to:
@@ -444,6 +432,24 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'„{title}“ wurde gelöscht.'**
   String libraryDeletedMessage(String title);
+
+  /// No description provided for @libraryDeleteConfirmTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Titel löschen?'**
+  String get libraryDeleteConfirmTitle;
+
+  /// No description provided for @libraryDeleteConfirmMessage.
+  ///
+  /// In de, this message translates to:
+  /// **'Möchtest du „{title}“ wirklich löschen?'**
+  String libraryDeleteConfirmMessage(String title);
+
+  /// No description provided for @libraryDeleteCancel.
+  ///
+  /// In de, this message translates to:
+  /// **'Abbrechen'**
+  String get libraryDeleteCancel;
 
   /// No description provided for @libraryUndo.
   ///
@@ -601,17 +607,11 @@ abstract class AppLocalizations {
   /// **'Standard-Sortierung gespeichert.'**
   String get librarySortDefaultSaved;
 
-  /// No description provided for @librarySortDefaultLoading.
+  /// No description provided for @ratingStarsValue.
   ///
   /// In de, this message translates to:
-  /// **'Einstellungen werden geladen …'**
-  String get librarySortDefaultLoading;
-
-  /// No description provided for @librarySortDefaultUnavailable.
-  ///
-  /// In de, this message translates to:
-  /// **'Einstellungen konnten nicht geladen werden. Standard-Sortierung kann derzeit nicht gespeichert werden.'**
-  String get librarySortDefaultUnavailable;
+  /// **'{rating} von 5 Sternen'**
+  String ratingStarsValue(String rating);
 
   /// No description provided for @sortOptionAdded.
   ///
@@ -1536,30 +1536,6 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Schriftgröße'**
   String get settingsFontSize;
-
-  /// No description provided for @settingsLibraryView.
-  ///
-  /// In de, this message translates to:
-  /// **'Ansicht der Bibliothek'**
-  String get settingsLibraryView;
-
-  /// No description provided for @settingsLibraryViewList.
-  ///
-  /// In de, this message translates to:
-  /// **'Liste'**
-  String get settingsLibraryViewList;
-
-  /// No description provided for @settingsLibraryViewCover.
-  ///
-  /// In de, this message translates to:
-  /// **'Cover'**
-  String get settingsLibraryViewCover;
-
-  /// No description provided for @settingsUserSection.
-  ///
-  /// In de, this message translates to:
-  /// **'Auf allen Geräten'**
-  String get settingsUserSection;
 
   /// No description provided for @settingsDefaultSort.
   ///

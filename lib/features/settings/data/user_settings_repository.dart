@@ -23,79 +23,46 @@ class UserSettingsRepository {
   );
 
   /// Pass the latest locally visible settings for this user.
-  Future<void> setSort(
-    SortOption sort, {
-    required bool ascending,
-    required UserSettings current,
-  }) => _save(current.copyWith(defaultSort: sort, ascending: ascending));
-
-  /// Pass the latest locally visible settings for this user.
+  ///
+  /// Merges into the document, so the former fields `defaultSort` and
+  /// `ascending` stay untouched (ADR-0020).
   Future<void> setCurrentWatchlist(
     String? id, {
     required UserSettings current,
-  }) => _save(current.copyWith(currentWatchlistId: id));
-
-  Future<void> _save(UserSettings settings) =>
-      firestoreCommand(() => _user.set(settings, SetOptions(merge: true)));
-
-  /// Fills only missing fields, including when another device writes settings
-  /// while the transaction is in progress.
-  Future<void> importLegacy({
-    SortOption? sort,
-    bool? ascending,
-    String? currentWatchlistId,
   }) => firestoreCommand(
-    () => _firestore.runTransaction((transaction) async {
-      final snapshot = await transaction.get(_raw);
-      final existing = _settingsMap(snapshot.data());
-      final patch = {
-        if (sort != null && !existing.containsKey('defaultSort'))
-          'defaultSort': sort.name,
-        if (ascending != null && !existing.containsKey('ascending'))
-          'ascending': ascending,
-        if (currentWatchlistId != null &&
-            !existing.containsKey('currentWatchlistId'))
-          'currentWatchlistId': currentWatchlistId,
-      };
-      if (patch.isEmpty) return;
-      final data = {
-        'settings': {
-          ...existing,
-          if (!existing.containsKey('defaultSort'))
-            'defaultSort': const UserSettings().defaultSort.name,
-          if (!existing.containsKey('ascending'))
-            'ascending': const UserSettings().ascending,
-          ...patch,
-        },
-      };
-      if (snapshot.exists) {
-        transaction.update(_raw, data);
-      } else {
-        transaction.set(_raw, data);
-      }
-    }),
+    () => _user.set(
+      current.copyWith(currentWatchlistId: id),
+      SetOptions(merge: true),
+    ),
   );
+
+  /// Fills `currentWatchlistId` only if it is missing, including when another
+  /// device writes settings while the transaction is in progress.
+  Future<void> importLegacy({required String currentWatchlistId}) =>
+      firestoreCommand(
+        () => _firestore.runTransaction((transaction) async {
+          final snapshot = await transaction.get(_raw);
+          final existing = _settingsMap(snapshot.data());
+          if (existing.containsKey('currentWatchlistId')) return;
+          final data = {
+            'settings': {...existing, 'currentWatchlistId': currentWatchlistId},
+          };
+          if (snapshot.exists) {
+            transaction.update(_raw, data);
+          } else {
+            transaction.set(_raw, data);
+          }
+        }),
+      );
 }
 
 Map<String, dynamic> _settingsMap(Map<String, dynamic>? data) =>
     data?['settings'] as Map<String, dynamic>? ?? const {};
 
-UserSettings _readSettings(String _, Map<String, dynamic> data) {
-  final settings = _settingsMap(data);
-  return UserSettings(
-    defaultSort: SortOption.values.firstWhere(
-      (sort) => sort.name == settings['defaultSort'],
-      orElse: () => SortOption.added,
-    ),
-    ascending: settings['ascending'] as bool? ?? false,
-    currentWatchlistId: settings['currentWatchlistId'] as String?,
-  );
-}
+UserSettings _readSettings(String _, Map<String, dynamic> data) => UserSettings(
+  currentWatchlistId: _settingsMap(data)['currentWatchlistId'] as String?,
+);
 
 Map<String, Object?> _writeSettings(UserSettings settings) => {
-  'settings': {
-    'defaultSort': settings.defaultSort.name,
-    'ascending': settings.ascending,
-    'currentWatchlistId': settings.currentWatchlistId,
-  },
+  'settings': {'currentWatchlistId': settings.currentWatchlistId},
 };

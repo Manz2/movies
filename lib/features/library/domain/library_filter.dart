@@ -1,15 +1,15 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 import '../../../core/domain/media_ref.dart';
-import '../../settings/domain/user_settings.dart';
+import '../../../core/domain/sort_option.dart';
 import 'library_entry.dart';
 
 part 'library_filter.freezed.dart';
 
 /// Lokaler Such-, Filter- und Sortierzustand der Bibliothek.
 ///
-/// Ist [sortBy] oder [ascending] `null`, gilt die Default-Sortierung aus
-/// `UserSettings`.
+/// Ist [sortBy] oder [ascending] `null`, gilt die Standardsortierung des Geräts
+/// (`DeviceSettings`).
 @freezed
 abstract class LibraryFilter with _$LibraryFilter {
   const factory LibraryFilter({

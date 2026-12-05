@@ -4,8 +4,8 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mocktail/mocktail.dart';
 import 'package:movies/core/domain/media_ref.dart';
+import 'package:movies/core/domain/sort_option.dart';
 import 'package:movies/core/domain/title.dart';
 import 'package:movies/core/error/app_logger.dart';
 import 'package:movies/core/error/failure.dart';
@@ -15,16 +15,13 @@ import 'package:movies/features/auth/domain/auth_user.dart';
 import 'package:movies/features/library/application/library_providers.dart';
 import 'package:movies/features/library/data/library_repository.dart';
 import 'package:movies/features/library/domain/library_entry.dart';
-import 'package:movies/features/library/presentation/library_cover_grid.dart';
-import 'package:movies/features/library/presentation/library_list_view.dart';
 import 'package:movies/features/library/presentation/library_screen.dart';
-import 'package:movies/features/settings/application/user_settings_providers.dart';
-import 'package:movies/features/settings/domain/user_settings.dart';
 import 'package:movies/l10n/app_localizations.dart';
 import 'package:movies/l10n/app_localizations_de.dart';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:movies/shared/widgets/fsk_logo.dart';
+import 'package:movies/shared/widgets/star_rating_input.dart';
 
-class _Prefs extends Mock implements SharedPreferencesWithCache {}
+import '../../../helpers/fake_prefs.dart';
 
 class _SilentLogger implements AppLogger {
   @override
@@ -149,29 +146,23 @@ LibraryEntry _entry({
 
 void main() {
   final l10n = AppLocalizationsDe();
-  late _Prefs prefs;
-  late Map<String, Object> prefValues;
+  late FakePrefs prefs;
 
-  setUp(() {
-    prefs = _Prefs();
-    prefValues = {};
-    when(() => prefs.getString(any())).thenAnswer(
-      (call) => prefValues[call.positionalArguments.single as String] as String?,
+  setUp(() => prefs = FakePrefs());
+
+  Future<void> deleteViaLongPress(WidgetTester tester, String title) async {
+    await tester.longPress(find.text(title));
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.widgetWithText(FilledButton, l10n.libraryDeleteAction),
     );
-    when(() => prefs.getDouble(any())).thenAnswer(
-      (call) => prefValues[call.positionalArguments.single as String] as double?,
-    );
-    when(() => prefs.setString(any(), any())).thenAnswer((call) async {
-      prefValues[call.positionalArguments[0] as String] =
-          call.positionalArguments[1] as String;
-    });
-  });
+    await tester.pumpAndSettle();
+  }
 
   Future<void> pumpApp(
     WidgetTester tester, {
     required Stream<AuthUser?> authStream,
     required Map<String, LibraryRepository> repositories,
-    AsyncValue<UserSettings> settings = const AsyncData(UserSettings()),
   }) => tester.pumpWidget(
     ProviderScope(
       retry: (_, _) => null,
@@ -179,7 +170,6 @@ void main() {
         authStateProvider.overrideWith((ref) => authStream),
         sharedPreferencesProvider.overrideWithValue(prefs),
         appLoggerProvider.overrideWithValue(_SilentLogger()),
-        userSettingsProvider.overrideWithValue(settings),
         libraryRepositoryProvider.overrideWith(
           (ref) => repositories[ref.watch(currentUidProvider)],
         ),
@@ -193,25 +183,15 @@ void main() {
     ),
   );
 
-  testWidgets('toggles between lazy list (w185) and cover grid (w342) and persists mode', (
+  testWidgets('shows a grid with three titles per row and w342 posters', (
     tester,
   ) async {
     final auth = StreamController<AuthUser?>.broadcast();
     final repo = _PendingWriteLibraryRepository([
-      _entry(
-        id: 268,
-        title: 'Batman',
-        posterPath: '/batman.jpg',
-        year: 1989,
-        runtimeMinutes: 126,
-        fsk: '12',
-      ),
-      _entry(
-        id: 1399,
-        type: MediaType.tv,
-        title: 'Migrated Series',
-        // Missing posterPath, year, runtimeMinutes, fsk, tmdbFetchedAt.
-      ),
+      _entry(id: 1, title: 'One', posterPath: '/one.jpg', year: 1989),
+      _entry(id: 2, title: 'Two'),
+      _entry(id: 3, title: 'Three'),
+      _entry(id: 4, title: 'Four'),
     ]);
     addTearDown(() async {
       await auth.close();
@@ -222,42 +202,156 @@ void main() {
     auth.add(const AuthUser(uid: 'a', emailVerified: true));
     await tester.pumpAndSettle();
 
-    expect(find.byType(LibraryListView), findsOneWidget);
-    expect(find.byType(LibraryCoverGrid), findsNothing);
-    expect(find.text(l10n.libraryTotalCount(2)), findsOneWidget);
+    // Newest first: Four, Three, Two in the first row, One below.
+    Offset position(int id) =>
+        tester.getTopLeft(find.byKey(ValueKey('movie_$id')));
+    expect(position(3).dy, position(4).dy);
+    expect(position(2).dy, position(4).dy);
+    expect(position(1).dy, greaterThan(position(4).dy));
+    expect(position(1).dx, position(4).dx);
+
+    final image = tester.widget<CachedNetworkImage>(
+      find.byType(CachedNetworkImage),
+    );
+    expect(image.imageUrl, 'https://image.tmdb.org/t/p/w342/one.jpg');
+    expect(image.memCacheWidth, isNotNull);
+  });
+
+  for (final scale in [25 / 16, 3.0]) {
+    testWidgets('grid does not overflow when narrow at text scale $scale', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(320, 640);
+      tester.view.devicePixelRatio = 1;
+      tester.platformDispatcher.textScaleFactorTestValue = scale;
+      addTearDown(tester.view.reset);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      final auth = StreamController<AuthUser?>.broadcast();
+      final repo = _PendingWriteLibraryRepository([
+        _entry(
+          id: 1,
+          title: 'A very long title that cannot fit',
+          year: 1989,
+          privateRating: 3.5,
+        ),
+        _entry(id: 2, title: 'Two', year: 2010),
+      ]);
+      addTearDown(() async {
+        await auth.close();
+        await repo.dispose();
+      });
+
+      await pumpApp(tester, authStream: auth.stream, repositories: {'a': repo});
+      auth.add(const AuthUser(uid: 'a', emailVerified: true));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const ValueKey('movie_1')), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  testWidgets('search field hides on scroll down and returns on scroll up', (
+    tester,
+  ) async {
+    final auth = StreamController<AuthUser?>.broadcast();
+    final repo = _PendingWriteLibraryRepository([
+      for (var id = 1; id <= 28; id++) _entry(id: id, title: 'Title $id'),
+    ]);
+    addTearDown(() async {
+      await auth.close();
+      await repo.dispose();
+    });
+
+    await pumpApp(tester, authStream: auth.stream, repositories: {'a': repo});
+    auth.add(const AuthUser(uid: 'a', emailVerified: true));
+    await tester.pumpAndSettle();
+    final search = find.byType(TextField).hitTestable();
+    expect(search, findsOneWidget);
+
+    final grid = find.byType(CustomScrollView);
+    await tester.drag(grid, const Offset(0, -900));
+    await tester.pumpAndSettle();
+    expect(search, findsNothing);
+
+    // A short way up is enough; there is no need to reach the top.
+    await tester.drag(grid, const Offset(0, 120));
+    await tester.pumpAndSettle();
+    expect(search, findsOneWidget);
+    expect(find.byKey(const ValueKey('movie_28')), findsNothing);
+  });
+
+  testWidgets('long press asks before deleting', (tester) async {
+    final auth = StreamController<AuthUser?>.broadcast();
+    final batman = _entry(id: 268, title: 'Batman');
+    final repo = _PendingWriteLibraryRepository([batman]);
+    addTearDown(() async {
+      await auth.close();
+      await repo.dispose();
+    });
+
+    await pumpApp(tester, authStream: auth.stream, repositories: {'a': repo});
+    auth.add(const AuthUser(uid: 'a', emailVerified: true));
+    await tester.pumpAndSettle();
+
+    // Screen readers get the same action without the gesture.
+    expect(
+      find.byWidgetPredicate(
+        (widget) =>
+            widget is Semantics &&
+            (widget.properties.customSemanticsActions?.keys.any(
+                  (action) => action.label == l10n.libraryDeleteAction,
+                ) ??
+                false),
+      ),
+      findsOneWidget,
+    );
+
+    await tester.longPress(find.text('Batman'));
+    await tester.pumpAndSettle();
+    expect(find.text('Möchtest du „Batman“ wirklich löschen?'), findsOneWidget);
+
+    await tester.tap(find.text(l10n.libraryDeleteCancel));
+    await tester.pumpAndSettle();
+    expect(repo.deletedRefs, isEmpty);
     expect(find.text('Batman'), findsOneWidget);
-    expect(find.text('Migrated Series'), findsOneWidget);
 
-    final listImage = tester.widget<CachedNetworkImage>(
-      find.byType(CachedNetworkImage).first,
+    await deleteViaLongPress(tester, 'Batman');
+    expect(repo.deletedRefs, [batman.ref]);
+    expect(find.text(l10n.libraryUndo), findsOneWidget);
+  });
+
+  testWidgets('an account switch closes the delete dialog without deleting', (
+    tester,
+  ) async {
+    final auth = StreamController<AuthUser?>.broadcast();
+    final repoA = _PendingWriteLibraryRepository([
+      _entry(id: 268, title: 'User A Batman'),
+    ]);
+    final repoB = _PendingWriteLibraryRepository([
+      _entry(id: 268, title: 'User B Batman'),
+    ]);
+    addTearDown(() async {
+      await auth.close();
+      await repoA.dispose();
+      await repoB.dispose();
+    });
+
+    await pumpApp(
+      tester,
+      authStream: auth.stream,
+      repositories: {'a': repoA, 'b': repoB},
     );
-    expect(listImage.imageUrl, 'https://image.tmdb.org/t/p/w185/batman.jpg');
-    expect(listImage.memCacheWidth, isNotNull);
-
-    // Switch to cover grid.
-    await tester.tap(find.byTooltip(l10n.librarySwitchToCoverView));
+    auth.add(const AuthUser(uid: 'a', emailVerified: true));
+    await tester.pumpAndSettle();
+    await tester.longPress(find.text('User A Batman'));
     await tester.pumpAndSettle();
 
-    expect(find.byType(LibraryCoverGrid), findsOneWidget);
-    expect(find.byType(LibraryListView), findsNothing);
-    expect(
-      prefValues[DeviceSettingsKeys.libraryViewMode],
-      LibraryViewMode.cover.name,
-    );
-    final coverImage = tester.widget<CachedNetworkImage>(
-      find.byType(CachedNetworkImage).first,
-    );
-    expect(coverImage.imageUrl, 'https://image.tmdb.org/t/p/w342/batman.jpg');
-    expect(coverImage.memCacheWidth, isNotNull);
-
-    // Switch back to list view.
-    await tester.tap(find.byTooltip(l10n.librarySwitchToListView));
+    auth.add(const AuthUser(uid: 'b', emailVerified: true));
     await tester.pumpAndSettle();
-    expect(find.byType(LibraryListView), findsOneWidget);
-    expect(
-      prefValues[DeviceSettingsKeys.libraryViewMode],
-      LibraryViewMode.list.name,
-    );
+
+    expect(find.byType(AlertDialog), findsNothing);
+    expect(repoA.deletedRefs, isEmpty);
+    expect(repoB.deletedRefs, isEmpty);
   });
 
   testWidgets('shows empty library, no-matches search state with unfiltered count, and load error with retry', (
@@ -361,7 +455,7 @@ void main() {
   );
 
   testWidgets(
-    'swipe-to-delete and undo work while write futures remain open and surface async failures',
+    'delete and undo work while write futures remain open and surface async failures',
     (tester) async {
       final auth = StreamController<AuthUser?>.broadcast();
       final batman = _entry(
@@ -388,9 +482,8 @@ void main() {
       auth.add(const AuthUser(uid: 'a', emailVerified: true));
       await tester.pumpAndSettle();
 
-      // Swipe to delete.
-      await tester.drag(find.text('Batman'), const Offset(-500, 0));
-      await tester.pumpAndSettle();
+      // Delete.
+      await deleteViaLongPress(tester, 'Batman');
 
       expect(repo.deletedRefs, [batman.ref]);
       expect(repo.deleteCompleters.single.isCompleted, isFalse);
@@ -435,9 +528,8 @@ void main() {
       auth.add(const AuthUser(uid: 'a', emailVerified: true));
       await tester.pumpAndSettle();
 
-      // Swipe to delete in account A (write future remains open).
-      await tester.drag(find.text('User A Batman'), const Offset(-500, 0));
-      await tester.pumpAndSettle();
+      // Delete in account A (write future remains open).
+      await deleteViaLongPress(tester, 'User A Batman');
       expect(repoA.deleteCompleters.single.isCompleted, isFalse);
       expect(find.text(l10n.libraryUndo), findsOneWidget);
 
@@ -462,8 +554,7 @@ void main() {
       expect(repoA.restoredEntries, isEmpty);
 
       // Sign-out with an open Undo in account B also cancels Undo safely.
-      await tester.drag(find.text('User B Knight'), const Offset(-500, 0));
-      await tester.pumpAndSettle();
+      await deleteViaLongPress(tester, 'User B Knight');
       expect(find.text(l10n.libraryUndo), findsOneWidget);
       final undoB = tester.widget<SnackBarAction>(find.byType(SnackBarAction));
 
@@ -477,7 +568,7 @@ void main() {
   );
 
   testWidgets(
-    'delayed local snapshot after swipe survives rebuilds and handles undo and async write failure',
+    'delayed local snapshot after delete survives rebuilds and handles undo and async write failure',
     (tester) async {
       final auth = StreamController<AuthUser?>.broadcast();
       final batman = _entry(id: 268, title: 'Batman', year: 1989);
@@ -499,9 +590,8 @@ void main() {
       auth.add(const AuthUser(uid: 'a', emailVerified: true));
       await tester.pumpAndSettle();
 
-      // Swipe Batman away: write future stays open AND no local snapshot arrives yet.
-      await tester.drag(find.text('Batman'), const Offset(-500, 0));
-      await tester.pumpAndSettle();
+      // Delete Batman: write future stays open AND no local snapshot arrives yet.
+      await deleteViaLongPress(tester, 'Batman');
       expect(repo.deletedRefs, [batman.ref]);
       expect(repo.deleteCompleters.single.isCompleted, isFalse);
       expect(find.text('Batman'), findsNothing);
@@ -525,9 +615,8 @@ void main() {
       expect(repo.restoredEntries, [batman]);
       expect(find.text('Batman'), findsOneWidget);
 
-      // Swipe again and fail the delayed delete future -> entry reappears with error.
-      await tester.drag(find.text('Batman'), const Offset(-500, 0));
-      await tester.pumpAndSettle();
+      // Delete again and fail the delayed delete future -> entry reappears with error.
+      await deleteViaLongPress(tester, 'Batman');
       expect(find.text('Batman'), findsNothing);
 
       await tester.enterText(find.byType(TextField), 'Bat');
@@ -542,45 +631,105 @@ void main() {
     },
   );
 
-  testWidgets(
-    'filter sheet disables saving default sort while user settings are unavailable',
-    (tester) async {
-      final auth = StreamController<AuthUser?>.broadcast();
-      final repo = _PendingWriteLibraryRepository([
-        _entry(id: 268, title: 'Batman', year: 1989),
-      ]);
-      addTearDown(() async {
-        await auth.close();
-        await repo.dispose();
-      });
+  Future<void> openFilterSheet(WidgetTester tester) async {
+    tester.view.physicalSize = const Size(800, 1800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final auth = StreamController<AuthUser?>.broadcast();
+    final repo = _PendingWriteLibraryRepository([
+      _entry(id: 1, title: 'Twelve', fsk: '12', privateRating: 3),
+      _entry(id: 2, title: 'Sixteen', fsk: '16', privateRating: 4.5),
+    ]);
+    addTearDown(() async {
+      await auth.close();
+      await repo.dispose();
+    });
+    await pumpApp(tester, authStream: auth.stream, repositories: {'a': repo});
+    auth.add(const AuthUser(uid: 'a', emailVerified: true));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip(l10n.libraryOpenFilters));
+    await tester.pumpAndSettle();
+  }
 
-      await pumpApp(
-        tester,
-        authStream: auth.stream,
-        repositories: {'a': repo},
-        settings: const AsyncLoading(),
-      );
-      auth.add(const AuthUser(uid: 'a', emailVerified: true));
-      await tester.pumpAndSettle();
+  Future<void> apply(WidgetTester tester) async {
+    await tester.tap(find.text(l10n.libraryFilterApply));
+    await tester.pumpAndSettle();
+  }
 
-      await tester.tap(find.byTooltip(l10n.libraryOpenFilters));
-      await tester.pumpAndSettle();
-      await tester.scrollUntilVisible(
-        find.text(l10n.librarySortSaveDefault),
-        200,
-        scrollable: find.byType(Scrollable).last,
-      );
-      await tester.pumpAndSettle();
+  testWidgets('FSK is chosen with logos, colored when active', (tester) async {
+    final semantics = tester.ensureSemantics();
+    await openFilterSheet(tester);
 
-      final saveButton = tester.widget<OutlinedButton>(
-        find.ancestor(
-          of: find.text(l10n.librarySortSaveDefault),
-          matching: find.byType(OutlinedButton),
-        ),
-      );
-      expect(saveButton.onPressed, isNull);
-      expect(find.text(l10n.librarySortDefaultLoading), findsOneWidget);
-      expect(find.text(l10n.librarySortDefaultSaved), findsNothing);
-    },
-  );
+    FskLogo logo(String rating) => tester.widget<FskLogo>(
+      find.byWidgetPredicate((w) => w is FskLogo && w.rating == rating),
+    );
+    expect(find.byType(FskLogo), findsNWidgets(5));
+    expect(logo('12').active, isFalse);
+
+    await tester.tap(find.bySemanticsLabel(l10n.libraryFskBadge('12')));
+    await tester.pumpAndSettle();
+    expect(logo('12').active, isTrue);
+    expect(logo('16').active, isFalse);
+
+    await apply(tester);
+    expect(find.text('Twelve'), findsOneWidget);
+    expect(find.text('Sixteen'), findsNothing);
+    semantics.dispose();
+  });
+
+  testWidgets('minimum rating is set with half stars', (tester) async {
+    await openFilterSheet(tester);
+
+    final left = tester.getTopLeft(
+      find.descendant(
+        of: find.byType(StarRatingInput),
+        matching: find.byType(Row),
+      ),
+    );
+    // Left half of the fourth star.
+    await tester.tapAt(left + const Offset(3 * 48 + 12, 24));
+    await tester.pumpAndSettle();
+    expect(
+      find.text(l10n.libraryFilterPrivateRatingFrom('3,5')),
+      findsOneWidget,
+    );
+
+    await apply(tester);
+    expect(find.text('Sixteen'), findsOneWidget);
+    expect(find.text('Twelve'), findsNothing);
+  });
+
+  testWidgets('narrowing the runtime switches the type to movies', (
+    tester,
+  ) async {
+    await openFilterSheet(tester);
+    Set<MediaType?> selectedType() => tester
+        .widget<SegmentedButton<MediaType?>>(
+          find.byType(SegmentedButton<MediaType?>),
+        )
+        .selected;
+
+    await tester.tap(find.text(l10n.libraryMediaTypeTvPlural));
+    await tester.pumpAndSettle();
+    expect(selectedType(), {MediaType.tv});
+
+    final rect = tester.getRect(find.byType(RangeSlider));
+    await tester.tapAt(Offset(rect.left + rect.width * 0.3, rect.center.dy));
+    await tester.pumpAndSettle();
+    expect(selectedType(), {MediaType.movie});
+  });
+
+  testWidgets('saving the default sort writes to this device', (tester) async {
+    await openFilterSheet(tester);
+
+    await tester.tap(find.byTooltip(l10n.librarySortDescending));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text(l10n.librarySortSaveDefault));
+    await tester.tap(find.text(l10n.librarySortSaveDefault));
+    await tester.pumpAndSettle();
+
+    expect(prefs.values[DeviceSettingsKeys.defaultSort], SortOption.added.name);
+    expect(prefs.values[DeviceSettingsKeys.sortAscending], isTrue);
+    expect(find.text(l10n.librarySortDefaultSaved), findsOneWidget);
+  });
 }

@@ -1,6 +1,6 @@
 # 02 – Struktur & Schichten
 
-> **Status:** umgesetzt – App-Fundament (Phase 1), Domain, Data und Application für Library, Watchlists, Alerts und Settings (Phase 2b), Auth-Feature (Phase 3.1), Library-Feature als Startseite inkl. `TmdbGenre` und `PosterImage` (Phase 3.2), Oscars-Lookup, `MessagingTokenService` und Title-Details inkl. `/title/:type/:id` (Phase 3.3), Discover- und Person-Feature, Watchlists-Feature, `StaleSummaryRefresher`, Push-Navigation und Settings-Feature (Phase 3). Altbestand entfernt (Phase 4).
+> **Status:** umgesetzt – App-Fundament (Phase 1), Domain, Data und Application für Library, Watchlists, Alerts und Settings (Phase 2b), Auth-Feature (Phase 3.1), Library-Feature als Startseite inkl. `TmdbGenre` und `PosterImage` (Phase 3.2), Oscars-Lookup, `MessagingTokenService` und Title-Details inkl. `/title/:type/:id` (Phase 3.3), Discover- und Person-Feature, Watchlists-Feature, `StaleSummaryRefresher`, Push-Navigation und Settings-Feature (Phase 3). Altbestand entfernt (Phase 4). UI-Abgleich Bibliothek + Filter: nur noch Raster, gemeinsame Widgets `ConfirmDialog`, `FskLogo` und `StarRatingInput`.
 
 ## Ordnerstruktur (feature-first)
 
@@ -17,7 +17,7 @@ lib/
     splash_screen.dart        # Splash-Screen für den Auth-Ladezustand
   core/                     # featureübergreifende Infrastruktur, kennt keine Features
     config/                 # AppConfig aus --dart-define (TMDB-Key)
-    domain/                 # MediaRef, MediaType, ImageSize, TmdbGenre, TMDB-Modelle (title.dart, discover_result.dart, person.dart)
+    domain/                 # MediaRef, MediaType, ImageSize, SortOption, TmdbGenre, TMDB-Modelle (title.dart, discover_result.dart, person.dart)
     error/                  # Failure (sealed), AppLogger
     firebase/               # Firestore-/Auth-SDK-Provider, Converter, Failure-Mapping, FCM-Token, Sitzungsende (FirestoreSession)
     network/                # TmdbClient, Interceptors (API-Key, Cache-TTL, Retry/429), tmdb/ (DTOs + Mapper)
@@ -30,7 +30,7 @@ lib/
       application/          # Riverpod-Provider/Notifier (Use-Case-Logik), optional
       presentation/         # Screens, Widgets, UI-State
   shared/
-    widgets/                # wiederverwendbare, featurefreie Widgets und Helfer (PosterImage, listRowExtent)
+    widgets/                # wiederverwendbare, featurefreie Widgets und Helfer (PosterImage, FskLogo, StarRatingInput, ConfirmDialog, listRowExtent)
   l10n/                     # app_de.arb + generierte AppLocalizations
 ```
 
@@ -42,7 +42,7 @@ Die Repositories und ihre Firestore-Converter liegen im jeweiligen `data/`-Ordne
 
 Das Auth-Feature definiert `AuthRepository` und `AuthUser` in `domain/`. `FirebaseAuthRepository` bindet das SDK in `data/` an. `application/` liefert `authStateProvider`, `currentUidProvider`, Formular-Notifier und den Verifizierungsstatus. Der Router bindet die vier Auth-Screens aus `presentation/` ein. Die App verbindet `currentUidProvider` mit Crashlytics.
 
-Das Library-Feature ergänzt `LibraryFilter` und `applyLibraryFilter` in `domain/`, `libraryFilterProvider`, `filteredLibraryProvider`, `libraryTotalCountProvider`, `effectiveLibrarySortProvider` und `LibraryActions` in `application/` sowie `LibraryScreen`, `LibraryListView`, `LibraryCoverGrid` und `LibraryFilterSheet` in `presentation/`. Der Router bindet `LibraryScreen` als Startseite (`/`) ein; der FAB öffnet `/discover`.
+Das Library-Feature ergänzt `LibraryFilter` und `applyLibraryFilter` in `domain/`, `libraryFilterProvider`, `filteredLibraryProvider`, `libraryTotalCountProvider`, `effectiveLibrarySortProvider` und `LibraryActions` in `application/` sowie `LibraryScreen`, `LibraryCoverGrid` und `LibraryFilterSheet` in `presentation/`. Der Router bindet `LibraryScreen` als Startseite (`/`) ein; der FAB öffnet `/discover`.
 
 Das Discover-Feature stellt `discoverQueryProvider` (300 ms Debounce), `discoverPopularTypeProvider`, `discoverResultsProvider` und `discoverLibraryRefsProvider` in `application/` sowie `DiscoverScreen` in `presentation/` bereit. Das Person-Feature ergänzt `PersonFilmographyItem`, `buildPersonFilmography` und `calculateAge` in `domain/`, `personDetailsProvider` und `personFilmographyProvider` in `application/` sowie `PersonScreen` und `InvalidPersonScreen` in `presentation/`. Der Router bindet `/discover` und `/person/:id` ein.
 
@@ -50,7 +50,7 @@ Das Oscars-Feature stellt `OscarWins` in `domain/` und den lazy geladenen `oscar
 
 Das Watchlists-Feature ergänzt `visibleWatchlistsProvider`, `activeWatchlistProvider`, `visibleWatchlistItemsProvider` und `WatchlistActions` in `application/` sowie `WatchlistsScreen`, `WatchlistItemsList` und Dialoge in `presentation/`. Der Router bindet `/watchlists` und `/watchlists/:id` ein; `LibraryScreen` bietet den Einstieg über die AppBar.
 
-`StaleSummaryRefresher` liegt als `staleSummaryRefresherProvider` in `title/application/`. Das Alerts-Feature ergänzt `PushNotifications` und `mediaRefFromPushData` in `domain/`, `FirebasePushNotifications` in `data/` und `pendingPushTargetProvider` in `application/`; die Navigation selbst liegt in `app/`, weil nur dort der Router bekannt ist. Das Settings-Feature ergänzt `AccountActions` und `SettingsActions` in `application/` sowie `SettingsScreen` mit „Über“-Bereich in `presentation/`; der Router bindet `/settings` ein.
+`StaleSummaryRefresher` liegt als `staleSummaryRefresherProvider` in `title/application/`. Das Alerts-Feature ergänzt `PushNotifications` und `mediaRefFromPushData` in `domain/`, `FirebasePushNotifications` in `data/` und `pendingPushTargetProvider` in `application/`; die Navigation selbst liegt in `app/`, weil nur dort der Router bekannt ist. Das Settings-Feature ergänzt `AccountActions` in `application/` sowie `SettingsScreen` mit „Über“-Bereich in `presentation/`; der Router bindet `/settings` ein.
 
 Features: `auth`, `library`, `title`, `discover`, `person`, `watchlists`, `alerts`, `settings`, `oscars`.
 

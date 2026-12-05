@@ -8,7 +8,7 @@ part of 'library_actions.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// Schreibaktionen der Bibliothek (Löschen mit Undo, Default-Sortierung, Retry).
+/// Schreibaktionen der Bibliothek (Löschen mit Undo, Retry).
 ///
 /// Direkte Firestore-Schreibvorgänge nutzen die Offline-Queue ohne Transaktion
 /// und blockieren die UI nicht. Spätere Fehler werden asynchron als [Failure]
@@ -18,7 +18,7 @@ part of 'library_actions.dart';
 @ProviderFor(LibraryActions)
 final libraryActionsProvider = LibraryActionsProvider._();
 
-/// Schreibaktionen der Bibliothek (Löschen mit Undo, Default-Sortierung, Retry).
+/// Schreibaktionen der Bibliothek (Löschen mit Undo, Retry).
 ///
 /// Direkte Firestore-Schreibvorgänge nutzen die Offline-Queue ohne Transaktion
 /// und blockieren die UI nicht. Spätere Fehler werden asynchron als [Failure]
@@ -26,7 +26,7 @@ final libraryActionsProvider = LibraryActionsProvider._();
 /// ausstehende lokale Löschungen verworfen.
 final class LibraryActionsProvider
     extends $NotifierProvider<LibraryActions, LibraryActionsState> {
-  /// Schreibaktionen der Bibliothek (Löschen mit Undo, Default-Sortierung, Retry).
+  /// Schreibaktionen der Bibliothek (Löschen mit Undo, Retry).
   ///
   /// Direkte Firestore-Schreibvorgänge nutzen die Offline-Queue ohne Transaktion
   /// und blockieren die UI nicht. Spätere Fehler werden asynchron als [Failure]
@@ -59,9 +59,9 @@ final class LibraryActionsProvider
   }
 }
 
-String _$libraryActionsHash() => r'05922233f48a62c0518fde96e6729e68f53795d3';
+String _$libraryActionsHash() => r'c689bfab1599e555deff1d9aa37e853dd81629ff';
 
-/// Schreibaktionen der Bibliothek (Löschen mit Undo, Default-Sortierung, Retry).
+/// Schreibaktionen der Bibliothek (Löschen mit Undo, Retry).
 ///
 /// Direkte Firestore-Schreibvorgänge nutzen die Offline-Queue ohne Transaktion
 /// und blockieren die UI nicht. Spätere Fehler werden asynchron als [Failure]

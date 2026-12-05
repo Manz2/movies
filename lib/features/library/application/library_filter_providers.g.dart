@@ -79,12 +79,12 @@ abstract class _$LibraryFilterNotifier extends $Notifier<LibraryFilter> {
   }
 }
 
-/// Wirksame Sortieroption und Richtung (Filter-Auswahl vor UserSettings).
+/// Wirksame Sortieroption und Richtung (Filter-Auswahl vor Geräte-Standard).
 
 @ProviderFor(effectiveLibrarySort)
 final effectiveLibrarySortProvider = EffectiveLibrarySortProvider._();
 
-/// Wirksame Sortieroption und Richtung (Filter-Auswahl vor UserSettings).
+/// Wirksame Sortieroption und Richtung (Filter-Auswahl vor Geräte-Standard).
 
 final class EffectiveLibrarySortProvider
     extends
@@ -94,7 +94,7 @@ final class EffectiveLibrarySortProvider
           ({bool ascending, SortOption sort})
         >
     with $Provider<({bool ascending, SortOption sort})> {
-  /// Wirksame Sortieroption und Richtung (Filter-Auswahl vor UserSettings).
+  /// Wirksame Sortieroption und Richtung (Filter-Auswahl vor Geräte-Standard).
   EffectiveLibrarySortProvider._()
     : super(
         from: null,
@@ -132,7 +132,7 @@ final class EffectiveLibrarySortProvider
 }
 
 String _$effectiveLibrarySortHash() =>
-    r'5f18972642f83975e33858483915ea47a6ebd05e';
+    r'7fa36707e260493852bbe6a3589865719df05856';
 
 /// Gesamtzähler der Bibliothek bezogen auf die ungefilterte Quellliste
 /// abzüglich lokal bereits weggewischter, noch nicht im Stream entfernter
@@ -186,7 +186,7 @@ final class LibraryTotalCountProvider extends $FunctionalProvider<int, int, int>
 String _$libraryTotalCountHash() => r'eec21515333b913da1adcaf3618b17857ae94ee0';
 
 /// Abgeleitete Trefferliste aus [libraryProvider], [libraryFilterProvider] und
-/// [userSettingsProvider]. Greift bei jeder Änderung auf die unveränderte
+/// [effectiveLibrarySortProvider]. Greift bei jeder Änderung auf die unveränderte
 /// Quellliste zu und blendet lokal weggewischte Einträge bis zum Stream-Abgleich
 /// sofort aus.
 
@@ -194,7 +194,7 @@ String _$libraryTotalCountHash() => r'eec21515333b913da1adcaf3618b17857ae94ee0';
 final filteredLibraryProvider = FilteredLibraryProvider._();
 
 /// Abgeleitete Trefferliste aus [libraryProvider], [libraryFilterProvider] und
-/// [userSettingsProvider]. Greift bei jeder Änderung auf die unveränderte
+/// [effectiveLibrarySortProvider]. Greift bei jeder Änderung auf die unveränderte
 /// Quellliste zu und blendet lokal weggewischte Einträge bis zum Stream-Abgleich
 /// sofort aus.
 
@@ -207,7 +207,7 @@ final class FilteredLibraryProvider
         >
     with $Provider<AsyncValue<List<LibraryEntry>>> {
   /// Abgeleitete Trefferliste aus [libraryProvider], [libraryFilterProvider] und
-  /// [userSettingsProvider]. Greift bei jeder Änderung auf die unveränderte
+  /// [effectiveLibrarySortProvider]. Greift bei jeder Änderung auf die unveränderte
   /// Quellliste zu und blendet lokal weggewischte Einträge bis zum Stream-Abgleich
   /// sofort aus.
   FilteredLibraryProvider._()

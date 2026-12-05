@@ -24,8 +24,9 @@ Architecture Decision Records halten fest, **warum** eine Entscheidung getroffen
 | [0012](0012-ergaenzende-pakete-phase-1.md) | Ergänzende Pakete für das Fundament (Phase 1) | angenommen |
 | [0013](0013-wiederholbare-rtdb-migration.md) | Wiederholbare RTDB-Migration vor dem ersten Release | angenommen |
 | [0014](0014-firestore-fake-fuer-repository-tests.md) | Fake Firestore für Repository-Tests | angenommen |
-| [0015](0015-alt-prefs-einmal-pro-geraet-uebernehmen.md) | Alt-Prefs einem Konto pro Gerät zuordnen | angenommen |
+| [0015](0015-alt-prefs-einmal-pro-geraet-uebernehmen.md) | Alt-Prefs einem Konto pro Gerät zuordnen | angenommen, Sortierung abgelöst durch 0020 |
 | [0016](0016-offline-schreibpfade.md) | Watchlist-Items und Settings offline schreiben | angenommen |
 | [0017](0017-geraetelokale-email-verifizierung.md) | E-Mail-Verifizierung pro Konto und Installation | angenommen |
 | [0018](0018-abmelden-nur-nach-serverabgleich.md) | Abmelden erst nach Serverabgleich, sonst nur auf Bestätigung | angenommen |
 | [0019](0019-integrationstests-gegen-emulator.md) | Integrationstests gegen den Emulator mit eigener Firebase-App | angenommen |
+| [0020](0020-standardsortierung-pro-geraet.md) | Standardsortierung pro Gerät speichern | angenommen |

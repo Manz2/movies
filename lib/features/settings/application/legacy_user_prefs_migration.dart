@@ -3,7 +3,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/error/failure.dart';
 import '../../auth/application/auth_providers.dart';
-import '../domain/user_settings.dart';
 import 'user_settings_providers.dart';
 
 part 'legacy_user_prefs_migration.g.dart';
@@ -11,8 +10,9 @@ part 'legacy_user_prefs_migration.g.dart';
 const _ownerKey = 'migration.user_settings.owner';
 const _doneKey = 'migration.user_settings.done';
 
-/// Legacy preferences were device-wide. Claim them once so a logout or failed
-/// Firestore write cannot pass them to a different account.
+/// Legacy preferences were device-wide. Claim the current watchlist once so a
+/// logout or failed Firestore write cannot pass it to a different account. The
+/// legacy sort order becomes a device setting (`migrateLegacySort`, ADR-0020).
 @riverpod
 Future<void> legacyUserPrefsMigration(Ref ref) async {
   final uid = ref.watch(currentUidProvider);
@@ -26,36 +26,15 @@ Future<void> legacyUserPrefsMigration(Ref ref) async {
     final owner = prefs.getString(_ownerKey);
     if (owner != null && owner != uid) return;
 
-    final watchlist = prefs.getString('current_watchlist');
-    final sort = switch (prefs.getString('default_sort_by')) {
-      'Hinzugefügt' => SortOption.added,
-      'Alphabetisch' => SortOption.title,
-      'Dauer' => SortOption.runtime,
-      'Public Rating' => SortOption.voteAverage,
-      'Bewertung' => SortOption.privateRating,
-      'Jahr' => SortOption.year,
-      _ => null,
-    };
-    final legacyDirection = prefs.getBool('default_accending') ?? false;
-    // The old sort used the opposite base order for titles.
-    final ascending = switch (sort) {
-      SortOption.title => legacyDirection,
-      null => null,
-      _ => !legacyDirection,
-    };
-    final watchlistId = watchlist == '' ? null : watchlist;
-    if (sort == null && watchlistId == null) return;
+    final watchlistId = prefs.getString('current_watchlist');
+    if (watchlistId == null || watchlistId.isEmpty) return;
 
     if (owner == null) {
       await _saveMigrationFlag(prefs, () => prefs.setString(_ownerKey, uid));
     }
     if (!ref.mounted || ref.read(currentUidProvider) != uid) return;
 
-    await repository.importLegacy(
-      sort: sort,
-      ascending: ascending,
-      currentWatchlistId: watchlistId,
-    );
+    await repository.importLegacy(currentWatchlistId: watchlistId);
     await _saveMigrationFlag(prefs, () => prefs.setBool(_doneKey, true));
   } on Failure {
     rethrow;

@@ -1,17 +1,14 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mocktail/mocktail.dart';
+import 'package:movies/core/domain/sort_option.dart';
 import 'package:movies/core/settings/device_settings.dart';
 import 'package:movies/features/settings/application/account_actions.dart';
-import 'package:movies/features/settings/application/user_settings_providers.dart';
-import 'package:movies/features/settings/domain/user_settings.dart';
 import 'package:movies/features/settings/presentation/about_section.dart';
 import 'package:movies/features/settings/presentation/settings_screen.dart';
 import 'package:movies/l10n/app_localizations.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
-class _Prefs extends Mock implements SharedPreferencesWithCache {}
+import '../../../helpers/fake_prefs.dart';
 
 class _Actions extends AccountActions {
   final calls = <String>[];
@@ -31,12 +28,11 @@ class _Actions extends AccountActions {
 
 void main() {
   late _Actions actions;
-  late _Prefs prefs;
+  late FakePrefs prefs;
 
   setUp(() {
     actions = _Actions();
-    prefs = _Prefs();
-    when(() => prefs.setString(any(), any())).thenAnswer((_) async {});
+    prefs = FakePrefs();
   });
 
   Future<void> pump(WidgetTester tester) async {
@@ -47,9 +43,6 @@ void main() {
       ProviderScope(
         overrides: [
           sharedPreferencesProvider.overrideWithValue(prefs),
-          userSettingsProvider.overrideWithValue(
-            const AsyncData(UserSettings()),
-          ),
           accountActionsProvider.overrideWith(() => actions),
         ],
         child: const MaterialApp(
@@ -85,8 +78,27 @@ void main() {
     await tester.tap(find.text('Dunkel'));
     await tester.pump();
 
-    verify(() => prefs.setString(DeviceSettingsKeys.themeMode, 'dark'))
-        .called(1);
+    expect(prefs.values[DeviceSettingsKeys.themeMode], 'dark');
+  });
+
+  testWidgets('default sort is shown and stored on this device', (
+    tester,
+  ) async {
+    prefs.values[DeviceSettingsKeys.defaultSort] = SortOption.year.name;
+    await pump(tester);
+
+    expect(find.text('Ansicht der Bibliothek'), findsNothing);
+    expect(find.text('Jahr'), findsOneWidget);
+
+    await tester.tap(find.text('Aufsteigend sortieren'));
+    await tester.pump();
+    expect(prefs.values[DeviceSettingsKeys.sortAscending], isTrue);
+
+    await tester.tap(find.text('Jahr'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Alphabetisch').last);
+    await tester.pumpAndSettle();
+    expect(prefs.values[DeviceSettingsKeys.defaultSort], SortOption.title.name);
   });
 
   testWidgets('unsynced sign-out asks before forcing', (tester) async {

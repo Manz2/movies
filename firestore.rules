@@ -27,10 +27,14 @@ service cloud.firestore {
       return value == null || (value is string && value.matches('/[^/]+'));
     }
 
+    // defaultSort and ascending are former fields (ADR-0020). Existing documents still carry
+    // them, so they stay allowed, but are no longer required.
     function settings(data) {
-      return data is map && fields(data, ['defaultSort', 'ascending'], ['currentWatchlistId'])
-        && data.defaultSort in ['added', 'title', 'runtime', 'voteAverage', 'privateRating', 'year']
-        && data.ascending is bool && nullableString(data.get('currentWatchlistId', null));
+      return data is map && fields(data, [], ['defaultSort', 'ascending', 'currentWatchlistId'])
+        && data.get('defaultSort', 'added')
+          in ['added', 'title', 'runtime', 'voteAverage', 'privateRating', 'year']
+        && data.get('ascending', false) is bool
+        && nullableString(data.get('currentWatchlistId', null));
     }
 
     function summary(data) {

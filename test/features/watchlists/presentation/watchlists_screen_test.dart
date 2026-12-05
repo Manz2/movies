@@ -198,21 +198,7 @@ class _FakeUserSettingsRepository implements UserSettingsRepository {
   }
 
   @override
-  Future<void> setSort(
-    SortOption sort, {
-    required bool ascending,
-    required UserSettings current,
-  }) async {
-    _settings = current.copyWith(defaultSort: sort, ascending: ascending);
-    _controller.add(_settings);
-  }
-
-  @override
-  Future<void> importLegacy({
-    SortOption? sort,
-    bool? ascending,
-    String? currentWatchlistId,
-  }) async {}
+  Future<void> importLegacy({required String currentWatchlistId}) async {}
 
   Future<void> dispose() => _controller.close();
 }

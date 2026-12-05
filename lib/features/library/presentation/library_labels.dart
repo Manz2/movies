@@ -1,7 +1,7 @@
 import '../../../core/domain/media_ref.dart';
+import '../../../core/domain/sort_option.dart';
 import '../../../core/domain/tmdb_genres.dart';
 import '../../../l10n/app_localizations.dart';
-import '../../settings/domain/user_settings.dart';
 
 String sortOptionLabel(AppLocalizations l10n, SortOption option) =>
     switch (option) {

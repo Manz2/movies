@@ -5,9 +5,8 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/router.dart';
-import '../../../core/error/app_logger.dart';
-import '../../../core/settings/device_settings.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../../shared/widgets/confirm_dialog.dart';
 import '../../auth/application/auth_providers.dart';
 import '../application/library_actions.dart';
 import '../application/library_filter_providers.dart';
@@ -16,10 +15,9 @@ import '../domain/library_entry.dart';
 import 'library_cover_grid.dart';
 import 'library_error_message.dart';
 import 'library_filter_sheet.dart';
-import 'library_list_view.dart';
 
-/// Startseite der App: lokale Suche, Filter, Sortierung, Listen-/Cover-Ansicht
-/// und Wischlöschen mit UID-gebundenem Undo.
+/// Startseite der App: Cover-Raster mit lokaler Suche, Filter und Sortierung.
+/// Langes Drücken löscht nach Rückfrage, mit UID-gebundenem Undo.
 class LibraryScreen extends ConsumerStatefulWidget {
   const LibraryScreen({
     this.onSelectEntry,
@@ -55,14 +53,17 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
     super.dispose();
   }
 
-  Future<void> _setViewMode(LibraryViewMode mode) async {
-    try {
-      await ref.read(deviceSettingsProvider.notifier).setLibraryViewMode(mode);
-    } on Object catch (error, stack) {
-      ref
-          .read(appLoggerProvider)
-          .warning('Ansichtsmodus konnte nicht gespeichert werden', error, stack);
+  Future<void> _confirmDelete(LibraryEntry entry) async {
+    final uid = ref.read(currentUidProvider);
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (_) => _DeleteEntryDialog(title: entry.summary.title),
+    );
+    // Nach einem Kontowechsel darf die Antwort nichts mehr löschen.
+    if (confirmed != true || !mounted || ref.read(currentUidProvider) != uid) {
+      return;
     }
+    ref.read(libraryActionsProvider.notifier).deleteEntry(entry);
   }
 
   void _showUndoSnackBar(PendingLibraryUndo undo) {
@@ -143,19 +144,12 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
       libraryProvider.select((state) => state.hasValue),
     );
     final totalCount = ref.watch(libraryTotalCountProvider);
-    final viewMode = ref.watch(
-      deviceSettingsProvider.select((settings) => settings.libraryViewMode),
-    );
     final activeFilterCount = ref.watch(
       libraryFilterProvider.select((filter) => filter.activeFilterCount),
     );
     final hasSearchQuery = ref.watch(
       libraryFilterProvider.select((filter) => filter.hasSearchQuery),
     );
-
-    final nextViewMode = viewMode == LibraryViewMode.list
-        ? LibraryViewMode.cover
-        : LibraryViewMode.list;
 
     return Scaffold(
       appBar: AppBar(
@@ -187,17 +181,6 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                 unawaited(router.push<void>('/watchlists'));
               }
             },
-          ),
-          IconButton(
-            tooltip: nextViewMode == LibraryViewMode.cover
-                ? l10n.librarySwitchToCoverView
-                : l10n.librarySwitchToListView,
-            icon: Icon(
-              nextViewMode == LibraryViewMode.cover
-                  ? Icons.grid_view_outlined
-                  : Icons.view_list_outlined,
-            ),
-            onPressed: () => unawaited(_setViewMode(nextViewMode)),
           ),
           IconButton(
             tooltip: l10n.libraryOpenFilters,
@@ -243,56 +226,70 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
           title: l10n.libraryEmptyTitle,
           body: l10n.libraryEmptyBody,
         ),
-        AsyncData(:final value) => Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-              child: TextField(
-                controller: _searchController,
-                textInputAction: TextInputAction.search,
-                decoration: InputDecoration(
-                  hintText: l10n.librarySearchHint,
-                  prefixIcon: const Icon(Icons.search),
-                  suffixIcon: hasSearchQuery
-                      ? IconButton(
-                          tooltip: l10n.libraryClearSearch,
-                          icon: const Icon(Icons.clear),
-                          onPressed: () => ref
-                              .read(libraryFilterProvider.notifier)
-                              .clearSearch(),
-                        )
-                      : null,
-                  border: const OutlineInputBorder(),
-                  isDense: true,
+        AsyncData(:final value) => CustomScrollView(
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+          slivers: [
+            // Blendet beim Scrollen nach unten aus und nach oben wieder ein.
+            SliverFloatingHeader(
+              child: ColoredBox(
+                color: Theme.of(context).scaffoldBackgroundColor,
+                child: SafeArea(
+                  top: false,
+                  bottom: false,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+                    child: TextField(
+                      controller: _searchController,
+                      textInputAction: TextInputAction.search,
+                      decoration: InputDecoration(
+                        hintText: l10n.librarySearchHint,
+                        prefixIcon: const Icon(Icons.search),
+                        suffixIcon: hasSearchQuery
+                            ? IconButton(
+                                tooltip: l10n.libraryClearSearch,
+                                icon: const Icon(Icons.clear),
+                                onPressed: () => ref
+                                    .read(libraryFilterProvider.notifier)
+                                    .clearSearch(),
+                              )
+                            : null,
+                        border: const OutlineInputBorder(),
+                        isDense: true,
+                      ),
+                      onChanged: (query) => ref
+                          .read(libraryFilterProvider.notifier)
+                          .setSearchQuery(query),
+                    ),
+                  ),
                 ),
-                onChanged: (query) => ref
-                    .read(libraryFilterProvider.notifier)
-                    .setSearchQuery(query),
               ),
             ),
-            Expanded(
-              child: value.isEmpty
-                  ? _LibraryMessageState(
-                      icon: Icons.search_off,
-                      title: l10n.libraryNoMatchesTitle,
-                      body: l10n.libraryNoMatchesBody,
-                      actionLabel: l10n.libraryResetFilters,
-                      onAction: () =>
-                          ref.read(libraryFilterProvider.notifier).resetAll(),
-                    )
-                  : viewMode == LibraryViewMode.list
-                  ? LibraryListView(
-                      entries: value,
-                      onDelete: (entry) => ref
-                          .read(libraryActionsProvider.notifier)
-                          .deleteEntry(entry),
-                      onSelectEntry: widget.onSelectEntry,
-                    )
-                  : LibraryCoverGrid(
-                      entries: value,
-                      onSelectEntry: widget.onSelectEntry,
-                    ),
-            ),
+            if (value.isEmpty)
+              SliverFillRemaining(
+                hasScrollBody: false,
+                child: _LibraryMessageState(
+                  icon: Icons.search_off,
+                  title: l10n.libraryNoMatchesTitle,
+                  body: l10n.libraryNoMatchesBody,
+                  actionLabel: l10n.libraryResetFilters,
+                  onAction: () =>
+                      ref.read(libraryFilterProvider.notifier).resetAll(),
+                ),
+              )
+            else
+              SliverSafeArea(
+                top: false,
+                minimum: const EdgeInsets.symmetric(horizontal: 12),
+                sliver: SliverPadding(
+                  // Unten Platz, damit der FAB die letzte Reihe nicht verdeckt.
+                  padding: const EdgeInsets.only(top: 4, bottom: 88),
+                  sliver: LibraryCoverGrid(
+                    entries: value,
+                    onSelectEntry: widget.onSelectEntry,
+                    onDeleteEntry: (entry) => unawaited(_confirmDelete(entry)),
+                  ),
+                ),
+              ),
           ],
         ),
       },
@@ -311,6 +308,28 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
         },
         child: const Icon(Icons.add),
       ),
+    );
+  }
+}
+
+/// Rückfrage vor dem Löschen; schließt sich bei Abmeldung oder Kontowechsel.
+class _DeleteEntryDialog extends ConsumerWidget {
+  const _DeleteEntryDialog({required this.title});
+
+  final String title;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    ref.listen(currentUidProvider, (_, _) {
+      final route = ModalRoute.of(context);
+      if (route != null && route.isCurrent) Navigator.of(context).pop(false);
+    });
+    return ConfirmDialog(
+      title: l10n.libraryDeleteConfirmTitle,
+      message: l10n.libraryDeleteConfirmMessage(title),
+      confirmLabel: l10n.libraryDeleteAction,
+      cancelLabel: l10n.libraryDeleteCancel,
     );
   }
 }
@@ -335,7 +354,8 @@ class _LibraryMessageState extends StatelessWidget {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     return Center(
-      child: Padding(
+      // Bei sehr großer Schrift scrollt der Hinweis, statt überzulaufen.
+      child: SingleChildScrollView(
         padding: const EdgeInsets.all(24),
         child: Column(
           mainAxisSize: MainAxisSize.min,

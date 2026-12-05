@@ -74,8 +74,6 @@
       }
     }
   },
-  "librarySwitchToCoverView": "Cover-Ansicht",
-  "librarySwitchToListView": "Listenansicht",
   "libraryOpenFilters": "Filter und Sortierung",
   "librarySearchHint": "In Bibliothek suchen",
   "libraryClearSearch": "Suche leeren",
@@ -115,6 +113,16 @@
       }
     }
   },
+  "libraryDeleteConfirmTitle": "Titel löschen?",
+  "libraryDeleteConfirmMessage": "Möchtest du „{title}“ wirklich löschen?",
+  "@libraryDeleteConfirmMessage": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "libraryDeleteCancel": "Abbrechen",
   "libraryUndo": "Rückgängig",
   "libraryNoPosterLabel": "Kein Poster verfügbar",
   "libraryFilterTitle": "Filter & Sortierung",
@@ -172,8 +180,14 @@
   "librarySortDescending": "Absteigend",
   "librarySortSaveDefault": "Sortierung als Standard speichern",
   "librarySortDefaultSaved": "Standard-Sortierung gespeichert.",
-  "librarySortDefaultLoading": "Einstellungen werden geladen …",
-  "librarySortDefaultUnavailable": "Einstellungen konnten nicht geladen werden. Standard-Sortierung kann derzeit nicht gespeichert werden.",
+  "ratingStarsValue": "{rating} von 5 Sternen",
+  "@ratingStarsValue": {
+    "placeholders": {
+      "rating": {
+        "type": "String"
+      }
+    }
+  },
   "sortOptionAdded": "Hinzugefügt",
   "sortOptionTitle": "Alphabetisch",
   "sortOptionRuntime": "Laufzeit",
@@ -419,10 +433,6 @@
   "settingsThemeLight": "Hell",
   "settingsThemeDark": "Dunkel",
   "settingsFontSize": "Schriftgröße",
-  "settingsLibraryView": "Ansicht der Bibliothek",
-  "settingsLibraryViewList": "Liste",
-  "settingsLibraryViewCover": "Cover",
-  "settingsUserSection": "Auf allen Geräten",
   "settingsDefaultSort": "Standardsortierung",
   "settingsSortAscending": "Aufsteigend sortieren",
   "settingsAccountSection": "Konto",
