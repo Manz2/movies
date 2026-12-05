@@ -1,6 +1,6 @@
 # 03 – Datenmodell
 
-> **Status:** in Umsetzung – `MediaRef` und TMDB-Titelmodelle umgesetzt (Phase 1). Firestore-Mapping und Repositories für die App umgesetzt (Phase 2b).
+> **Status:** in Umsetzung – `MediaRef` und TMDB-Titelmodelle (Phase 1); Firestore-Schema, Rules, Indizes und Migrationsscript (Phase 2a); Firestore-Mapping und Repositories der App inklusive Prefs-Übernahme (Phase 2b).
 
 ## Grundprinzip
 **Nutzerdaten und TMDB-Daten werden getrennt.** Firestore enthält die Daten des Nutzers (Bewertung, Zeitpunkte, Listen) plus einen **schlanken TMDB-Auszug**, der für Liste, Filter und Sortierung gebraucht wird. Alles andere (Beschreibung, Cast, Trailer, Provider, Empfehlungen) wird bei Bedarf von TMDB geladen und nur im HTTP-Cache gehalten. Begründung: [ADR-0004](../adr/0004-tmdb-auszug-pro-nutzer-denormalisiert.md).
@@ -122,25 +122,31 @@ Eigenschaften:
 - Zeitstempel sind Firestore-`Timestamp`, beim Schreiben `FieldValue.serverTimestamp()` für `updatedAt`.
 - Mapping Firestore ↔ Domain über `withConverter` im Repository; keine `Map<String, dynamic>` außerhalb von `data/`.
 - Bibliothek, Watchlist-Items und Alerts lesen ihre `MediaRef` aus der Doc-ID und schreiben zusätzlich `type` und `tmdbId`. Die Watchlist-ID stammt aus dem Dokumentnamen. Ein noch ausstehender Server-Zeitstempel für `updatedAt` wird lokal mit `addedAt` dargestellt.
-- Das Feld `settings` enthält `defaultSort` als Enum-Namen und `ascending` als Bool. `currentWatchlistId` ist optional und kann durch `null` zurückgesetzt werden. Ohne gespeicherte Einstellungen gelten `added`, `false` und keine ausgewählte Watchlist.
-- Indizes: für die Collection-Group-Abfrage `alerts` (Cloud Function) in `firestore.indexes.json`.
+- `settings` ist optional. Wenn die Map gesetzt ist, sind `defaultSort` (Enum-Name) und `ascending` (Bool) Pflichtfelder. `currentWatchlistId` darf fehlen oder `null` sein. Ohne gespeicherte Einstellungen gelten `added`, `false` und keine ausgewählte Watchlist. Bei Titeln dürfen die als nullable modellierten Felder fehlen oder `null` sein.
+- `firestore.indexes.json` definiert für `alerts.tokens` den Array-Index auf Collection- und Collection-Group-Ebene. Die geplante Abfrage der Cloud Function kann damit nach einem Token suchen.
 
 ## Was nicht gespeichert wird
 Cast, Regie, Beschreibung, Trailer, Provider und Empfehlungen werden **nicht** in Firestore abgelegt. Sie kommen über den [TMDB-Client](05-external-services.md#tmdb) und dessen HTTP-Cache.
 
 ## Migration aus der Realtime Database
-Einmaliges Admin-Script `functions/scripts/migrate-rtdb-to-firestore.ts`. Da es nur Prod gibt ([ADR-0009](../adr/0009-nur-prod-umgebung.md)), läuft es in vier Schritten: (1) RTDB-Backup ziehen, (2) Testlauf mit dem Backup im lokalen Emulator, (3) `--dry-run` gegen Prod (liest nur, gibt einen Bericht pro Nutzer aus), (4) echter Lauf. Die RTDB wird nur gelesen und bleibt bis zur Abschaltung in Phase 4 als Rückfallebene erhalten.
+Das wiederholbare Admin-Script `functions/scripts/migrate-rtdb-to-firestore.ts` liest die RTDB und gleicht ihre Daten mit Firestore ab. Der letzte Lauf findet direkt vor dem ersten App-Release statt. Ablauf für Backup, Emulator, Dry-Run und echten Lauf unter [Umgebung und CI](08-environments-config-ci.md#rtdb-migration). Die RTDB bleibt bis Phase 4 als Rückfallebene erhalten.
 
 | RTDB (alt) | Firestore (neu) | Regel |
 |---|---|---|
-| `users/{uid}/movies/{pushId}` | `users/{uid}/library/{type}_{id}` | Duplikate zusammenführen: höchstes `privateRating`, ältestes `addedAt` |
-| `MediaType`, `id` (String) | `type`, `tmdbId` (int) | |
+| `users/{uid}/movies/{pushId}` | `users/{uid}/library/{type}_{id}` | Höchstes `privateRating`, ältestes `addedAt`, neuestes `addedAt` als `updatedAt` und für die Auswahl des Auszugs. Bei Zeitgleichheit entscheidet der lexikografisch letzte RTDB-Schlüssel. |
+| `MediaType`, `id` (String oder Zahl) | `type`, `tmdbId` (int) | `movie` oder `tv`, positive ganzzahlige ID |
 | `image` (volle URL) | `summary.posterPath` | Pfad aus URL extrahieren |
-| `genre` (Namen) | `summary.genreIds` | über Genre-Map; unbekannte Namen verwerfen |
+| `genre` (Namen) | `summary.genreIds` | über Genre-Map; unbekannte Namen verwerfen; höchstens 10 IDs (Grenze der Rules) |
+| `rating`, `duration` | `summary.voteAverage`, `summary.runtimeMinutes` | Prozentwert durch 10 teilen. Bei Serien ist `duration` eine Staffelzahl und die Laufzeit bleibt leer. |
 | `actors`, `director`, `description`, `popularity` | – | verwerfen |
 | – | `summary.tmdbFetchedAt` | leer lassen → [Refresher](05-external-services.md#tmdb-nutzungsbedingungen) frischt nach |
-| `users/{uid}/watchlists/{id}` + `entries` | `watchlists/{id}` + `items/{type}_{id}` | |
-| `users/{uid}/notifications/{token}/{id_type}` | `alerts/{type}_{id}` mit `tokens[]` | Tokens je Titel zusammenführen |
-| `users/{uid}/junk` | – | verwerfen |
+| `users/{uid}/watchlists/{id}` + `entries` | `watchlists/{id}` + `items/{type}_{id}` | RTDB-Pfadschlüssel der Liste behalten. Bei doppelten Items gewinnt der früheste Eintrag. |
+| `users/{uid}/notifications/{token}/{id_type}` | `alerts/{type}_{id}` mit `tokens[]` | Sortierte, eindeutige Tokens je Titel und frühestes `createdAt`. |
+| `users/{uid}/junk` | – | Knoten im Bericht zählen und in der RTDB belassen. |
+| Top-Level `junk`, `movies`, `watchlists` | – | Direkte Kinder je Knoten im Bericht zählen und Daten mit der RTDB in Phase 4 entfernen. |
+
+Zeitangaben ohne Zeitzone (die Alt-App schrieb `DateTime.now().toIso8601String()`, also deutsche Ortszeit) werden als `Europe/Berlin` gelesen, inklusive Sommer- und Winterzeit; Angaben mit `Z` oder Offset bleiben unverändert. Fehlt ein gültiges Datum, nutzt das Script die Zeit aus dem RTDB-Push-Key oder als letzten Rückfall den Unix-Epoch-Start. Es zählt solche Ersatzwerte im Bericht. Pflichtdaten wie eine gültige MediaRef und ein Titel werden geprüft. Ungültige Datensätze erscheinen als Anzahl im Bericht, zusammen mit zusammengeführten Duplikaten und verworfenen Genre-Namen.
+
+Der Abgleich verfolgt importierte Zielpfade in `users/{uid}/_rtdbMigration`. Änderungen der Quelle aktualisieren das Ziel, entfernte Zielpfade werden bei gültigen Quelldaten gelöscht. Das Script schreibt keine Nutzereinstellungen. Die Entscheidung zur Herkunftsverfolgung und zum Umgang mit den alten Knoten steht in [ADR-0013](../adr/0013-wiederholbare-rtdb-migration.md).
 
 Die App übernimmt `current_watchlist`, `default_sort_by` und `default_accending` aus den `flutter.*`-Schlüsseln der Legacy-API. Eine leere Watchlist-ID und eine unbekannte Sortierangabe führen zu keinem Import des jeweiligen Feldes. Die Richtung wird für die bekannte Sortieroption so abgebildet, dass die sichtbare Reihenfolge erhalten bleibt. `font_size` wird lokal nach `device.font_size` kopiert. [ADR-0015](../adr/0015-alt-prefs-einmal-pro-geraet-uebernehmen.md)

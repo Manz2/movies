@@ -59,6 +59,7 @@ oscars/build/
 .idx/
 
 # Firebase Emulator
+/local-backups/
 firebase-debug.log
 firebase-debug.*.log
 *-debug.log

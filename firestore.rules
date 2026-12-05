@@ -1,0 +1,119 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isOwner(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    function fields(data, required, optional) {
+      return data.keys().hasAll(required) && data.keys().hasOnly(required.concat(optional));
+    }
+
+    function media(data, mediaKey) {
+      return data.type in ['movie', 'tv'] && data.tmdbId is int && data.tmdbId > 0
+        && mediaKey == data.type + '_' + string(data.tmdbId);
+    }
+
+    function nullableString(value) {
+      return value == null || value is string;
+    }
+
+    function nullableInt(value) {
+      return value == null || value is int;
+    }
+
+    function posterPath(data) {
+      let value = data.get('posterPath', null);
+      return value == null || (value is string && value.matches('/[^/]+'));
+    }
+
+    function settings(data) {
+      return data is map && fields(data, ['defaultSort', 'ascending'], ['currentWatchlistId'])
+        && data.defaultSort in ['added', 'title', 'runtime', 'voteAverage', 'privateRating', 'year']
+        && data.ascending is bool && nullableString(data.get('currentWatchlistId', null));
+    }
+
+    function summary(data) {
+      let fetchedAt = data.get('tmdbFetchedAt', null);
+      return fields(data, ['title', 'genreIds', 'voteAverage'],
+                    ['posterPath', 'year', 'runtimeMinutes', 'fsk', 'imdbId', 'tmdbFetchedAt'])
+        && data.title is string && posterPath(data)
+        && nullableInt(data.get('year', null)) && nullableInt(data.get('runtimeMinutes', null))
+        && nullableString(data.get('fsk', null)) && nullableString(data.get('imdbId', null))
+        && (fetchedAt == null || fetchedAt is timestamp)
+        && data.voteAverage is number && data.voteAverage >= 0 && data.voteAverage <= 10
+        && genreIds(data.genreIds);
+    }
+
+    // Positive int IDs, at most 10. No fixed list of known IDs: a new TMDB genre must not
+    // block writes. Rules cannot loop, so each index is checked explicitly.
+    function genreIds(ids) {
+      return ids is list && ids.size() <= 10
+        && genreIdAt(ids, 0) && genreIdAt(ids, 1) && genreIdAt(ids, 2) && genreIdAt(ids, 3)
+        && genreIdAt(ids, 4) && genreIdAt(ids, 5) && genreIdAt(ids, 6) && genreIdAt(ids, 7)
+        && genreIdAt(ids, 8) && genreIdAt(ids, 9);
+    }
+
+    function genreIdAt(ids, index) {
+      return ids.size() <= index || (ids[index] is int && ids[index] > 0);
+    }
+
+    function libraryEntry(data, mediaKey) {
+      return fields(data, ['type', 'tmdbId', 'privateRating', 'addedAt', 'updatedAt', 'summary'], [])
+        && media(data, mediaKey) && data.addedAt is timestamp && data.updatedAt is timestamp
+        && data.privateRating is number && data.privateRating >= 0 && data.privateRating <= 5
+        && data.summary is map && summary(data.summary);
+    }
+
+    function watchlistItem(data, mediaKey) {
+      return fields(data, ['type', 'tmdbId', 'title', 'addedAt'], ['posterPath'])
+        && media(data, mediaKey) && data.title is string && data.addedAt is timestamp
+        && posterPath(data);
+    }
+
+    function tokensAreValid(tokens) {
+      return tokens is list && (tokens.size() == 0 || tokenStrings(tokens));
+    }
+
+    function tokenStrings(tokens) {
+      // join() coerces other types to strings. Compare the round trip to check every element.
+      let joined = tokens.join(' ');
+      return joined.matches('\\S+( \\S+)*') && tokens == joined.split(' ');
+    }
+
+    function alert(data, mediaKey) {
+      return fields(data, ['type', 'tmdbId', 'title', 'tokens', 'createdAt'], [])
+        && media(data, mediaKey) && data.title is string && data.createdAt is timestamp
+        && tokensAreValid(data.tokens);
+    }
+
+    match /users/{uid} {
+      allow read, delete: if isOwner(uid);
+      allow create, update: if isOwner(uid)
+        && fields(request.resource.data, [], ['settings'])
+        && (!('settings' in request.resource.data) || settings(request.resource.data.settings));
+
+      match /library/{mediaKey} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid) && libraryEntry(request.resource.data, mediaKey);
+      }
+
+      match /watchlists/{watchlistId} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid)
+          && fields(request.resource.data, ['name', 'createdAt'], [])
+          && request.resource.data.name is string && request.resource.data.createdAt is timestamp;
+
+        match /items/{mediaKey} {
+          allow read, delete: if isOwner(uid);
+          allow create, update: if isOwner(uid) && watchlistItem(request.resource.data, mediaKey);
+        }
+      }
+
+      match /alerts/{mediaKey} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid) && alert(request.resource.data, mediaKey);
+      }
+    }
+  }
+}
