@@ -1,6 +1,6 @@
 # 03 – Datenmodell
 
-> **Status:** in Umsetzung – `MediaRef` und die TMDB-Titelmodelle stehen (Phase 1, `core/domain`); Firestore-Schema und Repositories folgen in Phase 2
+> **Status:** in Umsetzung – Firestore-Schema, Rules, Indizes und Migrationsscript stehen (Phase 2a). App-Repositories und Prefs-Übernahme gehören zu Phase 2b.
 
 ## Grundprinzip
 **Nutzerdaten und TMDB-Daten werden getrennt.** Firestore enthält die Daten des Nutzers (Bewertung, Zeitpunkte, Listen) plus einen **schlanken TMDB-Auszug**, der für Liste, Filter und Sortierung gebraucht wird. Alles andere (Beschreibung, Cast, Trailer, Provider, Empfehlungen) wird bei Bedarf von TMDB geladen und nur im HTTP-Cache gehalten. Begründung: [ADR-0004](../adr/0004-tmdb-auszug-pro-nutzer-denormalisiert.md).
@@ -121,24 +121,31 @@ Eigenschaften:
 - **Deterministische Doc-IDs** (`movie_268`) machen Duplikate strukturell unmöglich und erlauben Undo per erneutem `set`.
 - Zeitstempel sind Firestore-`Timestamp`, beim Schreiben `FieldValue.serverTimestamp()` für `updatedAt`.
 - Mapping Firestore ↔ Domain über `withConverter` im Repository; keine `Map<String, dynamic>` außerhalb von `data/`.
-- Indizes: für die Collection-Group-Abfrage `alerts` (Cloud Function) in `firestore.indexes.json`.
+- `firestore.indexes.json` definiert für `alerts.tokens` den Array-Index auf Collection- und Collection-Group-Ebene. Die geplante Abfrage der Cloud Function kann damit nach einem Token suchen.
+- `settings` ist optional. Wenn die Map gesetzt ist, sind `defaultSort` und `ascending` Pflichtfelder. `currentWatchlistId` darf fehlen oder `null` sein. Bei Titeln dürfen die als nullable modellierten Felder fehlen oder `null` sein.
 
 ## Was nicht gespeichert wird
 Cast, Regie, Beschreibung, Trailer, Provider und Empfehlungen werden **nicht** in Firestore abgelegt. Sie kommen über den [TMDB-Client](05-external-services.md#tmdb) und dessen HTTP-Cache.
 
 ## Migration aus der Realtime Database
-Einmaliges Admin-Script `functions/scripts/migrate-rtdb-to-firestore.ts`. Da es nur Prod gibt ([ADR-0009](../adr/0009-nur-prod-umgebung.md)), läuft es in vier Schritten: (1) RTDB-Backup ziehen, (2) Testlauf mit dem Backup im lokalen Emulator, (3) `--dry-run` gegen Prod (liest nur, gibt einen Bericht pro Nutzer aus), (4) echter Lauf. Die RTDB wird nur gelesen und bleibt bis zur Abschaltung in Phase 4 als Rückfallebene erhalten.
+Das wiederholbare Admin-Script `functions/scripts/migrate-rtdb-to-firestore.ts` liest die RTDB und gleicht ihre Daten mit Firestore ab. Der letzte Lauf findet direkt vor dem ersten App-Release statt. Ablauf für Backup, Emulator, Dry-Run und echten Lauf unter [Umgebung und CI](08-environments-config-ci.md#rtdb-migration). Die RTDB bleibt bis Phase 4 als Rückfallebene erhalten.
 
 | RTDB (alt) | Firestore (neu) | Regel |
 |---|---|---|
-| `users/{uid}/movies/{pushId}` | `users/{uid}/library/{type}_{id}` | Duplikate zusammenführen: höchstes `privateRating`, ältestes `addedAt` |
-| `MediaType`, `id` (String) | `type`, `tmdbId` (int) | |
+| `users/{uid}/movies/{pushId}` | `users/{uid}/library/{type}_{id}` | Höchstes `privateRating`, ältestes `addedAt`, neuestes `addedAt` als `updatedAt` und für die Auswahl des Auszugs. Bei Zeitgleichheit entscheidet der lexikografisch letzte RTDB-Schlüssel. |
+| `MediaType`, `id` (String oder Zahl) | `type`, `tmdbId` (int) | `movie` oder `tv`, positive ganzzahlige ID |
 | `image` (volle URL) | `summary.posterPath` | Pfad aus URL extrahieren |
 | `genre` (Namen) | `summary.genreIds` | über Genre-Map; unbekannte Namen verwerfen |
+| `rating`, `duration` | `summary.voteAverage`, `summary.runtimeMinutes` | Prozentwert durch 10 teilen. Bei Serien ist `duration` eine Staffelzahl und die Laufzeit bleibt leer. |
 | `actors`, `director`, `description`, `popularity` | – | verwerfen |
 | – | `summary.tmdbFetchedAt` | leer lassen → [Refresher](05-external-services.md#tmdb-nutzungsbedingungen) frischt nach |
-| `users/{uid}/watchlists/{id}` + `entries` | `watchlists/{id}` + `items/{type}_{id}` | |
-| `users/{uid}/notifications/{token}/{id_type}` | `alerts/{type}_{id}` mit `tokens[]` | Tokens je Titel zusammenführen |
-| `users/{uid}/junk` | – | verwerfen |
+| `users/{uid}/watchlists/{id}` + `entries` | `watchlists/{id}` + `items/{type}_{id}` | RTDB-Pfadschlüssel der Liste behalten. Bei doppelten Items gewinnt der früheste Eintrag. |
+| `users/{uid}/notifications/{token}/{id_type}` | `alerts/{type}_{id}` mit `tokens[]` | Sortierte, eindeutige Tokens je Titel und frühestes `createdAt`. |
+| `users/{uid}/junk` | – | Knoten im Bericht zählen und in der RTDB belassen. |
+| Top-Level `junk`, `movies`, `watchlists` | – | Direkte Kinder je Knoten im Bericht zählen und Daten mit der RTDB in Phase 4 entfernen. |
+
+Zeitangaben ohne Zeitzone werden deterministisch als UTC interpretiert. Fehlt ein gültiges Datum, nutzt das Script die Zeit aus dem RTDB-Push-Key oder als letzten Rückfall den Unix-Epoch-Start. Es zählt solche Ersatzwerte im Bericht. Pflichtdaten wie eine gültige MediaRef und ein Titel werden geprüft. Ungültige Datensätze erscheinen als Anzahl im Bericht, zusammen mit zusammengeführten Duplikaten und verworfenen Genre-Namen.
+
+Der Abgleich verfolgt importierte Zielpfade in `users/{uid}/_rtdbMigration`. Änderungen der Quelle aktualisieren das Ziel, entfernte Zielpfade werden bei gültigen Quelldaten gelöscht. Das Script schreibt keine Nutzereinstellungen. Die Entscheidung zur Herkunftsverfolgung und zum Umgang mit den alten Knoten steht in [ADR-0013](../adr/0013-wiederholbare-rtdb-migration.md).
 
 Lokale Einstellungen (`current_watchlist`, Default-Sortierung) liegen nur in `SharedPreferences` und werden beim ersten Start der neuen App-Version nach `users/{uid}.settings` übertragen.

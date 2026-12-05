@@ -2,14 +2,15 @@
   "name": "functions",
   "scripts": {
     "lint": "eslint .",
-    "build": "node -e \"require('node:fs').rmSync('lib', { recursive: true, force: true })\" && tsc",
+    "build": "node -e \"require('node:fs').rmSync('lib', { recursive: true, force: true })\" && tsc && tsc -p tsconfig.scripts.json",
     "build:watch": "tsc --watch",
     "serve": "npm run build && firebase emulators:start --only functions",
     "shell": "npm run build && firebase functions:shell",
     "start": "npm run shell",
     "logs": "firebase functions:log",
     "test": "tsc -p tsconfig.test.json && vitest run",
-    "test:rules": "firebase emulators:exec --only database --project demo-movies \"node test/rules/rtdb.rules.test.mjs ../database.rules.json\""
+    "test:rules": "tsc && tsc -p tsconfig.scripts.json && firebase emulators:exec --only database,firestore --project demo-movies \"node test/rules/rtdb.rules.test.mjs ../database.rules.json && node --test test/rules/firestore.rules.test.mjs test/emulator/migration.test.mjs\"",
+    "migrate:rtdb": "node lib/migration/migrate-rtdb-to-firestore.js"
   },
   "engines": {
     "node": "22"

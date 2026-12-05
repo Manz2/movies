@@ -1,0 +1,31 @@
+{
+  "users": {
+    "fixture-a": {
+      "movies": {
+        "first": { "id": "268", "MediaType": "movie", "title": "Example Film", "image": "https://image.tmdb.org/t/p/w500/example.jpg", "rating": 72, "year": 1989, "duration": 126, "privateRating": 4.5, "genre": ["Action", "Krimi", "Unknown"], "addedAt": "2023-02-01T10:00:00.000", "description": "omitted", "actors": [{ "name": "Example actor" }] },
+        "second": { "id": 268, "MediaType": "movie", "title": "Example Film (newer)", "privateRating": 2, "addedAt": "2024-02-01T11:00:00.000+01:00" },
+        "series": { "id": "268", "MediaType": "tv", "title": "Example Series", "genre": ["Sci-Fi & Fantasy"], "duration": 3 },
+        "invalid": { "id": "x", "MediaType": "movie", "title": "Broken record" }
+      },
+      "watchlists": {
+        "demo-list": { "id": "old-field", "name": "Example list", "entries": {
+          "item1": { "id": "268", "type": "movie", "name": "Example Film", "addedAt": "2023-03-01T10:00:00.000Z" },
+          "item2": { "id": "268", "type": "movie", "name": "Duplicate", "addedAt": "2024-03-01T10:00:00.000Z" }
+        } }
+      },
+      "notifications": {
+        "fixture-token-b": { "268_movie": { "title": "Example Film", "id": "268", "mediaType": "movie", "addedAt": "2023-03-01T10:00:00.000Z", "providers": ["Example"] } },
+        "fixture-token-a": { "268_movie": { "title": "Example Film", "addedAt": "2024-03-01T10:00:00.000Z" } }
+      },
+      "junk": { "deleted": { "ignored": true } }
+    },
+    "fixture-b": {
+      "movies": {
+        "only": { "id": "268", "MediaType": "movie", "title": "Other user's film", "privateRating": 1 }
+      }
+    }
+  },
+  "junk": { "old": { "ignored": true } },
+  "movies": [{ "title": "Without verified owner" }],
+  "watchlists": { "old": { "name": "Without verified owner" } }
+}
