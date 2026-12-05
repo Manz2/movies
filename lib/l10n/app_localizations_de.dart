@@ -666,6 +666,19 @@ class AppLocalizationsDe extends AppLocalizations {
   String get watchlistsRemoveItemAction => 'Entfernen';
 
   @override
+  String get watchlistsRemoveItemConfirmTitle => 'Eintrag entfernen?';
+
+  @override
+  String watchlistsRemoveItemConfirmMessage(String title) {
+    return 'Möchtest du „$title“ wirklich von der Watchlist entfernen?';
+  }
+
+  @override
+  String watchlistsDeletedMessage(String name) {
+    return '„$name“ wurde gelöscht';
+  }
+
+  @override
   String watchlistsItemRemovedMessage(String title) {
     return '„$title“ wurde entfernt.';
   }

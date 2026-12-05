@@ -117,7 +117,7 @@ Viele UI-Entscheidungen der Phase 3 waren nicht abgestimmt. Die Gegenüberstellu
 - [x] Bibliothek + Filter (B4, B5, B7, F3, F4, F5, F9 mit E2) – zuerst, weil F9 das Datenmodell ändert. Rules-Deploy ([ADR-0020](adr/0020-standardsortierung-pro-geraet.md)) und Prüfung auf einem Gerät stehen aus
 - [ ] Detailseite (A3, D1, D2, D3, D4, D8, D9, D11)
 - [ ] Person + Entdecken (P1, P3, S3, S4)
-- [ ] Watchlists (W3, W4)
+- [x] Watchlists (W3, W4)
 - [ ] Einstellungen + Login (E4, L1)
 
 ## Tests
@@ -150,6 +150,7 @@ Neue Einträge oben anfügen. Größere Entscheidungen zusätzlich als ADR festh
 
 | Datum | Phase | Entscheidung / Abweichung | ADR |
 |---|---|---|---|
+| 2026-12-05 | UI-Abgleich (Watchlists) | Wischen öffnet eine Rückfrage. Beide Löschaktionen bieten UID-gebundenes Undo. Beim Listen-Undo wird das Eltern-Dokument vor den gespeicherten Einträgen in die Offline-Queue gestellt. Die endgültige Bereinigung wartet auf das Ende der Rückgängig-Frist. | [0016](adr/0016-offline-schreibpfade.md) |
 | 2026-12-05 | UI-Abgleich (Bibliothek) | Gelöscht wird im Raster per langem Drücken mit Rückfrage. Die Standardsortierung liegt auf dem Gerät; die Altfelder `defaultSort`/`ascending` bleiben in Firestore und in den Rules erlaubt. Die neuen Rules sind noch nicht deployt. `SettingsActions` entfällt, `SortOption` liegt in `core/domain`. F4 schaltet beim Einschränken der Dauer auf „Filme“; anders als in der Alt-App setzt die Wahl von „Serien“ die Dauer nicht zurück. | [0020](adr/0020-standardsortierung-pro-geraet.md) |
 | 2026-12-05 | UI-Abgleich | UI der neuen App mit der Alt-App abgeglichen ([Liste](ui-abgleich-legacy.md)). Einige Punkte gehen zurück auf das alte Verhalten (u. a. halbe Sterne, FSK-Logos, Trailer per Drehen, grüne Bibliotheks-Markierung, Rückfragen beim Löschen). Die Bibliothek zeigt nur noch ein Raster mit 3 Titeln pro Reihe. Die Standardsortierung gilt wieder pro Gerät. Umsetzung je Screen, nach Zielarchitektur. | – |
 | 2026-12-05 | 4 | Phase 4 vor Abschluss von Phase 3 begonnen (Wunsch des Nutzers; Gerätetests folgen gesammelt). RTDB-Abschaltung und App-Check-Erzwingung bleiben bis nach dem Release offen. Der Integrationstest läuft in einem eigenen Workflow statt in `checks`. Die lokale, ignorierte `lib/src/secrets.dart` liegt jetzt unter `local-backups/legacy-secrets.dart.txt`. | [0019](adr/0019-integrationstests-gegen-emulator.md) |

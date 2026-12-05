@@ -11,6 +11,7 @@ import 'package:movies/core/error/app_logger.dart';
 import 'package:movies/core/error/failure.dart';
 import 'package:movies/core/settings/device_settings.dart';
 import 'package:movies/features/auth/application/auth_providers.dart';
+import 'package:movies/features/auth/domain/auth_user.dart';
 import 'package:movies/features/library/application/library_providers.dart';
 import 'package:movies/features/library/presentation/library_screen.dart';
 import 'package:movies/features/settings/application/user_settings_providers.dart';
@@ -57,6 +58,8 @@ class _FakeWatchlistRepository implements WatchlistRepository {
   final createCompleters = <Completer<Watchlist>>[];
   final renameCompleters = <Completer<void>>[];
   final deleteCompleters = <Completer<void>>[];
+  final deleteCleanup = <String, Future<bool>>{};
+  final restoreCompleters = <Completer<void>>[];
   final removeCompleters = <Completer<void>>[];
   final putCompleters = <Completer<void>>[];
 
@@ -145,6 +148,32 @@ class _FakeWatchlistRepository implements WatchlistRepository {
   }
 
   @override
+  Future<void> deleteWithUndo(
+    String watchlistId,
+    List<WatchlistItem> items, {
+    required Future<bool> cleanUp,
+  }) {
+    deleteCleanup[watchlistId] = cleanUp;
+    return delete(watchlistId);
+  }
+
+  @override
+  Future<void> restore(
+    Watchlist watchlist,
+    List<WatchlistItem> items, {
+    bool Function()? canStart,
+  }) {
+    if (canStart?.call() == false) return Future.value();
+    _lists.add(watchlist);
+    _items[watchlist.id] = [...items];
+    emitLists();
+    emitItems(watchlist.id);
+    final completer = Completer<void>();
+    restoreCompleters.add(completer);
+    return completer.future;
+  }
+
+  @override
   Future<void> putItem(String watchlistId, WatchlistItem item) {
     restoredItems.add((watchlistId, item));
     final bucket = _items.putIfAbsent(watchlistId, () => []);
@@ -221,11 +250,15 @@ Future<void> _pumpApp(
   required Widget child,
   required _FakeWatchlistRepository repo,
   _FakeUserSettingsRepository? settingsRepo,
+  Stream<AuthUser?>? auth,
 }) => tester.pumpWidget(
   ProviderScope(
     retry: (_, _) => null,
     overrides: [
-      currentUidProvider.overrideWithValue('uid-1'),
+      if (auth != null)
+        authStateProvider.overrideWith((_) => auth)
+      else
+        currentUidProvider.overrideWithValue('uid-1'),
       appLoggerProvider.overrideWithValue(_SilentLogger()),
       watchlistRepositoryProvider.overrideWithValue(repo),
       if (settingsRepo != null)
@@ -325,7 +358,7 @@ void main() {
     expect(settingsRepo.savedWatchlistIds, contains('wl-1'));
   });
 
-  testWidgets('renames and deletes a watchlist with confirmation dialog', (
+  testWidgets('renames, confirms deletion and restores a watchlist offline', (
     tester,
   ) async {
     final wl1 = _watchlist('wl-1', 'Alt', day: 1);
@@ -374,9 +407,56 @@ void main() {
     expect(find.widgetWithText(ChoiceChip, 'Zweite'), findsOneWidget);
     expect(find.text('Film Zwei'), findsOneWidget);
     expect(settingsRepo.savedWatchlistIds.last, 'wl-2');
+    expect(find.text(l10n.watchlistsDeletedMessage('Neu')), findsOneWidget);
+    expect(repo.deleteCompleters.single.isCompleted, isFalse);
+
+    await tester.tap(find.text(l10n.watchlistsUndo));
+    await tester.pumpAndSettle();
+
+    expect(repo.restoreCompleters.single.isCompleted, isFalse);
+    expect(find.widgetWithText(ChoiceChip, 'Neu'), findsOneWidget);
+    expect(find.text('Film Eins'), findsOneWidget);
+    expect(find.text('Film Zwei'), findsNothing);
+    expect(settingsRepo.savedWatchlistIds.last, 'wl-1');
   });
 
-  testWidgets('swipe-to-delete item shows undo snackbar and restores offline', (
+  testWidgets('a second deletion replaces the first undo', (tester) async {
+    final first = _watchlist('wl-1', 'Erste');
+    final second = _watchlist('wl-2', 'Zweite');
+    final repo = _FakeWatchlistRepository(initialLists: [first, second]);
+    final settingsRepo = _FakeUserSettingsRepository();
+    addTearDown(repo.dispose);
+    addTearDown(settingsRepo.dispose);
+
+    await _pumpApp(
+      tester,
+      child: const WatchlistsScreen(),
+      repo: repo,
+      settingsRepo: settingsRepo,
+    );
+    await tester.pumpAndSettle();
+
+    for (final list in [first, second]) {
+      await tester.tap(find.byTooltip(l10n.watchlistsDeleteAction));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(l10n.watchlistsDelete));
+      await tester.pumpAndSettle();
+      expect(
+        find.text(l10n.watchlistsDeletedMessage(list.name)),
+        findsOneWidget,
+      );
+    }
+
+    expect(find.text(l10n.watchlistsDeletedMessage(first.name)), findsNothing);
+    await tester.tap(find.text(l10n.watchlistsUndo));
+    await tester.pumpAndSettle();
+    expect(find.widgetWithText(ChoiceChip, second.name), findsOneWidget);
+    expect(find.widgetWithText(ChoiceChip, first.name), findsNothing);
+    expect(await repo.deleteCleanup[first.id], isTrue);
+    expect(await repo.deleteCleanup[second.id], isFalse);
+  });
+
+  testWidgets('swipe confirms removal, then offers offline undo', (
     tester,
   ) async {
     final wl1 = _watchlist('wl-1', 'Favoriten');
@@ -395,11 +475,29 @@ void main() {
 
     await tester.drag(find.byType(Dismissible), const Offset(-500, 0));
     await tester.pumpAndSettle();
+    expect(
+      find.text(l10n.watchlistsRemoveItemConfirmMessage('Batman')),
+      findsOneWidget,
+    );
+    expect(repo.removedItems, isEmpty);
+
+    await tester.tap(find.text(l10n.watchlistsCancel));
+    await tester.pumpAndSettle();
+    expect(repo.removedItems, isEmpty);
+    expect(find.text('Batman'), findsOneWidget);
+
+    await tester.drag(find.byType(Dismissible), const Offset(-500, 0));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l10n.watchlistsRemoveItemAction));
+    await tester.pumpAndSettle();
 
     expect(repo.removedItems, [('wl-1', batman.ref)]);
     expect(repo.removeCompleters.single.isCompleted, isFalse);
     expect(find.text('Batman'), findsNothing);
-    expect(find.text(l10n.watchlistsItemRemovedMessage('Batman')), findsOneWidget);
+    expect(
+      find.text(l10n.watchlistsItemRemovedMessage('Batman')),
+      findsOneWidget,
+    );
 
     // Tap Undo while remove future is still open.
     await tester.tap(find.text(l10n.watchlistsUndo));
@@ -407,6 +505,39 @@ void main() {
 
     expect(repo.restoredItems, [('wl-1', batman)]);
     expect(find.text('Batman'), findsOneWidget);
+  });
+
+  testWidgets('changing accounts closes an open swipe confirmation', (
+    tester,
+  ) async {
+    final auth = StreamController<AuthUser?>();
+    addTearDown(auth.close);
+    final list = _watchlist('wl-1', 'Favoriten');
+    final repo = _FakeWatchlistRepository(
+      initialLists: [list],
+      initialItems: {
+        list.id: [_item(id: 268, title: 'Batman')],
+      },
+    );
+    addTearDown(repo.dispose);
+
+    await _pumpApp(
+      tester,
+      child: const WatchlistsScreen(),
+      repo: repo,
+      auth: auth.stream,
+    );
+    auth.add(const AuthUser(uid: 'a', emailVerified: true));
+    await tester.pumpAndSettle();
+    await tester.drag(find.byType(Dismissible), const Offset(-500, 0));
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.watchlistsRemoveItemConfirmTitle), findsOneWidget);
+
+    auth.add(const AuthUser(uid: 'b', emailVerified: true));
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.watchlistsRemoveItemConfirmTitle), findsNothing);
+    expect(find.text('Batman'), findsOneWidget);
+    expect(repo.removedItems, isEmpty);
   });
 
   testWidgets('shows error states for watchlists and items with retry', (

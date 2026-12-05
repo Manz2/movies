@@ -1255,6 +1255,24 @@ abstract class AppLocalizations {
   /// **'Entfernen'**
   String get watchlistsRemoveItemAction;
 
+  /// No description provided for @watchlistsRemoveItemConfirmTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Eintrag entfernen?'**
+  String get watchlistsRemoveItemConfirmTitle;
+
+  /// No description provided for @watchlistsRemoveItemConfirmMessage.
+  ///
+  /// In de, this message translates to:
+  /// **'Möchtest du „{title}“ wirklich von der Watchlist entfernen?'**
+  String watchlistsRemoveItemConfirmMessage(String title);
+
+  /// No description provided for @watchlistsDeletedMessage.
+  ///
+  /// In de, this message translates to:
+  /// **'„{name}“ wurde gelöscht'**
+  String watchlistsDeletedMessage(String name);
+
   /// No description provided for @watchlistsItemRemovedMessage.
   ///
   /// In de, this message translates to:

@@ -255,7 +255,7 @@ final class VisibleWatchlistItemsProvider
 }
 
 String _$visibleWatchlistItemsHash() =>
-    r'abed0165af772cd835fe7c1a9037b0977b2e8aa8';
+    r'd3add85c58e17c6f2e1b1f088ad6a35bfbce90ec';
 
 /// Sichtbare Items einer Watchlist, sortiert nach `addedAt` (neueste zuerst).
 ///
@@ -334,7 +334,7 @@ final class WatchlistActionsProvider
   }
 }
 
-String _$watchlistActionsHash() => r'0f5d4792bc8c91f14c4c1658ed342850bfd26719';
+String _$watchlistActionsHash() => r'014050590a09b0e9119e35a812aadd7204c59d16';
 
 /// Schreibaktionen für Watchlists (Auswahl, Anlegen, Umbenennen, Löschen,
 /// Item-Entfernen mit UID-gebundenem Undo, Retry).

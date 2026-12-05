@@ -338,6 +338,19 @@
   "watchlistsLoadErrorTitle": "Watchlists konnten nicht geladen werden",
   "watchlistsItemsLoadErrorTitle": "Einträge konnten nicht geladen werden",
   "watchlistsRemoveItemAction": "Entfernen",
+  "watchlistsRemoveItemConfirmTitle": "Eintrag entfernen?",
+  "watchlistsRemoveItemConfirmMessage": "Möchtest du „{title}“ wirklich von der Watchlist entfernen?",
+  "@watchlistsRemoveItemConfirmMessage": {
+    "placeholders": {
+      "title": { "type": "String" }
+    }
+  },
+  "watchlistsDeletedMessage": "„{name}“ wurde gelöscht",
+  "@watchlistsDeletedMessage": {
+    "placeholders": {
+      "name": { "type": "String" }
+    }
+  },
   "watchlistsItemRemovedMessage": "„{title}“ wurde entfernt.",
   "@watchlistsItemRemovedMessage": {
     "placeholders": {

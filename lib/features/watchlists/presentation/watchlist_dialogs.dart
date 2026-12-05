@@ -1,6 +1,9 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/app_localizations.dart';
+import '../../../shared/widgets/confirm_dialog.dart';
+import '../../auth/application/auth_providers.dart';
 
 /// Öffnet einen Dialog zum Anlegen oder Umbenennen einer Watchlist und liefert
 /// den getrimmten Namen oder `null` bei Abbruch.
@@ -22,26 +25,76 @@ Future<String?> showWatchlistNameDialog(
 Future<bool> showDeleteWatchlistDialog(
   BuildContext context, {
   required String watchlistName,
-}) async {
+}) {
   final l10n = AppLocalizations.of(context);
+  return _showConfirmation(
+    context,
+    title: l10n.watchlistsDeleteConfirmTitle,
+    message: l10n.watchlistsDeleteConfirmBody(watchlistName),
+    confirmLabel: l10n.watchlistsDelete,
+  );
+}
+
+Future<bool> showRemoveWatchlistItemDialog(
+  BuildContext context, {
+  required String itemTitle,
+}) {
+  final l10n = AppLocalizations.of(context);
+  return _showConfirmation(
+    context,
+    title: l10n.watchlistsRemoveItemConfirmTitle,
+    message: l10n.watchlistsRemoveItemConfirmMessage(itemTitle),
+    confirmLabel: l10n.watchlistsRemoveItemAction,
+  );
+}
+
+Future<bool> _showConfirmation(
+  BuildContext context, {
+  required String title,
+  required String message,
+  required String confirmLabel,
+}) async {
   final confirmed = await showDialog<bool>(
     context: context,
-    builder: (dialogContext) => AlertDialog(
-      title: Text(l10n.watchlistsDeleteConfirmTitle),
-      content: Text(l10n.watchlistsDeleteConfirmBody(watchlistName)),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(dialogContext).pop(false),
-          child: Text(l10n.watchlistsCancel),
-        ),
-        FilledButton(
-          onPressed: () => Navigator.of(dialogContext).pop(true),
-          child: Text(l10n.watchlistsDelete),
-        ),
-      ],
+    builder: (_) => _AccountConfirmation(
+      title: title,
+      message: message,
+      confirmLabel: confirmLabel,
     ),
   );
   return confirmed ?? false;
+}
+
+class _AccountConfirmation extends ConsumerWidget {
+  const _AccountConfirmation({
+    required this.title,
+    required this.message,
+    required this.confirmLabel,
+  });
+
+  final String title;
+  final String message;
+  final String confirmLabel;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    ref.listen(currentUidProvider, (_, _) {
+      final route = ModalRoute.of(context);
+      if (route == null || !route.isActive) return;
+      final navigator = Navigator.of(context);
+      if (route.isCurrent) {
+        navigator.pop(false);
+      } else {
+        navigator.removeRoute(route, false);
+      }
+    });
+    return ConfirmDialog(
+      title: title,
+      message: message,
+      confirmLabel: confirmLabel,
+      cancelLabel: AppLocalizations.of(context).watchlistsCancel,
+    );
+  }
 }
 
 class _WatchlistNameDialog extends StatefulWidget {

@@ -87,8 +87,8 @@ Legende in „Art“: **fehlt** = Funktion der Alt-App gibt es nicht mehr · **a
 |---|---|---|---|---|
 | W1 | anders | Auge-Symbol öffnet **direkt die aktuelle Watchlist**; Wechsel über Dialog „Watchlist auswählen“ | Eigene Seite „Watchlists“ mit Chips zum Wechseln oben; Deep-Link je Liste | behalten |
 | W2 | neu | – | Watchlist umbenennen | behalten |
-| W3 | anders | Watchlist löschen: Dialog, danach Snackbar mit „undo“ | Dialog, **kein** Rückgängig | **zurück** |
-| W4 | anders | Eintrag entfernen: Wischen → **Bestätigungsdialog**, kein Rückgängig | Wischen, **kein Dialog**, Snackbar mit „Rückgängig“ | **zurück** |
+| W3 | anders | Watchlist löschen: Dialog, danach Snackbar mit „undo“ | Dialog, **kein** Rückgängig | **zurück** – **umgesetzt** |
+| W4 | anders | Eintrag entfernen: Wischen → **Bestätigungsdialog**, kein Rückgängig | Wischen, **kein Dialog**, Snackbar mit „Rückgängig“ | **zurück**, Rückgängig bleibt – **umgesetzt** |
 | W5 | anders | Eintrag: **rundes** Cover + Titel | Poster, Titel, Typ, Pfeil | behalten |
 | W6 | fehlt | Runterziehen zum Aktualisieren | Entfällt (live) | behalten (kein Pull-to-Refresh) |
 

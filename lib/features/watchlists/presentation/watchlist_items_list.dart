@@ -12,6 +12,7 @@ class WatchlistItemsList extends StatelessWidget {
   const WatchlistItemsList({
     required this.watchlistId,
     required this.items,
+    required this.confirmRemove,
     required this.onRemove,
     required this.onSelectItem,
     super.key,
@@ -21,6 +22,7 @@ class WatchlistItemsList extends StatelessWidget {
 
   final String watchlistId;
   final List<WatchlistItem> items;
+  final Future<bool> Function(WatchlistItem item) confirmRemove;
   final void Function(WatchlistItem item) onRemove;
   final void Function(WatchlistItem item) onSelectItem;
 
@@ -34,6 +36,7 @@ class WatchlistItemsList extends StatelessWidget {
       return _WatchlistItemRow(
         watchlistId: watchlistId,
         item: item,
+        confirmRemove: () => confirmRemove(item),
         onRemove: () => onRemove(item),
         onTap: () => onSelectItem(item),
       );
@@ -45,12 +48,14 @@ class _WatchlistItemRow extends StatelessWidget {
   const _WatchlistItemRow({
     required this.watchlistId,
     required this.item,
+    required this.confirmRemove,
     required this.onRemove,
     required this.onTap,
   });
 
   final String watchlistId;
   final WatchlistItem item;
+  final Future<bool> Function() confirmRemove;
   final VoidCallback onRemove;
   final VoidCallback onTap;
 
@@ -67,6 +72,7 @@ class _WatchlistItemRow extends StatelessWidget {
     return Dismissible(
       key: ValueKey('${watchlistId}_${item.ref.key}'),
       direction: DismissDirection.endToStart,
+      confirmDismiss: (_) => confirmRemove(),
       background: ColoredBox(
         color: colorScheme.errorContainer,
         child: Align(
