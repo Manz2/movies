@@ -9,6 +9,7 @@ import 'package:movies/core/domain/title.dart';
 import 'package:movies/core/network/tmdb_client.dart';
 import 'package:movies/features/title/presentation/title_gallery_screen.dart';
 import 'package:movies/features/title/presentation/title_gallery_section.dart';
+import 'package:movies/features/title/presentation/title_placeholder.dart';
 import 'package:movies/l10n/app_localizations.dart';
 
 class _MockTmdbClient extends Mock implements TmdbClient {}
@@ -46,11 +47,16 @@ void main() {
     return opened;
   }
 
-  Future<void> pumpGallery(WidgetTester tester, Widget child, int count) {
+  Future<void> pumpGallery(
+    WidgetTester tester,
+    Widget child,
+    int count, {
+    MediaRef ref = media,
+  }) {
     final tmdb = _MockTmdbClient();
-    when(() => tmdb.fetchTitleDetails(media)).thenAnswer(
+    when(() => tmdb.fetchTitleDetails(ref)).thenAnswer(
       (_) async => TitleDetails(
-        ref: media,
+        ref: ref,
         summary: const TitleSummary(title: 'Batman'),
         galleryPaths: paths(count),
       ),
@@ -103,6 +109,31 @@ void main() {
 
     expect(find.text('Bilder'), findsNothing);
   });
+
+  for (final type in MediaType.values) {
+    testWidgets('large ${type.name} image uses the title loading animation', (
+      tester,
+    ) async {
+      final ref = MediaRef(type: type, tmdbId: 268);
+      await pumpGallery(
+        tester,
+        app(TitleGalleryScreen(mediaRef: ref)),
+        1,
+        ref: ref,
+      );
+      await settle(tester);
+
+      final finder = find.byType(TitlePlaceholder);
+      expect(finder, findsOneWidget);
+      final placeholder = tester.widget<TitlePlaceholder>(finder);
+      expect(placeholder.type, type);
+      expect(placeholder.animate, isTrue);
+      expect(placeholder.background, Colors.black);
+      final size = tester.getSize(finder);
+      expect(size.aspectRatio, closeTo(16 / 9, 0.001));
+      expect(tester.getCenter(finder), tester.getCenter(find.byType(PageView)));
+    });
+  }
 
   testWidgets('gallery starts at the given image and swipes on', (
     tester,

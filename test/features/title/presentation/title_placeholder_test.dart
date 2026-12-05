@@ -41,6 +41,28 @@ void main() {
     );
   });
 
+  testWidgets('zentriert die Animation im hohen Poster', (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Center(
+          child: SizedBox(
+            width: 300,
+            height: 450,
+            child: TitlePlaceholder(type: MediaType.movie, animate: false),
+          ),
+        ),
+      ),
+    );
+
+    expect(
+      find.descendant(
+        of: find.byType(SwarmPlaceholder),
+        matching: find.byType(CustomPaint),
+      ),
+      paints..translate(x: 0, y: 60),
+    );
+  });
+
   testWidgets('zeigt für Filme und Serien verschiedene Figuren', (
     tester,
   ) async {

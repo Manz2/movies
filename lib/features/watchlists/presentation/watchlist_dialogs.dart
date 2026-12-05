@@ -5,7 +5,16 @@ import '../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/confirm_dialog.dart';
 import '../../auth/application/auth_providers.dart';
 
-/// Öffnet einen Dialog zum Anlegen oder Umbenennen einer Watchlist und liefert
+Future<String?> showCreateWatchlistDialog(BuildContext context) =>
+    showDialog<String>(
+      context: context,
+      builder: (context) => CreateWatchlistDialog(
+        onCancel: () => Navigator.pop(context),
+        onSubmit: (name) => Navigator.pop(context, name),
+      ),
+    );
+
+/// Öffnet einen Dialog zum Umbenennen einer Watchlist und liefert
 /// den getrimmten Namen oder `null` bei Abbruch.
 Future<String?> showWatchlistNameDialog(
   BuildContext context, {
@@ -93,6 +102,207 @@ class _AccountConfirmation extends ConsumerWidget {
       message: message,
       confirmLabel: confirmLabel,
       cancelLabel: AppLocalizations.of(context).watchlistsCancel,
+    );
+  }
+}
+
+class WatchlistDialog extends StatelessWidget {
+  const WatchlistDialog({
+    required this.title,
+    required this.onClose,
+    required this.body,
+    required this.footer,
+    super.key,
+  });
+
+  final String title;
+  final VoidCallback onClose;
+  final Widget body;
+  final Widget footer;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    return Dialog(
+      insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
+      constraints: const BoxConstraints(maxWidth: 366),
+      backgroundColor: colors.surfaceContainerHigh,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(24),
+        side: BorderSide(color: colors.outlineVariant),
+      ),
+      child: Padding(
+        padding: const EdgeInsetsDirectional.fromSTEB(16, 10, 12, 12),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Semantics(
+                    header: true,
+                    namesRoute: true,
+                    child: Text(
+                      title,
+                      style: theme.textTheme.titleLarge?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ),
+                IconButton(
+                  onPressed: onClose,
+                  icon: const Icon(Icons.close),
+                  tooltip: AppLocalizations.of(context).titleDialogClose,
+                ),
+              ],
+            ),
+            Flexible(
+              child: Padding(
+                padding: const EdgeInsets.only(right: 4),
+                child: body,
+              ),
+            ),
+            const SizedBox(height: 6),
+            footer,
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class WatchlistTitlePreview extends StatelessWidget {
+  const WatchlistTitlePreview({
+    required this.title,
+    required this.subtitle,
+    required this.icon,
+    super.key,
+  });
+
+  final String title;
+  final String subtitle;
+  final IconData icon;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    return Row(
+      children: [
+        Container(
+          width: 36,
+          height: 36,
+          decoration: BoxDecoration(
+            color: colors.surfaceContainerHighest,
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: Icon(icon, size: 19, color: colors.primary),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                title,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              Text(
+                subtitle,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: colors.onSurfaceVariant,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class CreateWatchlistDialog extends StatefulWidget {
+  const CreateWatchlistDialog({
+    required this.onCancel,
+    required this.onSubmit,
+    this.titlePreview,
+    super.key,
+  });
+
+  final VoidCallback onCancel;
+  final ValueChanged<String> onSubmit;
+  final WatchlistTitlePreview? titlePreview;
+
+  @override
+  State<CreateWatchlistDialog> createState() => _CreateWatchlistDialogState();
+}
+
+class _CreateWatchlistDialogState extends State<CreateWatchlistDialog> {
+  var _name = '';
+
+  void _submit() {
+    if (_name.isNotEmpty) widget.onSubmit(_name);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final colors = Theme.of(context).colorScheme;
+    final preview = widget.titlePreview;
+    return WatchlistDialog(
+      title: l10n.watchlistsCreateTitle,
+      onClose: widget.onCancel,
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.only(top: 8, bottom: 4),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            TextField(
+              autofocus: true,
+              textInputAction: TextInputAction.done,
+              decoration: InputDecoration(
+                labelText: l10n.watchlistsNameLabel,
+                floatingLabelBehavior: FloatingLabelBehavior.always,
+                hintText: l10n.watchlistsNameHint,
+                filled: true,
+                fillColor: colors.surface,
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+              ),
+              onChanged: (value) => setState(() => _name = value.trim()),
+              onSubmitted: (_) => _submit(),
+            ),
+            if (preview != null) ...[const SizedBox(height: 12), preview],
+          ],
+        ),
+      ),
+      footer: OverflowBar(
+        alignment: MainAxisAlignment.end,
+        spacing: 6,
+        overflowSpacing: 4,
+        children: [
+          TextButton(
+            onPressed: widget.onCancel,
+            child: Text(l10n.watchlistsCancel),
+          ),
+          FilledButton(
+            onPressed: _name.isEmpty ? null : _submit,
+            child: Text(
+              preview == null
+                  ? l10n.watchlistsCreate
+                  : l10n.titleWatchlistCreateAction,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

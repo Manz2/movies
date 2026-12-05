@@ -48,13 +48,9 @@ class _WatchlistsScreenState extends ConsumerState<WatchlistsScreen> {
   }
 
   Future<void> _onCreateWatchlist() async {
-    final l10n = AppLocalizations.of(context);
-    final name = await showWatchlistNameDialog(
-      context,
-      title: l10n.watchlistsCreateTitle,
-      confirmLabel: l10n.watchlistsCreate,
-    );
-    if (!mounted || name == null) return;
+    final uid = ref.read(currentUidProvider);
+    final name = await showCreateWatchlistDialog(context);
+    if (!mounted || name == null || ref.read(currentUidProvider) != uid) return;
     ref.read(watchlistActionsProvider.notifier).createWatchlist(name);
   }
 

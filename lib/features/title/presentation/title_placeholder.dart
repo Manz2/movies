@@ -5,13 +5,19 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/domain/media_ref.dart';
 import '../../../shared/widgets/swarm_placeholder.dart';
 
-/// Platzhalter für das Kopfbild der Detailseite: eine Filmklappe für Filme, ein
+/// Ladefigur der Detailseite und Galerie: eine Filmklappe für Filme, ein
 /// Röhrenfernseher für Serien.
 class TitlePlaceholder extends StatelessWidget {
-  const TitlePlaceholder({required this.type, this.animate = true, super.key});
+  const TitlePlaceholder({
+    required this.type,
+    this.animate = true,
+    this.background,
+    super.key,
+  });
 
   final MediaType type;
   final bool animate;
+  final Color? background;
 
   @override
   Widget build(BuildContext context) => SwarmPlaceholder(
@@ -20,10 +26,12 @@ class TitlePlaceholder extends StatelessWidget {
       MediaType.tv => const _TelevisionFigure(),
     },
     animate: animate,
+    background: background,
+    alignment: Alignment.center,
   );
 }
 
-/// Format des Kopfbilds (Breite zu Höhe 10:11).
+/// Zeichenfläche der Figuren (Breite zu Höhe 10:11).
 const _canvasSize = Size(300, 330);
 
 /// Die Klappe sammelt sich offen und schlägt einmal zu, sobald sie steht.

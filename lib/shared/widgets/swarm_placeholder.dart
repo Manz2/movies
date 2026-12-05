@@ -13,6 +13,7 @@ class SwarmPlaceholder extends StatefulWidget {
     required this.figure,
     this.animate = true,
     this.background,
+    this.alignment = Alignment.topCenter,
     super.key,
   });
 
@@ -22,6 +23,9 @@ class SwarmPlaceholder extends StatefulWidget {
   /// Ohne Angabe die Seitenfarbe.
   final Color? background;
 
+  /// Position der Zeichenfläche innerhalb des verfügbaren Platzes.
+  final Alignment alignment;
+
   @override
   State<SwarmPlaceholder> createState() => _SwarmPlaceholderState();
 }
@@ -30,8 +34,7 @@ class SwarmPlaceholder extends StatefulWidget {
 abstract class SwarmFigure {
   const SwarmFigure();
 
-  /// Zeichenfläche, auf die sich die Punkte beziehen. Sie wird oben bündig und
-  /// mittig in den Platz eingepasst.
+  /// Zeichenfläche, auf die sich die Punkte beziehen.
   Size get canvasSize;
 
   void paint(SwarmFrame frame);
@@ -185,6 +188,7 @@ class _SwarmPlaceholderState extends State<SwarmPlaceholder>
         painter: _SwarmPainter(
           ticker: _ticker,
           figure: widget.figure,
+          alignment: widget.alignment,
           moving: _moving,
           // Seitenfarbe: Auf einer abweichenden Fläche zeigen die Verläufe des
           // Kopfbilds in dunklen Designs farbige Streifen.
@@ -201,6 +205,7 @@ class _SwarmPainter extends CustomPainter {
   _SwarmPainter({
     required Listenable ticker,
     required this.figure,
+    required this.alignment,
     required this.moving,
     required this.background,
     required this.dot,
@@ -208,6 +213,7 @@ class _SwarmPainter extends CustomPainter {
   }) : super(repaint: ticker);
 
   final SwarmFigure figure;
+  final Alignment alignment;
   final bool moving;
   final Color background;
   final Color dot;
@@ -229,8 +235,11 @@ class _SwarmPainter extends CustomPainter {
       size.width / canvasSize.width,
       size.height / canvasSize.height,
     );
+    final origin = alignment
+        .inscribe(canvasSize * scale, Offset.zero & size)
+        .topLeft;
     canvas
-      ..translate((size.width - canvasSize.width * scale) / 2, 0)
+      ..translate(origin.dx, origin.dy)
       ..scale(scale);
 
     figure.paint(
@@ -247,6 +256,7 @@ class _SwarmPainter extends CustomPainter {
   @override
   bool shouldRepaint(_SwarmPainter oldDelegate) =>
       figure != oldDelegate.figure ||
+      alignment != oldDelegate.alignment ||
       moving != oldDelegate.moving ||
       background != oldDelegate.background ||
       dot != oldDelegate.dot ||

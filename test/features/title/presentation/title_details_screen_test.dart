@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:clock/clock.dart';
 import 'package:fake_cloud_firestore/fake_cloud_firestore.dart';
+import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -9,6 +10,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:movies/app/router.dart';
+import 'package:movies/app/theme.dart';
 import 'package:movies/core/domain/media_ref.dart';
 import 'package:movies/core/domain/title.dart';
 import 'package:movies/core/error/failure.dart';
@@ -27,7 +29,10 @@ import 'package:movies/features/title/presentation/title_external_launcher.dart'
 import 'package:movies/features/title/presentation/title_gallery_screen.dart';
 import 'package:movies/features/title/presentation/title_sections.dart';
 import 'package:movies/features/title/presentation/title_trailer_playback.dart';
+import 'package:movies/features/title/presentation/title_watchlist_dialog.dart';
+import 'package:movies/features/watchlists/application/watchlist_providers.dart';
 import 'package:movies/features/watchlists/data/watchlist_repository.dart';
+import 'package:movies/features/watchlists/domain/watchlist.dart';
 import 'package:movies/l10n/app_localizations.dart';
 import 'package:movies/shared/widgets/fsk_logo.dart';
 import 'package:movies/shared/widgets/hero_header.dart';
@@ -41,6 +46,75 @@ class _MockMessagingTokenService extends Mock
     implements MessagingTokenService {}
 
 void main() {
+  testWidgets('scrolling watchlists keeps tile backgrounds out of the footer', (
+    tester,
+  ) async {
+    final theme = AppTheme.lateShow();
+    final boundary = GlobalKey();
+    final watchlists = List.generate(
+      12,
+      (index) => Watchlist(
+        id: '$index',
+        name: 'Liste $index',
+        createdAt: DateTime.utc(2026),
+      ),
+    );
+    await tester.pumpWidget(
+      RepaintBoundary(
+        key: boundary,
+        child: ProviderScope(
+          overrides: [
+            currentUidProvider.overrideWithValue('user-a'),
+            watchlistsProvider.overrideWithValue(AsyncData(watchlists)),
+            for (final list in watchlists)
+              watchlistItemsProvider(list.id)
+                  .overrideWithValue(const AsyncData(<WatchlistItem>[])),
+          ],
+          child: MaterialApp(
+            theme: theme,
+            locale: const Locale('de'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: const TitleWatchlistDialog(
+              media: MediaRef(type: MediaType.movie, tmdbId: 268),
+              title: 'Batman',
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final viewport = find.byType(CustomScrollView);
+    final action = find.widgetWithText(TextButton, 'Neue Watchlist');
+    final actionRect = tester.getRect(action);
+    await tester.drag(viewport, const Offset(0, -117));
+    await tester.pumpAndSettle();
+    expect(tester.getRect(action), actionRect);
+    expect(action.hitTestable(), findsOneWidget);
+
+    final viewportRect = tester.getRect(viewport);
+    final surface =
+        boundary.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+    final pixels = (await tester.runAsync(() async {
+      final image = await surface.toImage();
+      try {
+        return (await image.toByteData())!;
+      } finally {
+        image.dispose();
+      }
+    }))!;
+    final tileArgb = theme.colorScheme.surfaceContainerHighest.toARGB32();
+    final tileRgba = ((tileArgb & 0xffffff) << 8) | (tileArgb >> 24);
+    final width = surface.size.width.round();
+    final x = (viewportRect.right - 20).round();
+    final footerColors = {
+      for (var y = actionRect.top.ceil(); y < actionRect.bottom.floor(); y++)
+        pixels.getUint32((y * width + x) * 4),
+    };
+    expect(footerColors, isNot(contains(tileRgba)));
+  });
+
   const media = MediaRef(type: MediaType.movie, tmdbId: 268);
   const tv = MediaRef(type: MediaType.tv, tmdbId: 1399);
   const recMedia = MediaRef(type: MediaType.movie, tmdbId: 364);
@@ -707,7 +781,7 @@ void main() {
       );
       expect(existingItemsSnap?.docs.map((d) => d.id), [media.key]);
 
-      expect(find.byType(AlertDialog), findsNothing);
+      expect(find.byType(Dialog), findsNothing);
       expect(find.text('Zur Watchlist hinzugefügt.'), findsOneWidget);
       await tester.tap(find.text('Watchlist'));
       await tester.pumpAndSettle();
@@ -718,19 +792,29 @@ void main() {
       );
       await tester.tap(existingTile);
       await tester.pumpAndSettle();
-      expect(find.byType(AlertDialog), findsOneWidget);
+      expect(find.byType(Dialog), findsOneWidget);
+      expect(find.text('Bereits hinzugefügt'), findsOneWidget);
       final unchanged = await tester.runAsync(
         () => watchlistRepo.watchItems(existingList.id).first,
       );
       expect(unchanged?.map((e) => e.ref), [media]);
 
-      await tester.tap(find.text('Neue Liste'));
+      await tester.tap(find.text('Neue Watchlist'));
+      await tester.pumpAndSettle();
+      expect(find.byType(Dialog), findsOneWidget);
+      expect(find.text('Kommt direkt auf die neue Watchlist'), findsOneWidget);
+      await tester.tap(find.text('Abbrechen'));
+      await tester.pumpAndSettle();
+      expect(find.text('Zur Watchlist hinzufügen'), findsOneWidget);
+
+      await tester.tap(find.text('Neue Watchlist'));
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField), 'Wochenende');
-      await tester.tap(find.text('Erstellen'));
+      await tester.pump();
+      await tester.tap(find.text('Anlegen und hinzufügen'));
       await tester.pumpAndSettle();
 
-      expect(find.byType(AlertDialog), findsNothing);
+      expect(find.byType(Dialog), findsNothing);
       expect(find.text('Zur Watchlist hinzugefügt.'), findsOneWidget);
       final newItems = await tester.runAsync(() async {
         final lists = await watchlistRepo.watchAll().first;

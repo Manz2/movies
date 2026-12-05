@@ -283,21 +283,33 @@ void main() {
     await tester.pumpAndSettle();
     final search = find.byType(TextField).hitTestable();
     expect(search, findsOneWidget);
-    final title = find.text(l10n.libraryTitle).hitTestable();
+    final count = find.text(l10n.libraryTotalCount(28)).hitTestable();
     final settings = find.byTooltip(l10n.settingsOpenAction).hitTestable();
+    expect(count, findsOneWidget);
+    expect(find.text(l10n.libraryTitle), findsNothing);
+    final countStyle = tester.widget<Text>(count).style;
+    final settingsIcon = tester.element(find.byIcon(Icons.settings_outlined));
+    expect(countStyle?.fontWeight, FontWeight.normal);
+    expect(countStyle?.color, IconTheme.of(settingsIcon).color);
+    final searchBounds = tester.getRect(search);
+    expect(searchBounds.height, lessThanOrEqualTo(48));
+    expect(
+      searchBounds.top - tester.getRect(settings).bottom,
+      lessThanOrEqualTo(12),
+    );
 
     final grid = find.byType(CustomScrollView);
     await tester.drag(grid, const Offset(0, -900));
     await tester.pumpAndSettle();
     expect(search, findsNothing);
-    expect(title, findsNothing);
+    expect(count, findsNothing);
     expect(settings, findsNothing);
 
     // A short way up is enough; there is no need to reach the top.
     await tester.drag(grid, const Offset(0, 240));
     await tester.pumpAndSettle();
     expect(search, findsOneWidget);
-    expect(title, findsOneWidget);
+    expect(count, findsOneWidget);
     expect(settings, findsOneWidget);
     expect(find.byKey(const ValueKey('movie_28')), findsNothing);
   });

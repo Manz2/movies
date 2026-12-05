@@ -321,13 +321,15 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text(l10n.watchlistsCreateTitle), findsOneWidget);
 
-      // Empty submit shows validation error.
-      await tester.tap(find.text(l10n.watchlistsCreate));
+      final submit = find.widgetWithText(FilledButton, l10n.watchlistsCreate);
+      expect(tester.widget<FilledButton>(submit).onPressed, isNull);
+      await tester.enterText(find.byType(TextField), '   ');
       await tester.pumpAndSettle();
-      expect(find.text(l10n.watchlistsNameRequired), findsOneWidget);
+      expect(tester.widget<FilledButton>(submit).onPressed, isNull);
 
       // Enter name and submit -> dialog closes immediately even with open future.
       await tester.enterText(find.byType(TextField), 'Wochenende');
+      await tester.pump();
       await tester.tap(find.text(l10n.watchlistsCreate));
       await tester.pumpAndSettle();
 

@@ -18,7 +18,7 @@ Legende in „Art“: **fehlt** = Funktion der Alt-App gibt es nicht mehr · **a
 
 | # | Art | Vorher | Jetzt | Entscheidung |
 |---|---|---|---|---|
-| B1 | anders | Titel „Movies“, Anzahl als Zahl rechts in der AppBar | Titel „Bibliothek“, darunter „N Titel“ | behalten |
+| B1 | anders | Titel „Movies“, Anzahl als Zahl rechts in der AppBar | „N Titel“ in großer Schrift links im kompakten Seitenkopf | umgesetzt |
 | B2 | anders | Listeneintrag: **rundes** Cover + Titel | Rechteckiges Poster, Titel, Zeile „Film · 2023 · 125 Min. · FSK 12“, eigene Bewertung als ★-Zahl rechts | entfällt (Listenansicht fällt weg, B4) |
 | B3 | anders | Cover-Ansicht: horizontales Karussell mit bildschirmhohen Covern, ohne Suche | Raster (mehrere Spalten) mit Poster, Titel, Jahr, Bewertung; Suche bleibt sichtbar | behalten, als einzige Ansicht (B4) |
 | B4 | neu | Ansicht beginnt immer als Liste | Gewählte Ansicht wird auf dem Gerät gespeichert | **anpassen:** nur noch die Raster-Ansicht mit festen 3 Titeln pro Reihe (seit 2026-12-05: 2), keine Listenansicht und kein Umschalter – **umgesetzt** |

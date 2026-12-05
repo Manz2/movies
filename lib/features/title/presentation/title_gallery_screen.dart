@@ -7,6 +7,7 @@ import '../../../shared/widgets/image_gallery_viewer.dart';
 import '../application/title_actions.dart';
 import '../application/title_providers.dart';
 import 'title_labels.dart';
+import 'title_placeholder.dart';
 
 /// Szenenbilder eines Titels im Vollbild (`/title/:type/:id/images`).
 ///
@@ -33,6 +34,15 @@ class TitleGalleryScreen extends ConsumerWidget {
           ImageGalleryViewer(
             paths: value.galleryPaths,
             initialIndex: initialIndex,
+            loadingPlaceholder: Center(
+              child: AspectRatio(
+                aspectRatio: 16 / 9,
+                child: TitlePlaceholder(
+                  type: mediaRef.type,
+                  background: Colors.black,
+                ),
+              ),
+            ),
           ),
         AsyncData() => ImageGalleryMessage(message: l10n.titleGalleryEmpty),
         AsyncError(:final error) => ImageGalleryMessage(

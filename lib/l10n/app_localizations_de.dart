@@ -493,25 +493,23 @@ class AppLocalizationsDe extends AppLocalizations {
   String get titleWatchlistAdded => 'Zur Watchlist hinzugefügt.';
 
   @override
-  String get titleWatchlistAlreadyAdded => 'Bereits in dieser Watchlist';
+  String get titleWatchlistAlreadyAdded => 'Bereits hinzugefügt';
 
   @override
-  String get titleWatchlistDialogTitle => 'Watchlists';
+  String get titleWatchlistDialogTitle => 'Zur Watchlist hinzufügen';
 
   @override
   String get titleWatchlistEmpty => 'Noch keine Watchlists vorhanden.';
 
   @override
-  String get titleWatchlistNewButton => 'Neue Liste';
+  String get titleWatchlistNewButton => 'Neue Watchlist';
 
   @override
-  String get titleWatchlistCreateTitle => 'Neue Watchlist erstellen';
+  String get titleWatchlistCreateIncludesTitle =>
+      'Kommt direkt auf die neue Watchlist';
 
   @override
-  String get titleWatchlistNameLabel => 'Name der Watchlist';
-
-  @override
-  String get titleWatchlistCreateAction => 'Erstellen';
+  String get titleWatchlistCreateAction => 'Anlegen und hinzufügen';
 
   @override
   String get titleDialogCancel => 'Abbrechen';
@@ -712,6 +710,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get watchlistsNameLabel => 'Name der Watchlist';
+
+  @override
+  String get watchlistsNameHint => 'z. B. Filmabend';
 
   @override
   String get watchlistsNameRequired => 'Bitte gib einen Namen ein.';

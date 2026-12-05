@@ -293,6 +293,7 @@ class _TitleDetailsScreenState extends ConsumerState<TitleDetailsScreen> {
                         context,
                         media: widget.mediaRef,
                         title: summary.title,
+                        year: summary.year,
                         posterPath: summary.posterPath,
                       ),
                     ),

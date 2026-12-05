@@ -169,9 +169,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   _LibraryHeader(
-                    countLabel: hasLibraryData
-                        ? l10n.libraryTotalCount(totalCount)
-                        : null,
+                    totalCount: hasLibraryData ? totalCount : null,
                     activeFilterCount: activeFilterCount,
                     onOpenWatchlists: () {
                       if (widget.onOpenWatchlists case final callback?) {
@@ -201,7 +199,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                       top: false,
                       bottom: false,
                       child: Padding(
-                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
                         child: _SearchPill(
                           controller: _searchController,
                           hasQuery: hasSearchQuery,
@@ -287,18 +285,18 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
   }
 }
 
-/// Großer Seitenkopf: Titel mit Anzahl, rechts Watchlists, Filter (mit Zähler
+/// Großer Seitenkopf: Anzahl der Titel, rechts Watchlists, Filter (mit Zähler
 /// aktiver Filter) und Einstellungen.
 class _LibraryHeader extends StatelessWidget {
   const _LibraryHeader({
-    required this.countLabel,
+    required this.totalCount,
     required this.activeFilterCount,
     required this.onOpenWatchlists,
     required this.onOpenFilters,
     required this.onOpenSettings,
   });
 
-  final String? countLabel;
+  final int? totalCount;
   final int activeFilterCount;
   final VoidCallback onOpenWatchlists;
   final VoidCallback onOpenFilters;
@@ -308,43 +306,27 @@ class _LibraryHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
     return SafeArea(
       bottom: false,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 12, 8, 20),
+        padding: const EdgeInsets.fromLTRB(20, 8, 8, 8),
         child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Semantics(
-                    header: true,
-                    child: Text(
-                      l10n.libraryTitle,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.headlineLarge?.copyWith(
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: -1,
-                        height: 1.05,
-                      ),
-                    ),
+              child: switch (totalCount) {
+                final count? => Text(
+                  l10n.libraryTotalCount(count),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.headlineLarge?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                    fontWeight: FontWeight.normal,
+                    letterSpacing: -1,
+                    height: 1.05,
                   ),
-                  if (countLabel case final label?)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 4),
-                      child: Text(
-                        label,
-                        style: theme.textTheme.bodyLarge?.copyWith(
-                          color: colorScheme.onSurfaceVariant,
-                        ),
-                      ),
-                    ),
-                ],
-              ),
+                ),
+                null => const SizedBox.shrink(),
+              },
             ),
             IconButton(
               tooltip: l10n.watchlistsOpenAction,
@@ -411,7 +393,7 @@ class _SearchPill extends ConsumerWidget {
         focusedBorder: shape.copyWith(
           borderSide: BorderSide(color: colorScheme.primary, width: 1.5),
         ),
-        contentPadding: const EdgeInsets.symmetric(vertical: 14),
+        contentPadding: const EdgeInsets.symmetric(vertical: 10),
       ),
       onChanged: (query) =>
           ref.read(libraryFilterProvider.notifier).setSearchQuery(query),

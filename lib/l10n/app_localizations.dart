@@ -952,13 +952,13 @@ abstract class AppLocalizations {
   /// No description provided for @titleWatchlistAlreadyAdded.
   ///
   /// In de, this message translates to:
-  /// **'Bereits in dieser Watchlist'**
+  /// **'Bereits hinzugefügt'**
   String get titleWatchlistAlreadyAdded;
 
   /// No description provided for @titleWatchlistDialogTitle.
   ///
   /// In de, this message translates to:
-  /// **'Watchlists'**
+  /// **'Zur Watchlist hinzufügen'**
   String get titleWatchlistDialogTitle;
 
   /// No description provided for @titleWatchlistEmpty.
@@ -970,25 +970,19 @@ abstract class AppLocalizations {
   /// No description provided for @titleWatchlistNewButton.
   ///
   /// In de, this message translates to:
-  /// **'Neue Liste'**
+  /// **'Neue Watchlist'**
   String get titleWatchlistNewButton;
 
-  /// No description provided for @titleWatchlistCreateTitle.
+  /// No description provided for @titleWatchlistCreateIncludesTitle.
   ///
   /// In de, this message translates to:
-  /// **'Neue Watchlist erstellen'**
-  String get titleWatchlistCreateTitle;
-
-  /// No description provided for @titleWatchlistNameLabel.
-  ///
-  /// In de, this message translates to:
-  /// **'Name der Watchlist'**
-  String get titleWatchlistNameLabel;
+  /// **'Kommt direkt auf die neue Watchlist'**
+  String get titleWatchlistCreateIncludesTitle;
 
   /// No description provided for @titleWatchlistCreateAction.
   ///
   /// In de, this message translates to:
-  /// **'Erstellen'**
+  /// **'Anlegen und hinzufügen'**
   String get titleWatchlistCreateAction;
 
   /// No description provided for @titleDialogCancel.
@@ -1308,6 +1302,12 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Name der Watchlist'**
   String get watchlistsNameLabel;
+
+  /// No description provided for @watchlistsNameHint.
+  ///
+  /// In de, this message translates to:
+  /// **'z. B. Filmabend'**
+  String get watchlistsNameHint;
 
   /// No description provided for @watchlistsNameRequired.
   ///
