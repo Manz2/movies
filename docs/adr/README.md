@@ -1,0 +1,20 @@
+# Architekturentscheidungen (ADRs)
+
+Architecture Decision Records halten fest, **warum** eine Entscheidung getroffen wurde. Format angelehnt an [MADR](https://adr.github.io/madr/), Vorlage: [template.md](template.md).
+
+## Regeln
+- Eine Datei pro Entscheidung: `NNNN-kurzer-titel.md`, fortlaufend nummeriert.
+- Ein ADR wird nach der Annahme **nicht mehr inhaltlich geändert**. Ändert sich eine Entscheidung, entsteht ein neues ADR; das alte bekommt den Status `abgelöst durch ADR-NNNN`.
+- Ein neues ADR ist fällig, wenn eine Entscheidung schwer umkehrbar ist, mehrere Features betrifft oder bewusst von einer naheliegenden Alternative abweicht (neue Abhängigkeit, Datenmodell, Schichtregel, externer Dienst).
+
+## Übersicht
+| ADR | Titel | Status |
+|---|---|---|
+| [0001](0001-riverpod-als-state-management.md) | Riverpod als State-Management und DI | angenommen |
+| [0002](0002-firestore-statt-realtime-database.md) | Firestore statt Realtime Database | angenommen |
+| [0003](0003-keine-eigene-lokale-datenbank.md) | Keine eigene lokale Datenbank | angenommen |
+| [0004](0004-tmdb-auszug-pro-nutzer-denormalisiert.md) | TMDB-Auszug pro Nutzer denormalisiert speichern | angenommen |
+| [0005](0005-tmdb-key-im-client.md) | TMDB-API-Key bleibt im Client | angenommen |
+| [0006](0006-oscar-daten-als-json-map.md) | Oscar-Daten als JSON-Map statt SQLite | angenommen |
+| [0007](0007-feature-first-schichtenarchitektur.md) | Feature-first-Struktur mit Schichten | angenommen |
+| [0008](0008-getrennte-umgebungen-dev-prod.md) | Getrennte Umgebungen dev/prod mit Emulator | angenommen |

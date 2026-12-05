@@ -1,0 +1,79 @@
+# CLAUDE.md – movies
+
+Flutter-App (iOS, perspektivisch Android) zum Verwalten gesehener Filme/Serien mit privaten Bewertungen, Watchlists und Verfügbarkeits-Benachrichtigungen. Daten von TMDB (Streaming-Verfügbarkeit: JustWatch via TMDB), Backend Firebase.
+
+## Aktueller Stand
+Ein kompletter Neuaufbau läuft in Phasen. **Vor jeder Arbeit lesen:**
+1. [`docs/refactoring-plan.md`](docs/refactoring-plan.md) – Fortschritt, nächste Schritte, Entscheidungen & Abweichungen
+2. [`docs/architecture/`](docs/architecture/README.md) – Zielarchitektur (verbindlich für neuen Code)
+3. [`docs/adr/`](docs/adr/README.md) – Begründungen der Kernentscheidungen
+
+`lib/src/` ist **Altbestand**: dort nur Hotfixes, keine neuen Features. Neuer Code entsteht ausschließlich nach der Zielstruktur (`lib/app`, `lib/core`, `lib/features`, `lib/shared`). Am Ende wird `lib/src/` gelöscht.
+
+## Arbeitsweise im Refactoring
+- Eine Session bearbeitet **eine Phase** (in Phase 3: ein Feature) auf einem eigenen Branch `refactor/phase-<n>-<kurzname>`.
+- Erledigte Punkte im Plan abhaken (`- [x]`). Abweichungen und neue Entscheidungen in die Tabelle „Entscheidungen & Abweichungen“ im Plan eintragen.
+- Die Phasen bauen aufeinander auf; nicht vorgreifen, ohne es im Plan zu vermerken.
+- Commits und Pushes nur nach Aufforderung.
+
+## Dokumentationspflicht (immer)
+**Code und Doku werden gemeinsam geändert – im selben Commit/PR.** Eine Aufgabe ist erst erledigt, wenn die Doku stimmt.
+- Ändert sich Struktur, Datenmodell, Datenfluss, ein externer Dienst, Sicherheit, Fehlerbehandlung, Umgebung/CI oder Teststrategie → das passende Dokument in `docs/architecture/` aktualisieren.
+- Den **Status** oben im Dokument pflegen (`geplant` → `in Umsetzung` → `umgesetzt`). Beschreibt die Doku etwas, das im Code anders gelöst wurde, gilt der Code nicht als fertig, bis eines von beiden angepasst ist.
+- Neue Abhängigkeit, Abweichung von einer Schichtregel, geändertes Datenmodell oder sonst eine schwer umkehrbare Entscheidung → **neues ADR** in `docs/adr/` (Vorlage `template.md`, Index in `docs/adr/README.md` ergänzen). Bestehende ADRs nicht umschreiben, sondern per neuem ADR ablösen.
+- Neue Befehle, Umgebungsvariablen oder Setup-Schritte → `docs/architecture/08-environments-config-ci.md` und diese Datei aktualisieren.
+- Doku ist Markdown, Sprache Deutsch, Code-Bezeichner Englisch, Diagramme als Mermaid, Links relativ.
+- Vor Abschluss einer Aufgabe prüfen: Stimmen die Links? Ist der Plan abgehakt? Ist jedes berührte Architekturdokument noch korrekt?
+
+## Architekturregeln (Kurzfassung)
+Details: [`docs/architecture/02-structure-and-layers.md`](docs/architecture/02-structure-and-layers.md).
+- Feature-first: `lib/features/<feature>/{domain,data,application,presentation}`; Infrastruktur in `lib/core`, wiederverwendbare Widgets in `lib/shared`.
+- `domain` kennt weder Flutter noch Firebase noch Dio. DTOs verlassen `data/` nie; Repositories liefern Domain-Modelle oder `Failure`.
+- **Kein `BuildContext` unterhalb der Presentation.** Snackbars, Dialoge, Navigation nur in Widgets.
+- State und DI ausschließlich über Riverpod-Provider (`@riverpod`); keine Singletons/Statics für Dienste.
+- Alle nutzerbezogenen Provider hängen von `currentUidProvider` ab (Mandantentrennung).
+- Modelle immutable (`freezed`); `MediaType`/`SortOption` als Enums, keine String-Vergleiche.
+- Kein `catch (_) {}` – Fehler als `Failure` an die UI oder über `AppLogger` loggen.
+- Nutzersichtbare Texte aus ARB-Dateien (`gen-l10n`), nicht hart kodiert.
+
+## Daten & externe Dienste
+- Firestore ist die einzige Datenquelle für Nutzerdaten (Offline-Cache, keine eigene lokale DB). Schema: [`docs/architecture/03-data-model.md`](docs/architecture/03-data-model.md).
+- Titel-Dokumente nutzen `MediaRef.key` (`movie_268`) als Doc-ID.
+- **TMDB-Regeln einhalten** ([Details](docs/architecture/05-external-services.md#tmdb-nutzungsbedingungen)):
+  - Gespeicherte TMDB-Daten tragen `tmdbFetchedAt` und dürfen nie älter als 6 Monate werden.
+  - Nur den schlanken Auszug speichern – keine Beschreibungen, Cast, Trailer oder Provider in Firestore.
+  - TMDB-Attribution im „Über“-Bereich, **JustWatch-Attribution** überall, wo Provider-Daten angezeigt oder in Pushes genannt werden.
+  - Keine Monetarisierung ohne kommerzielle TMDB-Lizenz.
+- Pro Detailseite ein TMDB-Request (`append_to_response`); 429 immer mit Backoff behandeln.
+
+## Umgebungen & Sicherheit
+- Entwicklung und Tests **nie gegen Prod** (`movies-1430c`). Lokal: Emulator, sonst `movies-dev`. Firebase-Befehle immer mit `-P dev` bzw. `-P prod`.
+- Secrets (TMDB-Key) nur in `env/*.json` (gitignored) bzw. CI-/Functions-Secrets. Nie committen.
+- Security Rules ändern nur mit passenden Rules-Tests.
+
+## Befehle
+Zielzustand nach Phase 0.5/1 (Details: [`docs/architecture/08-environments-config-ci.md`](docs/architecture/08-environments-config-ci.md)):
+
+```powershell
+flutter run --dart-define-from-file=env/dev.json
+```
+```powershell
+dart run build_runner build -d
+```
+```powershell
+flutter analyze
+```
+```powershell
+flutter test
+```
+```powershell
+firebase emulators:start
+```
+```powershell
+npm --prefix functions run lint; npm --prefix functions run build; npm --prefix functions test
+```
+
+Bis Phase 0.5 umgesetzt ist, startet die Alt-App mit `flutter run` und benötigt `lib/src/secrets.dart`.
+
+## Tests
+Strategie: [`docs/architecture/09-testing.md`](docs/architecture/09-testing.md). Keine Live-API-Aufrufe in Tests (Fixtures unter `test/fixtures/`). Jeder Bugfix bekommt einen Test. Vor Abschluss: `flutter analyze` ohne Issues, `flutter test` grün.

@@ -1,0 +1,124 @@
+# Refactoring-Plan „movies“
+
+> **Status:** geplant, Umsetzung noch nicht begonnen.
+> Dieses Dokument ist die verbindliche Quelle für den Fortschritt des Refactorings.
+> Jede Session hakt hier ab, was erledigt ist, und trägt Abweichungen unter [Entscheidungen & Abweichungen](#entscheidungen--abweichungen) ein.
+> Die **Zielarchitektur** ist nicht hier, sondern unter [`docs/architecture/`](architecture/README.md) beschrieben; Begründungen stehen in den [ADRs](adr/README.md).
+
+## Kontext
+
+Die Flutter-App (~6.500 Zeilen in `lib/src/`) ist über die Zeit gewachsen:
+- Controller kennen `BuildContext`.
+- Jede Seite baut sich eigene `DbCombinator`/`TmdbService`-Instanzen.
+- Es gibt keine DI und keine aussagekräftigen Tests.
+- Code ist 4–5× dupliziert (`getProviders`/`getTrailers`/`getRecommendations`/`getNumberOfOscars` in Home-, Movie-, Search-, Watchlist-Controller und `PushNotificationService`).
+
+Trotz lokalem Speicher ist die App langsam. Ziel ist ein kompletter Neuaufbau mit sauberer, testbarer Architektur und spürbar besserer Performance. Nichts Bestehendes muss bleiben.
+
+Grundentscheidungen: **Riverpod 3** ([ADR-0001](adr/0001-riverpod-als-state-management.md)), **Firestore statt Realtime Database** ([ADR-0002](adr/0002-firestore-statt-realtime-database.md)), **Neuaufbau in Phasen** (die App bleibt zwischen den Phasen lauffähig, alter Code wird am Ende gelöscht).
+
+## Befund (Ausgangslage)
+
+### Warum die App langsam ist
+1. **Voller Firebase-Download bei jedem Start.** `HomeView.initState` ruft `_loadMovies()` und `_syncMovies()` parallel auf. `DbCombinator.syncMovies` lädt `users/{uid}/movies` komplett (inkl. aller Schauspieler-Arrays), macht `jsonDecode(jsonEncode(...))` pro Eintrag und schreibt danach alles neu in JsonStore (`deleteLike` + nicht-awaitete `setItem`-Schleife → Race Conditions).
+2. **JsonStore als „Datenbank“.** Jeder Film ist ein JSON-Blob; `getMovie(id)` lädt alle Filme und sucht linear (`lib/src/db_service_local.dart:49`). Wird bei jedem Tap in Suche, Watchlist und Notification aufgerufen.
+3. **Detailseite blockiert mit Lade-Dialog.** Vor der Navigation laufen bis zu 9 serielle HTTP-Calls (Details, Credits, FSK, nochmals Credits für Regie, Provider, Videos, ggf. Videos en-US, Empfehlungen) plus Oscar-Query. Kein Caching, kein wiederverwendeter HTTP-Client.
+4. **Oscar-Abfrage** `FilmId LIKE '%tt…%'` → Full-Table-Scan auf 3,3-MB-SQLite ohne Index (`lib/src/oscar_service.dart:53`).
+5. **Filter-Logik** liest bei jedem Filtern `SharedPreferences` und überschreibt `model.movies` mit der gefilterten Liste (Filter wirken kumulativ, Zähler in der AppBar falsch). Suche verliert die Sortierung.
+6. **Bilder** immer in `w500`, auch für 60-px-Thumbnails.
+7. **Rebuilds:** ganze Seiten per `setState`; Schriftgröße wird in jeder View erneut aus Prefs geladen.
+
+### Weitere kritische Befunde
+- **Sicherheit:** `database.rules.json` erlaubt `.read`/`.write` für alle → jeder kann alle Nutzerdaten lesen, ändern und löschen.
+- **Bugs:** `Movie.fromJson` setzt `id: json['id'] ?? 0` (int in String); Dummy-Film mit `"title"`/`"description"` als Fallback; `setWatchlist` erzeugt neue IDs; `logout` nicht awaited; `globalAppContext` als globaler Navigator-Hack; zwei fast identische Detail-Views; Interface mit 12× `UnimplementedError`; Duplikate in der DB möglich.
+- **Cloud Function** `checkAvailability` liest täglich den gesamten `users`-Baum und ruft TMDB pro Token × Film seriell auf.
+- **TMDB-Compliance:** Daten werden unbegrenzt gespeichert (ToS: max. 6 Monate); JustWatch-Attribution für Provider-Daten fehlt.
+- **Betrieb:** nur ein Firebase-Projekt (Entwicklung gegen Prod), Crashlytics-Gradle-Plugin ohne Dart-Paket, kein Passwort-Reset, keine E-Mail-Verifizierung, CI ohne Analyse/Tests.
+
+## Phasen
+
+Jede Phase läuft in einer eigenen Session und auf einem eigenen Branch (`refactor/phase-<n>-<kurzname>`). Eine Phase gilt erst als erledigt, wenn ihre Checkliste abgehakt, die Doku aktualisiert und die zugehörige Verifikation durchgeführt ist.
+
+### Phase 0 – Sicherheits-Hotfix & Baseline
+- [ ] `database.rules.json` auf `auth.uid === $uid` beschränken und deployen (Cloud Function nutzt Admin-SDK und ist nicht betroffen). Separater Commit.
+- [ ] Performance-Baseline messen (Profile-Build, DevTools): Kaltstart → erste Liste, Tap → Detailseite sichtbar, Filter anwenden. Werte in `docs/perf-baseline.md` festhalten.
+
+### Phase 0.5 – Umgebungen, Repo & CI
+Siehe [Umgebungen, Konfiguration & CI](architecture/08-environments-config-ci.md).
+- [ ] Zweites Firebase-Projekt `movies-dev`; `.firebaserc` mit Aliassen `dev`/`prod`; `flutterfire configure` je Projekt.
+- [ ] Firebase Emulator Suite (Auth, Firestore, RTDB, Functions) in `firebase.json`.
+- [ ] Konfiguration über `--dart-define-from-file=env/<env>.json` (gitignored, Vorlage `env/example.json`); `lib/src/secrets.dart` und base64-Restore in Codemagic entfernen.
+- [ ] Firestore-Datenbanken in `europe-west3` (bzw. `eur3`) anlegen – **nicht mehr änderbar**.
+- [ ] Repo-Hygiene: `Placeholder.docx`, `oscars/build/`, `.idx/` entfernen und ignorieren; `flutter_launcher_icons` nach `dev_dependencies`; `custom_lint` + `riverpod_lint`.
+- [ ] Codemagic-Workflow `checks` (bei jedem Push/PR): `flutter analyze`, `flutter test`, Functions `npm ci && npm run lint && npm run build && npm test`. iOS-Release-Workflow nutzt `--dart-define-from-file`.
+
+### Phase 1 – Fundament
+Siehe [Struktur & Schichten](architecture/02-structure-and-layers.md), [State & Datenfluss](architecture/04-state-and-data-flow.md), [Fehlerbehandlung](architecture/07-error-handling-and-observability.md).
+- [ ] Neue Dependencies, `build_runner`, strengere Lints, `l10n.yaml` + `app_de.arb`.
+- [ ] `bootstrap.dart`: Umgebungswahl, Emulator-Anbindung (dev), App Check, Crashlytics-Handler, `ProviderScope`.
+- [ ] `app/router.dart` (go_router, Auth-Redirect), `app/theme.dart`.
+- [ ] Fehler-Reporting: `firebase_crashlytics`, iOS-dSYM-Upload, `AppLogger`, `uid` als Crashlytics-User-ID.
+- [ ] `core/`: `MediaRef`, `Failure`, `TmdbClient` (Dio, API-Key-Interceptor, 429-Backoff, Cache-Interceptor), DTOs + Mapper, Firestore-Provider (Persistenz, `withConverter`), `currentUidProvider`, Geräte-Settings (`SharedPreferencesWithCache`).
+- [ ] Oscar-Preprocessing-Script → `assets/data/oscar_wins.json`.
+- [ ] Cloud Functions modernisieren: aktuelle `firebase-admin`/`firebase-functions`, `fetch` statt `axios`, `strict` TS, ESLint, Struktur `functions/src/{alerts,users,lib}/`, Region `europe-west3`, Tests.
+- [ ] Alter Code unter `lib/src/` bleibt lauffähig; neue Screens werden Route für Route umgehängt.
+
+### Phase 2 – Firestore & Migration
+Siehe [Datenmodell](architecture/03-data-model.md), [Sicherheit & Multi-Tenancy](architecture/06-security-and-multi-tenancy.md).
+- [ ] `firestore.rules`, `firestore.indexes.json`, `firebase.json` erweitern; Rules-Tests mit `@firebase/rules-unit-testing`.
+- [ ] Migrationsscript `functions/scripts/migrate-rtdb-to-firestore.ts` mit Dry-Run (Mapping siehe [Datenmodell › Migration](architecture/03-data-model.md#migration-aus-der-realtime-database)); Testlauf gegen Emulator mit RTDB-Export.
+- [ ] Repositories für Library, Watchlists, Alerts, UserSettings (Streams + Commands), alle auf `currentUidProvider` aufgebaut.
+- [ ] Cloud Function `onUserDeleted` (`recursiveDelete`).
+- [ ] App Check in der Firebase-Konsole registrieren (Monitoring-Modus).
+- [ ] Einmalige Übernahme lokaler Prefs (`current_watchlist`, Default-Sort) nach `users/{uid}.settings` beim ersten Start der neuen Version.
+
+### Phase 3 – Features portieren
+Je Feature: Domain → Data → Provider → Screen → Tests → Doku.
+- [ ] **Auth:** Login, Registrierung, Passwort vergessen, E-Mail-Verifizierung (Bestandsnutzer einmalig auffordern, nicht aussperren), Fehlermeldungen je `FirebaseAuthException.code`, Re-Auth vor Account-Löschung.
+- [ ] **Library:** Liste + Cover-Ansicht, Suche, Filter-Sheet, Swipe-to-delete mit Undo.
+- [ ] **Title-Details:** eine View (Autoplay als Parameter); Rating, Hinzufügen, Watchlist-Dialog, Alert-Toggle, Oscars, JustWatch-Attribution, Auszug-Abgleich (`tmdbFetchedAt`).
+- [ ] **StaleSummaryRefresher** (siehe [Externe Dienste › TMDB-Compliance](architecture/05-external-services.md#tmdb-nutzungsbedingungen)).
+- [ ] **Discover** (Suche mit Debounce, Popular) + **Person**.
+- [ ] **Watchlists.**
+- [ ] **Alerts/Push:** FCM-Handling → go_router-Deep-Link `/title/:type/:id` (ersetzt `globalAppContext`); Cloud Function `checkAvailability` auf Firestore umschreiben.
+- [ ] **Settings:** Geräte- vs. Nutzer-Einstellungen, Logout-Ablauf, Account löschen, „Über“-Bereich mit TMDB- und JustWatch-Attribution.
+
+### Phase 4 – Aufräumen
+- [ ] `lib/src/` löschen; `json_store`, `sqflite`, `http`, `firebase_database`, ggf. `flutter_rating` entfernen.
+- [ ] `oscars_data.db` aus den Assets entfernen.
+- [ ] RTDB nach Übergangsfrist abschalten, `database.rules.json` entfernen.
+- [ ] CI: `integration_test` gegen Emulator in `checks`; optional Functions-Deploy nach `dev` bei Merge auf `main`.
+- [ ] App Check von Monitoring auf Erzwingen umstellen.
+- [ ] README neu (Setup, Umgebungen, Release, TMDB-Lizenzhinweis); Architektur-Doku auf Status „umgesetzt“ prüfen.
+
+## Tests
+Details: [Teststrategie](architecture/09-testing.md).
+- Unit: Mapper (Fixtures statt Live-API), Filter/Sort, Oscar-Lookup, Stale-Auswahl des Refreshers, Migration-Mapping (TS).
+- Repository: `fake_cloud_firestore`; `TmdbClient` mit gemocktem Dio-Adapter inkl. 429 → Retry → Erfolg.
+- Widget: Library, Title (inkl. JustWatch-Attribution), Über-Seite, Login-Flows.
+- Multi-Tenant: UID-Wechsel A → B zeigt keine Daten von A; `onUserDeleted` im Emulator.
+- Functions: Alert-Deduplizierung, 429-Backoff, `onUserDeleted`.
+- `integration_test`: Login → suchen → hinzufügen → in Bibliothek → bewerten → löschen/Undo.
+
+## Verifikation (Abnahme)
+1. `dart run build_runner build -d`, `flutter analyze` (0 Issues), `flutter test` grün; Codemagic `checks` grün.
+2. Dev-Build läuft gegen Emulator bzw. `movies-dev`, Prod-Build mit `env/prod.json`; Test-Crash erscheint symbolisiert in Crashlytics; Firestore-Standort = `europe-west3`/`eur3`.
+3. Migration: Dry-Run gegen Emulator, Stichprobenvergleich Filme/Watchlists pro Nutzer; dann echter Lauf.
+4. Rules-Tests: fremde UID und unauthentifiziert → denied (inkl. Subcollections).
+5. Manuell: Account A → Logout → Account B zeigt keine Daten von A; B löschen → `users/{B}` leer.
+6. Performance gegen Baseline: Liste < 300 ms nach erstem Frame aus dem Cache (auch im Flugmodus), Detailseite sofort sichtbar, Inhalte mit 1 Request (0 bei Cache-Hit).
+7. Push: Test-Alert, Function triggern, Tap öffnet die richtige Detailseite (kalt + warm).
+
+## Offene Fragen
+- iOS-Mindestversion ist 18.0 – gewollt oder auf 16/17 senken?
+- Soll die App auch im Play Store erscheinen? (Release-Signing nutzt aktuell den Debug-Key, `android/app/build.gradle:42`.)
+
+## Optional (nicht beauftragt)
+Firebase Performance Monitoring, System-Textskalierung statt eigener Schriftgröße, Material-3-Theme, Trailer-Player prüfen (`youtube_player_iframe` oder extern öffnen), Offline-Banner, iOS Privacy Manifest prüfen.
+
+## Entscheidungen & Abweichungen
+Neue Einträge oben anfügen. Größere Entscheidungen zusätzlich als ADR festhalten.
+
+| Datum | Phase | Entscheidung / Abweichung | ADR |
+|---|---|---|---|
+| 2026-12-05 | Planung | Plan erstellt; Riverpod, Firestore, keine eigene lokale DB, TMDB-Auszug pro Nutzer mit 6-Monats-Auffrischung. | 0001–0008 |
