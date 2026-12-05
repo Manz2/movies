@@ -5,6 +5,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/image_gallery_viewer.dart';
 import '../application/person_providers.dart';
 import 'person_error_message.dart';
+import 'portrait_placeholder.dart';
 
 /// Porträts einer Person im Vollbild (`/person/:id/images`).
 class PersonGalleryScreen extends ConsumerWidget {
@@ -29,6 +30,13 @@ class PersonGalleryScreen extends ConsumerWidget {
             paths: value.photoPaths,
             initialIndex: initialIndex,
             thumbnailSize: const Size(44, 66),
+            // Mittig im 2:3-Format, dort, wo gleich das Foto erscheint.
+            loadingPlaceholder: const Center(
+              child: AspectRatio(
+                aspectRatio: 2 / 3,
+                child: PortraitPlaceholder(background: Colors.black),
+              ),
+            ),
           ),
         AsyncData() => ImageGalleryMessage(message: l10n.personGalleryEmpty),
         AsyncError(:final error) => ImageGalleryMessage(

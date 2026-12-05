@@ -12,11 +12,15 @@ class SwarmPlaceholder extends StatefulWidget {
   const SwarmPlaceholder({
     required this.figure,
     this.animate = true,
+    this.background,
     super.key,
   });
 
   final SwarmFigure figure;
   final bool animate;
+
+  /// Ohne Angabe die Seitenfarbe.
+  final Color? background;
 
   @override
   State<SwarmPlaceholder> createState() => _SwarmPlaceholderState();
@@ -184,7 +188,7 @@ class _SwarmPlaceholderState extends State<SwarmPlaceholder>
           moving: _moving,
           // Seitenfarbe: Auf einer abweichenden Fläche zeigen die Verläufe des
           // Kopfbilds in dunklen Designs farbige Streifen.
-          background: colorScheme.surface,
+          background: widget.background ?? colorScheme.surface,
           dot: colorScheme.onSurfaceVariant,
           accent: colorScheme.primary,
         ),

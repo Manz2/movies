@@ -11,6 +11,7 @@ import 'package:movies/features/library/application/library_providers.dart';
 import 'package:movies/features/person/presentation/person_gallery_screen.dart';
 import 'package:movies/features/person/presentation/person_gallery_section.dart';
 import 'package:movies/features/person/presentation/person_screen.dart';
+import 'package:movies/features/person/presentation/portrait_placeholder.dart';
 import 'package:movies/l10n/app_localizations.dart';
 
 import '../../../helpers/fixtures.dart';
@@ -161,6 +162,7 @@ void main() {
     await settle(tester);
 
     expect(find.text('2 von 3'), findsOneWidget);
+    expect(find.byType(PortraitPlaceholder), findsWidgets);
 
     await tester.tap(find.byType(CloseButton));
     await settle(tester);

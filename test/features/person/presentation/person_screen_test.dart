@@ -171,7 +171,6 @@ void main() {
     final width = tester.getSize(find.byType(Scaffold)).width;
     expect(photoRect.top, 0);
     expect(photoRect.width, width);
-    expect(photoRect.height, personHeroHeight(const Size(390, 1600)));
     // Das Porträt wird nicht beschnitten.
     expect(photoRect.height, width * 1.5);
     expect(tester.widget<HeroImage>(photo).imagePath, _person.profilePath);

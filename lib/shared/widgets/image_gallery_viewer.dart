@@ -77,8 +77,12 @@ class ImageGalleryViewer extends StatefulWidget {
     required this.paths,
     required this.initialIndex,
     this.thumbnailSize = const Size(72, 44),
+    this.loadingPlaceholder,
     super.key,
   });
+
+  /// Steht in der Großansicht, solange ein Bild lädt.
+  final Widget? loadingPlaceholder;
 
   /// Mindestens ein TMDB-Bildpfad.
   final List<String> paths;
@@ -166,6 +170,7 @@ class _ImageGalleryViewerState extends State<ImageGalleryViewer> {
                 itemBuilder: (_, index) => _ZoomableImage(
                   path: widget.paths[index],
                   label: l10n.galleryImage(index + 1, count),
+                  loadingPlaceholder: widget.loadingPlaceholder,
                   onZoomChanged: (zoomed) {
                     if (zoomed != _zoomed) setState(() => _zoomed = zoomed);
                   },
@@ -207,10 +212,12 @@ class _ZoomableImage extends StatefulWidget {
     required this.path,
     required this.label,
     required this.onZoomChanged,
+    this.loadingPlaceholder,
   });
 
   final String path;
   final String label;
+  final Widget? loadingPlaceholder;
   final ValueChanged<bool> onZoomChanged;
 
   @override
@@ -259,6 +266,7 @@ class _ZoomableImageState extends State<_ZoomableImage> {
             height: constraints.maxHeight,
             borderRadius: BorderRadius.zero,
             fit: BoxFit.contain,
+            loadingPlaceholder: widget.loadingPlaceholder,
           ),
         ),
       ),

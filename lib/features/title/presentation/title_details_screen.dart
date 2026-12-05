@@ -226,7 +226,8 @@ class _TitleDetailsScreenState extends ConsumerState<TitleDetailsScreen> {
     final showTrailer = trailerId != null && landscape;
     final isCurrent = ModalRoute.isCurrentOf(context) ?? true;
 
-    final height = heroHeight(MediaQuery.sizeOf(context).width);
+    final height = portraitHeroHeight(MediaQuery.sizeOf(context));
+    final titleTop = height - portraitHeroOverlap;
     // Ohne Auszug ist noch offen, ob es ein Poster gibt.
     final posterPending = summary == null && detailsAsync.isLoading;
     final noPoster = TitlePlaceholder(
@@ -236,7 +237,7 @@ class _TitleDetailsScreenState extends ConsumerState<TitleDetailsScreen> {
 
     final detailPage = HeroScaffold(
       title: summary?.title ?? '',
-      titleTop: height - heroOverlap,
+      titleTop: titleTop,
       actions: [HomeAppBarButton(onPressed: () => context.go(Routes.home))],
       bodyBuilder: (context, scrollController) => ListView(
         controller: scrollController,
@@ -250,6 +251,7 @@ class _TitleDetailsScreenState extends ConsumerState<TitleDetailsScreen> {
                 imagePath: summary?.posterPath,
                 height: height,
                 placeholderLabel: l10n.libraryNoPosterLabel,
+                fadeStops: portraitHeroFadeStops,
                 loadingPlaceholder: TitlePlaceholder(
                   type: widget.mediaRef.type,
                 ),
@@ -262,7 +264,7 @@ class _TitleDetailsScreenState extends ConsumerState<TitleDetailsScreen> {
               ),
               if (summary != null)
                 Padding(
-                  padding: EdgeInsets.fromLTRB(16, height - heroOverlap, 16, 0),
+                  padding: EdgeInsets.fromLTRB(16, titleTop, 16, 0),
                   child: TitleHeaderSection(
                     mediaRef: widget.mediaRef,
                     summary: summary,

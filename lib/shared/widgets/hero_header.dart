@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -9,6 +11,16 @@ const heroOverlap = 96.0;
 
 /// Höhe des Kopfbilds für die Breite [width].
 double heroHeight(double width) => (width * 1.1).clamp(340.0, 540.0);
+
+/// Wie weit die Überschrift in den unteren Rand eines Hochformatbilds ragt.
+const portraitHeroOverlap = 40.0;
+
+/// Verlauf, der den oberen Teil eines Hochformatbilds sichtbar lässt.
+const portraitHeroFadeStops = [0.68, 0.88, 1.0];
+
+/// Möglichst das ganze Hochformat (2:3), höchstens drei Viertel des Bildschirms.
+double portraitHeroHeight(Size screen) =>
+    math.min(screen.width * 1.5, screen.height * 0.75);
 
 /// Bild über die volle Breite, unten in die Fläche der Seite verlaufend.
 ///

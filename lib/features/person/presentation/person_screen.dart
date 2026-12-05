@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -22,18 +21,6 @@ import 'person_gallery_section.dart';
 import 'portrait_placeholder.dart';
 
 const _sectionGap = 28.0;
-
-/// Verlauf am unteren Rand des Porträts, beim Laden wie danach.
-const _heroFadeStops = [0.68, 0.88, 1.0];
-
-/// Wie weit der Name in das Foto ragt: nur in den unteren Rand, unter dem
-/// Gesicht.
-const _nameOverlap = 40.0;
-
-/// Höhe des Profilfotos: möglichst das ganze Porträt (2:3), höchstens drei
-/// Viertel des Bildschirms.
-double personHeroHeight(Size screen) =>
-    math.min(screen.width * 1.5, screen.height * 0.75);
 
 /// Detailansicht einer Person im Aufbau der Titel-Detailseite: Profilbild als
 /// Kopf, Lebensdaten, aufklappbare Biografie und die mit der eigenen Bibliothek
@@ -59,6 +46,8 @@ class PersonScreen extends ConsumerWidget {
     final details = ref.watch(personDetailsProvider(personId));
     final filmography = ref.watch(personFilmographyProvider(personId));
     final now = ref.watch(clockProvider).now();
+    final titleTop =
+        portraitHeroHeight(MediaQuery.sizeOf(context)) - portraitHeroOverlap;
 
     final homeButton = HomeAppBarButton(
       onPressed: () => context.go(Routes.home),
@@ -73,7 +62,7 @@ class PersonScreen extends ConsumerWidget {
       // Derselbe Aufbau wie nach dem Laden, damit das Porträt nicht springt.
       AsyncLoading() => HeroScaffold(
         title: l10n.personTitle,
-        titleTop: personHeroHeight(MediaQuery.sizeOf(context)) - _nameOverlap,
+        titleTop: titleTop,
         actions: [homeButton],
         bodyBuilder: (context, scrollController) => Semantics(
           label: l10n.loading,
@@ -91,7 +80,7 @@ class PersonScreen extends ConsumerWidget {
       ),
       AsyncData(:final value) => HeroScaffold(
         title: value.name,
-        titleTop: personHeroHeight(MediaQuery.sizeOf(context)) - _nameOverlap,
+        titleTop: titleTop,
         actions: [homeButton],
         bodyBuilder: (context, scrollController) => _PersonContent(
           scrollController: scrollController,
@@ -159,7 +148,7 @@ class _PersonContentState extends State<_PersonContent> {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final person = widget.person;
-    final height = personHeroHeight(MediaQuery.sizeOf(context));
+    final height = portraitHeroHeight(MediaQuery.sizeOf(context));
     final types = {for (final item in widget.filmography) item.credit.ref.type};
     // Nur eine Medienart: nichts zu filtern.
     final type = types.length > 1 ? _type : null;
@@ -180,7 +169,7 @@ class _PersonContentState extends State<_PersonContent> {
                 placeholderLabel: l10n.personNoPhotoLabel,
                 placeholderIcon: Icons.person_outline,
                 alignment: Alignment.topCenter,
-                fadeStops: _heroFadeStops,
+                fadeStops: portraitHeroFadeStops,
                 loadingPlaceholder: const PortraitPlaceholder(),
                 // Ohne Foto steht die Figur still, sonst sähe es nach
                 // endlosem Laden aus.
@@ -190,7 +179,12 @@ class _PersonContentState extends State<_PersonContent> {
                 ),
               ),
               Padding(
-                padding: EdgeInsets.fromLTRB(16, height - _nameOverlap, 16, 0),
+                padding: EdgeInsets.fromLTRB(
+                  16,
+                  height - portraitHeroOverlap,
+                  16,
+                  0,
+                ),
                 child: _PersonHeader(person: person, now: widget.now),
               ),
             ],
@@ -496,7 +490,7 @@ class _PersonLoadingSkeleton extends StatelessWidget {
       ),
     );
 
-    final height = personHeroHeight(MediaQuery.sizeOf(context));
+    final height = portraitHeroHeight(MediaQuery.sizeOf(context));
 
     return SingleChildScrollView(
       controller: scrollController,
@@ -506,11 +500,16 @@ class _PersonLoadingSkeleton extends StatelessWidget {
             imagePath: null,
             height: height,
             placeholderLabel: '',
-            fadeStops: _heroFadeStops,
+            fadeStops: portraitHeroFadeStops,
             fallback: const PortraitPlaceholder(),
           ),
           Padding(
-            padding: EdgeInsets.fromLTRB(16, height - _nameOverlap, 16, 16),
+            padding: EdgeInsets.fromLTRB(
+              16,
+              height - portraitHeroOverlap,
+              16,
+              16,
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [

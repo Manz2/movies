@@ -468,7 +468,7 @@ void main() {
     await tester.pumpAndSettle();
     final poster = find.byType(HeroImage);
     final initialRect = tester.getRect(poster);
-    expect(initialRect.size, Size(600, heroHeight(600)));
+    expect(initialRect.size, const Size(600, 675));
     expect(find.byType(TitleDetailsSkeleton), findsOneWidget);
 
     pendingDetails.complete(
@@ -482,6 +482,10 @@ void main() {
 
     expect(tester.getRect(poster), initialRect);
     expect(tester.widget<HeroImage>(poster).imagePath, '/batman.jpg');
+    expect(
+      tester.getTopLeft(find.byType(TitleHeaderSection)).dy,
+      initialRect.bottom - 40,
+    );
     expect(find.text('8 Staffeln'), findsOneWidget);
     expect(find.text('54min'), findsNothing);
   });

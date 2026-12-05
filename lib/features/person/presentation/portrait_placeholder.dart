@@ -5,13 +5,19 @@ import '../../../shared/widgets/swarm_placeholder.dart';
 /// Platzhalter für ein Porträt: ein [SwarmPlaceholder] in Form von Kopf und
 /// Schultern.
 class PortraitPlaceholder extends StatelessWidget {
-  const PortraitPlaceholder({this.animate = true, super.key});
+  const PortraitPlaceholder({this.animate = true, this.background, super.key});
 
   final bool animate;
 
+  /// Siehe [SwarmPlaceholder.background].
+  final Color? background;
+
   @override
-  Widget build(BuildContext context) =>
-      SwarmPlaceholder(figure: const _PortraitFigure(), animate: animate);
+  Widget build(BuildContext context) => SwarmPlaceholder(
+    figure: const _PortraitFigure(),
+    animate: animate,
+    background: background,
+  );
 }
 
 class _PortraitFigure extends SwarmFigure {
