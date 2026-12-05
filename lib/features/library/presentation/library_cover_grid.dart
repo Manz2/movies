@@ -8,7 +8,7 @@ import '../domain/library_entry.dart';
 
 /// Lazy gebautes Cover-Raster der Bibliothek als Sliver: immer drei Titel pro
 /// Reihe, Poster in `ImageSize.w342`. Titel und Jahr liegen auf dem Poster
-/// über einem dunklen Verlauf, die eigene Bewertung als Plakette oben rechts.
+/// über einem dunklen Verlauf.
 class LibraryCoverGrid extends StatelessWidget {
   const LibraryCoverGrid({
     required this.entries,
@@ -139,68 +139,10 @@ class _LibraryCoverTile extends StatelessWidget {
                   ],
                 ),
               ),
-              if (entry.privateRating > 0)
-                Positioned(
-                  top: 6,
-                  right: 6,
-                  child: _RatingPlaque(rating: entry.privateRating),
-                ),
             ],
           ),
         ),
       ),
     );
   }
-}
-
-/// Eigene Bewertung als dunkle Plakette; ersetzt das Herz der Vorlage, weil es
-/// keine Favoriten gibt, wohl aber die private Sternebewertung.
-class _RatingPlaque extends StatelessWidget {
-  const _RatingPlaque({required this.rating});
-
-  final double rating;
-
-  @override
-  Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-    return DecoratedBox(
-      decoration: const BoxDecoration(
-        color: Color(0xB3000000),
-        borderRadius: BorderRadius.all(Radius.circular(999)),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(5, 2, 7, 2),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              Icons.star_rounded,
-              size: 14,
-              // Helle Variante der Primärfarbe, lesbar auf dem dunklen Grund.
-              color: colorScheme.brightness == Brightness.dark
-                  ? colorScheme.primary
-                  : colorScheme.inversePrimary,
-            ),
-            const SizedBox(width: 2),
-            Text(
-              _formatRating(rating),
-              // Wächst mit der Schrift, aber begrenzt, damit sie das Poster
-              // nicht verdeckt.
-              textScaler: MediaQuery.textScalerOf(context)
-                  .clamp(maxScaleFactor: 1.4),
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 12,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  static String _formatRating(double value) => value == value.roundToDouble()
-      ? value.toInt().toString()
-      : value.toStringAsFixed(1).replaceAll('.', ',');
 }
