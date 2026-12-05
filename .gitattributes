@@ -1,0 +1,22 @@
+# Zeilenenden: im Repo und in jeder Arbeitskopie LF, unabhängig von
+# core.autocrlf. build_runner, gen-l10n und Flutter schreiben generierte
+# Dateien immer mit LF; mit CRLF-Checkouts erschienen sie sonst nach jedem
+# Codegen-Lauf als geändert (und die Codegen-Prüfung in CI wäre lokal nicht
+# nachvollziehbar).
+* text=auto eol=lf
+
+# Windows-Skripte brauchen CRLF.
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Binärdateien nie umwandeln.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.ico binary
+*.db binary
+*.jar binary
+*.ttf binary
+*.otf binary

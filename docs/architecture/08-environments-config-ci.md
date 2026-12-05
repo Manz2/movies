@@ -153,6 +153,13 @@ dart run build_runner build
 ```
 (`-d`/`--delete-conflicting-outputs` ist in aktuellen `build_runner`-Versionen entfallen.) Generierte Dateien werden eingecheckt (siehe [Struktur](02-structure-and-layers.md#code-generierung)); `checks` führt `build_runner` aus und bricht ab, wenn sich unter `lib/` danach etwas ändert.
 
+### Zeilenenden
+[`.gitattributes`](../../.gitattributes) legt LF für alle Textdateien fest (Ausnahme: `*.bat`/`*.cmd`), unabhängig von `core.autocrlf`. Ohne diese Regel bekommen Windows-Checkouts CRLF, während `build_runner` und Flutter generierte Dateien mit LF schreiben – sie erschienen dann nach jedem Codegen-Lauf als geändert. Ein Checkout von vor dieser Regel einmalig neu auschecken (verwirft nur Zeilenenden, keine Inhalte; vorher eigene Änderungen committen):
+
+```powershell
+git rm -r --cached -q .; git reset --hard
+```
+
 ## CI (Codemagic)
 Definiert in [`codemagic.yaml`](../../codemagic.yaml). Schritt-für-Schritt-Anleitung für Releases und Hotfixes: [Release](../release.md).
 

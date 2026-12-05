@@ -135,6 +135,7 @@ Neue Einträge oben anfügen. Größere Entscheidungen zusätzlich als ADR festh
 
 | Datum | Phase | Entscheidung / Abweichung | ADR |
 |---|---|---|---|
+| 2026-12-05 | 2 | `.gitattributes` erzwingt LF in allen Arbeitskopien. Windows-Checkouts mit `core.autocrlf=true` zeigten generierte Dateien sonst nach jedem Codegen-Lauf als geändert. | – |
 | 2026-12-05 | 2b | Review-Fix: Watchlist-Items und vollständige Settings-Maps gehen per `set` in die Firestore-Offline-Queue. Settings-Commands erhalten den aktuellen lokalen Stand vom Aufrufer. Die Rules prüfen die Eltern-Watchlist, der Alt-Prefs-Import bleibt transaktional. | [0016](adr/0016-offline-schreibpfade.md) |
 | 2026-12-05 | 2b | Settings-Änderungen und Watchlist-Item-Schreibvorgänge mit Elternprüfung nutzen Transaktionen. Watchlist-Löschen entfernt das Eltern-Dokument und räumt Items in wiederholbaren Batches auf. Review: Transaktionen brauchen eine Serververbindung und widersprechen Offline-first; Umbau im Offline-Fix umgesetzt. | – |
 | 2026-12-05 | 2b | Firestore-Repositories und Mandantenwechsel werden im Flutter-Testlauf mit `fake_cloud_firestore` geprüft. | [0014](adr/0014-firestore-fake-fuer-repository-tests.md) |
