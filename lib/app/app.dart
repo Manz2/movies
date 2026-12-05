@@ -6,10 +6,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/error/app_logger.dart';
-import '../core/firebase/crashlytics_user.dart';
 import '../core/settings/device_settings.dart';
 import '../features/settings/application/legacy_user_prefs_migration.dart';
 import '../l10n/app_localizations.dart';
+import 'crashlytics_user.dart';
 import 'router.dart';
 import 'theme.dart';
 

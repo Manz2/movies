@@ -22,19 +22,3 @@ FirebaseFirestore firestore(Ref ref) {
   );
   return firestore;
 }
-
-/// Angemeldeter Nutzer; `null` = abgemeldet.
-@Riverpod(keepAlive: true)
-Stream<User?> authState(Ref ref) =>
-    ref.watch(firebaseAuthProvider).authStateChanges();
-
-/// UID des angemeldeten Nutzers oder `null`.
-///
-/// **Mandantenregel:** Jeder nutzerbezogene Provider hängt hiervon ab. Ändert
-/// sich die UID, werden alle abhängigen Provider neu aufgebaut
-/// (docs/architecture/06-security-and-multi-tenancy.md).
-@Riverpod(keepAlive: true)
-String? currentUid(Ref ref) {
-  final auth = ref.watch(authStateProvider);
-  return auth.isLoading ? null : auth.asData?.value?.uid;
-}

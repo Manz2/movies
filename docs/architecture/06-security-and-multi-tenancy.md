@@ -1,6 +1,6 @@
 # 06 – Sicherheit & Multi-Tenancy
 
-> **Status:** in Umsetzung – RTDB-Rules (Phase 0); App Check, `currentUidProvider` und Crashlytics-User-ID (Phase 1); Firestore-Rules und serverseitige Account-Löschung lokal umgesetzt (Phase 2a); App-seitige Mandantentrennung und Rules-Prüfung der Eltern-Watchlist getestet (Phase 2b). Deploys sowie der clientseitige Logout- und Löschablauf (Phase 3) stehen aus.
+> **Status:** in Umsetzung – RTDB-Rules (Phase 0), App Check und Crashlytics-User-ID (Phase 1), Firestore-Rules und serverseitige Account-Löschung lokal (Phase 2a), Mandantentrennung und Rules-Prüfung der Eltern-Watchlist (Phase 2b) sowie Auth-Screens, Re-Auth und `signOut()` (Phase 3.1) umgesetzt. Deploys sowie der vollständige Logout- und Löschablauf stehen aus.
 
 ## Mandantentrennung
 Jeder Nutzer ist ein Mandant. Alle Daten liegen unter `users/{uid}/…`; es gibt keine geteilten Collections, in die Clients schreiben. Die Trennung wird auf drei Ebenen durchgesetzt:
@@ -26,12 +26,13 @@ Die [Teststrategie](09-testing.md#ausführen) beschreibt die Emulator-Tests. Der
 **Umgesetzt (Phase 0, 2026-12-05):** `database.rules.json` erlaubt Lesen und Schreiben nur unter `users/{uid}` für den eingeloggten Nutzer selbst; alles andere ist gesperrt. Tests: `functions/test/rules/rtdb.rules.test.mjs`, Ausführung mit `npm --prefix functions run test:rules` (Database-Emulator, Projekt `demo-movies`). Die Cloud Function nutzt das Admin-SDK und ist von den Rules nicht betroffen.
 
 ## Login, Logout, Nutzerwechsel
-- **Login/Registrierung:** E-Mail + Passwort. Nach der Registrierung muss die E-Mail bestätigt werden; der Router lässt unbestätigte Nutzer nur auf `/verify-email`. Bestandsnutzer werden einmalig zur Bestätigung aufgefordert, aber nicht ausgesperrt.
+- **Login/Registrierung:** E-Mail und Passwort. Die App versendet nach der Registrierung eine Bestätigungsmail und hält das auf dieser Installation registrierte Konto bis zur Bestätigung auf `/verify-email`. Bei einem unbestätigten Konto ohne lokalen Registrierungseintrag zeigt die App den überspringbaren Hinweis einmal pro UID und Installation. Der Screen speichert die Anzeige im ersten Frame, der ihn zeigt. Die Verifizierung ist eine Router-Regel der App. Firestore autorisiert weiterhin anhand der UID. [ADR-0017](../adr/0017-geraetelokale-email-verifizierung.md)
 - **Passwort vergessen:** `sendPasswordResetEmail`.
-- **Logout-Ablauf:** (1) FCM-Token dieses Geräts aus allen `alerts` des Nutzers entfernen, (2) Listener schließen, (3) `FirebaseFirestore.clearPersistence()`, (4) `signOut()`, (5) Crashlytics-User-ID zurücksetzen. Geräte-Einstellungen bleiben erhalten.
+- **Abmelden:** „Abmelden“ auf `/verify-email` ruft `AuthRepository.signOut()` auf. Der Auth-Stream aktualisiert Router, UID und die bestehende Crashlytics-Synchronisierung.
+- **Vollständiger Logout (Feature Settings):** (1) FCM-Token dieses Geräts aus allen `alerts` des Nutzers entfernen, (2) Listener schließen, (3) `FirebaseFirestore.clearPersistence()`, (4) `AuthRepository.signOut()` aufrufen, (5) Crashlytics-User-ID zurücksetzen. Geräte-Einstellungen bleiben erhalten.
 
 ## Account-Löschung
-- Der Client verlangt eine erneute Anmeldung (Re-Auth) und ruft nur `user.delete()` auf.
+- Das Auth-Repository stellt `reauthenticate(uid: ..., password: ...)` für die spätere Account-Löschung bereit und prüft dafür das aktive Konto. Der Löschablauf im Feature Settings verlangt die erneute Anmeldung und löst die Löschung über `user.delete()` aus.
 - Der Firebase-Auth-Trigger `onUserDeleted` (1st gen, `europe-west3`) löscht `users/{uid}` in Firestore rekursiv und während der Übergangszeit denselben Nutzerknoten in der RTDB. Ein fehlgeschlagener Teilschritt löst einen Retry aus. Die Löschung kann beide Schritte wiederholen.
 - Administrative Account-Löschungen einzeln ausführen. Die Admin-SDK-Methode `deleteUsers()` für mehrere Accounts löst keine einzelnen Auth-Löschereignisse aus.
 

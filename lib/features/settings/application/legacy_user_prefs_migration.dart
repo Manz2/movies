@@ -2,7 +2,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/error/failure.dart';
-import '../../../core/firebase/firebase_providers.dart';
+import '../../auth/application/auth_providers.dart';
 import '../domain/user_settings.dart';
 import 'user_settings_providers.dart';
 

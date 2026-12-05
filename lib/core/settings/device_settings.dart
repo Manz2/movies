@@ -26,8 +26,16 @@ abstract final class DeviceSettingsKeys {
   static const themeMode = 'device.theme_mode';
   static const fontSize = 'device.font_size';
   static const libraryViewMode = 'device.library_view_mode';
+  static const authRegisteredUids = 'device.auth_registered_uids';
+  static const authPromptedUids = 'device.auth_prompted_uids';
 
-  static const all = {themeMode, fontSize, libraryViewMode};
+  static const all = {
+    themeMode,
+    fontSize,
+    libraryViewMode,
+    authRegisteredUids,
+    authPromptedUids,
+  };
 }
 
 /// Wird in `bootstrap()` erzeugt und per Override bereitgestellt, weil das

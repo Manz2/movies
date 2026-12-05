@@ -1,6 +1,6 @@
 # 07 – Fehlerbehandlung & Observability
 
-> **Status:** in Umsetzung – `Failure`, Failure-Mapping (Dio, Firebase), `AppLogger`, Crashlytics-Handler und Crashlytics-User-ID umgesetzt (Phase 1). Firestore-Repositories und Alt-Prefs-Import verwenden `Failure` (Phase 2b). dSYM-Upload wird beim ersten Release geprüft.
+> **Status:** in Umsetzung – `Failure`, `AppLogger`, Crashlytics-Handler und Crashlytics-User-ID (Phase 1), Firestore- und Alt-Prefs-Fehler (Phase 2b) sowie lokalisierte Auth-Fehler (Phase 3.1) umgesetzt. Der erste Release prüft den dSYM-Upload.
 
 ## Fehlertypen
 `Failure` ist eine `sealed class` in `core/error/`:
@@ -18,6 +18,8 @@ Regeln:
 - `Failure` ist eine `freezed`-Union und implementiert `Exception`; Repositories/Clients **werfen** sie, Provider liefern sie als `AsyncError`.
 - Mapping: `failureFromDio` (`core/network/dio_failure.dart`) und `failureFromFirebase` (`core/firebase/firebase_failure.dart`). HTTP-Fehler von TMDB → `TmdbFailure(statusCode)`; Timeouts/Verbindungsfehler → `NetworkFailure`; Firestore `permission-denied`/`unauthenticated` → `PermissionFailure`, `not-found` → `NotFoundFailure`, `unavailable`/`deadline-exceeded` → `NetworkFailure`; `FirebaseAuthException` → `AuthFailure(code)` (außer `network-request-failed` → `NetworkFailure`).
 - Repositories übersetzen technische Exceptions (Dio, Firebase) in `Failure`. Höhere Schichten fangen keine Paket-Exceptions.
+- Das Auth-Repository verwendet die Firebase-Abbildung sowohl für Commands als auch für den Sitzungsstream. Die Auth-Screens bilden Fehlercodes wie `invalid-credential`, `email-already-in-use`, `weak-password`, `too-many-requests` und `user-disabled` auf ARB-Texte ab. Netzwerkfehler haben einen eigenen Text. Für unbekannte Auth-Codes gibt es einen allgemeinen Auth-Text. Die Bestätigungsseite zeigt einen fehlgeschlagenen Erstversand an und bietet einen erneuten Versand an.
+- Bei einem fehlgeschlagenen Schreibzugriff auf die Geräte-Settings behält die App den Bestätigungsstatus für die laufende Sitzung im Speicher und loggt eine Warnung ohne UID.
 - Firestore-Commands und Snapshot-Streams verwenden `firestoreCommand` und `firestoreStream`. Firebase-Fehler gehen durch `failureFromFirebase`. Fehler beim Dekodieren eines Snapshots werden mit Stacktrace als `UnexpectedFailure` weitergegeben.
 - Die App loggt fehlgeschlagene Versuche des Nutzer-Prefs-Imports über `AppLogger` ohne UID, Watchlist-ID oder Einstellungswerte. Der Abschluss wird erst nach erfolgreicher Firestore-Transaktion lokal gespeichert.
 - Provider liefern `AsyncValue`; Widgets behandeln `loading`, `error`, `data` explizit (`switch` auf `AsyncValue`).

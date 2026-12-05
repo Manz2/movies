@@ -115,18 +115,6 @@ abstract class AppLocalizations {
   /// **'Bibliothek, Suche und Watchlists werden gerade neu gebaut.'**
   String get placeholderHomeBody;
 
-  /// Überschrift des Platzhalter-Login-Screens bis Phase 3.
-  ///
-  /// In de, this message translates to:
-  /// **'Anmeldung'**
-  String get placeholderLoginTitle;
-
-  /// Text des Platzhalter-Login-Screens bis Phase 3.
-  ///
-  /// In de, this message translates to:
-  /// **'Die Anmeldung wird gerade neu gebaut.'**
-  String get placeholderLoginBody;
-
   /// Meldung bei NetworkFailure.
   ///
   /// In de, this message translates to:
@@ -151,10 +139,10 @@ abstract class AppLocalizations {
   /// **'Keine Berechtigung. Bitte erneut anmelden.'**
   String get errorPermission;
 
-  /// Allgemeine Meldung bei AuthFailure; die Meldungen je Code folgen in Phase 3.
+  /// Allgemeine Meldung für unbekannte Auth-Fehler.
   ///
   /// In de, this message translates to:
-  /// **'Anmeldung fehlgeschlagen.'**
+  /// **'Die Aktion ist fehlgeschlagen. Bitte versuche es erneut.'**
   String get errorAuth;
 
   /// Meldung bei UnexpectedFailure.
@@ -162,6 +150,174 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Etwas ist schiefgelaufen.'**
   String get errorUnexpected;
+
+  /// No description provided for @authLoginTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Anmeldung'**
+  String get authLoginTitle;
+
+  /// No description provided for @authLogin.
+  ///
+  /// In de, this message translates to:
+  /// **'Anmelden'**
+  String get authLogin;
+
+  /// No description provided for @authRegisterTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Konto erstellen'**
+  String get authRegisterTitle;
+
+  /// No description provided for @authRegister.
+  ///
+  /// In de, this message translates to:
+  /// **'Registrieren'**
+  String get authRegister;
+
+  /// No description provided for @authResetTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Passwort vergessen?'**
+  String get authResetTitle;
+
+  /// No description provided for @authReset.
+  ///
+  /// In de, this message translates to:
+  /// **'Link zum Zurücksetzen anfordern'**
+  String get authReset;
+
+  /// No description provided for @authEmail.
+  ///
+  /// In de, this message translates to:
+  /// **'E-Mail-Adresse'**
+  String get authEmail;
+
+  /// No description provided for @authEmailRequired.
+  ///
+  /// In de, this message translates to:
+  /// **'Gib deine E-Mail-Adresse ein.'**
+  String get authEmailRequired;
+
+  /// No description provided for @authPassword.
+  ///
+  /// In de, this message translates to:
+  /// **'Passwort'**
+  String get authPassword;
+
+  /// No description provided for @authPasswordRequired.
+  ///
+  /// In de, this message translates to:
+  /// **'Gib dein Passwort ein.'**
+  String get authPasswordRequired;
+
+  /// No description provided for @authResetSent.
+  ///
+  /// In de, this message translates to:
+  /// **'Wenn zu dieser E-Mail-Adresse ein Konto existiert, erhältst du einen Link zum Zurücksetzen deines Passworts.'**
+  String get authResetSent;
+
+  /// No description provided for @authVerifyTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'E-Mail bestätigen'**
+  String get authVerifyTitle;
+
+  /// No description provided for @authVerifyRequired.
+  ///
+  /// In de, this message translates to:
+  /// **'Öffne den Link in der Bestätigungsmail, um dein Konto zu nutzen.'**
+  String get authVerifyRequired;
+
+  /// No description provided for @authVerifyOptional.
+  ///
+  /// In de, this message translates to:
+  /// **'Bestätige deine E-Mail-Adresse über den Link in der Bestätigungsmail. Wenn du noch keine Mail erhalten hast, kannst du sie anfordern.'**
+  String get authVerifyOptional;
+
+  /// No description provided for @authVerifyConfirmed.
+  ///
+  /// In de, this message translates to:
+  /// **'Ich habe bestätigt'**
+  String get authVerifyConfirmed;
+
+  /// No description provided for @authVerifyResend.
+  ///
+  /// In de, this message translates to:
+  /// **'Bestätigungsmail erneut senden'**
+  String get authVerifyResend;
+
+  /// No description provided for @authVerifyLater.
+  ///
+  /// In de, this message translates to:
+  /// **'Später bestätigen'**
+  String get authVerifyLater;
+
+  /// No description provided for @authVerificationSent.
+  ///
+  /// In de, this message translates to:
+  /// **'Wir haben dir eine neue Bestätigungsmail geschickt.'**
+  String get authVerificationSent;
+
+  /// No description provided for @authStillUnverified.
+  ///
+  /// In de, this message translates to:
+  /// **'Deine E-Mail-Adresse ist noch unbestätigt. Öffne den Link in der Bestätigungsmail und versuche es erneut.'**
+  String get authStillUnverified;
+
+  /// No description provided for @authSignOut.
+  ///
+  /// In de, this message translates to:
+  /// **'Abmelden'**
+  String get authSignOut;
+
+  /// No description provided for @authErrorCredentials.
+  ///
+  /// In de, this message translates to:
+  /// **'E-Mail-Adresse oder Passwort ist falsch.'**
+  String get authErrorCredentials;
+
+  /// No description provided for @authErrorInvalidEmail.
+  ///
+  /// In de, this message translates to:
+  /// **'Gib eine gültige E-Mail-Adresse ein.'**
+  String get authErrorInvalidEmail;
+
+  /// No description provided for @authErrorEmailInUse.
+  ///
+  /// In de, this message translates to:
+  /// **'Für diese E-Mail-Adresse gibt es bereits ein Konto.'**
+  String get authErrorEmailInUse;
+
+  /// No description provided for @authErrorWeakPassword.
+  ///
+  /// In de, this message translates to:
+  /// **'Das Passwort ist zu schwach. Wähle ein stärkeres Passwort.'**
+  String get authErrorWeakPassword;
+
+  /// No description provided for @authErrorTooManyRequests.
+  ///
+  /// In de, this message translates to:
+  /// **'Zu viele Versuche. Bitte warte etwas, bevor du es erneut versuchst.'**
+  String get authErrorTooManyRequests;
+
+  /// No description provided for @authErrorUserDisabled.
+  ///
+  /// In de, this message translates to:
+  /// **'Dieses Konto wurde deaktiviert.'**
+  String get authErrorUserDisabled;
+
+  /// No description provided for @authErrorSession.
+  ///
+  /// In de, this message translates to:
+  /// **'Deine Sitzung ist abgelaufen. Melde dich erneut an.'**
+  String get authErrorSession;
+
+  /// No description provided for @authErrorOperationNotAllowed.
+  ///
+  /// In de, this message translates to:
+  /// **'Diese Aktion ist derzeit nicht verfügbar.'**
+  String get authErrorOperationNotAllowed;
 }
 
 class _AppLocalizationsDelegate

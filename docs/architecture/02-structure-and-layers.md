@@ -1,6 +1,6 @@
 # 02 – Struktur & Schichten
 
-> **Status:** in Umsetzung – App-Fundament umgesetzt (Phase 1). Domain, Data und Application für Library, Watchlists, Alerts und Settings umgesetzt (Phase 2b). Screens und gemeinsame Widgets folgen in Phase 3.
+> **Status:** in Umsetzung – App-Fundament (Phase 1), Domain, Data und Application für Library, Watchlists, Alerts und Settings (Phase 2b) sowie das Auth-Feature (Phase 3.1) umgesetzt. Die übrigen Screens folgen in Phase 3.
 
 ## Ordnerstruktur (feature-first)
 
@@ -12,12 +12,13 @@ lib/
     app.dart                # MaterialApp.router
     router.dart             # go_router, Auth-Redirect, Deep-Links
     theme.dart
-    placeholder_screens.dart  # nur bis Phase 3 (Splash, Login-/Home-Platzhalter)
+    crashlytics_user.dart     # synchronisiert Crashlytics-User-ID mit der Sitzung
+    placeholder_screens.dart  # Splash und Home-Platzhalter
   core/                     # featureübergreifende Infrastruktur, kennt keine Features
     config/                 # AppConfig aus --dart-define (TMDB-Key)
     domain/                 # MediaRef, MediaType, ImageSize, Genre-Map, TMDB-Titelmodelle (title.dart)
     error/                  # Failure (sealed), AppLogger
-    firebase/               # Firestore-/Auth-Provider, currentUidProvider, Converter, Failure-Mapping, Crashlytics-User-ID
+    firebase/               # Firestore-/Auth-SDK-Provider, Converter, Failure-Mapping
     network/                # TmdbClient, Interceptors (API-Key, Cache-TTL, Retry/429), tmdb/ (DTOs + Mapper)
     settings/               # Geräte-Settings (SharedPreferencesWithCache)
     time/                   # clockProvider
@@ -38,6 +39,8 @@ TMDB-Titelmodelle (`TitleSummary`, `TitleDetails` …) liegen in `core/domain`, 
 Material-Widgets kommen aus `package:material_ui/material_ui.dart` (`package:flutter/material.dart` ist seit Flutter 3.47 abgekündigt).
 
 Die Repositories und ihre Firestore-Converter liegen im jeweiligen `data/`-Ordner. `application/` stellt die UID-gebundenen Repository- und Lese-Provider bereit. `core/firebase/` enthält die gemeinsamen Pfade, Converter-Helfer und die Fehlerabbildung für Streams und Commands.
+
+Das Auth-Feature definiert `AuthRepository` und `AuthUser` in `domain/`. `FirebaseAuthRepository` bindet das SDK in `data/` an. `application/` liefert `authStateProvider`, `currentUidProvider`, Formular-Notifier und den Verifizierungsstatus. Der Router bindet die vier Auth-Screens aus `presentation/` ein. Die App verbindet `currentUidProvider` mit Crashlytics.
 
 Features: `auth`, `library`, `title`, `discover`, `person`, `watchlists`, `alerts`, `settings`, `oscars`.
 

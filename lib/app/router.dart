@@ -1,9 +1,12 @@
-import 'package:firebase_auth/firebase_auth.dart';
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:go_router/go_router.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
-import '../core/firebase/firebase_providers.dart';
+import '../features/auth/application/email_verification.dart';
+import '../features/auth/presentation/auth_form_screen.dart';
+import '../features/auth/presentation/verify_email_screen.dart';
 import 'placeholder_screens.dart';
 
 part 'router.g.dart';
@@ -12,35 +15,45 @@ part 'router.g.dart';
 abstract final class Routes {
   static const splash = '/splash';
   static const login = '/login';
+  static const register = '/register';
+  static const passwordReset = '/forgot-password';
+  static const verifyEmail = '/verify-email';
   static const home = '/';
 }
 
 /// Ziel eines Redirects für den Auth-Zustand oder `null` (bleiben).
-///
-/// - Auth-Zustand noch unbekannt → Splash
-/// - abgemeldet → Login
-/// - angemeldet auf Splash/Login → Home
 @visibleForTesting
-String? authRedirect(AsyncValue<User?> auth, String location) {
-  if (auth.isLoading && !auth.hasValue) {
-    return location == Routes.splash ? null : Routes.splash;
-  }
-  final signedIn = auth.value != null;
-  final onAuthPage = location == Routes.splash || location == Routes.login;
-  if (!signedIn) return location == Routes.login ? null : Routes.login;
-  if (onAuthPage) return Routes.home;
-  return null;
+String? authRedirect(AuthDestination destination, String location) {
+  final onSignedOutPage = switch (location) {
+    Routes.login || Routes.register || Routes.passwordReset => true,
+    _ => false,
+  };
+  final target = switch (destination) {
+    AuthDestination.loading => Routes.splash,
+    AuthDestination.signedOut => onSignedOutPage ? null : Routes.login,
+    AuthDestination.registering =>
+      location == Routes.register ? null : Routes.splash,
+    AuthDestination.verifyRequired ||
+    AuthDestination.verifyOptional => Routes.verifyEmail,
+    AuthDestination.verifyPrompted =>
+      onSignedOutPage || location == Routes.splash ? Routes.home : null,
+    AuthDestination.home =>
+      onSignedOutPage ||
+              location == Routes.splash ||
+              location == Routes.verifyEmail
+          ? Routes.home
+          : null,
+  };
+  return target == location ? null : target;
 }
 
 @Riverpod(keepAlive: true)
 GoRouter router(Ref ref) {
   // Brücke Riverpod → go_router: Redirect bei jeder Auth-Änderung neu
   // auswerten, ohne den Router neu zu bauen.
-  final authChanges = ValueNotifier<AsyncValue<User?>>(
-    ref.read(authStateProvider),
-  );
+  final authChanges = ValueNotifier(ref.read(authDestinationProvider));
   ref
-    ..listen(authStateProvider, (_, next) => authChanges.value = next)
+    ..listen(authDestinationProvider, (_, next) => authChanges.value = next)
     ..onDispose(authChanges.dispose);
 
   final router = GoRouter(
@@ -52,7 +65,24 @@ GoRouter router(Ref ref) {
       GoRoute(path: Routes.splash, builder: (_, _) => const SplashScreen()),
       GoRoute(
         path: Routes.login,
-        builder: (_, _) => const PlaceholderLoginScreen(),
+        builder: (context, _) => LoginScreen(
+          onRegister: () => unawaited(context.push<void>(Routes.register)),
+          onResetPassword: () =>
+              unawaited(context.push<void>(Routes.passwordReset)),
+        ),
+      ),
+      GoRoute(
+        path: Routes.register,
+        builder: (_, _) => const RegistrationScreen(),
+      ),
+      GoRoute(
+        path: Routes.passwordReset,
+        builder: (_, _) => const PasswordResetScreen(),
+      ),
+      GoRoute(
+        path: Routes.verifyEmail,
+        builder: (context, _) =>
+            VerifyEmailScreen(onContinue: () => context.go(Routes.home)),
       ),
       GoRoute(
         path: Routes.home,

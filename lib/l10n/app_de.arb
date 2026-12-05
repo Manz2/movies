@@ -16,14 +16,6 @@
   "@placeholderHomeBody": {
     "description": "Text des Platzhalter-Startscreens bis Phase 3."
   },
-  "placeholderLoginTitle": "Anmeldung",
-  "@placeholderLoginTitle": {
-    "description": "Überschrift des Platzhalter-Login-Screens bis Phase 3."
-  },
-  "placeholderLoginBody": "Die Anmeldung wird gerade neu gebaut.",
-  "@placeholderLoginBody": {
-    "description": "Text des Platzhalter-Login-Screens bis Phase 3."
-  },
   "errorNetwork": "Keine Verbindung. Bitte später erneut versuchen.",
   "@errorNetwork": {
     "description": "Meldung bei NetworkFailure."
@@ -40,12 +32,40 @@
   "@errorPermission": {
     "description": "Meldung bei PermissionFailure."
   },
-  "errorAuth": "Anmeldung fehlgeschlagen.",
+  "errorAuth": "Die Aktion ist fehlgeschlagen. Bitte versuche es erneut.",
   "@errorAuth": {
-    "description": "Allgemeine Meldung bei AuthFailure; die Meldungen je Code folgen in Phase 3."
+    "description": "Allgemeine Meldung für unbekannte Auth-Fehler."
   },
   "errorUnexpected": "Etwas ist schiefgelaufen.",
   "@errorUnexpected": {
     "description": "Meldung bei UnexpectedFailure."
-  }
+  },
+  "authLoginTitle": "Anmeldung",
+  "authLogin": "Anmelden",
+  "authRegisterTitle": "Konto erstellen",
+  "authRegister": "Registrieren",
+  "authResetTitle": "Passwort vergessen?",
+  "authReset": "Link zum Zurücksetzen anfordern",
+  "authEmail": "E-Mail-Adresse",
+  "authEmailRequired": "Gib deine E-Mail-Adresse ein.",
+  "authPassword": "Passwort",
+  "authPasswordRequired": "Gib dein Passwort ein.",
+  "authResetSent": "Wenn zu dieser E-Mail-Adresse ein Konto existiert, erhältst du einen Link zum Zurücksetzen deines Passworts.",
+  "authVerifyTitle": "E-Mail bestätigen",
+  "authVerifyRequired": "Öffne den Link in der Bestätigungsmail, um dein Konto zu nutzen.",
+  "authVerifyOptional": "Bestätige deine E-Mail-Adresse über den Link in der Bestätigungsmail. Wenn du noch keine Mail erhalten hast, kannst du sie anfordern.",
+  "authVerifyConfirmed": "Ich habe bestätigt",
+  "authVerifyResend": "Bestätigungsmail erneut senden",
+  "authVerifyLater": "Später bestätigen",
+  "authVerificationSent": "Wir haben dir eine neue Bestätigungsmail geschickt.",
+  "authStillUnverified": "Deine E-Mail-Adresse ist noch unbestätigt. Öffne den Link in der Bestätigungsmail und versuche es erneut.",
+  "authSignOut": "Abmelden",
+  "authErrorCredentials": "E-Mail-Adresse oder Passwort ist falsch.",
+  "authErrorInvalidEmail": "Gib eine gültige E-Mail-Adresse ein.",
+  "authErrorEmailInUse": "Für diese E-Mail-Adresse gibt es bereits ein Konto.",
+  "authErrorWeakPassword": "Das Passwort ist zu schwach. Wähle ein stärkeres Passwort.",
+  "authErrorTooManyRequests": "Zu viele Versuche. Bitte warte etwas, bevor du es erneut versuchst.",
+  "authErrorUserDisabled": "Dieses Konto wurde deaktiviert.",
+  "authErrorSession": "Deine Sitzung ist abgelaufen. Melde dich erneut an.",
+  "authErrorOperationNotAllowed": "Diese Aktion ist derzeit nicht verfügbar."
 }

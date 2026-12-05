@@ -2,6 +2,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../core/domain/media_ref.dart';
 import '../../../core/firebase/firebase_providers.dart';
+import '../../auth/application/auth_providers.dart';
 import '../data/library_repository.dart';
 import '../domain/library_entry.dart';
 
