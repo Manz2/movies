@@ -112,6 +112,14 @@ Auf Wunsch vor den Gerätetests und dem ersten Release begonnen (Branch `refacto
 - [x] README neu (Setup, Konfiguration, Release, TMDB-Lizenzhinweis).
 - [ ] Architektur-Doku auf Status „umgesetzt“ prüfen. [02](architecture/02-structure-and-layers.md) ist umgesetzt; die übrigen nach Deploy, Gerätetests und Release prüfen.
 
+### UI-Abgleich mit der Alt-App
+Viele UI-Entscheidungen der Phase 3 waren nicht abgestimmt. Die Gegenüberstellung mit `legacy-1.2.0` und die Entscheidungen je Punkt stehen in [`ui-abgleich-legacy.md`](ui-abgleich-legacy.md). Umsetzung je Screen in einer eigenen Session (Branch `refactor/ui-<screen>`), sauber nach der Zielarchitektur statt kopiert aus der Alt-App, Doku im selben PR.
+- [ ] Bibliothek + Filter (B4, B5, B7, F3, F4, F5, F9 mit E2) – zuerst, weil F9 das Datenmodell ändert
+- [ ] Detailseite (A3, D1, D2, D4, D8, D9, D11)
+- [ ] Person + Entdecken (P1, P3, S4)
+- [ ] Watchlists (W3, W4)
+- [ ] Einstellungen + Login (E4, L1)
+
 ## Tests
 Details: [Teststrategie](architecture/09-testing.md).
 - Unit: Mapper (Fixtures statt Live-API), Filter/Sort, Oscar-Lookup, Stale-Auswahl des Refreshers, Migration-Mapping (TS).
@@ -142,6 +150,7 @@ Neue Einträge oben anfügen. Größere Entscheidungen zusätzlich als ADR festh
 
 | Datum | Phase | Entscheidung / Abweichung | ADR |
 |---|---|---|---|
+| 2026-12-05 | UI-Abgleich | UI der neuen App mit der Alt-App abgeglichen ([Liste](ui-abgleich-legacy.md)). Einige Punkte gehen zurück auf das alte Verhalten (u. a. halbe Sterne, FSK-Logos, Trailer per Drehen, grüne Bibliotheks-Markierung, Rückfragen beim Löschen). Die Bibliothek zeigt nur noch ein Raster mit 3 Titeln pro Reihe. Die Standardsortierung gilt wieder pro Gerät. Umsetzung je Screen, nach Zielarchitektur. | – |
 | 2026-12-05 | 4 | Phase 4 vor Abschluss von Phase 3 begonnen (Wunsch des Nutzers; Gerätetests folgen gesammelt). RTDB-Abschaltung und App-Check-Erzwingung bleiben bis nach dem Release offen. Der Integrationstest läuft in einem eigenen Workflow statt in `checks`. Die lokale, ignorierte `lib/src/secrets.dart` liegt jetzt unter `local-backups/legacy-secrets.dart.txt`. | [0019](adr/0019-integrationstests-gegen-emulator.md) |
 | 2026-12-05 | 3 (Welle 2) | `StaleSummaryRefresher`, App-Seite von Alerts/Push und Settings auf Wunsch gemeinsam auf einem Branch `refactor/phase-3-wave-2` (statt je Feature ein Branch). Der Refresher schreibt per `updateSummary` statt `put`, damit Bewertung und gelöschte Einträge unberührt bleiben, und bricht beim ersten Netzfehler ab. Titel, die TMDB nicht mehr kennt (404), bleiben veraltet und werden bei jedem Start erneut gewählt. `getToken()` bleibt trotz Abkündigung: `register()` liefert eine Installation-ID, Alerts und Function arbeiten mit FCM-Tokens. Die bisher wirkungslose Einstellung `fontSize` skaliert jetzt den Text; feste Listenzeilenhöhen wachsen mit. Ein Token-Wechsel (`onTokenRefresh`) aktualisiert bestehende Alerts nicht. | – |
 | 2026-12-05 | 3 (Settings) | Abmelden erst nach Serverabgleich, sonst nur auf Bestätigung; `sessionClosingProvider` schließt die Listener. `AuthRepository` hat zusätzlich `deleteAccount`. | [0018](adr/0018-abmelden-nur-nach-serverabgleich.md) |
