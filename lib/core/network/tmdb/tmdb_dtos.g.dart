@@ -316,3 +316,109 @@ TmdbProviderDto _$TmdbProviderDtoFromJson(Map<String, dynamic> json) =>
 
 TmdbExternalIdsDto _$TmdbExternalIdsDtoFromJson(Map<String, dynamic> json) =>
     TmdbExternalIdsDto(imdbId: json['imdb_id'] as String?);
+
+TmdbMultiSearchResponseDto _$TmdbMultiSearchResponseDtoFromJson(
+  Map<String, dynamic> json,
+) => TmdbMultiSearchResponseDto(
+  results:
+      (json['results'] as List<dynamic>?)
+          ?.map(
+            (e) => TmdbMultiSearchItemDto.fromJson(e as Map<String, dynamic>),
+          )
+          .toList() ??
+      const [],
+);
+
+TmdbMultiSearchItemDto _$TmdbMultiSearchItemDtoFromJson(
+  Map<String, dynamic> json,
+) => TmdbMultiSearchItemDto(
+  id: (json['id'] as num).toInt(),
+  mediaType: json['media_type'] as String?,
+  title: json['title'] as String?,
+  name: json['name'] as String?,
+  posterPath: json['poster_path'] as String?,
+  profilePath: json['profile_path'] as String?,
+  releaseDate: json['release_date'] as String?,
+  firstAirDate: json['first_air_date'] as String?,
+  genreIds:
+      (json['genre_ids'] as List<dynamic>?)
+          ?.map((e) => (e as num).toInt())
+          .toList() ??
+      const [],
+  voteAverage: (json['vote_average'] as num?)?.toDouble(),
+  knownForDepartment: json['known_for_department'] as String?,
+);
+
+TmdbPopularResponseDto _$TmdbPopularResponseDtoFromJson(
+  Map<String, dynamic> json,
+) => TmdbPopularResponseDto(
+  results:
+      (json['results'] as List<dynamic>?)
+          ?.map((e) => TmdbListItemDto.fromJson(e as Map<String, dynamic>))
+          .toList() ??
+      const [],
+);
+
+TmdbPersonDetailsDto _$TmdbPersonDetailsDtoFromJson(
+  Map<String, dynamic> json,
+) => TmdbPersonDetailsDto(
+  id: (json['id'] as num).toInt(),
+  name: json['name'] as String?,
+  profilePath: json['profile_path'] as String?,
+  biography: json['biography'] as String?,
+  birthday: json['birthday'] as String?,
+  deathday: json['deathday'] as String?,
+  knownForDepartment: json['known_for_department'] as String?,
+  combinedCredits: json['combined_credits'] == null
+      ? null
+      : TmdbCombinedCreditsDto.fromJson(
+          json['combined_credits'] as Map<String, dynamic>,
+        ),
+);
+
+TmdbCombinedCreditsDto _$TmdbCombinedCreditsDtoFromJson(
+  Map<String, dynamic> json,
+) => TmdbCombinedCreditsDto(
+  cast:
+      (json['cast'] as List<dynamic>?)
+          ?.map(
+            (e) => TmdbPersonCastCreditDto.fromJson(e as Map<String, dynamic>),
+          )
+          .toList() ??
+      const [],
+  crew:
+      (json['crew'] as List<dynamic>?)
+          ?.map(
+            (e) => TmdbPersonCrewCreditDto.fromJson(e as Map<String, dynamic>),
+          )
+          .toList() ??
+      const [],
+);
+
+TmdbPersonCastCreditDto _$TmdbPersonCastCreditDtoFromJson(
+  Map<String, dynamic> json,
+) => TmdbPersonCastCreditDto(
+  id: (json['id'] as num).toInt(),
+  mediaType: json['media_type'] as String?,
+  title: json['title'] as String?,
+  name: json['name'] as String?,
+  posterPath: json['poster_path'] as String?,
+  releaseDate: json['release_date'] as String?,
+  firstAirDate: json['first_air_date'] as String?,
+  voteAverage: (json['vote_average'] as num?)?.toDouble(),
+  character: json['character'] as String?,
+);
+
+TmdbPersonCrewCreditDto _$TmdbPersonCrewCreditDtoFromJson(
+  Map<String, dynamic> json,
+) => TmdbPersonCrewCreditDto(
+  id: (json['id'] as num).toInt(),
+  mediaType: json['media_type'] as String?,
+  title: json['title'] as String?,
+  name: json['name'] as String?,
+  posterPath: json['poster_path'] as String?,
+  releaseDate: json['release_date'] as String?,
+  firstAirDate: json['first_air_date'] as String?,
+  voteAverage: (json['vote_average'] as num?)?.toDouble(),
+  job: json['job'] as String?,
+);

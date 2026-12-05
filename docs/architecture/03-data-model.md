@@ -1,6 +1,6 @@
 # 03 – Datenmodell
 
-> **Status:** in Umsetzung – `MediaRef` und TMDB-Titelmodelle (Phase 1); Firestore-Schema, Rules, Indizes und Migrationsscript (Phase 2a); Firestore-Mapping und Repositories der App inklusive Prefs-Übernahme (Phase 2b); `TmdbGenre`-Zuordnung und `LibraryFilter` (Phase 3.2).
+> **Status:** in Umsetzung – `MediaRef` und TMDB-Titelmodelle (Phase 1); Firestore-Schema, Rules, Indizes und Migrationsscript (Phase 2a); Firestore-Mapping und Repositories der App inklusive Prefs-Übernahme (Phase 2b); `TmdbGenre`-Zuordnung und `LibraryFilter` (Phase 3.2); `DiscoverResult`, `PersonDetails`, `PersonFilmographyEntry` und `PersonFilmographyItem` (Phase 3).
 
 ## Grundprinzip
 **Nutzerdaten und TMDB-Daten werden getrennt.** Firestore enthält die Daten des Nutzers (Bewertung, Zeitpunkte, Listen) plus einen **schlanken TMDB-Auszug**, der für Liste, Filter und Sortierung gebraucht wird. Alles andere (Beschreibung, Cast, Trailer, Provider, Empfehlungen) wird bei Bedarf von TMDB geladen und nur im HTTP-Cache gehalten. Begründung: [ADR-0004](../adr/0004-tmdb-auszug-pro-nutzer-denormalisiert.md).
@@ -126,7 +126,7 @@ Eigenschaften:
 - `firestore.indexes.json` definiert für `alerts.tokens` den Array-Index auf Collection- und Collection-Group-Ebene. Die geplante Abfrage der Cloud Function kann damit nach einem Token suchen.
 
 ## Was nicht gespeichert wird
-Cast, Regie, Beschreibung, Trailer, Provider und Empfehlungen werden **nicht** in Firestore abgelegt. Sie kommen über den [TMDB-Client](05-external-services.md#tmdb) und dessen HTTP-Cache.
+Cast, Regie, Beschreibung, Trailer, Provider, Empfehlungen, Suchergebnisse (`DiscoverResult`) sowie Personen-Details und Filmografien (`PersonDetails`, `PersonFilmographyEntry`) werden **nicht** in Firestore abgelegt. Sie kommen über den [TMDB-Client](05-external-services.md#tmdb) und dessen HTTP-Cache.
 
 ## Migration aus der Realtime Database
 Das wiederholbare Admin-Script `functions/scripts/migrate-rtdb-to-firestore.ts` liest die RTDB und gleicht ihre Daten mit Firestore ab. Der Abgleich nach Aktivierung des RTDB-Schreibschutzes am 2026-12-05 bestätigte 929 übereinstimmende Zieldokumente samt Migrationsmarkern. Ein weiterer Schreibdurchlauf kommt bei festgestellten Abweichungen infrage. Den Ablauf für Backup, Emulator, Dry-Run und Schreibdurchlauf beschreibt das [Migrations-Runbook](08-environments-config-ci.md#rtdb-migration). Die RTDB bleibt bis Phase 4 als Rückfallebene erhalten.

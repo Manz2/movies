@@ -1284,6 +1284,204 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Serie'**
   String get watchlistsMediaTypeTv;
+
+  /// No description provided for @discoverTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Entdecken'**
+  String get discoverTitle;
+
+  /// No description provided for @discoverOpenTooltip.
+  ///
+  /// In de, this message translates to:
+  /// **'Filme, Serien und Personen suchen'**
+  String get discoverOpenTooltip;
+
+  /// No description provided for @discoverSearchHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Filme, Serien oder Personen suchen'**
+  String get discoverSearchHint;
+
+  /// No description provided for @discoverClearSearch.
+  ///
+  /// In de, this message translates to:
+  /// **'Suche leeren'**
+  String get discoverClearSearch;
+
+  /// No description provided for @discoverPopularHeading.
+  ///
+  /// In de, this message translates to:
+  /// **'Beliebt'**
+  String get discoverPopularHeading;
+
+  /// No description provided for @discoverPopularMovies.
+  ///
+  /// In de, this message translates to:
+  /// **'Filme'**
+  String get discoverPopularMovies;
+
+  /// No description provided for @discoverPopularTv.
+  ///
+  /// In de, this message translates to:
+  /// **'Serien'**
+  String get discoverPopularTv;
+
+  /// No description provided for @discoverMediaTypeMovie.
+  ///
+  /// In de, this message translates to:
+  /// **'Film'**
+  String get discoverMediaTypeMovie;
+
+  /// No description provided for @discoverMediaTypeTv.
+  ///
+  /// In de, this message translates to:
+  /// **'Serie'**
+  String get discoverMediaTypeTv;
+
+  /// No description provided for @discoverMediaTypePerson.
+  ///
+  /// In de, this message translates to:
+  /// **'Person'**
+  String get discoverMediaTypePerson;
+
+  /// No description provided for @discoverInLibrary.
+  ///
+  /// In de, this message translates to:
+  /// **'In Bibliothek'**
+  String get discoverInLibrary;
+
+  /// No description provided for @discoverNoResultsTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Keine Treffer'**
+  String get discoverNoResultsTitle;
+
+  /// No description provided for @discoverNoResultsBody.
+  ///
+  /// In de, this message translates to:
+  /// **'Für „{query}“ wurden keine Filme, Serien oder Personen gefunden.'**
+  String discoverNoResultsBody(String query);
+
+  /// No description provided for @discoverPopularEmptyTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Keine beliebten Titel'**
+  String get discoverPopularEmptyTitle;
+
+  /// No description provided for @discoverPopularEmptyBody.
+  ///
+  /// In de, this message translates to:
+  /// **'Derzeit sind keine beliebten Titel verfügbar.'**
+  String get discoverPopularEmptyBody;
+
+  /// No description provided for @discoverLoadErrorTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Inhalte konnten nicht geladen werden'**
+  String get discoverLoadErrorTitle;
+
+  /// No description provided for @discoverNoImageLabel.
+  ///
+  /// In de, this message translates to:
+  /// **'Kein Bild verfügbar'**
+  String get discoverNoImageLabel;
+
+  /// No description provided for @personTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Person'**
+  String get personTitle;
+
+  /// No description provided for @personInvalidIdTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Person nicht gefunden'**
+  String get personInvalidIdTitle;
+
+  /// No description provided for @personInvalidIdBody.
+  ///
+  /// In de, this message translates to:
+  /// **'Die angegebene Personen-ID ist ungültig.'**
+  String get personInvalidIdBody;
+
+  /// No description provided for @personLoadErrorTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Person konnte nicht geladen werden'**
+  String get personLoadErrorTitle;
+
+  /// No description provided for @personBiographyTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Biografie'**
+  String get personBiographyTitle;
+
+  /// No description provided for @personShowMore.
+  ///
+  /// In de, this message translates to:
+  /// **'Mehr anzeigen'**
+  String get personShowMore;
+
+  /// No description provided for @personShowLess.
+  ///
+  /// In de, this message translates to:
+  /// **'Weniger anzeigen'**
+  String get personShowLess;
+
+  /// No description provided for @personBornDate.
+  ///
+  /// In de, this message translates to:
+  /// **'Geboren am {date} ({age} Jahre)'**
+  String personBornDate(String date, int age);
+
+  /// No description provided for @personBornDateOnly.
+  ///
+  /// In de, this message translates to:
+  /// **'Geboren am {date}'**
+  String personBornDateOnly(String date);
+
+  /// No description provided for @personDiedDate.
+  ///
+  /// In de, this message translates to:
+  /// **'Verstorben am {date} ({age} Jahre)'**
+  String personDiedDate(String date, int age);
+
+  /// No description provided for @personDiedDateOnly.
+  ///
+  /// In de, this message translates to:
+  /// **'Verstorben am {date}'**
+  String personDiedDateOnly(String date);
+
+  /// No description provided for @personFilmographyTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Filmografie'**
+  String get personFilmographyTitle;
+
+  /// No description provided for @personFilmographyEmpty.
+  ///
+  /// In de, this message translates to:
+  /// **'Keine Einträge in der Filmografie.'**
+  String get personFilmographyEmpty;
+
+  /// No description provided for @personRoleDirector.
+  ///
+  /// In de, this message translates to:
+  /// **'Regie'**
+  String get personRoleDirector;
+
+  /// No description provided for @personInLibrary.
+  ///
+  /// In de, this message translates to:
+  /// **'In Bibliothek'**
+  String get personInLibrary;
+
+  /// No description provided for @personNoPhotoLabel.
+  ///
+  /// In de, this message translates to:
+  /// **'Kein Profilbild verfügbar'**
+  String get personNoPhotoLabel;
 }
 
 class _AppLocalizationsDelegate

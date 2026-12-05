@@ -22,11 +22,13 @@ import 'package:movies/features/auth/domain/auth_repository.dart';
 import 'package:movies/features/auth/domain/auth_user.dart';
 import 'package:movies/features/auth/presentation/auth_form_screen.dart';
 import 'package:movies/features/auth/presentation/verify_email_screen.dart';
+import 'package:movies/features/discover/presentation/discover_screen.dart';
 import 'package:movies/features/library/data/library_repository.dart';
 import 'package:movies/features/library/domain/library_entry.dart';
 import 'package:movies/features/library/presentation/library_screen.dart';
 import 'package:movies/features/oscars/application/oscar_providers.dart';
 import 'package:movies/features/oscars/domain/oscar_wins.dart';
+import 'package:movies/features/person/presentation/person_screen.dart';
 import 'package:movies/features/settings/application/legacy_user_prefs_migration.dart';
 import 'package:movies/features/title/presentation/title_details_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -41,6 +43,10 @@ class _MockMessagingTokenService extends Mock
     implements MessagingTokenService {}
 
 void main() {
+  setUpAll(() {
+    registerFallbackValue(MediaType.movie);
+  });
+
   test('signed-out form routes are public, verification is protected', () {
     expect(authRedirect(AuthDestination.signedOut, Routes.register), isNull);
     expect(
@@ -68,12 +74,14 @@ void main() {
     late StreamController<AuthUser?> auth;
     late _Prefs prefs;
     late _Repository repository;
+    late _MockTmdbClient tmdbClient;
     late Map<String, List<String>> values;
 
     setUp(() {
       auth = StreamController<AuthUser?>.broadcast();
       prefs = _Prefs();
       repository = _Repository();
+      tmdbClient = _MockTmdbClient();
       values = {};
       when(
         () => prefs.getStringList(any()),
@@ -84,6 +92,9 @@ void main() {
       });
       when(repository.userChanges).thenAnswer((_) => auth.stream);
       when(repository.signOut).thenAnswer((_) async => auth.add(null));
+      when(
+        () => tmdbClient.fetchPopular(any()),
+      ).thenAnswer((_) async => const []);
     });
     tearDown(() => auth.close());
 
@@ -93,6 +104,7 @@ void main() {
           authRepositoryProvider.overrideWithValue(repository),
           firestoreProvider.overrideWithValue(FakeFirebaseFirestore()),
           sharedPreferencesProvider.overrideWithValue(prefs),
+          tmdbClientProvider.overrideWith((_) async => tmdbClient),
           crashlyticsUserSyncProvider.overrideWith((ref) {}),
           legacyUserPrefsMigrationProvider.overrideWith((ref) {}),
         ],
@@ -275,6 +287,25 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(LibraryScreen), findsOneWidget);
       expect(find.byType(VerifyEmailScreen), findsNothing);
+    });
+
+    testWidgets('Library FAB öffnet Discover und ungültige /person/:id wird abgefangen', (
+      tester,
+    ) async {
+      await start(tester);
+      auth.add(newUser.copyWith(emailVerified: true));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byType(FloatingActionButton));
+      await tester.pumpAndSettle();
+      expect(find.byType(DiscoverScreen), findsOneWidget);
+
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(DiscoverScreen)),
+      );
+      container.read(routerProvider).go('/person/ungueltig');
+      await tester.pumpAndSettle();
+      expect(find.byType(InvalidPersonScreen), findsOneWidget);
     });
 
     test('Routes.title builds paths with optional autoplay query parameter', () {

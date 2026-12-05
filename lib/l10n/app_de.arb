@@ -335,5 +335,79 @@
   "watchlistsUndo": "Rückgängig",
   "watchlistsNoPosterLabel": "Kein Poster verfügbar",
   "watchlistsMediaTypeMovie": "Film",
-  "watchlistsMediaTypeTv": "Serie"
+  "watchlistsMediaTypeTv": "Serie",
+  "discoverTitle": "Entdecken",
+  "discoverOpenTooltip": "Filme, Serien und Personen suchen",
+  "discoverSearchHint": "Filme, Serien oder Personen suchen",
+  "discoverClearSearch": "Suche leeren",
+  "discoverPopularHeading": "Beliebt",
+  "discoverPopularMovies": "Filme",
+  "discoverPopularTv": "Serien",
+  "discoverMediaTypeMovie": "Film",
+  "discoverMediaTypeTv": "Serie",
+  "discoverMediaTypePerson": "Person",
+  "discoverInLibrary": "In Bibliothek",
+  "discoverNoResultsTitle": "Keine Treffer",
+  "discoverNoResultsBody": "Für „{query}“ wurden keine Filme, Serien oder Personen gefunden.",
+  "@discoverNoResultsBody": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "discoverPopularEmptyTitle": "Keine beliebten Titel",
+  "discoverPopularEmptyBody": "Derzeit sind keine beliebten Titel verfügbar.",
+  "discoverLoadErrorTitle": "Inhalte konnten nicht geladen werden",
+  "discoverNoImageLabel": "Kein Bild verfügbar",
+  "personTitle": "Person",
+  "personInvalidIdTitle": "Person nicht gefunden",
+  "personInvalidIdBody": "Die angegebene Personen-ID ist ungültig.",
+  "personLoadErrorTitle": "Person konnte nicht geladen werden",
+  "personBiographyTitle": "Biografie",
+  "personShowMore": "Mehr anzeigen",
+  "personShowLess": "Weniger anzeigen",
+  "personBornDate": "Geboren am {date} ({age} Jahre)",
+  "@personBornDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "age": {
+        "type": "int"
+      }
+    }
+  },
+  "personBornDateOnly": "Geboren am {date}",
+  "@personBornDateOnly": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "personDiedDate": "Verstorben am {date} ({age} Jahre)",
+  "@personDiedDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "age": {
+        "type": "int"
+      }
+    }
+  },
+  "personDiedDateOnly": "Verstorben am {date}",
+  "@personDiedDateOnly": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "personFilmographyTitle": "Filmografie",
+  "personFilmographyEmpty": "Keine Einträge in der Filmografie.",
+  "personRoleDirector": "Regie",
+  "personInLibrary": "In Bibliothek",
+  "personNoPhotoLabel": "Kein Profilbild verfügbar"
 }

@@ -1,0 +1,23 @@
+{
+  "page": 1,
+  "results": [
+    {
+      "id": 268,
+      "title": "Batman",
+      "poster_path": "/cij4dd21v2Rk2YtUQbV5kW69WB2.jpg",
+      "release_date": "1989-06-23",
+      "genre_ids": [14, 28],
+      "vote_average": 7.2
+    },
+    {
+      "id": 155,
+      "title": "The Dark Knight",
+      "poster_path": "/qJ2tW6WMUDux911r6m7haRef0WH.jpg",
+      "release_date": "2008-07-16",
+      "genre_ids": [18, 28, 80],
+      "vote_average": 8.5
+    }
+  ],
+  "total_pages": 1,
+  "total_results": 2
+}

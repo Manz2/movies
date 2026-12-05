@@ -8,7 +8,9 @@ import '../core/domain/media_ref.dart';
 import '../features/auth/application/email_verification.dart';
 import '../features/auth/presentation/auth_form_screen.dart';
 import '../features/auth/presentation/verify_email_screen.dart';
+import '../features/discover/presentation/discover_screen.dart';
 import '../features/library/presentation/library_screen.dart';
+import '../features/person/presentation/person_screen.dart';
 import '../features/title/presentation/title_details_screen.dart';
 import '../features/watchlists/presentation/watchlists_screen.dart';
 import 'placeholder_screens.dart';
@@ -23,9 +25,13 @@ abstract final class Routes {
   static const passwordReset = '/forgot-password';
   static const verifyEmail = '/verify-email';
   static const home = '/';
+  static const discover = '/discover';
+  static const personPath = '/person/:id';
   static const titlePattern = '/title/:type/:id';
   static const watchlists = '/watchlists';
   static const watchlistPath = '/watchlists/:id';
+
+  static String person(int id) => '/person/$id';
 
   /// Baut die Detail-Route für [ref] (optional mit `autoplay=true`).
   static String title(MediaRef ref, {bool autoplay = false}) {
@@ -104,8 +110,23 @@ GoRouter router(Ref ref) {
         builder: (context, _) => LibraryScreen(
           onSelectEntry: (entry) =>
               unawaited(context.push<void>(Routes.title(entry.ref))),
+          onOpenDiscover: () => unawaited(context.push<void>(Routes.discover)),
           onOpenWatchlists: () => unawaited(context.push<void>(Routes.watchlists)),
         ),
+      ),
+      GoRoute(
+        path: Routes.discover,
+        builder: (_, _) => const DiscoverScreen(),
+      ),
+      GoRoute(
+        path: Routes.personPath,
+        builder: (_, state) {
+          final id = int.tryParse(state.pathParameters['id'] ?? '');
+          if (id == null || id <= 0) {
+            return const InvalidPersonScreen();
+          }
+          return PersonScreen(personId: id);
+        },
       ),
       GoRoute(
         path: Routes.titlePattern,
