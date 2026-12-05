@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/error/app_logger.dart';
@@ -19,9 +20,14 @@ import 'library_list_view.dart';
 /// Startseite der App: lokale Suche, Filter, Sortierung, Listen-/Cover-Ansicht
 /// und Wischlöschen mit UID-gebundenem Undo.
 class LibraryScreen extends ConsumerStatefulWidget {
-  const LibraryScreen({this.onSelectEntry, super.key});
+  const LibraryScreen({
+    this.onSelectEntry,
+    this.onOpenWatchlists,
+    super.key,
+  });
 
   final void Function(LibraryEntry entry)? onSelectEntry;
+  final VoidCallback? onOpenWatchlists;
 
   @override
   ConsumerState<LibraryScreen> createState() => _LibraryScreenState();
@@ -163,6 +169,20 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
           ],
         ),
         actions: [
+          IconButton(
+            tooltip: l10n.watchlistsOpenAction,
+            icon: const Icon(Icons.bookmarks_outlined),
+            onPressed: () {
+              if (widget.onOpenWatchlists case final callback?) {
+                callback();
+                return;
+              }
+              final router = GoRouter.maybeOf(context);
+              if (router != null) {
+                unawaited(router.push<void>('/watchlists'));
+              }
+            },
+          ),
           IconButton(
             tooltip: nextViewMode == LibraryViewMode.cover
                 ? l10n.librarySwitchToCoverView

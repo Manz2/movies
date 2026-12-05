@@ -810,6 +810,174 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'War & Politics'**
   String get genreWarAndPolitics;
+
+  /// No description provided for @watchlistsTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Watchlists'**
+  String get watchlistsTitle;
+
+  /// No description provided for @watchlistsOpenAction.
+  ///
+  /// In de, this message translates to:
+  /// **'Watchlists öffnen'**
+  String get watchlistsOpenAction;
+
+  /// Anzahl der Titel in der aktiven Watchlist.
+  ///
+  /// In de, this message translates to:
+  /// **'{count, plural, =0{0 Titel} =1{1 Titel} other{{count} Titel}}'**
+  String watchlistsItemCount(int count);
+
+  /// No description provided for @watchlistsCreateAction.
+  ///
+  /// In de, this message translates to:
+  /// **'Neue Watchlist'**
+  String get watchlistsCreateAction;
+
+  /// No description provided for @watchlistsCreateTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Neue Watchlist anlegen'**
+  String get watchlistsCreateTitle;
+
+  /// No description provided for @watchlistsRenameAction.
+  ///
+  /// In de, this message translates to:
+  /// **'Watchlist umbenennen'**
+  String get watchlistsRenameAction;
+
+  /// No description provided for @watchlistsRenameTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Watchlist umbenennen'**
+  String get watchlistsRenameTitle;
+
+  /// No description provided for @watchlistsDeleteAction.
+  ///
+  /// In de, this message translates to:
+  /// **'Watchlist löschen'**
+  String get watchlistsDeleteAction;
+
+  /// No description provided for @watchlistsDeleteConfirmTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Watchlist löschen?'**
+  String get watchlistsDeleteConfirmTitle;
+
+  /// No description provided for @watchlistsDeleteConfirmBody.
+  ///
+  /// In de, this message translates to:
+  /// **'Möchtest du „{name}“ wirklich löschen? Alle enthaltenen Einträge werden entfernt.'**
+  String watchlistsDeleteConfirmBody(String name);
+
+  /// No description provided for @watchlistsNameLabel.
+  ///
+  /// In de, this message translates to:
+  /// **'Name der Watchlist'**
+  String get watchlistsNameLabel;
+
+  /// No description provided for @watchlistsNameRequired.
+  ///
+  /// In de, this message translates to:
+  /// **'Bitte gib einen Namen ein.'**
+  String get watchlistsNameRequired;
+
+  /// No description provided for @watchlistsCancel.
+  ///
+  /// In de, this message translates to:
+  /// **'Abbrechen'**
+  String get watchlistsCancel;
+
+  /// No description provided for @watchlistsSave.
+  ///
+  /// In de, this message translates to:
+  /// **'Speichern'**
+  String get watchlistsSave;
+
+  /// No description provided for @watchlistsCreate.
+  ///
+  /// In de, this message translates to:
+  /// **'Anlegen'**
+  String get watchlistsCreate;
+
+  /// No description provided for @watchlistsDelete.
+  ///
+  /// In de, this message translates to:
+  /// **'Löschen'**
+  String get watchlistsDelete;
+
+  /// No description provided for @watchlistsEmptyNoListsTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Noch keine Watchlist angelegt'**
+  String get watchlistsEmptyNoListsTitle;
+
+  /// No description provided for @watchlistsEmptyNoListsBody.
+  ///
+  /// In de, this message translates to:
+  /// **'Lege eine Watchlist an, um Filme und Serien für später zu merken.'**
+  String get watchlistsEmptyNoListsBody;
+
+  /// No description provided for @watchlistsEmptyListTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Diese Watchlist ist leer'**
+  String get watchlistsEmptyListTitle;
+
+  /// No description provided for @watchlistsEmptyListBody.
+  ///
+  /// In de, this message translates to:
+  /// **'Füge Filme oder Serien über die Detailseite hinzu.'**
+  String get watchlistsEmptyListBody;
+
+  /// No description provided for @watchlistsLoadErrorTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Watchlists konnten nicht geladen werden'**
+  String get watchlistsLoadErrorTitle;
+
+  /// No description provided for @watchlistsItemsLoadErrorTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Einträge konnten nicht geladen werden'**
+  String get watchlistsItemsLoadErrorTitle;
+
+  /// No description provided for @watchlistsRemoveItemAction.
+  ///
+  /// In de, this message translates to:
+  /// **'Entfernen'**
+  String get watchlistsRemoveItemAction;
+
+  /// No description provided for @watchlistsItemRemovedMessage.
+  ///
+  /// In de, this message translates to:
+  /// **'„{title}“ wurde entfernt.'**
+  String watchlistsItemRemovedMessage(String title);
+
+  /// No description provided for @watchlistsUndo.
+  ///
+  /// In de, this message translates to:
+  /// **'Rückgängig'**
+  String get watchlistsUndo;
+
+  /// No description provided for @watchlistsNoPosterLabel.
+  ///
+  /// In de, this message translates to:
+  /// **'Kein Poster verfügbar'**
+  String get watchlistsNoPosterLabel;
+
+  /// No description provided for @watchlistsMediaTypeMovie.
+  ///
+  /// In de, this message translates to:
+  /// **'Film'**
+  String get watchlistsMediaTypeMovie;
+
+  /// No description provided for @watchlistsMediaTypeTv.
+  ///
+  /// In de, this message translates to:
+  /// **'Serie'**
+  String get watchlistsMediaTypeTv;
 }
 
 class _AppLocalizationsDelegate

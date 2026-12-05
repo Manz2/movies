@@ -1,6 +1,6 @@
 # 04 – State & Datenfluss
 
-> **Status:** in Umsetzung – Basis-Provider (Phase 1), UID-gebundene Lese- und Repository-Provider, Alt-Prefs-Übernahme und Offline-Schreibpfade (Phase 2b), Auth-State und Auth-Formulare (Phase 3.1) sowie Library-Suche, Filter, Sortierung und Wischlöschen mit Undo (Phase 3.2) umgesetzt. Detailseiten und übrige Features folgen in Phase 3.
+> **Status:** in Umsetzung – Basis-Provider (Phase 1), UID-gebundene Lese- und Repository-Provider, Alt-Prefs-Übernahme und Offline-Schreibpfade (Phase 2b), Auth-State und Auth-Formulare (Phase 3.1), Library-Suche, Filter, Sortierung und Wischlöschen mit Undo (Phase 3.2) sowie Watchlists-Verwaltung und Item-Undo (Phase 3) umgesetzt. Detailseiten und übrige Features folgen in Phase 3.
 
 ## Riverpod als State und DI
 Alle Abhängigkeiten (Firestore, Auth, `TmdbClient`, Repositories) und aller Zustand werden über Riverpod-Provider bereitgestellt ([ADR-0001](../adr/0001-riverpod-als-state-management.md)). Provider werden mit `riverpod_generator` (`@riverpod`) definiert.
@@ -31,6 +31,11 @@ flowchart TB
   settingsRepo --> userSettings[userSettingsProvider]
   settingsRepo --> legacy[legacyUserPrefsMigrationProvider]
   wlRepo --> lists[watchlistsProvider und watchlistItemsProvider]
+  wlRepo --> wlActions[watchlistActionsProvider<br/>CRUD · Auswahl · Item-Undo]
+  settingsRepo --> wlActions
+  lists --> activeWl[visibleWatchlistsProvider · activeWatchlistProvider · visibleWatchlistItemsProvider]
+  userSettings --> activeWl
+  wlActions --> activeWl
   alertRepo --> alerts[alertsProvider]
   libRepo --> library[libraryProvider<br/>AsyncValue&lt;List&lt;LibraryEntry&gt;&gt;]
   libRepo --> entry[libraryEntryProvider&#40;MediaRef&#41;]
@@ -62,6 +67,7 @@ flowchart TB
 - Alert-Commands ändern Tokens atomar per `arrayUnion` und `arrayRemove`. Das Alert-Dokument wird mit dem eigenen Löschbefehl entfernt.
 - **Löschen mit Undo:** `LibraryActions.deleteEntry` ruft `LibraryRepository.delete` direkt über die Offline-Queue auf, merkt sich die weggewischte `MediaRef` (`pendingDeletionRefs`) bis zum nächsten abgleichenden Firestore-Snapshot und veröffentlicht sofort ein UID-gebundenes `PendingLibraryUndo` – auch solange das Schreib-Future noch offen ist. Dadurch bleibt die Liste bei Rebuilds vor dem nächsten lokalen Snapshot konsistent. „Rückgängig“ prüft aktive UID und Token-ID, hebt die lokale Ausblendung auf und schreibt den ursprünglichen `LibraryEntry` über `LibraryRepository.put` unter derselben `MediaRef.key` zurück. Spätere Schreibfehler heben die lokale Ausblendung ebenfalls auf, werden asynchron als `Failure` gemeldet und nur angezeigt, solange dieselbe UID aktiv ist.
 - **Standardsortierung speichern:** `LibraryActions.saveDefaultSort` schreibt nur, wenn ein gültiger `UserSettings`-Snapshot (`AsyncData`) vorliegt, damit `UserSettingsRepository.setSort` bestehende Felder wie `currentWatchlistId` erhält.
+- **Watchlists (offline-first):** `WatchlistActions` kapselt Auswahl (`setCurrentWatchlist`), Anlegen (mit `clockProvider` und automatischer Aktivierung), Umbenennen, Löschen (mit Nachrücken bzw. Zurücksetzen von `currentWatchlistId`) sowie Item-Wischlöschen mit UID-gebundenem `PendingWatchlistItemUndo` und Rückgängig per `putItem`. Alle Schreibvorgänge laufen ohne Blockieren der UI oder Dialoge; lokal gelöschte Listen/Items werden bis zum nächsten Firestore-Snapshot ausgeblendet und bei asynchronen Schreibfehlern auf derselben UID zurückgerollt. `activeWatchlistProvider` priorisiert lokale Auswahl → Deep-Link-ID (`/watchlists/:id`) → `userSettingsProvider.currentWatchlistId` → erste vorhandene Watchlist.
 - `updatedAt` wird immer mit `FieldValue.serverTimestamp()` gesetzt.
 
 ## Detailseite

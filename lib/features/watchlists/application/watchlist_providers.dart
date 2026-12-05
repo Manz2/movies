@@ -43,3 +43,17 @@ Stream<List<WatchlistItem>> _watchlistItemsForUid(
   if (uid != ref.watch(currentUidProvider)) return const Stream.empty();
   return ref.watch(watchlistRepositoryProvider)!.watchItems(watchlistId);
 }
+
+/// Invalidiert den Watchlists-Stream des aktiven Kontos (z. B. für Retry).
+void invalidateWatchlistsStream(Ref ref) {
+  final uid = ref.read(currentUidProvider);
+  if (uid == null) return;
+  ref.invalidate(_watchlistsForUidProvider(uid));
+}
+
+/// Invalidiert den Item-Stream einer Watchlist (z. B. für Retry).
+void invalidateWatchlistItemsStream(Ref ref, String watchlistId) {
+  final uid = ref.read(currentUidProvider);
+  if (uid == null) return;
+  ref.invalidate(_watchlistItemsForUidProvider(uid, watchlistId));
+}
