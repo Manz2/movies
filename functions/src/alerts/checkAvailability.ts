@@ -20,7 +20,12 @@ export const checkAvailability = onSchedule(
     timeZone: "Europe/Berlin",
   },
   async () => {
-    const apiKey = process.env.TMDB_API_KEY ?? "";
+    const apiKey = process.env.TMDB_API_KEY;
+    if (!apiKey) {
+      // Ohne Key würde jeder Titel einzeln mit HTTP 401 scheitern.
+      logger.error("TMDB_API_KEY fehlt (functions/.env) – Lauf abgebrochen");
+      return;
+    }
 
     const snapshot = await getDatabase().ref("users").once("value");
     const users = snapshot.val() as Users | null;

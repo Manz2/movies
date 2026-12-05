@@ -134,6 +134,26 @@ describe("checkAvailability", () => {
     expect(mockSend).not.toHaveBeenCalled();
   });
 
+  it("bricht ohne TMDB_API_KEY ab, bevor RTDB oder TMDB angefragt werden", async () => {
+    vi.stubEnv("TMDB_API_KEY", "");
+    try {
+      givenUsers({
+        alice: { notifications: { "token-a": { "268_movie": { title: "Batman" } } } },
+      });
+
+      await run();
+
+      expect(logger.error).toHaveBeenCalledWith(
+        "TMDB_API_KEY fehlt (functions/.env) – Lauf abgebrochen",
+      );
+      expect(mockOnce).not.toHaveBeenCalled();
+      expect(fetchMock).not.toHaveBeenCalled();
+      expect(mockSend).not.toHaveBeenCalled();
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
   it("macht nach einem TMDB-Fehler weiter und loggt den API-Key nicht", async () => {
     givenUsers({
       alice: {
