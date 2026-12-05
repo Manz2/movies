@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/domain/image_size.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../../shared/widgets/list_row_extent.dart';
 import '../../../shared/widgets/poster_image.dart';
 import '../domain/library_entry.dart';
 import 'library_labels.dart';
@@ -24,7 +25,7 @@ class LibraryListView extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ListView.builder(
     itemCount: entries.length,
-    itemExtent: itemExtent,
+    itemExtent: listRowExtent(context, itemExtent),
     padding: const EdgeInsets.symmetric(vertical: 4),
     itemBuilder: (context, index) {
       final entry = entries[index];

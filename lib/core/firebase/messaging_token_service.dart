@@ -39,7 +39,9 @@ class FirebaseMessagingTokenService implements MessagingTokenService {
             settings.authorizationStatus == AuthorizationStatus.provisional;
         if (!allowed) return null;
       }
-      // ignore: deprecated_member_use, firebase_messaging 17.x Übergang bis Phase 3 Alerts/Push
+      // `register()` liefert statt des Tokens eine Firebase-Installation-ID.
+      // Alerts und `checkAvailability` arbeiten mit FCM-Tokens.
+      // ignore: deprecated_member_use
       final raw = await _messaging.getToken();
       final token = raw?.trim();
       if (token == null || token.isEmpty || _whitespace.hasMatch(token)) {

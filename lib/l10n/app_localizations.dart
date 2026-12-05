@@ -1482,6 +1482,216 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Kein Profilbild verfügbar'**
   String get personNoPhotoLabel;
+
+  /// No description provided for @pushChannelName.
+  ///
+  /// In de, this message translates to:
+  /// **'Verfügbarkeit'**
+  String get pushChannelName;
+
+  /// No description provided for @settingsOpenAction.
+  ///
+  /// In de, this message translates to:
+  /// **'Einstellungen öffnen'**
+  String get settingsOpenAction;
+
+  /// No description provided for @settingsTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Einstellungen'**
+  String get settingsTitle;
+
+  /// No description provided for @settingsDeviceSection.
+  ///
+  /// In de, this message translates to:
+  /// **'Dieses Gerät'**
+  String get settingsDeviceSection;
+
+  /// No description provided for @settingsTheme.
+  ///
+  /// In de, this message translates to:
+  /// **'Design'**
+  String get settingsTheme;
+
+  /// No description provided for @settingsThemeSystem.
+  ///
+  /// In de, this message translates to:
+  /// **'System'**
+  String get settingsThemeSystem;
+
+  /// No description provided for @settingsThemeLight.
+  ///
+  /// In de, this message translates to:
+  /// **'Hell'**
+  String get settingsThemeLight;
+
+  /// No description provided for @settingsThemeDark.
+  ///
+  /// In de, this message translates to:
+  /// **'Dunkel'**
+  String get settingsThemeDark;
+
+  /// No description provided for @settingsFontSize.
+  ///
+  /// In de, this message translates to:
+  /// **'Schriftgröße'**
+  String get settingsFontSize;
+
+  /// No description provided for @settingsLibraryView.
+  ///
+  /// In de, this message translates to:
+  /// **'Ansicht der Bibliothek'**
+  String get settingsLibraryView;
+
+  /// No description provided for @settingsLibraryViewList.
+  ///
+  /// In de, this message translates to:
+  /// **'Liste'**
+  String get settingsLibraryViewList;
+
+  /// No description provided for @settingsLibraryViewCover.
+  ///
+  /// In de, this message translates to:
+  /// **'Cover'**
+  String get settingsLibraryViewCover;
+
+  /// No description provided for @settingsUserSection.
+  ///
+  /// In de, this message translates to:
+  /// **'Auf allen Geräten'**
+  String get settingsUserSection;
+
+  /// No description provided for @settingsDefaultSort.
+  ///
+  /// In de, this message translates to:
+  /// **'Standardsortierung'**
+  String get settingsDefaultSort;
+
+  /// No description provided for @settingsSortAscending.
+  ///
+  /// In de, this message translates to:
+  /// **'Aufsteigend sortieren'**
+  String get settingsSortAscending;
+
+  /// No description provided for @settingsAccountSection.
+  ///
+  /// In de, this message translates to:
+  /// **'Konto'**
+  String get settingsAccountSection;
+
+  /// No description provided for @settingsSignOut.
+  ///
+  /// In de, this message translates to:
+  /// **'Abmelden'**
+  String get settingsSignOut;
+
+  /// No description provided for @settingsDeleteAccount.
+  ///
+  /// In de, this message translates to:
+  /// **'Konto löschen'**
+  String get settingsDeleteAccount;
+
+  /// No description provided for @settingsUnsyncedTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Noch nicht synchronisiert'**
+  String get settingsUnsyncedTitle;
+
+  /// No description provided for @settingsUnsyncedBody.
+  ///
+  /// In de, this message translates to:
+  /// **'Der Server hat nicht alle Änderungen bestätigt. Wenn du trotzdem abmeldest, gehen sie verloren und dieses Gerät kann weiterhin Benachrichtigungen erhalten.'**
+  String get settingsUnsyncedBody;
+
+  /// No description provided for @settingsSignOutAnyway.
+  ///
+  /// In de, this message translates to:
+  /// **'Trotzdem abmelden'**
+  String get settingsSignOutAnyway;
+
+  /// No description provided for @settingsDeleteTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Konto endgültig löschen?'**
+  String get settingsDeleteTitle;
+
+  /// No description provided for @settingsDeleteBody.
+  ///
+  /// In de, this message translates to:
+  /// **'Bibliothek, Watchlists, Bewertungen und Benachrichtigungen werden gelöscht. Das kann nicht rückgängig gemacht werden.'**
+  String get settingsDeleteBody;
+
+  /// No description provided for @settingsPasswordLabel.
+  ///
+  /// In de, this message translates to:
+  /// **'Passwort zur Bestätigung'**
+  String get settingsPasswordLabel;
+
+  /// No description provided for @settingsDeleteConfirm.
+  ///
+  /// In de, this message translates to:
+  /// **'Endgültig löschen'**
+  String get settingsDeleteConfirm;
+
+  /// No description provided for @settingsCancel.
+  ///
+  /// In de, this message translates to:
+  /// **'Abbrechen'**
+  String get settingsCancel;
+
+  /// No description provided for @settingsWrongPassword.
+  ///
+  /// In de, this message translates to:
+  /// **'Das Passwort ist falsch.'**
+  String get settingsWrongPassword;
+
+  /// No description provided for @settingsTooManyRequests.
+  ///
+  /// In de, this message translates to:
+  /// **'Zu viele Versuche. Bitte warte kurz.'**
+  String get settingsTooManyRequests;
+
+  /// No description provided for @settingsNetworkError.
+  ///
+  /// In de, this message translates to:
+  /// **'Keine Verbindung. Bitte versuche es erneut.'**
+  String get settingsNetworkError;
+
+  /// No description provided for @settingsGenericError.
+  ///
+  /// In de, this message translates to:
+  /// **'Das hat nicht geklappt. Bitte versuche es erneut.'**
+  String get settingsGenericError;
+
+  /// No description provided for @settingsAboutSection.
+  ///
+  /// In de, this message translates to:
+  /// **'Über'**
+  String get settingsAboutSection;
+
+  /// No description provided for @aboutTmdbLogoLabel.
+  ///
+  /// In de, this message translates to:
+  /// **'TMDB-Logo'**
+  String get aboutTmdbLogoLabel;
+
+  /// No description provided for @aboutTmdbNotice.
+  ///
+  /// In de, this message translates to:
+  /// **'This product uses the TMDB API but is not endorsed or certified by TMDB.'**
+  String get aboutTmdbNotice;
+
+  /// No description provided for @aboutJustWatch.
+  ///
+  /// In de, this message translates to:
+  /// **'Streaming-Daten: JustWatch'**
+  String get aboutJustWatch;
+
+  /// No description provided for @aboutOscarData.
+  ///
+  /// In de, this message translates to:
+  /// **'Oscar-Daten von David V. Lu (oscar_data), verwendet unter der BSD 2-Clause License.'**
+  String get aboutOscarData;
 }
 
 class _AppLocalizationsDelegate

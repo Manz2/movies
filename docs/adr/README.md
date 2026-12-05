@@ -27,3 +27,4 @@ Architecture Decision Records halten fest, **warum** eine Entscheidung getroffen
 | [0015](0015-alt-prefs-einmal-pro-geraet-uebernehmen.md) | Alt-Prefs einem Konto pro Gerät zuordnen | angenommen |
 | [0016](0016-offline-schreibpfade.md) | Watchlist-Items und Settings offline schreiben | angenommen |
 | [0017](0017-geraetelokale-email-verifizierung.md) | E-Mail-Verifizierung pro Konto und Installation | angenommen |
+| [0018](0018-abmelden-nur-nach-serverabgleich.md) | Abmelden erst nach Serverabgleich, sonst nur auf Bestätigung | angenommen |

@@ -1,6 +1,6 @@
 # 04 – State & Datenfluss
 
-> **Status:** in Umsetzung – Basis-Provider (Phase 1), UID-gebundene Lese- und Repository-Provider, Alt-Prefs-Übernahme und Offline-Schreibpfade (Phase 2b), Auth-State und Auth-Formulare (Phase 3.1), Library-Suche, Filter, Sortierung und Wischlöschen mit Undo (Phase 3.2), Oscars-Lookup, Title-Details, Auszug-Abgleich und Alert-Toggle (Phase 3.3), Discover-Suche mit Debounce und Person-Filmografie mit Bibliotheksabgleich sowie Watchlists-Verwaltung und Item-Undo (Phase 3) umgesetzt. Übrige Features folgen in Phase 3.
+> **Status:** in Umsetzung – Basis-Provider (Phase 1), UID-gebundene Lese- und Repository-Provider, Alt-Prefs-Übernahme und Offline-Schreibpfade (Phase 2b), Auth-State und Auth-Formulare (Phase 3.1), Library-Suche, Filter, Sortierung und Wischlöschen mit Undo (Phase 3.2), Oscars-Lookup, Title-Details, Auszug-Abgleich und Alert-Toggle (Phase 3.3), Discover-Suche mit Debounce und Person-Filmografie mit Bibliotheksabgleich Watchlists-Verwaltung und Item-Undo, `StaleSummaryRefresher`, Push-Navigation und Settings (Phase 3) umgesetzt.
 
 ## Riverpod als State und DI
 Alle Abhängigkeiten (Firestore, Auth, `TmdbClient`, Repositories) und aller Zustand werden über Riverpod-Provider bereitgestellt ([ADR-0001](../adr/0001-riverpod-als-state-management.md)). Provider werden mit `riverpod_generator` (`@riverpod`) definiert.
@@ -17,6 +17,11 @@ Faustregeln:
 ```mermaid
 flowchart TB
   authRepo[authRepositoryProvider] --> authState[authStateProvider<br/>Stream&lt;AuthUser?&gt;]
+  closing[sessionClosingProvider] --> uid
+  push[pushNotificationsProvider] --> pending[pendingPushTargetProvider]
+  destination --> pending
+  pending --> pushNav[pushNavigationProvider]
+  pushNav --> router
   authState --> uid[currentUidProvider]
   authState --> destination[authDestinationProvider]
   history[verificationHistoryProvider] --> destination
@@ -83,7 +88,11 @@ flowchart TB
 - Die Registrierung speichert zuerst die neue UID in den Geräte-Settings und versucht dann den ersten Mail-Versand. Der Router berücksichtigt den laufenden Vorgang, weil das SDK die neue Sitzung bereits während der Registrierung melden kann. Versandfehler erscheinen im Bestätigungsscreen. Nach „Ich habe bestätigt“ veröffentlicht `userChanges()` den aktualisierten Zustand und der Router öffnet bei bestätigter Adresse die Startseite.
 - Login und Registrierung teilen sich eine Sperre für Sitzungswechsel. Sie bleibt beim Zurücknavigieren bestehen und deaktiviert das Login-Formular bis zum Ende der Registrierung.
 - Routen tragen nur IDs/Parameter, keine großen Objekte (`/title/:type/:id`, `/person/:id`, `/watchlists/:id`).
-- Push-Benachrichtigungen öffnen Titel per Deep-Link über den Router; es gibt keinen globalen `BuildContext`.
+- Push-Benachrichtigungen öffnen Titel per Deep-Link über den Router; es gibt keinen globalen `BuildContext`. `pendingPushTargetProvider` hält das Ziel eines Taps, bis die Anmeldung feststeht, und verwirft es ohne Sitzung. `pushNavigationProvider` (`app/push_navigation.dart`) öffnet danach `/title/:type/:id`; beim Kaltstart liegt die Startseite darunter.
+- Die Einstellungen (`/settings`) sind über die AppBar der Bibliothek erreichbar.
+
+## Hintergrund-Auffrischung
+`App` beobachtet `staleSummaryRefresherProvider`. Er läuft einmal pro App-Start und Konto, wartet auf die erste nicht leere Bibliothek, lädt veraltete Einträge über `titleDetailsProvider` und schreibt nur den Auszug (`LibraryRepository.updateSummary`). [Regeln](05-external-services.md#tmdb-nutzungsbedingungen)
 
 ## Einstellungen
 | Art | Beispiele | Speicherort | Provider |
@@ -91,6 +100,8 @@ flowchart TB
 | Nutzerbezogen | Default-Sortierung, Richtung, aktuelle Watchlist | `users/{uid}.settings` | `userSettingsProvider` |
 | Gerätebezogen | Theme, Schriftgröße, Listen-/Cover-Ansicht | `SharedPreferencesWithCache` (Schlüssel `device.*`, Allowlist) | `deviceSettingsProvider` |
 | Gerätebezogen pro UID | Registrierte Konten und bereits angezeigte Bestätigungshinweise | `SharedPreferencesWithCache` (Auth-Schlüssel in der Geräte-Allowlist) | `verificationHistoryProvider` |
+
+Die Schriftgröße skaliert den Text app-weit zusätzlich zur Systemeinstellung (`MaterialApp.builder`, Basis 16).
 
 `SharedPreferencesWithCache` wird in `bootstrap()` geladen und per Override in `sharedPreferencesProvider` gegeben, damit Theme und Schriftgröße ab dem ersten Frame gelten.
 

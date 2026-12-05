@@ -41,6 +41,27 @@ class AlertRepository {
 
   Future<void> delete(MediaRef ref) =>
       firestoreCommand(() => _alerts.doc(ref.key).delete());
+
+  /// Entfernt [token] aus allen Alerts des Nutzers (Logout dieses Geräts).
+  /// Das Future endet erst mit der Server-Bestätigung. Die Abfrage geht an den
+  /// Server und scheitert offline, bevor etwas in die Offline-Queue gelangt.
+  Future<void> removeTokenEverywhere(String token) =>
+      firestoreCommand(() async {
+        final snapshot = await _raw
+            .where('tokens', arrayContains: token)
+            .get(const GetOptions(source: Source.server));
+        for (var start = 0; start < snapshot.docs.length; start += _batchSize) {
+          final batch = _raw.firestore.batch();
+          for (final doc in snapshot.docs.skip(start).take(_batchSize)) {
+            batch.update(doc.reference, {
+              'tokens': FieldValue.arrayRemove([token]),
+            });
+          }
+          await batch.commit();
+        }
+      });
+
+  static const _batchSize = 450;
 }
 
 Alert _readAlert(String id, Map<String, dynamic> data) => Alert(

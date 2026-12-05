@@ -35,4 +35,28 @@ void main() {
       expect(await repository.watchAll().first, isEmpty);
     },
   );
+
+  test('removes a device token from all own alerts only', () async {
+    final firestore = FakeFirebaseFirestore();
+    Alert alert(int id, List<String> tokens) => Alert(
+      ref: MediaRef(type: MediaType.movie, tmdbId: id),
+      title: 'Titel $id',
+      tokens: tokens,
+      createdAt: DateTime.utc(2026),
+    );
+    final own = AlertRepository(firestore, 'a');
+    await own.put(alert(1, ['mine', 'other']));
+    await own.put(alert(2, ['other']));
+    await own.put(alert(3, ['mine']));
+    await AlertRepository(firestore, 'b').put(alert(1, ['mine']));
+
+    await own.removeTokenEverywhere('mine');
+
+    Future<Object?> tokens(String path) async =>
+        (await firestore.doc(path).get()).data()?['tokens'];
+    expect(await tokens('users/a/alerts/movie_1'), ['other']);
+    expect(await tokens('users/a/alerts/movie_2'), ['other']);
+    expect(await tokens('users/a/alerts/movie_3'), isEmpty);
+    expect(await tokens('users/b/alerts/movie_1'), ['mine']);
+  });
 }

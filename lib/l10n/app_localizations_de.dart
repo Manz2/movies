@@ -788,4 +788,115 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get personNoPhotoLabel => 'Kein Profilbild verfügbar';
+
+  @override
+  String get pushChannelName => 'Verfügbarkeit';
+
+  @override
+  String get settingsOpenAction => 'Einstellungen öffnen';
+
+  @override
+  String get settingsTitle => 'Einstellungen';
+
+  @override
+  String get settingsDeviceSection => 'Dieses Gerät';
+
+  @override
+  String get settingsTheme => 'Design';
+
+  @override
+  String get settingsThemeSystem => 'System';
+
+  @override
+  String get settingsThemeLight => 'Hell';
+
+  @override
+  String get settingsThemeDark => 'Dunkel';
+
+  @override
+  String get settingsFontSize => 'Schriftgröße';
+
+  @override
+  String get settingsLibraryView => 'Ansicht der Bibliothek';
+
+  @override
+  String get settingsLibraryViewList => 'Liste';
+
+  @override
+  String get settingsLibraryViewCover => 'Cover';
+
+  @override
+  String get settingsUserSection => 'Auf allen Geräten';
+
+  @override
+  String get settingsDefaultSort => 'Standardsortierung';
+
+  @override
+  String get settingsSortAscending => 'Aufsteigend sortieren';
+
+  @override
+  String get settingsAccountSection => 'Konto';
+
+  @override
+  String get settingsSignOut => 'Abmelden';
+
+  @override
+  String get settingsDeleteAccount => 'Konto löschen';
+
+  @override
+  String get settingsUnsyncedTitle => 'Noch nicht synchronisiert';
+
+  @override
+  String get settingsUnsyncedBody =>
+      'Der Server hat nicht alle Änderungen bestätigt. Wenn du trotzdem abmeldest, gehen sie verloren und dieses Gerät kann weiterhin Benachrichtigungen erhalten.';
+
+  @override
+  String get settingsSignOutAnyway => 'Trotzdem abmelden';
+
+  @override
+  String get settingsDeleteTitle => 'Konto endgültig löschen?';
+
+  @override
+  String get settingsDeleteBody =>
+      'Bibliothek, Watchlists, Bewertungen und Benachrichtigungen werden gelöscht. Das kann nicht rückgängig gemacht werden.';
+
+  @override
+  String get settingsPasswordLabel => 'Passwort zur Bestätigung';
+
+  @override
+  String get settingsDeleteConfirm => 'Endgültig löschen';
+
+  @override
+  String get settingsCancel => 'Abbrechen';
+
+  @override
+  String get settingsWrongPassword => 'Das Passwort ist falsch.';
+
+  @override
+  String get settingsTooManyRequests => 'Zu viele Versuche. Bitte warte kurz.';
+
+  @override
+  String get settingsNetworkError =>
+      'Keine Verbindung. Bitte versuche es erneut.';
+
+  @override
+  String get settingsGenericError =>
+      'Das hat nicht geklappt. Bitte versuche es erneut.';
+
+  @override
+  String get settingsAboutSection => 'Über';
+
+  @override
+  String get aboutTmdbLogoLabel => 'TMDB-Logo';
+
+  @override
+  String get aboutTmdbNotice =>
+      'This product uses the TMDB API but is not endorsed or certified by TMDB.';
+
+  @override
+  String get aboutJustWatch => 'Streaming-Daten: JustWatch';
+
+  @override
+  String get aboutOscarData =>
+      'Oscar-Daten von David V. Lu (oscar_data), verwendet unter der BSD 2-Clause License.';
 }

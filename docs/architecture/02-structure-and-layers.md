@@ -1,6 +1,6 @@
 # 02 – Struktur & Schichten
 
-> **Status:** in Umsetzung – App-Fundament (Phase 1), Domain, Data und Application für Library, Watchlists, Alerts und Settings (Phase 2b), Auth-Feature (Phase 3.1), Library-Feature als Startseite inkl. `TmdbGenre` und `PosterImage` (Phase 3.2), Oscars-Lookup, `MessagingTokenService` und Title-Details inkl. `/title/:type/:id` (Phase 3.3), Discover- und Person-Feature sowie Watchlists-Feature (Phase 3) umgesetzt. Die übrigen Screens folgen in Phase 3.
+> **Status:** in Umsetzung – App-Fundament (Phase 1), Domain, Data und Application für Library, Watchlists, Alerts und Settings (Phase 2b), Auth-Feature (Phase 3.1), Library-Feature als Startseite inkl. `TmdbGenre` und `PosterImage` (Phase 3.2), Oscars-Lookup, `MessagingTokenService` und Title-Details inkl. `/title/:type/:id` (Phase 3.3), Discover- und Person-Feature, Watchlists-Feature, `StaleSummaryRefresher`, Push-Navigation und Settings-Feature (Phase 3) umgesetzt.
 
 ## Ordnerstruktur (feature-first)
 
@@ -13,12 +13,13 @@ lib/
     router.dart             # go_router, Auth-Redirect, Deep-Links
     theme.dart
     crashlytics_user.dart     # synchronisiert Crashlytics-User-ID mit der Sitzung
+    push_navigation.dart      # öffnet nach einem Push-Tap die Detailseite
     placeholder_screens.dart  # Splash-Screen für den Auth-Ladezustand
   core/                     # featureübergreifende Infrastruktur, kennt keine Features
     config/                 # AppConfig aus --dart-define (TMDB-Key)
     domain/                 # MediaRef, MediaType, ImageSize, TmdbGenre, TMDB-Modelle (title.dart, discover_result.dart, person.dart)
     error/                  # Failure (sealed), AppLogger
-    firebase/               # Firestore-/Auth-SDK-Provider, Converter, Failure-Mapping
+    firebase/               # Firestore-/Auth-SDK-Provider, Converter, Failure-Mapping, FCM-Token, Sitzungsende (FirestoreSession)
     network/                # TmdbClient, Interceptors (API-Key, Cache-TTL, Retry/429), tmdb/ (DTOs + Mapper)
     settings/               # Geräte-Settings (SharedPreferencesWithCache)
     time/                   # clockProvider
@@ -29,7 +30,7 @@ lib/
       application/          # Riverpod-Provider/Notifier (Use-Case-Logik), optional
       presentation/         # Screens, Widgets, UI-State
   shared/
-    widgets/                # wiederverwendbare, featurefreie Widgets (z. B. PosterImage)
+    widgets/                # wiederverwendbare, featurefreie Widgets und Helfer (PosterImage, listRowExtent)
   l10n/                     # app_de.arb + generierte AppLocalizations
   src/                      # Altbestand, nur Nachschlagewerk bis Phase 4 (ADR-0011)
 ```
@@ -49,6 +50,8 @@ Das Discover-Feature stellt `discoverQueryProvider` (300 ms Debounce), `discover
 Das Oscars-Feature stellt `OscarWins` in `domain/` und den lazy geladenen `oscarWinsProvider` (`keepAlive: true`) sowie `oscarWinsForImdbProvider` in `application/` bereit. `core/firebase/messaging_token_service.dart` kapselt Berechtigungsanfrage und Geräte-FCM-Token über `messagingTokenServiceProvider`. Das Title-Feature enthält `reconcileLibraryEntrySummary` in `domain/`, `titleDetailsProvider`, `currentMessagingTokenProvider`, `titleAlertProvider`, `isTitleAlertActiveProvider` und `TitleActions` in `application/` sowie `TitleDetailsScreen`, `TitleWatchlistDialog`, Abschnitts-Widgets und `InvalidTitleRouteScreen` in `presentation/`. Der Router bindet `/title/:type/:id` über `Routes.title(ref, autoplay: …)` ein.
 
 Das Watchlists-Feature ergänzt `visibleWatchlistsProvider`, `activeWatchlistProvider`, `visibleWatchlistItemsProvider` und `WatchlistActions` in `application/` sowie `WatchlistsScreen`, `WatchlistItemsList` und Dialoge in `presentation/`. Der Router bindet `/watchlists` und `/watchlists/:id` ein; `LibraryScreen` bietet den Einstieg über die AppBar.
+
+`StaleSummaryRefresher` liegt als `staleSummaryRefresherProvider` in `title/application/`. Das Alerts-Feature ergänzt `PushNotifications` und `mediaRefFromPushData` in `domain/`, `FirebasePushNotifications` in `data/` und `pendingPushTargetProvider` in `application/`; die Navigation selbst liegt in `app/`, weil nur dort der Router bekannt ist. Das Settings-Feature ergänzt `AccountActions` und `SettingsActions` in `application/` sowie `SettingsScreen` mit „Über“-Bereich in `presentation/`; der Router bindet `/settings` ein.
 
 Features: `auth`, `library`, `title`, `discover`, `person`, `watchlists`, `alerts`, `settings`, `oscars`.
 

@@ -1,6 +1,6 @@
 # 05 – Externe Dienste
 
-> **Status:** in Umsetzung – Oscar-JSON erzeugt, Functions modernisiert und in `europe-west3` deployt, `TmdbClient` mit Interceptors, DTOs und Mapper für Detailseite (Phase 1) sowie Suche, Popular und Person (`combined_credits`, Phase 3) umgesetzt, `onUserDeleted` in `europe-west3` deployt (Phase 2a), `PosterImage` mit passenden TMDB-Bildgrößen eingebunden (Phase 3.2), `oscarWinsProvider`, Detailseiten-Abruf, JustWatch-Attribution und `MessagingTokenService` umgesetzt (Phase 3.3) sowie `checkAvailability` im Code auf Firestore umgestellt (Phase 3; Prod-Deploy und App-FCM stehen noch aus); `StaleSummaryRefresher` folgt in Phase 3.
+> **Status:** in Umsetzung – Oscar-JSON erzeugt, Functions modernisiert und in `europe-west3` deployt, `TmdbClient` mit Interceptors, DTOs und Mapper für Detailseite (Phase 1) sowie Suche, Popular und Person (`combined_credits`, Phase 3) umgesetzt, `onUserDeleted` in `europe-west3` deployt (Phase 2a), `PosterImage` mit passenden TMDB-Bildgrößen eingebunden (Phase 3.2), `oscarWinsProvider`, Detailseiten-Abruf, JustWatch-Attribution und `MessagingTokenService` umgesetzt (Phase 3.3) `checkAvailability` im Code auf Firestore umgestellt, `StaleSummaryRefresher`, App-FCM und „Über“-Attribution (Phase 3) umgesetzt. Der Prod-Deploy der neuen Function und die Prüfung auf einem Gerät stehen aus.
 
 ## TMDB
 
@@ -51,6 +51,8 @@ Quellen: [API Terms of Use](https://www.themoviedb.org/api-terms-of-use), [Devel
 | Nicht-kommerzielle Nutzung frei; kommerziell (Bezahl-App, Werbung, IAP) nur mit Lizenz | App bleibt kostenlos und werbefrei. Vor jeder Monetarisierung kommerzielle Lizenz bei TMDB anfragen. |
 | Keine übermäßige Last | Ein Request pro Detailseite, HTTP-Cache, 429-Backoff, Deduplizierung in der Function. |
 
+Der Refresher (`features/title/application/stale_summary_refresher.dart`) wählt zuerst Einträge ohne `tmdbFetchedAt`, dann die ältesten, und bricht beim ersten Netzfehler ab. Titel, die TMDB nicht mehr liefert (404), bleiben veraltet.
+
 ## Oscar-Daten
 - Quelle: Datensatz unter `oscars/` (Lizenz: `assets/data/LICENSE_OSCAR_DATA`).
 - [`oscars/build_oscar_wins.py`](../../oscars/build_oscar_wins.py) erzeugt aus der nicht eingecheckten `oscars/oscars.csv` die Datei `assets/data/oscar_wins.json` mit `{ "<imdbId>": <Anzahl gewonnener Oscars> }` (nur Gewinner, ~20 KB). Eine Gewinner-Zeile zählt für jeden Film, den sie nennt.
@@ -73,7 +75,7 @@ Löscht `users/{uid}` rekursiv (`firestore.recursiveDelete`), während der Über
 TypeScript `strict`, Node 22, `firebase-admin` 14, `firebase-functions` 7, natives `fetch`, ESLint, Region `europe-west3` (`setGlobalOptions` in `src/lib/options.ts`), Struktur `functions/src/{alerts,users,lib}/`, Tests mit `firebase-functions-test`, Vitest und Emulator ([ADR-0010](../adr/0010-functions-toolchain.md)).
 
 ### App-Seite
-`firebase_messaging` + `flutter_local_notifications` (Vordergrund-Anzeige). Tap auf eine Benachrichtigung – egal ob App kalt gestartet, im Hintergrund oder im Vordergrund – navigiert über den Router zu `/title/:type/:id`.
+`FirebasePushNotifications` (`features/alerts/data/`) liefert die Payloads angetippter Benachrichtigungen. Im Vordergrund zeigt iOS die Nachricht selbst an (`setForegroundNotificationPresentationOptions`), Android nutzt `flutter_local_notifications` im Kanal `default_channel`. Tap auf eine Benachrichtigung – egal ob App kalt gestartet, im Hintergrund oder im Vordergrund – navigiert über den Router zu `/title/:type/:id`. Payloads ohne gültiges `{ type, id }` werden ignoriert. Die Berechtigung fragt die App erst beim Aktivieren eines Alerts an. Alerts arbeiten mit FCM-Tokens (`getToken()`); ein Token-Wechsel aktualisiert bestehende Alerts nicht.
 
 ## YouTube
 Trailer werden über die YouTube-Keys aus der TMDB-Antwort extern per `url_launcher` geöffnet (`https://www.youtube.com/watch?v=<key>`); bei `autoplayTrailer: true` öffnet der erste Trailer einmalig automatisch nach dem Laden der Detaildaten.

@@ -10,6 +10,7 @@ import '../../../core/domain/image_size.dart';
 import '../../../core/domain/media_ref.dart';
 import '../../../core/error/failure.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../../shared/widgets/list_row_extent.dart';
 import '../../../shared/widgets/poster_image.dart';
 import '../application/discover_providers.dart';
 
@@ -166,7 +167,10 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                 ),
               AsyncData(:final value) => ListView.builder(
                 itemCount: value.length,
-                itemExtent: _DiscoverResultRow.itemExtent,
+                itemExtent: listRowExtent(
+                  context,
+                  _DiscoverResultRow.itemExtent,
+                ),
                 padding: const EdgeInsets.symmetric(vertical: 4),
                 itemBuilder: (context, index) {
                   final item = value[index];

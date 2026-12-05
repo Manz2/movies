@@ -10,6 +10,7 @@ import '../../../core/domain/person.dart';
 import '../../../core/error/failure.dart';
 import '../../../core/time/clock_provider.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../../shared/widgets/list_row_extent.dart';
 import '../../../shared/widgets/poster_image.dart';
 import '../application/person_providers.dart';
 import '../domain/person_filmography.dart';
@@ -194,7 +195,7 @@ class _PersonContent extends StatelessWidget {
           )
         else
           SliverFixedExtentList.builder(
-            itemExtent: _FilmographyRow.itemExtent,
+            itemExtent: listRowExtent(context, _FilmographyRow.itemExtent),
             itemCount: filmography.length,
             itemBuilder: (context, index) {
               final item = filmography[index];

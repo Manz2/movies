@@ -83,6 +83,10 @@ final class FirebaseAuthRepository implements AuthRepository {
   @override
   Future<void> signOut() => _command(_auth.signOut);
 
+  @override
+  Future<void> deleteAccount(String uid) =>
+      _command(() => _currentUser(uid).delete());
+
   User _currentUser(String uid) {
     final user = _auth.currentUser;
     if (user == null || user.uid != uid) {
