@@ -2,10 +2,20 @@ definitions:
   scripts:
     # Gemeinsame Prüfschritte für `checks` und `ios-testflight`.
     - &flutter_checks
-      name: Flutter analyze & test
+      name: Flutter codegen check, analyze & test
       script: |
         set -e
+        # pub get erzeugt auch die l10n-Dateien (generate: true).
         flutter pub get
+        dart run build_runner build
+        # Generierte Dateien (*.g.dart, *.freezed.dart, lib/l10n) sind
+        # eingecheckt und müssen aktuell sein.
+        if [ -n "$(git status --porcelain -- lib)" ]; then
+          echo "Generierte Dateien sind veraltet. Lokal 'dart run build_runner build' ausführen und committen:" >&2
+          git status --porcelain -- lib >&2
+          git --no-pager diff --stat -- lib >&2
+          exit 1
+        fi
         flutter analyze
         flutter test
     - &functions_checks
@@ -85,6 +95,14 @@ workflows:
         - $HOME/.cache/firebase/emulators
 
     scripts:
+      - name: Block releases from main until Phase 3 is done
+        script: |
+          # Bis zum Ende von Phase 3 ist main nicht releasefähig (ADR-0011).
+          # Notfall-Hotfixes der App-Store-Version: Branch vom Tag legacy-1.2.0.
+          if [ "$CM_BRANCH" = "main" ] && [ "$ALLOW_MAIN_RELEASE" != "true" ]; then
+            echo "ios-testflight darf bis zum Ende von Phase 3 nicht von main laufen." >&2
+            exit 1
+          fi
       - *flutter_checks
       - *functions_checks
       - name: Write env/app.json
@@ -112,6 +130,16 @@ workflows:
             --build-number=$((LATEST_BUILD + 1)) \
             --dart-define-from-file=env/app.json \
             --export-options-plist=/Users/builder/export_options.plist
+      - name: Upload dSYMs to Crashlytics
+        script: |
+          set -e
+          # Ohne dSYMs sind iOS-Stacktraces in Crashlytics nicht symbolisiert.
+          DSYM_DIR="$CM_BUILD_DIR/build/ios/archive/Runner.xcarchive/dSYMs"
+          if [ ! -d "$DSYM_DIR" ]; then
+            echo "Keine dSYMs gefunden unter $DSYM_DIR" >&2
+            exit 1
+          fi
+          find "$DSYM_DIR" -name "*.dSYM" -print0 | xargs -0 -I{}             "$CM_BUILD_DIR/ios/Pods/FirebaseCrashlytics/upload-symbols"             -gsp "$CM_BUILD_DIR/ios/Runner/GoogleService-Info.plist"             -p ios {}
 
     artifacts:
       - build/ios/ipa/*.ipa

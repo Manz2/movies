@@ -1,6 +1,6 @@
 # 07 – Fehlerbehandlung & Observability
 
-> **Status:** geplant
+> **Status:** in Umsetzung – `Failure`, Failure-Mapping (Dio, Firebase), `AppLogger`, Crashlytics-Handler und Crashlytics-User-ID umgesetzt (Phase 1); dSYM-Upload konfiguriert, wird beim ersten Release geprüft
 
 ## Fehlertypen
 `Failure` ist eine `sealed class` in `core/error/`:
@@ -15,13 +15,15 @@
 | `UnexpectedFailure(error, stack)` | alles andere | generische Meldung, wird an Crashlytics gemeldet |
 
 Regeln:
+- `Failure` ist eine `freezed`-Union und implementiert `Exception`; Repositories/Clients **werfen** sie, Provider liefern sie als `AsyncError`.
+- Mapping: `failureFromDio` (`core/network/dio_failure.dart`) und `failureFromFirebase` (`core/firebase/firebase_failure.dart`). HTTP-Fehler von TMDB → `TmdbFailure(statusCode)`; Timeouts/Verbindungsfehler → `NetworkFailure`; Firestore `permission-denied`/`unauthenticated` → `PermissionFailure`, `not-found` → `NotFoundFailure`, `unavailable`/`deadline-exceeded` → `NetworkFailure`; `FirebaseAuthException` → `AuthFailure(code)` (außer `network-request-failed` → `NetworkFailure`).
 - Repositories übersetzen technische Exceptions (Dio, Firebase) in `Failure`. Höhere Schichten fangen keine Paket-Exceptions.
 - Provider liefern `AsyncValue`; Widgets behandeln `loading`, `error`, `data` explizit (`switch` auf `AsyncValue`).
 - **Kein `catch (_) {}`.** Ein Fehler wird entweder als `Failure` an die UI gereicht oder bewusst über den `AppLogger` geloggt – nie stillschweigend verworfen.
 - Nutzersichtbare Texte kommen aus den ARB-Dateien, nicht aus Exception-Messages.
 
 ## Logging
-`AppLogger` (Provider) in `core/error/`:
+`AppLogger` (Interface, `appLoggerProvider`) in `core/error/app_logger.dart`:
 - **Debug:** Ausgabe in die Konsole (`logger`-Paket).
 - **Release:** `info`/`warning` als Crashlytics-Breadcrumbs (`log`), `error` als nicht-fataler Fehler (`recordError`).
 - Keine personenbezogenen Daten (E-Mail, Tokens) in Logs.
@@ -29,7 +31,7 @@ Regeln:
 ## Crashlytics
 - In `bootstrap.dart`: `FlutterError.onError = FirebaseCrashlytics.instance.recordFlutterFatalError` und `PlatformDispatcher.instance.onError` → `recordError(fatal: true)`.
 - iOS: dSYM-Upload im Build (Codemagic), damit Stacktraces symbolisiert sind.
-- `uid` als Crashlytics-User-ID beim Login setzen, beim Logout zurücksetzen.
+- `uid` als Crashlytics-User-ID beim Login setzen, beim Logout zurücksetzen (`crashlyticsUserSyncProvider`, von `App` beobachtet).
 - In Debug-Builds ist die Sammlung deaktiviert (`setCrashlyticsCollectionEnabled(!kDebugMode)`), damit Entwicklungsfehler die Prod-Auswertung nicht verfälschen. Zum gezielten Testen einen Release-Build verwenden.
 
 ## Cloud Functions

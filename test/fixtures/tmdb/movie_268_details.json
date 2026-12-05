@@ -1,0 +1,1034 @@
+{
+  "adult": false,
+  "backdrop_path": "/rhc7OF7tC9HPu0X8DBKQJzaGRbu.jpg",
+  "belongs_to_collection": {
+    "id": 120794,
+    "name": "Batman Filmreihe",
+    "poster_path": "/aUFuAsWPGw1QfWoKlk19oNZ513s.jpg",
+    "backdrop_path": "/4UHZWw5lV3ZoadTjXuVOakdH32L.jpg"
+  },
+  "budget": 35000000,
+  "genres": [
+    {
+      "id": 14,
+      "name": "Fantasy"
+    },
+    {
+      "id": 28,
+      "name": "Action"
+    },
+    {
+      "id": 80,
+      "name": "Krimi"
+    }
+  ],
+  "homepage": "",
+  "id": 268,
+  "imdb_id": "tt0096895",
+  "origin_country": [
+    "US"
+  ],
+  "original_language": "en",
+  "original_title": "Batman",
+  "overview": "Gotham City erstickt in einem Sumpf aus Korruption und Verbrechen, und nur ein Mann stellt sich der Gefahr: Batman, der dunkle Ritter in dem Fledermaus-Cape. Die Reporterin Vicky Vale wittert eine heiße Story, und will die Identität des mysteriösen Kämpfers für das Gute aufdecken. Doch Batman hat andere Probleme: Er ist Joker auf den Fersen, der die Macht in Gothams Unterwelt an sich reißen will ...",
+  "popularity": 13.6481,
+  "poster_path": "/qzLEB9gs673dFe66DDkdf0R02f0.jpg",
+  "production_companies": [
+    {
+      "id": 174,
+      "logo_path": "/zhD3hhtKB5qyv7ZeL4uLpNxgMVU.png",
+      "name": "Warner Bros. Pictures",
+      "origin_country": "US"
+    },
+    {
+      "id": 67889,
+      "logo_path": "/rgEZCUJeQFyVyOdXdSLSa9BsEq4.png",
+      "name": "Polygram Pictures",
+      "origin_country": "US"
+    },
+    {
+      "id": 276,
+      "logo_path": null,
+      "name": "The Guber-Peters Company",
+      "origin_country": "US"
+    }
+  ],
+  "production_countries": [
+    {
+      "iso_3166_1": "US",
+      "name": "United States"
+    }
+  ],
+  "release_date": "1989-06-21",
+  "revenue": 411348924,
+  "runtime": 126,
+  "softcore": false,
+  "spoken_languages": [
+    {
+      "english_name": "English",
+      "iso_639_1": "en",
+      "name": "English"
+    },
+    {
+      "english_name": "French",
+      "iso_639_1": "fr",
+      "name": "français"
+    }
+  ],
+  "status": "Released",
+  "tagline": "Eine Fledermaus stellt sich den Verbrechern",
+  "title": "Batman",
+  "video": false,
+  "vote_average": 7.2,
+  "vote_count": 8999,
+  "credits": {
+    "cast": [
+      {
+        "adult": false,
+        "gender": 2,
+        "id": 2232,
+        "known_for_department": "Acting",
+        "name": "Michael Keaton",
+        "original_name": "Michael Keaton",
+        "popularity": 3.9157,
+        "profile_path": "/tYSja1KByFnZ4Hkp3stPqkKHnNL.jpg",
+        "cast_id": 4,
+        "character": "Batman / Bruce Wayne",
+        "credit_id": "52fe422fc3a36847f800aa01",
+        "order": 0
+      },
+      {
+        "adult": false,
+        "gender": 2,
+        "id": 514,
+        "known_for_department": "Acting",
+        "name": "Jack Nicholson",
+        "original_name": "Jack Nicholson",
+        "popularity": 3.112,
+        "profile_path": "/6h12pZsgj3WWjMtykUgfLkLEBWz.jpg",
+        "cast_id": 5,
+        "character": "Joker / Jack Napier",
+        "credit_id": "52fe422fc3a36847f800aa05",
+        "order": 1
+      },
+      {
+        "adult": false,
+        "gender": 1,
+        "id": 326,
+        "known_for_department": "Acting",
+        "name": "Kim Basinger",
+        "original_name": "Kim Basinger",
+        "popularity": 4.962,
+        "profile_path": "/iqQ4o2sRna7J1Z9KkB9Avp9CIsk.jpg",
+        "cast_id": 6,
+        "character": "Vicki Vale",
+        "credit_id": "52fe422fc3a36847f800aa09",
+        "order": 2
+      },
+      {
+        "adult": false,
+        "gender": 2,
+        "id": 4040,
+        "known_for_department": "Acting",
+        "name": "Robert Wuhl",
+        "original_name": "Robert Wuhl",
+        "popularity": 1.1804,
+        "profile_path": "/hs8jxnVGOytAhwM9Y7Rab69ijdW.jpg",
+        "cast_id": 24,
+        "character": "Alexander Knox",
+        "credit_id": "52fe4230c3a36847f800aa61",
+        "order": 3
+      },
+      {
+        "adult": false,
+        "gender": 2,
+        "id": 3798,
+        "known_for_department": "Acting",
+        "name": "Pat Hingle",
+        "original_name": "Pat Hingle",
+        "popularity": 1.453,
+        "profile_path": "/pSvLdAxEwluDOee7H1FV4yiq3a2.jpg",
+        "cast_id": 8,
+        "character": "Commissioner Gordon",
+        "credit_id": "52fe422fc3a36847f800aa11",
+        "order": 4
+      },
+      {
+        "adult": false,
+        "gender": 2,
+        "id": 3799,
+        "known_for_department": "Acting",
+        "name": "Billy Dee Williams",
+        "original_name": "Billy Dee Williams",
+        "popularity": 1.7233,
+        "profile_path": "/AwFFWuXJbGCXb0cA5uZvCNtg68H.jpg",
+        "cast_id": 9,
+        "character": "Harvey Dent",
+        "credit_id": "52fe422fc3a36847f800aa15",
+        "order": 5
+      },
+      {
+        "adult": false,
+        "gender": 2,
+        "id": 3796,
+        "known_for_department": "Acting",
+        "name": "Michael Gough",
+        "original_name": "Michael Gough",
+        "popularity": 1.6036,
+        "profile_path": "/yoxoYUnySjL0Ccyle91AkPTxXbC.jpg",
+        "cast_id": 7,
+        "character": "Alfred",
+        "credit_id": "52fe422fc3a36847f800aa0d",
+        "order": 6
+      },
+      {
+        "adult": false,
+        "gender": 2,
+        "id": 3785,
+        "known_for_department": "Acting",
+        "name": "Jack Palance",
+        "original_name": "Jack Palance",
+        "popularity": 1.7391,
+        "profile_path": "/sRr2YPa1IElRE1vG1PQcgLrS9om.jpg",
+        "cast_id": 10,
+        "character": "Grissom",
+        "credit_id": "52fe422fc3a36847f800aa19",
+        "order": 7
+      },
+      {
+        "adult": false,
+        "gender": 1,
+        "id": 3800,
+        "known_for_department": "Acting",
+        "name": "Jerry Hall",
+        "original_name": "Jerry Hall",
+        "popularity": 1.4866,
+        "profile_path": "/kInkl0xOfRhzA0x72JjIA5w2ugt.jpg",
+        "cast_id": 11,
+        "character": "Alicia",
+        "credit_id": "52fe422fc3a36847f800aa1d",
+        "order": 8
+      },
+      {
+        "adult": false,
+        "gender": 2,
+        "id": 3801,
+        "known_for_department": "Acting",
+        "name": "Tracey Walter",
+        "original_name": "Tracey Walter",
+        "popularity": 1.0346,
+        "profile_path": "/9aALfdCcP0PDYcBmqB6auHF0Eud.jpg",
+        "cast_id": 12,
+        "character": "Bob the Goon",
+        "credit_id": "52fe422fc3a36847f800aa21",
+        "order": 9
+      },
+      {
+        "adult": false,
+        "gender": 2,
+        "id": 3802,
+        "known_for_department": "Acting",
+        "name": "Lee Wallace",
+        "original_name": "Lee Wallace",
+        "popularity": 0.4864,
+        "profile_path": "/3ah3QRJXpvxrLWLZ7r31aqwnDH.jpg",
+        "cast_id": 13,
+        "character": "Mayor",
+        "credit_id": "52fe422fc3a36847f800aa25",
+        "order": 10
+      },
+      {
+        "adult": false,
+        "gender": 2,
+        "id": 663,
+        "known_for_department": "Acting",
+        "name": "William Hootkins",
+        "original_name": "William Hootkins",
+        "popularity": 0.6066,
+        "profile_path": "/dav2i86GN0UvYIyoTwQmGE8Nweg.jpg",
+        "cast_id": 14,
+        "character": "Eckhardt",
+        "credit_id": "52fe422fc3a36847f800aa29",
+        "order": 11
+      }
+    ],
+    "crew": [
+      {
+        "adult": false,
+        "gender": 2,
+        "id": 3804,
+        "known_for_department": "Production",
+        "name": "Peter Guber",
+        "original_name": "Peter Guber",
+        "popularity": 0.7876,
+        "profile_path": "/6QILn3KDqoJrRMz8rRzTYS3igCc.jpg",
+        "credit_id": "52fe422fc3a36847f800aa33",
+        "department": "Production",
+        "job": "Producer"
+      },
+      {
+        "adult": false,
+        "gender": 2,
+        "id": 293,
+        "known_for_department": "Camera",
+        "name": "Roger Pratt",
+        "original_name": "Roger Pratt",
+        "popularity": 0.3839,
+        "profile_path": "/9vsOa0JDkaA3pjEf2r55goEktiN.jpg",
+        "credit_id": "52fe422fc3a36847f800aa3f",
+        "department": "Camera",
+        "job": "Director of Photography"
+      },
+      {
+        "adult": false,
+        "gender": 2,
+        "id": 3807,
+        "known_for_department": "Art",
+        "name": "Anton Furst",
+        "original_name": "Anton Furst",
+        "popularity": 0.1636,
+        "profile_path": null,
+        "credit_id": "52fe4230c3a36847f800aa57",
+        "department": "Art",
+        "job": "Production Design"
+      },
+      {
+        "adult": false,
+        "gender": 2,
+        "id": 510,
+        "known_for_department": "Directing",
+        "name": "Tim Burton",
+        "original_name": "Tim Burton",
+        "popularity": 3.3964,
+        "profile_path": "/yHEHAHQpN9PfSEQx1UxZPczhcAi.jpg",
+        "credit_id": "52fe422fc3a36847f800a9f1",
+        "department": "Directing",
+        "job": "Director"
+      }
+    ]
+  },
+  "release_dates": {
+    "results": [
+      {
+        "iso_3166_1": "DE",
+        "release_dates": [
+          {
+            "certification": "12",
+            "descriptors": [],
+            "iso_639_1": "",
+            "note": "",
+            "release_date": "1989-10-26T00:00:00.000Z",
+            "type": 3
+          },
+          {
+            "certification": "12",
+            "descriptors": [],
+            "iso_639_1": "",
+            "note": "HBO Max",
+            "release_date": "2026-01-13T00:00:00.000Z",
+            "type": 4
+          }
+        ]
+      },
+      {
+        "iso_3166_1": "GB",
+        "release_dates": [
+          {
+            "certification": "12",
+            "descriptors": [],
+            "iso_639_1": "",
+            "note": "",
+            "release_date": "1989-08-11T00:00:00.000Z",
+            "type": 3
+          }
+        ]
+      },
+      {
+        "iso_3166_1": "US",
+        "release_dates": [
+          {
+            "certification": "PG-13",
+            "descriptors": [],
+            "iso_639_1": "",
+            "note": "Westwood, California",
+            "release_date": "1989-06-19T00:00:00.000Z",
+            "type": 1
+          },
+          {
+            "certification": "PG-13",
+            "descriptors": [],
+            "iso_639_1": "",
+            "note": "",
+            "release_date": "2024-09-20T00:00:00.000Z",
+            "type": 2
+          },
+          {
+            "certification": "PG-13",
+            "descriptors": [],
+            "iso_639_1": "",
+            "note": "Batman Day re-release",
+            "release_date": "2026-09-19T00:00:00.000Z",
+            "type": 2
+          },
+          {
+            "certification": "",
+            "descriptors": [],
+            "iso_639_1": "",
+            "note": "",
+            "release_date": "1989-06-23T00:00:00.000Z",
+            "type": 3
+          }
+        ]
+      }
+    ]
+  },
+  "videos": {
+    "results": [
+      {
+        "iso_639_1": "en",
+        "iso_3166_1": "US",
+        "name": "Batman Vs Joker",
+        "key": "O2xYajYbpMo",
+        "site": "YouTube",
+        "size": 1080,
+        "type": "Clip",
+        "official": true,
+        "id": "69f6595f1cde8b0c865ebca0",
+        "published_at": "2026-01-09T15:00:42.000Z"
+      },
+      {
+        "iso_639_1": "en",
+        "iso_3166_1": "US",
+        "name": "Pale Moonlight",
+        "key": "hOBoE4Rwp9w",
+        "site": "YouTube",
+        "size": 1080,
+        "type": "Clip",
+        "official": true,
+        "id": "69137b13bf95473d1aa0d3f6",
+        "published_at": "2025-11-06T15:01:26.000Z"
+      },
+      {
+        "iso_639_1": "en",
+        "iso_3166_1": "US",
+        "name": "Joker's Healing Power of Laughter",
+        "key": "3UWeYN0xjxM",
+        "site": "YouTube",
+        "size": 1080,
+        "type": "Clip",
+        "official": true,
+        "id": "69b1d73b269b811349817245",
+        "published_at": "2025-09-20T15:31:00.000Z"
+      },
+      {
+        "iso_639_1": "en",
+        "iso_3166_1": "US",
+        "name": "Lets Get Nuts",
+        "key": "aw1JJkp2ihw",
+        "site": "YouTube",
+        "size": 1080,
+        "type": "Clip",
+        "official": true,
+        "id": "68cf774ec5872b335197d489",
+        "published_at": "2025-09-19T15:57:29.000Z"
+      },
+      {
+        "iso_639_1": "en",
+        "iso_3166_1": "US",
+        "name": "Batmobile Scene",
+        "key": "-ucS3Mw0sFA",
+        "site": "YouTube",
+        "size": 1080,
+        "type": "Clip",
+        "official": true,
+        "id": "68cf773f1653d87afe7a4254",
+        "published_at": "2025-09-19T15:21:12.000Z"
+      },
+      {
+        "iso_639_1": "en",
+        "iso_3166_1": "US",
+        "name": "DC Super Scenes: Let’s get NUTS!",
+        "key": "znZfQ-Ta4m4",
+        "site": "YouTube",
+        "size": 1080,
+        "type": "Clip",
+        "official": true,
+        "id": "68ad07e725106622de7827f5",
+        "published_at": "2025-08-25T14:01:32.000Z"
+      },
+      {
+        "iso_639_1": "en",
+        "iso_3166_1": "US",
+        "name": "Becoming The Joker",
+        "key": "34jKuAZ30Kg",
+        "site": "YouTube",
+        "size": 1080,
+        "type": "Clip",
+        "official": true,
+        "id": "69b77b96f0bfc42e503b99b6",
+        "published_at": "2024-10-02T14:00:03.000Z"
+      },
+      {
+        "iso_639_1": "en",
+        "iso_3166_1": "US",
+        "name": "Trivia",
+        "key": "893207DVwNo",
+        "site": "YouTube",
+        "size": 1080,
+        "type": "Featurette",
+        "official": true,
+        "id": "66939c184b1a69bc6dba8dbc",
+        "published_at": "2024-06-23T14:00:08.000Z"
+      },
+      {
+        "iso_639_1": "en",
+        "iso_3166_1": "US",
+        "name": "DC Super Scenes: Batman Confronts The Joker About His Parents’ Deaths",
+        "key": "jdYkXb7BKRA",
+        "site": "YouTube",
+        "size": 1080,
+        "type": "Clip",
+        "official": true,
+        "id": "6662afe432a56db9e9f0e77d",
+        "published_at": "2024-06-07T00:00:24.000Z"
+      },
+      {
+        "iso_639_1": "en",
+        "iso_3166_1": "US",
+        "name": "Visualizing Gotham: The Production Design of Batman",
+        "key": "VYFXN1iY7aM",
+        "site": "YouTube",
+        "size": 1080,
+        "type": "Behind the Scenes",
+        "official": true,
+        "id": "648fa26ec2ff3d0139aee5e3",
+        "published_at": "2023-06-18T15:00:17.000Z"
+      },
+      {
+        "iso_639_1": "en",
+        "iso_3166_1": "US",
+        "name": "I'm Batman",
+        "key": "DDcWeaI2aCo",
+        "site": "YouTube",
+        "size": 1080,
+        "type": "Clip",
+        "official": true,
+        "id": "6490133042bf01011e748af3",
+        "published_at": "2023-06-17T15:00:13.000Z"
+      },
+      {
+        "iso_639_1": "en",
+        "iso_3166_1": "US",
+        "name": "DC Super Scenes:  Batman vs. Joker's Thugs",
+        "key": "iUQr0Qk77_I",
+        "site": "YouTube",
+        "size": 1080,
+        "type": "Clip",
+        "official": true,
+        "id": "6488fbd199259c01392d301a",
+        "published_at": "2023-06-13T19:00:28.000Z"
+      },
+      {
+        "iso_639_1": "en",
+        "iso_3166_1": "US",
+        "name": "DC Super Scenes: Detective Work",
+        "key": "BHUVctLdw38",
+        "site": "YouTube",
+        "size": 1080,
+        "type": "Clip",
+        "official": true,
+        "id": "642230708d22fc00a9deb00b",
+        "published_at": "2023-03-24T16:00:14.000Z"
+      },
+      {
+        "iso_639_1": "en",
+        "iso_3166_1": "US",
+        "name": "Modern Trailer Recut",
+        "key": "ygK7sAavO0c",
+        "site": "YouTube",
+        "size": 1080,
+        "type": "Trailer",
+        "official": true,
+        "id": "63dc262f42d8a500ad41c655",
+        "published_at": "2023-02-02T17:00:44.000Z"
+      },
+      {
+        "iso_639_1": "en",
+        "iso_3166_1": "US",
+        "name": "DC Super Scenes: Those Wonderful Toys",
+        "key": "Mn40RDJsyk0",
+        "site": "YouTube",
+        "size": 1080,
+        "type": "Clip",
+        "official": true,
+        "id": "635d93c963d937007aac7bff",
+        "published_at": "2022-10-27T22:00:11.000Z"
+      },
+      {
+        "iso_639_1": "en",
+        "iso_3166_1": "US",
+        "name": "The Birth of the Modern Blockbuster",
+        "key": "1tbd-yJiEZQ",
+        "site": "YouTube",
+        "size": 1080,
+        "type": "Featurette",
+        "official": true,
+        "id": "63dc26ee00fb6b00a712af73",
+        "published_at": "2021-09-15T00:00:11.000Z"
+      },
+      {
+        "iso_639_1": "en",
+        "iso_3166_1": "US",
+        "name": "Original Trailer",
+        "key": "sFznVVA-ZiA",
+        "site": "YouTube",
+        "size": 1080,
+        "type": "Trailer",
+        "official": false,
+        "id": "63e1c541cb802800a1a54478",
+        "published_at": "2021-03-17T13:00:34.000Z"
+      },
+      {
+        "iso_639_1": "en",
+        "iso_3166_1": "US",
+        "name": "Full Movie Preview",
+        "key": "5Qnh3yzARhU",
+        "site": "YouTube",
+        "size": 1080,
+        "type": "Clip",
+        "official": true,
+        "id": "62299b5d498ef90044f5a38d",
+        "published_at": "2020-10-14T14:59:53.000Z"
+      },
+      {
+        "iso_639_1": "en",
+        "iso_3166_1": "US",
+        "name": "Joker Takes Over the Gotham Museum",
+        "key": "ZGFbd-zF_Cg",
+        "site": "YouTube",
+        "size": 1080,
+        "type": "Clip",
+        "official": true,
+        "id": "62299ad0d6c300001b1d4dde",
+        "published_at": "2020-04-24T17:59:47.000Z"
+      },
+      {
+        "iso_639_1": "en",
+        "iso_3166_1": "US",
+        "name": "Jack Nicholson's Joker Transformation Scene",
+        "key": "GIiyHPZ8H98",
+        "site": "YouTube",
+        "size": 1080,
+        "type": "Clip",
+        "official": true,
+        "id": "62299b179a3c490047cc6b52",
+        "published_at": "2020-04-23T17:59:57.000Z"
+      },
+      {
+        "iso_639_1": "en",
+        "iso_3166_1": "US",
+        "name": "Joker Kills His Boss Carl Grissom",
+        "key": "s0M2zK8p6T4",
+        "site": "YouTube",
+        "size": 1080,
+        "type": "Clip",
+        "official": true,
+        "id": "62299b3963aad20018bfd180",
+        "published_at": "2020-04-22T17:59:46.000Z"
+      },
+      {
+        "iso_639_1": "en",
+        "iso_3166_1": "US",
+        "name": "The Batman Experience - Restoring the 1989 Batsuit",
+        "key": "Gm5zjxSrx6g",
+        "site": "YouTube",
+        "size": 1080,
+        "type": "Featurette",
+        "official": true,
+        "id": "63dc27de109230009823158c",
+        "published_at": "2019-07-25T21:00:00.000Z"
+      },
+      {
+        "iso_639_1": "de",
+        "iso_3166_1": "DE",
+        "name": "Batman (1989) - Trailer Deutsch 1080p HD",
+        "key": "LjfvsX6xfrQ",
+        "site": "YouTube",
+        "size": 1080,
+        "type": "Trailer",
+        "official": false,
+        "id": "56ea869fc3a36815ea001853",
+        "published_at": "2016-02-10T23:38:56.000Z"
+      },
+      {
+        "iso_639_1": "en",
+        "iso_3166_1": "US",
+        "name": "Original Theatrical Trailer",
+        "key": "ftNOhfNjXjk",
+        "site": "YouTube",
+        "size": 480,
+        "type": "Trailer",
+        "official": true,
+        "id": "6029f32e2e2b2c003d4e2654",
+        "published_at": "2015-06-22T18:24:30.000Z"
+      },
+      {
+        "iso_639_1": "en",
+        "iso_3166_1": "US",
+        "name": "Batman Wins Art Direction: 1990 Oscars",
+        "key": "vbePj-sKV8w",
+        "site": "YouTube",
+        "size": 480,
+        "type": "Featurette",
+        "official": true,
+        "id": "63dc2b10a9117f007f167e49",
+        "published_at": "2014-07-10T20:00:27.000Z"
+      },
+      {
+        "iso_639_1": "en",
+        "iso_3166_1": "US",
+        "name": "Batman (1989) Official Trailer #1 - Tim Burton Superhero Movie",
+        "key": "dgC9Q0uhX70",
+        "site": "YouTube",
+        "size": 1080,
+        "type": "Trailer",
+        "official": false,
+        "id": "699f10a5ac57b1234cb2f6e3",
+        "published_at": "2013-12-12T00:58:50.000Z"
+      }
+    ]
+  },
+  "recommendations": {
+    "page": 1,
+    "results": [
+      {
+        "adult": false,
+        "backdrop_path": "/cfT29Im5VDvjE0RpyKOSdCKZal7.jpg",
+        "genre_ids": [
+          28,
+          53,
+          80
+        ],
+        "id": 155,
+        "title": "The Dark Knight",
+        "original_language": "en",
+        "original_title": "The Dark Knight",
+        "overview": "Gemeinsam mit Bezirksstaatsanwalt Harvey Dent und Lieutenant James Gordon versucht der im Fledermauskostüm agierende Milliardär Bruce Wayne dem Verbrechen in Gotham City Einhalt zu gebieten. Wie aus dem Nichts taucht plötzlich ein psychotischer Superverbrecher auf - der Joker. In seiner wahnhaften Vision möchte er die Stadt in Chaos und Anarchie stürzen und Batman scheint der einzige, der ihn stoppen kann. Bis es zum endgültigen Show-Down kommt, wird aber viel Blut fließen und auch Menschen die Bruce Wayne nahe stehen, könnten Opfer werden.",
+        "popularity": 51.8766,
+        "poster_path": "/z1DfRQf2CgnROyhVZ6ch8FbWt71.jpg",
+        "release_date": "2008-07-16",
+        "softcore": false,
+        "video": false,
+        "vote_average": 8.541,
+        "vote_count": 37559,
+        "media_type": "movie"
+      },
+      {
+        "adult": false,
+        "backdrop_path": "/9vYIWoJ3EoD8UoCiZOCTszrkRVZ.jpg",
+        "genre_ids": [
+          28,
+          14
+        ],
+        "id": 364,
+        "title": "Batmans Rückkehr",
+        "original_language": "en",
+        "original_title": "Batman Returns",
+        "overview": "Batman hat es mit dem Pinguin zu tun, einem amphibisch/menschlichen Wesen, das durch den Ansporn des fiesen Geschäftsmanns Max Shreck sogar Ambitionen hegt, es bis zum Bürgermeister Gotham Citys zu bringen. Die beiden wollen Batman in Verruf bringen, doch dann gibt es da noch die ehemalige Sekretärin Shrecks, Selina Kyle, die als undurchsichtige Catwoman durch Gothams Strassen zieht ...",
+        "popularity": 11.5042,
+        "poster_path": "/AvNTT6HWrqdpN30Uq767womeDNM.jpg",
+        "release_date": "1992-06-19",
+        "softcore": false,
+        "video": false,
+        "vote_average": 6.956,
+        "vote_count": 7454,
+        "media_type": "movie"
+      },
+      {
+        "adult": false,
+        "backdrop_path": "/9IIBboV7MCT0bTxzXHmWK1Hq558.jpg",
+        "genre_ids": [
+          18,
+          80,
+          28
+        ],
+        "id": 272,
+        "title": "Batman Begins",
+        "original_language": "en",
+        "original_title": "Batman Begins",
+        "overview": "Wie wurde Bruce Wayne zu Batman? Als kleiner Junge musste Bruce Wayne mit ansehen, wie seine Eltern auf grauenhafte Weise umgebracht wurden. Deshalb kümmert sich der Butler Alfred Pennyworth um ihn und zieht ihn groß.Eines Tages macht er sich in aller Welt auf die Suche nach einem Weg, die Ungerechtigkeit zu bekämpfen. Als er nach seiner Reise wieder in seine Heimatstadt Gotham City zurückkehrt, muss er feststellen, dass die Verbrechensrate deutlich angestiegen ist. Dieser Umstand und der Drang nach Rache am Mord seiner Eltern treiben ihn langsam aber sicher dazu, sich Kampftechniken beizubringen und ein Fledermauskostüm zu entwerfen, mit deren Hilfe er Nacht für Nacht die Kriminellen der Stadt zur Strecke bringt - als Batman.",
+        "popularity": 25.9432,
+        "poster_path": "/b3UIToGx8JIpRqUTGkaoyaNLuU3.jpg",
+        "release_date": "2005-06-10",
+        "softcore": false,
+        "video": false,
+        "vote_average": 7.734,
+        "vote_count": 23642,
+        "media_type": "movie"
+      },
+      {
+        "adult": false,
+        "backdrop_path": "/c3OHQncTAnKFhdOTX7D3LTW6son.jpg",
+        "genre_ids": [
+          28,
+          80,
+          53
+        ],
+        "id": 49026,
+        "title": "The Dark Knight Rises",
+        "original_language": "en",
+        "original_title": "The Dark Knight Rises",
+        "overview": "Nach dem Tod des Staatsanwalts Harvey Dent alias Two-Face nahm Batman die Schuld von dessen Verbrechen auf sich, um seinen Ruf zu schützen. Daher wurde er von dem Gotham City Police Department gejagt und verließ die Stadt. Die Handlung des Films setzt acht Jahre nach den Ereignissen von The Dark Knight ein. Nachdem der bemerkbar gealterte Batman nach Gotham zurückkehrt, muss er die Wahrheit der geheimnisvollen Selina Kyle herausfinden und den Schurken Bane davon abhalten, Gotham zu zerstören",
+        "popularity": 22.708,
+        "poster_path": "/9NyCuhyvFKTqGRLcr4r8fWXnu9v.jpg",
+        "release_date": "2012-07-17",
+        "softcore": false,
+        "video": false,
+        "vote_average": 7.802,
+        "vote_count": 25431,
+        "media_type": "movie"
+      }
+    ],
+    "total_pages": 9,
+    "total_results": 172
+  },
+  "watch/providers": {
+    "results": {
+      "DE": {
+        "link": "https://www.themoviedb.org/movie/268-batman/watch?locale=DE",
+        "buy": [
+          {
+            "logo_path": "/qdEGArH3lKfFnAtYXMkSYk5wxuG.png",
+            "provider_id": 2,
+            "provider_name": "Apple TV Store",
+            "display_priority": 7
+          },
+          {
+            "logo_path": "/jn6TLbtaTZntTRX9UYucHJvpQx1.png",
+            "provider_id": 10,
+            "provider_name": "Amazon Video",
+            "display_priority": 9
+          },
+          {
+            "logo_path": "/5Maob4o5w8oZnNeYpCDyVFD3M7X.png",
+            "provider_id": 192,
+            "provider_name": "YouTube",
+            "display_priority": 13
+          },
+          {
+            "logo_path": "/f1uWfExJA6DSAvuTL0YJ9Kyftfg.png",
+            "provider_id": 178,
+            "provider_name": "MagentaTV",
+            "display_priority": 18
+          },
+          {
+            "logo_path": "/mjB4eyswPoC0XeJPUd1W1oitOlh.png",
+            "provider_id": 20,
+            "provider_name": "maxdome Store",
+            "display_priority": 21
+          },
+          {
+            "logo_path": "/nNkZ1JKe6vNhzti14KiKEUWHE6H.png",
+            "provider_id": 130,
+            "provider_name": "Sky Store",
+            "display_priority": 23
+          },
+          {
+            "logo_path": "/872dfVu1biZISJ8rO143CZZutPR.png",
+            "provider_id": 35,
+            "provider_name": "Rakuten TV",
+            "display_priority": 25
+          },
+          {
+            "logo_path": "/kWgg0b4wHDr4pwSyOXVK8nAsNKB.png",
+            "provider_id": 1993,
+            "provider_name": "Videoload",
+            "display_priority": 105
+          }
+        ],
+        "rent": [
+          {
+            "logo_path": "/qdEGArH3lKfFnAtYXMkSYk5wxuG.png",
+            "provider_id": 2,
+            "provider_name": "Apple TV Store",
+            "display_priority": 7
+          },
+          {
+            "logo_path": "/jn6TLbtaTZntTRX9UYucHJvpQx1.png",
+            "provider_id": 10,
+            "provider_name": "Amazon Video",
+            "display_priority": 9
+          },
+          {
+            "logo_path": "/5Maob4o5w8oZnNeYpCDyVFD3M7X.png",
+            "provider_id": 192,
+            "provider_name": "YouTube",
+            "display_priority": 13
+          },
+          {
+            "logo_path": "/f1uWfExJA6DSAvuTL0YJ9Kyftfg.png",
+            "provider_id": 178,
+            "provider_name": "MagentaTV",
+            "display_priority": 18
+          },
+          {
+            "logo_path": "/mjB4eyswPoC0XeJPUd1W1oitOlh.png",
+            "provider_id": 20,
+            "provider_name": "maxdome Store",
+            "display_priority": 21
+          },
+          {
+            "logo_path": "/nNkZ1JKe6vNhzti14KiKEUWHE6H.png",
+            "provider_id": 130,
+            "provider_name": "Sky Store",
+            "display_priority": 23
+          },
+          {
+            "logo_path": "/872dfVu1biZISJ8rO143CZZutPR.png",
+            "provider_id": 35,
+            "provider_name": "Rakuten TV",
+            "display_priority": 25
+          },
+          {
+            "logo_path": "/kWgg0b4wHDr4pwSyOXVK8nAsNKB.png",
+            "provider_id": 1993,
+            "provider_name": "Videoload",
+            "display_priority": 105
+          },
+          {
+            "logo_path": "/iUGee0WhY5ZSBZZuCunNt0K7au2.png",
+            "provider_id": 2209,
+            "provider_name": "Freenet meinVOD",
+            "display_priority": 127
+          }
+        ],
+        "flatrate": [
+          {
+            "logo_path": "/skypuy7SXuugIQeYg0IglmzoKaS.png",
+            "provider_id": 1899,
+            "provider_name": "HBO Max",
+            "display_priority": 216
+          },
+          {
+            "logo_path": "/64fLWeSyZ1KQZhIdvTdy4QHeWty.png",
+            "provider_id": 1825,
+            "provider_name": "HBO Max Amazon Channel",
+            "display_priority": 217
+          }
+        ]
+      },
+      "US": {
+        "link": "https://www.themoviedb.org/movie/268-batman/watch?locale=US",
+        "rent": [
+          {
+            "logo_path": "/jn6TLbtaTZntTRX9UYucHJvpQx1.png",
+            "provider_id": 10,
+            "provider_name": "Amazon Video",
+            "display_priority": 12
+          },
+          {
+            "logo_path": "/qdEGArH3lKfFnAtYXMkSYk5wxuG.png",
+            "provider_id": 2,
+            "provider_name": "Apple TV Store",
+            "display_priority": 13
+          },
+          {
+            "logo_path": "/aZRENwYILujqs0RVOZutTh0BVGV.png",
+            "provider_id": 3,
+            "provider_name": "Google Play Movies",
+            "display_priority": 26
+          },
+          {
+            "logo_path": "/5Maob4o5w8oZnNeYpCDyVFD3M7X.png",
+            "provider_id": 192,
+            "provider_name": "YouTube",
+            "display_priority": 27
+          },
+          {
+            "logo_path": "/wpOt6x0dRxTrIzuBosto4LGd7E9.png",
+            "provider_id": 7,
+            "provider_name": "Fandango At Home",
+            "display_priority": 43
+          },
+          {
+            "logo_path": "/6qPtM96UZkt3Bu4ZFPsDeHFWUZ2.png",
+            "provider_id": 486,
+            "provider_name": "Spectrum On Demand",
+            "display_priority": 125
+          },
+          {
+            "logo_path": "/blAEhvx3XX8sV0fFVFk88FFjubs.png",
+            "provider_id": 538,
+            "provider_name": "Plex",
+            "display_priority": 130
+          }
+        ],
+        "buy": [
+          {
+            "logo_path": "/jn6TLbtaTZntTRX9UYucHJvpQx1.png",
+            "provider_id": 10,
+            "provider_name": "Amazon Video",
+            "display_priority": 12
+          },
+          {
+            "logo_path": "/qdEGArH3lKfFnAtYXMkSYk5wxuG.png",
+            "provider_id": 2,
+            "provider_name": "Apple TV Store",
+            "display_priority": 13
+          },
+          {
+            "logo_path": "/aZRENwYILujqs0RVOZutTh0BVGV.png",
+            "provider_id": 3,
+            "provider_name": "Google Play Movies",
+            "display_priority": 26
+          },
+          {
+            "logo_path": "/5Maob4o5w8oZnNeYpCDyVFD3M7X.png",
+            "provider_id": 192,
+            "provider_name": "YouTube",
+            "display_priority": 27
+          },
+          {
+            "logo_path": "/wpOt6x0dRxTrIzuBosto4LGd7E9.png",
+            "provider_id": 7,
+            "provider_name": "Fandango At Home",
+            "display_priority": 43
+          }
+        ],
+        "flatrate": [
+          {
+            "logo_path": "/64fLWeSyZ1KQZhIdvTdy4QHeWty.png",
+            "provider_id": 1825,
+            "provider_name": "HBO Max Amazon Channel",
+            "display_priority": 16
+          },
+          {
+            "logo_path": "/vJBXVX2REOqNrWlwgnBuQX4pQK6.png",
+            "provider_id": 289,
+            "provider_name": "Cinemax Amazon Channel",
+            "display_priority": 74
+          },
+          {
+            "logo_path": "/skypuy7SXuugIQeYg0IglmzoKaS.png",
+            "provider_id": 1899,
+            "provider_name": "HBO Max",
+            "display_priority": 156
+          },
+          {
+            "logo_path": "/eArBCdklkA9DKiESboGkyv3rVQ7.png",
+            "provider_id": 2061,
+            "provider_name": "Cinemax Apple TV channel",
+            "display_priority": 195
+          }
+        ]
+      }
+    }
+  },
+  "external_ids": {
+    "imdb_id": "tt0096895",
+    "wikidata_id": "Q116852",
+    "facebook_id": "batmanmovieofficial",
+    "instagram_id": null,
+    "twitter_id": null
+  }
+}

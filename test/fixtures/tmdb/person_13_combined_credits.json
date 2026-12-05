@@ -1,7 +1,0 @@
-{
-  "cast": [
-    { "id": 13, "title": "Forrest Gump", "media_type": "movie", "vote_average": 8.5, "vote_count": 100, "popularity": 50.5 },
-    { "id": 13, "title": "Forrest Gump", "media_type": "movie", "vote_average": 8.5, "vote_count": 100, "popularity": 50.5 }
-  ],
-  "crew": []
-}

@@ -1,6 +1,6 @@
 # 04 – State & Datenfluss
 
-> **Status:** geplant
+> **Status:** in Umsetzung – Basis-Provider (`authStateProvider`, `currentUidProvider`, `firestoreProvider`, `tmdbClientProvider`, `deviceSettingsProvider`, `routerProvider`) stehen (Phase 1); Feature-Provider folgen ab Phase 2
 
 ## Riverpod als State und DI
 Alle Abhängigkeiten (Firestore, Auth, `TmdbClient`, Repositories) und aller Zustand werden über Riverpod-Provider bereitgestellt ([ADR-0001](../adr/0001-riverpod-als-state-management.md)). Provider werden mit `riverpod_generator` (`@riverpod`) definiert.
@@ -51,7 +51,7 @@ flowchart TB
 4. Ist der Titel in der Bibliothek und weicht der TMDB-Auszug ab, wird er mit neuem `tmdbFetchedAt` zurückgeschrieben.
 
 ## Navigation
-- `go_router` mit `redirect` auf Basis von `authStateProvider`: nicht eingeloggt → `/login`, E-Mail unbestätigt → `/verify-email`.
+- `go_router` mit `redirect` auf Basis von `authStateProvider` (`routerProvider`, Brücke über `refreshListenable`): Auth-Zustand unbekannt → `/splash`, nicht eingeloggt → `/login`, eingeloggt auf Splash/Login → `/`. E-Mail unbestätigt → `/verify-email` kommt mit dem Auth-Feature (Phase 3).
 - Routen tragen nur IDs/Parameter, keine großen Objekte (`/title/:type/:id`, `/person/:id`, `/watchlists/:id`).
 - Push-Benachrichtigungen öffnen Titel per Deep-Link über den Router; es gibt keinen globalen `BuildContext`.
 
@@ -59,4 +59,6 @@ flowchart TB
 | Art | Beispiele | Speicherort | Provider |
 |---|---|---|---|
 | Nutzerbezogen | Default-Sortierung, Richtung, aktuelle Watchlist | `users/{uid}.settings` | `userSettingsProvider` |
-| Gerätebezogen | Theme, Schriftgröße, Listen-/Cover-Ansicht | `SharedPreferencesWithCache` | `deviceSettingsProvider` |
+| Gerätebezogen | Theme, Schriftgröße, Listen-/Cover-Ansicht | `SharedPreferencesWithCache` (Schlüssel `device.*`, Allowlist) | `deviceSettingsProvider` |
+
+`SharedPreferencesWithCache` wird in `bootstrap()` geladen und per Override in `sharedPreferencesProvider` gegeben, damit Theme und Schriftgröße ab dem ersten Frame gelten.

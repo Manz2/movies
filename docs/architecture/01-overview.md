@@ -1,6 +1,6 @@
 # 01 – Überblick
 
-> **Status:** geplant
+> **Status:** in Umsetzung – Stack für App-Fundament steht (Phase 1); Zusatzpakete in [ADR-0012](../adr/0012-ergaenzende-pakete-phase-1.md)
 
 ## Zweck
 „movies“ ist eine Flutter-App (iOS, perspektivisch Android), mit der Nutzer ihre gesehenen Filme und Serien verwalten, privat bewerten, in Watchlists organisieren und sich benachrichtigen lassen, sobald ein Titel bei einem Streaming-Anbieter verfügbar ist. Film- und Seriendaten stammen von TMDB, Streaming-Verfügbarkeit von JustWatch (über TMDB), Oscar-Daten aus einem mitgelieferten Datensatz.
@@ -69,12 +69,12 @@ flowchart TB
 ## Technologie-Stack
 | Bereich | Technologie |
 |---|---|
-| UI | Flutter, Material, `cached_network_image` |
+| UI | Flutter, Material 3 über `material_ui` (Flutter ≥ 3.47), `cached_network_image` |
 | State & DI | `flutter_riverpod` + `riverpod_generator` ([ADR-0001](../adr/0001-riverpod-als-state-management.md)) |
 | Modelle | `freezed` + `json_serializable` |
 | Navigation | `go_router` (Auth-Redirect, Deep-Links) |
 | Persistenz | Cloud Firestore mit Offline-Cache ([ADR-0002](../adr/0002-firestore-statt-realtime-database.md), [ADR-0003](../adr/0003-keine-eigene-lokale-datenbank.md)); `SharedPreferencesWithCache` für Geräte-Settings |
-| HTTP | `dio` + `dio_cache_interceptor` |
+| HTTP | `dio` + `dio_cache_interceptor` (Datei-Store `http_cache_file_store`) |
 | Auth / Push | `firebase_auth`, `firebase_messaging`, `flutter_local_notifications` |
 | Betrieb | `firebase_crashlytics`, `firebase_app_check` |
 | i18n | `gen-l10n` (ARB, `de`, später `en`) |

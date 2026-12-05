@@ -1,0 +1,876 @@
+{
+  "adult": false,
+  "backdrop_path": "/zZqpAXxVSBtxV9qPBcscfXBcL2w.jpg",
+  "created_by": [
+    {
+      "id": 9813,
+      "credit_id": "5256c8c219c2956ff604858a",
+      "name": "David Benioff",
+      "original_name": "David Benioff",
+      "gender": 2,
+      "profile_path": "/xvNN5huL0X8yJ7h3IZfGG4O2zBD.jpg"
+    },
+    {
+      "id": 228068,
+      "credit_id": "552e611e9251413fea000901",
+      "name": "D.B. Weiss",
+      "original_name": "D.B. Weiss",
+      "gender": 2,
+      "profile_path": "/6Wt006TIQoDSSnl0YaKihfn3w7K.jpg"
+    }
+  ],
+  "episode_run_time": [],
+  "first_air_date": "2011-04-17",
+  "genres": [
+    {
+      "id": 10765,
+      "name": "Sci-Fi & Fantasy"
+    },
+    {
+      "id": 18,
+      "name": "Drama"
+    },
+    {
+      "id": 10759,
+      "name": "Action & Adventure"
+    }
+  ],
+  "homepage": "https://www.hbo.com/game-of-thrones",
+  "id": 1399,
+  "in_production": false,
+  "languages": [
+    "en"
+  ],
+  "last_air_date": "2019-05-19",
+  "last_episode_to_air": {
+    "id": 1551830,
+    "name": "Der Eiserne Thron",
+    "overview": "Nach dem verheerenden Angriff auf Königsmund muss sich Daenerys den Überlebenden stellen.",
+    "vote_average": 4.478,
+    "vote_count": 484,
+    "air_date": "2019-05-19",
+    "episode_number": 6,
+    "episode_type": "finale",
+    "production_code": "806",
+    "runtime": 80,
+    "season_number": 8,
+    "show_id": 1399,
+    "still_path": "/zBi2O5EJfgTS6Ae0HdAYLm9o2nf.jpg"
+  },
+  "name": "Game of Thrones",
+  "next_episode_to_air": null,
+  "networks": [
+    {
+      "id": 49,
+      "logo_path": "/tuomPhY2UtuPTqqFnKMVHvSb724.png",
+      "name": "HBO",
+      "origin_country": "US"
+    }
+  ],
+  "number_of_episodes": 73,
+  "number_of_seasons": 8,
+  "origin_country": [
+    "US"
+  ],
+  "original_language": "en",
+  "original_name": "Game of Thrones",
+  "overview": "Die Handlung ist in einer fiktiven Welt angesiedelt und spielt auf den Kontinenten Westeros, den Sieben Königreichen sowie im Gebiet der \"Mauer\" und jenseits davon im Norden und Essos. In dieser Welt ist die Länge der Sommer und Winter unvorhersehbar und variabel; eine Jahreszeit kann Jahre oder sogar Jahrzehnte dauern. Der Handlungsort auf dem Kontinent Westeros in den Sieben Königreichen ähnelt dabei stark dem mittelalterlichen Europa. Die Geschichte spielt am Ende eines langen Sommers und wird in drei Handlungssträngen weitgehend parallel erzählt. In den Sieben Königreichen bauen sich zwischen den mächtigsten Adelshäusern des Reiches Spannungen auf, die schließlich zum offenen Thronkampf führen. Gleichzeitig droht der Wintereinbruch und es zeichnet sich eine Gefahr durch eine fremde Rasse im hohen Norden von Westeros ab.",
+  "popularity": 190.4182,
+  "poster_path": "/1XS1oqL89opfnbLl8WnZY1O1uJx.jpg",
+  "production_companies": [
+    {
+      "id": 12525,
+      "logo_path": null,
+      "name": "Television 360",
+      "origin_country": "US"
+    },
+    {
+      "id": 5820,
+      "logo_path": null,
+      "name": "Generator Entertainment",
+      "origin_country": "GB"
+    },
+    {
+      "id": 12526,
+      "logo_path": null,
+      "name": "Bighead Littlehead",
+      "origin_country": "US"
+    },
+    {
+      "id": 286828,
+      "logo_path": null,
+      "name": "Grok! Television",
+      "origin_country": "US"
+    },
+    {
+      "id": 3268,
+      "logo_path": "/tuomPhY2UtuPTqqFnKMVHvSb724.png",
+      "name": "HBO",
+      "origin_country": "US"
+    },
+    {
+      "id": 258229,
+      "logo_path": null,
+      "name": "Startling Television",
+      "origin_country": "US"
+    }
+  ],
+  "production_countries": [
+    {
+      "iso_3166_1": "GB",
+      "name": "United Kingdom"
+    },
+    {
+      "iso_3166_1": "US",
+      "name": "United States"
+    }
+  ],
+  "seasons": [
+    {
+      "air_date": "2010-12-05",
+      "episode_count": 300,
+      "id": 3627,
+      "name": "Extras",
+      "overview": "",
+      "poster_path": "/aos6lC1JGYt6ZRL85lgstNsfSeY.jpg",
+      "season_number": 0,
+      "vote_average": 0
+    },
+    {
+      "air_date": "2011-04-17",
+      "episode_count": 10,
+      "id": 3624,
+      "name": "Staffel 1",
+      "overview": "Die fiktive Welt von Westeros, in der Jahreszeiten sich über Jahre hinziehen: Sieben Königreiche bevölkern den Kontinent, ständig gibt es Kriege, Machtkämpfe in den einzelnen Königshäusern, Morde und Intrigen. Im Zentrum dieser ständigen Machtverschiebungen stehen drei mächtige Adelshäuser: Die Starks, die Lannisters und die Baratheons. Doch auch die vor Jahren abgesetzte und verbannte Königsfamilie Targaryen plant ihre Rückkehr an die Macht. Die gefährlichen Ränkespiele führen schließlich zu einem Krieg, der den ganzen Kontinent destabilisiert, und weiteres Unheil zieht unbeobachtet auf: Jenseits des riesigen Eiswalls am nördlichen Rand taucht eine unheimliche, Jahrhunderte alte Macht auf, deren Wirken fürchterliche Folgen für alle Einwohner von Westeros haben wird.",
+      "poster_path": "/6zbbxgjqOmdN96gCv0Vd2lLiMLn.jpg",
+      "season_number": 1,
+      "vote_average": 8.4
+    }
+  ],
+  "softcore": false,
+  "spoken_languages": [
+    {
+      "english_name": "English",
+      "iso_639_1": "en",
+      "name": "English"
+    }
+  ],
+  "status": "Ended",
+  "tagline": "Das Lied von Eis und Feuer",
+  "type": "Scripted",
+  "vote_average": 8.476,
+  "vote_count": 28277,
+  "aggregate_credits": {
+    "cast": [
+      {
+        "adult": false,
+        "gender": 2,
+        "id": 22970,
+        "known_for_department": "Acting",
+        "name": "Peter Dinklage",
+        "original_name": "Peter Dinklage",
+        "popularity": 5.2298,
+        "profile_path": "/9CAd7wr8QZyIN0E7nm8v1B6WkGn.jpg",
+        "total_episode_count": 73,
+        "roles": [
+          {
+            "credit_id": "5256c8b219c2956ff6047cd8",
+            "character": "Tyrion 'The Halfman' Lannister",
+            "episode_count": 73
+          }
+        ],
+        "order": 0
+      },
+      {
+        "adult": false,
+        "gender": 2,
+        "id": 239019,
+        "known_for_department": "Acting",
+        "name": "Kit Harington",
+        "original_name": "Kit Harington",
+        "popularity": 2.7561,
+        "profile_path": "/iGXlJbExWwZmo9sUDsYuzf4Sv4y.jpg",
+        "total_episode_count": 73,
+        "roles": [
+          {
+            "credit_id": "5256c8af19c2956ff6047af6",
+            "character": "Jon Snow",
+            "episode_count": 73
+          }
+        ],
+        "order": 1
+      },
+      {
+        "adult": false,
+        "gender": 2,
+        "id": 12795,
+        "known_for_department": "Acting",
+        "name": "Nikolaj Coster-Waldau",
+        "original_name": "Nikolaj Coster-Waldau",
+        "popularity": 4.3377,
+        "profile_path": "/rpFOERbHkj7GWxkinUNiQ76sSGk.jpg",
+        "total_episode_count": 73,
+        "roles": [
+          {
+            "credit_id": "5256c8ad19c2956ff604793e",
+            "character": "Sir Jaime 'Kingslayer' Lannister",
+            "episode_count": 73
+          }
+        ],
+        "order": 5
+      },
+      {
+        "adult": false,
+        "gender": 1,
+        "id": 17286,
+        "known_for_department": "Acting",
+        "name": "Lena Headey",
+        "original_name": "Lena Headey",
+        "popularity": 5.7465,
+        "profile_path": "/cDyZLf8ddz0EgoUjpv4jjzy7qxA.jpg",
+        "total_episode_count": 73,
+        "roles": [
+          {
+            "credit_id": "5256c8ad19c2956ff60479ce",
+            "character": "Cersei Lannister",
+            "episode_count": 73
+          }
+        ],
+        "order": 6
+      },
+      {
+        "adult": false,
+        "gender": 1,
+        "id": 1223786,
+        "known_for_department": "Acting",
+        "name": "Emilia Clarke",
+        "original_name": "Emilia Clarke",
+        "popularity": 4.5864,
+        "profile_path": "/iFY6t7Ux9r70WB7Sp0TTVz6eGtm.jpg",
+        "total_episode_count": 73,
+        "roles": [
+          {
+            "credit_id": "5256c8af19c2956ff60479f6",
+            "character": "Daenerys Targaryen",
+            "episode_count": 73
+          }
+        ],
+        "order": 8
+      },
+      {
+        "adult": false,
+        "gender": 1,
+        "id": 1181313,
+        "known_for_department": "Acting",
+        "name": "Maisie Williams",
+        "original_name": "Maisie Williams",
+        "popularity": 3.4364,
+        "profile_path": "/zk1rlBVci2fmnFhMezaPpa4kwZF.jpg",
+        "total_episode_count": 73,
+        "roles": [
+          {
+            "credit_id": "5256c8b419c2956ff6047f0c",
+            "character": "Arya Stark",
+            "episode_count": 73
+          }
+        ],
+        "order": 10
+      },
+      {
+        "adult": false,
+        "gender": 2,
+        "id": 239020,
+        "known_for_department": "Acting",
+        "name": "Isaac Hempstead Wright",
+        "original_name": "Isaac Hempstead Wright",
+        "popularity": 1.8921,
+        "profile_path": "/g6ZreLmGrrOzaUCGVFRNPAWfcso.jpg",
+        "total_episode_count": 73,
+        "roles": [
+          {
+            "credit_id": "5256c8b119c2956ff6047c22",
+            "character": "Brandon 'Bran' Stark",
+            "episode_count": 73
+          }
+        ],
+        "order": 12
+      },
+      {
+        "adult": false,
+        "gender": 1,
+        "id": 1001657,
+        "known_for_department": "Acting",
+        "name": "Sophie Turner",
+        "original_name": "Sophie Turner",
+        "popularity": 3.7654,
+        "profile_path": "/8ur4aHFakVCinWk0cvrGO8qAUhv.jpg",
+        "total_episode_count": 73,
+        "roles": [
+          {
+            "credit_id": "5256c8b419c2956ff6047f34",
+            "character": "Sansa Stark",
+            "episode_count": 73
+          }
+        ],
+        "order": 15
+      },
+      {
+        "adult": false,
+        "gender": 2,
+        "id": 20508,
+        "known_for_department": "Acting",
+        "name": "Iain Glen",
+        "original_name": "Iain Glen",
+        "popularity": 3.4125,
+        "profile_path": "/d9CKAAiV1HvSnzzmpDzD0mC0HlX.jpg",
+        "total_episode_count": 70,
+        "roles": [
+          {
+            "credit_id": "5256c8af19c2956ff6047a5c",
+            "character": "Ser Jorah Mormont",
+            "episode_count": 70
+          }
+        ],
+        "order": 11
+      },
+      {
+        "adult": false,
+        "gender": 2,
+        "id": 1010135,
+        "known_for_department": "Acting",
+        "name": "John Bradley",
+        "original_name": "John Bradley",
+        "popularity": 1.3674,
+        "profile_path": "/lQuxVtH8GkSLSZQhpmSdIi88DSF.jpg",
+        "total_episode_count": 68,
+        "roles": [
+          {
+            "credit_id": "56009f37c3a36856180002b5",
+            "character": "Samwell 'Sam' Tarly",
+            "episode_count": 68
+          }
+        ],
+        "order": 17
+      },
+      {
+        "adult": false,
+        "gender": 2,
+        "id": 15498,
+        "known_for_department": "Acting",
+        "name": "Liam Cunningham",
+        "original_name": "Liam Cunningham",
+        "popularity": 2.2759,
+        "profile_path": "/y27shwpEYGq4vhdEajcmqucuq9x.jpg",
+        "total_episode_count": 63,
+        "roles": [
+          {
+            "credit_id": "5256c8b519c2956ff604803e",
+            "character": "Davos Seaworth",
+            "episode_count": 63
+          }
+        ],
+        "order": 9
+      },
+      {
+        "adult": false,
+        "gender": 2,
+        "id": 71586,
+        "known_for_department": "Acting",
+        "name": "Alfie Allen",
+        "original_name": "Alfie Allen",
+        "popularity": 2.7481,
+        "profile_path": "/aF3SyXNd2JfktnYkUvC1tsFHJDu.jpg",
+        "total_episode_count": 63,
+        "roles": [
+          {
+            "credit_id": "5256c8b019c2956ff6047b5a",
+            "character": "Theon Greyjoy",
+            "episode_count": 63
+          }
+        ],
+        "order": 21
+      }
+    ],
+    "crew": [
+      {
+        "adult": false,
+        "gender": 1,
+        "id": 6411,
+        "known_for_department": "Art",
+        "name": "Deborah Riley",
+        "original_name": "Deborah Riley",
+        "popularity": 0.2538,
+        "profile_path": "/cjhADpqdrnwB1PdDUKaBnWrIj2Q.jpg",
+        "jobs": [
+          {
+            "credit_id": "54eee9e5c3a3686d5800584e",
+            "job": "Production Design",
+            "episode_count": 43
+          }
+        ],
+        "department": "Art",
+        "total_episode_count": 43
+      },
+      {
+        "adult": false,
+        "gender": 2,
+        "id": 80424,
+        "known_for_department": "Art",
+        "name": "Philip Elton",
+        "original_name": "Philip Elton",
+        "popularity": 0.3361,
+        "profile_path": null,
+        "jobs": [
+          {
+            "credit_id": "56b8665b9251414c4500967c",
+            "job": "Art Direction",
+            "episode_count": 30
+          }
+        ],
+        "department": "Art",
+        "total_episode_count": 30
+      },
+      {
+        "adult": false,
+        "gender": 1,
+        "id": 9153,
+        "known_for_department": "Art",
+        "name": "Gemma Jackson",
+        "original_name": "Gemma Jackson",
+        "popularity": 0.2731,
+        "profile_path": null,
+        "jobs": [
+          {
+            "credit_id": "54eee8b8c3a3686d5e005430",
+            "job": "Production Design",
+            "episode_count": 29
+          }
+        ],
+        "department": "Art",
+        "total_episode_count": 29
+      },
+      {
+        "adult": false,
+        "gender": 2,
+        "id": 33316,
+        "known_for_department": "Directing",
+        "name": "David Nutter",
+        "original_name": "David Nutter",
+        "popularity": 1.3332,
+        "profile_path": "/obyikiv6rf8hgwUKJKRJdMT3YEK.jpg",
+        "jobs": [
+          {
+            "credit_id": "5256c8a919c2956ff6047440",
+            "job": "Director",
+            "episode_count": 9
+          }
+        ],
+        "department": "Directing",
+        "total_episode_count": 9
+      },
+      {
+        "adult": false,
+        "gender": 2,
+        "id": 47005,
+        "known_for_department": "Directing",
+        "name": "Alan Taylor",
+        "original_name": "Alan Taylor",
+        "popularity": 0.8785,
+        "profile_path": "/sXC2wNRo7lshghNnNaPdWQ9sqKe.jpg",
+        "jobs": [
+          {
+            "credit_id": "5256c8a619c2956ff6047255",
+            "job": "Director",
+            "episode_count": 7
+          }
+        ],
+        "department": "Directing",
+        "total_episode_count": 7
+      },
+      {
+        "adult": false,
+        "gender": 2,
+        "id": 88391,
+        "known_for_department": "Directing",
+        "name": "Jeremy Podeswa",
+        "original_name": "Jeremy Podeswa",
+        "popularity": 0.9911,
+        "profile_path": "/sk9cc9sGGI6oByOOZZB0y0GlAWm.jpg",
+        "jobs": [
+          {
+            "credit_id": "552aea1bc3a368565f00427e",
+            "job": "Director",
+            "episode_count": 6
+          }
+        ],
+        "department": "Directing",
+        "total_episode_count": 6
+      },
+      {
+        "adult": false,
+        "gender": 2,
+        "id": 114404,
+        "known_for_department": "Directing",
+        "name": "Miguel Sapochnik",
+        "original_name": "Miguel Sapochnik",
+        "popularity": 0.8577,
+        "profile_path": "/jlZGTjiifvvFDoEtlwrKz7QxuJS.jpg",
+        "jobs": [
+          {
+            "credit_id": "56ba67bec3a3687ca8000e01",
+            "job": "Director",
+            "episode_count": 6
+          }
+        ],
+        "department": "Directing",
+        "total_episode_count": 6
+      }
+    ]
+  },
+  "content_ratings": {
+    "results": [
+      {
+        "descriptors": [],
+        "iso_3166_1": "US",
+        "rating": "TV-MA"
+      },
+      {
+        "descriptors": [],
+        "iso_3166_1": "GB",
+        "rating": "18"
+      },
+      {
+        "descriptors": [],
+        "iso_3166_1": "DE",
+        "rating": "16"
+      }
+    ]
+  },
+  "videos": {
+    "results": [
+      {
+        "iso_639_1": "de",
+        "iso_3166_1": "DE",
+        "name": "Staffel 1: Offizieller Trailer",
+        "key": "dcFIvnj8_UI",
+        "site": "YouTube",
+        "size": 1080,
+        "type": "Trailer",
+        "official": true,
+        "id": "625afb5d69c70f0052906abb",
+        "published_at": "2022-04-14T14:59:34.000Z"
+      },
+      {
+        "iso_639_1": "en",
+        "iso_3166_1": "US",
+        "name": "Official Series Trailer",
+        "key": "KPLWWIOCOOQ",
+        "site": "YouTube",
+        "size": 1080,
+        "type": "Trailer",
+        "official": true,
+        "id": "64ec59a7e894a60101224a01",
+        "published_at": "2021-04-05T16:00:07.000Z"
+      },
+      {
+        "iso_639_1": "en",
+        "iso_3166_1": "US",
+        "name": "Inside Game of Thrones: A Story in Camera Work",
+        "key": "y2ZJ3lTaREY",
+        "site": "YouTube",
+        "size": 1080,
+        "type": "Behind the Scenes",
+        "official": true,
+        "id": "5c999b48c3a36863b73b9d42",
+        "published_at": "2019-03-25T14:00:06.000Z"
+      },
+      {
+        "iso_639_1": "en",
+        "iso_3166_1": "US",
+        "name": "Inside Game of Thrones: A Story in Prosthetics",
+        "key": "f3MUpuRF6Ck",
+        "site": "YouTube",
+        "size": 720,
+        "type": "Behind the Scenes",
+        "official": true,
+        "id": "5c92c2519251412b51773135",
+        "published_at": "2019-03-11T14:00:03.000Z"
+      },
+      {
+        "iso_639_1": "de",
+        "iso_3166_1": "DE",
+        "name": "Staffel 1: 4K Heimkino Trailer",
+        "key": "JsSZsJHQzGE",
+        "site": "YouTube",
+        "size": 1080,
+        "type": "Trailer",
+        "official": true,
+        "id": "5fc008b3c613ce003e7dc7c7",
+        "published_at": "2018-09-06T11:28:46.000Z"
+      },
+      {
+        "iso_639_1": "en",
+        "iso_3166_1": "US",
+        "name": "Opening Credits",
+        "key": "s7L2PVdrb_8",
+        "site": "YouTube",
+        "size": 720,
+        "type": "Opening Credits",
+        "official": true,
+        "id": "6233756fba131b001f875249",
+        "published_at": "2011-04-18T20:20:02.000Z"
+      },
+      {
+        "iso_639_1": "en",
+        "iso_3166_1": "US",
+        "name": "Official Trailer",
+        "key": "BpJYNVhGf1s",
+        "site": "YouTube",
+        "size": 720,
+        "type": "Trailer",
+        "official": true,
+        "id": "5c9295200e0a267cd8168bd8",
+        "published_at": "2011-03-04T04:21:14.000Z"
+      },
+      {
+        "iso_639_1": "en",
+        "iso_3166_1": "US",
+        "name": "Iron Throne Preview",
+        "key": "hhqRmcsWqac",
+        "site": "YouTube",
+        "size": 720,
+        "type": "Teaser",
+        "official": true,
+        "id": "6639c6fc3a48c501344fb627",
+        "published_at": "2011-01-15T01:59:02.000Z"
+      },
+      {
+        "iso_639_1": "en",
+        "iso_3166_1": "US",
+        "name": "Inside Game of Thrones",
+        "key": "nf5YvIn6XB8",
+        "site": "YouTube",
+        "size": 360,
+        "type": "Featurette",
+        "official": true,
+        "id": "6639c72a3a48c5012b4fbd10",
+        "published_at": "2011-01-10T19:53:20.000Z"
+      }
+    ]
+  },
+  "recommendations": {
+    "page": 1,
+    "results": [
+      {
+        "adult": false,
+        "backdrop_path": "/577eXC8wFQT0eUrJcgznSiFPRmk.jpg",
+        "genre_ids": [
+          10765,
+          18,
+          10759
+        ],
+        "id": 94997,
+        "origin_country": [
+          "US"
+        ],
+        "original_language": "en",
+        "original_name": "House of the Dragon",
+        "overview": "Die Targaryen-Dynastie befindet sich auf dem absoluten Höhepunkt ihrer Macht, mit mehr als 15 Drachen unter ihrem Joch. Die meisten Reiche stürzen von solchen Höhen ab. Im Fall der Targaryens beginnt ihr langsamer Niedergang, als König Viserys mit einer jahrhundertealten Tradition bricht und seine Tochter Rhaenyra zur Erbin des Eisernen Throns ernennt. Doch als Viserys später einen Sohn zeugt, ist der Hof schockiert, als Rhaenyra ihren Status als seine Erbin behält, und die Saat der Spaltung geht im ganzen Reich auf.",
+        "popularity": 74.0237,
+        "poster_path": "/7V0Ebks0GgpKvQ7QbLAIdX5dos4.jpg",
+        "first_air_date": "2022-08-21",
+        "softcore": false,
+        "name": "House of the Dragon",
+        "vote_average": 8.372,
+        "vote_count": 7367,
+        "media_type": "tv"
+      },
+      {
+        "adult": false,
+        "backdrop_path": "/8mlPjKqMROLwpuuvKb0qXIFXAwf.jpg",
+        "genre_ids": [
+          10765,
+          18,
+          10759
+        ],
+        "id": 62417,
+        "origin_country": [
+          "US"
+        ],
+        "original_language": "en",
+        "original_name": "Emerald City",
+        "overview": "In der Neuinterpretation der „Zauberer von Oz“-Bücher verschlägt es die 20-jährige Dorothy Gale (Adria Arjona) mit ihrem Polizeihund Toto in die fremde Welt Oz. Dort sorgen konkurrierende Königreiche, tödliche Krieger, dunkle Magie und blutige Schlachten um die Vorherrschaft – und für alles andere als märchenhafte Umstände. Dorothy macht sich mit einigen zwischenzeitlich gefundenen Verbündeten auf dem Weg nach Emerald City, um den mächtigen Zauberer von Oz aufzusuchen.",
+        "popularity": 7.9172,
+        "poster_path": "/fgdZWW6HnHOcxtu7i7RL3YIOi9e.jpg",
+        "first_air_date": "2017-01-06",
+        "softcore": false,
+        "name": "Emerald City - Die dunkle Welt von Oz",
+        "vote_average": 6.605,
+        "vote_count": 223,
+        "media_type": "tv"
+      },
+      {
+        "adult": false,
+        "backdrop_path": "/4XKzTeqiZOvmvs8iSh6GK4l3Hii.jpg",
+        "genre_ids": [
+          10765,
+          10759,
+          18
+        ],
+        "id": 7704,
+        "origin_country": [
+          "US"
+        ],
+        "original_language": "en",
+        "original_name": "Legend of the Seeker",
+        "overview": "Die Abenteuer des Waldarbeiters Richard Cypher, der entdeckt, dass er geboren wurde, um eine Prophezeiung zu erfüllen: Ein Wächterheld für unterdrückte Völker. Mit der Hilfe der mysteriösen Kahlan und des weisen alten Zauberers Zedd muss er einen rücksichtslosen und blutrünstigen Tyrannen davon abhalten, ein uraltes Übel zu entfesseln und die Welt zu versklaven. (Übersetzt aus en-US).",
+        "popularity": 22.019,
+        "poster_path": "/ibclBUwEjsvfi8hpdO2i9jdOMUI.jpg",
+        "first_air_date": "2008-11-01",
+        "softcore": false,
+        "name": "Legend of the Seeker",
+        "vote_average": 7.4,
+        "vote_count": 387,
+        "media_type": "tv"
+      },
+      {
+        "adult": false,
+        "backdrop_path": "/foGkPxpw9h8zln81j63mix5B7m8.jpg",
+        "genre_ids": [
+          10765,
+          10759
+        ],
+        "id": 71912,
+        "origin_country": [
+          "US"
+        ],
+        "original_language": "en",
+        "original_name": "The Witcher",
+        "overview": "Geralt von Riva, ein mutierter Monsterjäger, folgt seiner Bestimmung in eine turbulente Welt, in der Menschen oft boshafter sind als Biester.",
+        "popularity": 65.9161,
+        "poster_path": "/FdsAB1Z1IbECvvPu4JMkS0eQTY.jpg",
+        "first_air_date": "2019-12-20",
+        "softcore": false,
+        "name": "The Witcher",
+        "vote_average": 7.874,
+        "vote_count": 7062,
+        "media_type": "tv"
+      }
+    ],
+    "total_pages": 27,
+    "total_results": 521
+  },
+  "watch/providers": {
+    "results": {
+      "DE": {
+        "link": "https://www.themoviedb.org/tv/1399-game-of-thrones/watch?locale=DE",
+        "buy": [
+          {
+            "logo_path": "/qdEGArH3lKfFnAtYXMkSYk5wxuG.png",
+            "provider_id": 2,
+            "provider_name": "Apple TV Store",
+            "display_priority": 7
+          },
+          {
+            "logo_path": "/jn6TLbtaTZntTRX9UYucHJvpQx1.png",
+            "provider_id": 10,
+            "provider_name": "Amazon Video",
+            "display_priority": 9
+          },
+          {
+            "logo_path": "/f1uWfExJA6DSAvuTL0YJ9Kyftfg.png",
+            "provider_id": 178,
+            "provider_name": "MagentaTV",
+            "display_priority": 18
+          },
+          {
+            "logo_path": "/mjB4eyswPoC0XeJPUd1W1oitOlh.png",
+            "provider_id": 20,
+            "provider_name": "maxdome Store",
+            "display_priority": 21
+          },
+          {
+            "logo_path": "/kWgg0b4wHDr4pwSyOXVK8nAsNKB.png",
+            "provider_id": 1993,
+            "provider_name": "Videoload",
+            "display_priority": 105
+          },
+          {
+            "logo_path": "/iUGee0WhY5ZSBZZuCunNt0K7au2.png",
+            "provider_id": 2209,
+            "provider_name": "Freenet meinVOD",
+            "display_priority": 127
+          }
+        ],
+        "flatrate": [
+          {
+            "logo_path": "/skypuy7SXuugIQeYg0IglmzoKaS.png",
+            "provider_id": 1899,
+            "provider_name": "HBO Max",
+            "display_priority": 216
+          },
+          {
+            "logo_path": "/64fLWeSyZ1KQZhIdvTdy4QHeWty.png",
+            "provider_id": 1825,
+            "provider_name": "HBO Max Amazon Channel",
+            "display_priority": 217
+          }
+        ]
+      },
+      "US": {
+        "link": "https://www.themoviedb.org/tv/1399-game-of-thrones/watch?locale=US",
+        "flatrate": [
+          {
+            "logo_path": "/64fLWeSyZ1KQZhIdvTdy4QHeWty.png",
+            "provider_id": 1825,
+            "provider_name": "HBO Max Amazon Channel",
+            "display_priority": 16
+          },
+          {
+            "logo_path": "/skypuy7SXuugIQeYg0IglmzoKaS.png",
+            "provider_id": 1899,
+            "provider_name": "HBO Max",
+            "display_priority": 156
+          }
+        ],
+        "buy": [
+          {
+            "logo_path": "/jn6TLbtaTZntTRX9UYucHJvpQx1.png",
+            "provider_id": 10,
+            "provider_name": "Amazon Video",
+            "display_priority": 12
+          },
+          {
+            "logo_path": "/qdEGArH3lKfFnAtYXMkSYk5wxuG.png",
+            "provider_id": 2,
+            "provider_name": "Apple TV Store",
+            "display_priority": 13
+          },
+          {
+            "logo_path": "/aZRENwYILujqs0RVOZutTh0BVGV.png",
+            "provider_id": 3,
+            "provider_name": "Google Play Movies",
+            "display_priority": 26
+          },
+          {
+            "logo_path": "/wpOt6x0dRxTrIzuBosto4LGd7E9.png",
+            "provider_id": 7,
+            "provider_name": "Fandango At Home",
+            "display_priority": 43
+          }
+        ]
+      }
+    }
+  },
+  "external_ids": {
+    "imdb_id": "tt0944947",
+    "freebase_mid": "/m/0524b41",
+    "freebase_id": "/en/game_of_thrones",
+    "tvdb_id": 121361,
+    "tvrage_id": 24493,
+    "wikidata_id": "Q23572",
+    "facebook_id": "GameOfThrones",
+    "instagram_id": "gameofthrones",
+    "twitter_id": "GameOfThrones"
+  }
+}
