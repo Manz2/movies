@@ -56,7 +56,7 @@ Der Refresher (`features/title/application/stale_summary_refresher.dart`) wählt
 ## Oscar-Daten
 - Quelle: Datensatz unter `oscars/` (Lizenz: `assets/data/LICENSE_OSCAR_DATA`).
 - [`oscars/build_oscar_wins.py`](../../oscars/build_oscar_wins.py) erzeugt aus der nicht eingecheckten `oscars/oscars.csv` die Datei `assets/data/oscar_wins.json` mit `{ "<imdbId>": <Anzahl gewonnener Oscars> }` (nur Gewinner, ~20 KB). Eine Gewinner-Zeile zählt für jeden Film, den sie nennt.
-- `oscarWinsProvider` (`lib/features/oscars/application/oscar_providers.dart`) lädt die Map einmal lazy und hält sie (`keepAlive: true`); Lookup ist O(1). Die frühere SQLite-Datei `oscars_data.db` und `sqflite` entfallen in Phase 4 ([ADR-0006](../adr/0006-oscar-daten-als-json-map.md)).
+- `oscarWinsProvider` (`lib/features/oscars/application/oscar_providers.dart`) lädt die Map einmal lazy und hält sie (`keepAlive: true`); Lookup ist O(1). Die frühere SQLite-Datei `oscars_data.db` und `sqflite` sind seit Phase 4 entfernt ([ADR-0006](../adr/0006-oscar-daten-als-json-map.md)).
 
 ## Push-Benachrichtigungen & Cloud Functions
 

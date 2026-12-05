@@ -1,6 +1,6 @@
 # 08 – Umgebung, Konfiguration & CI
 
-> **Status:** in Umsetzung – Konfiguration, CI und Emulatortests für Firestore und RTDB sind eingerichtet. Firestore-Rules und -Indizes, `onUserDeleted` und `checkAvailability` sind in Prod deployt. Die erste Prod-Migration, der RTDB-Client-Schreibschutz und der anschließende Firestore-Abgleich sind abgeschlossen. Die Flutter-Integrationstests folgen in Phase 4. [Refactoring-Plan](../refactoring-plan.md#phase-2--firestore--migration)
+> **Status:** in Umsetzung – Konfiguration, CI und Emulatortests für Firestore und RTDB sind eingerichtet. Firestore-Rules und -Indizes, `onUserDeleted` und `checkAvailability` sind in Prod deployt. Die erste Prod-Migration, der RTDB-Client-Schreibschutz und der anschließende Firestore-Abgleich sind abgeschlossen. Der Flutter-Integrationstest läuft lokal auf Android; der Codemagic-Workflow `integration` ist noch nicht gelaufen. [Refactoring-Plan](../refactoring-plan.md#phase-2--firestore--migration)
 
 ## Umgebung
 Es gibt **eine** Umgebung: das Firebase-Projekt `movies-1430c` (Prod). Auch Debug-Builds auf dem eigenen Gerät arbeiten gegen Prod. Begründung: Hobby-Projekt, ein zweites Projekt lohnt den Pflegeaufwand nicht ([ADR-0009](../adr/0009-nur-prod-umgebung.md)).
@@ -155,7 +155,7 @@ Nur auf ausdrückliche Anweisung. `onUserDeleted` wird separat mit `firebase dep
 Rückweg: den vorherigen Commit auschecken, dort `npm --prefix functions ci`, deployen und die Function in `europe-west3` löschen.
 
 ## Statische Analyse
-`flutter analyze` muss ohne Issues durchlaufen (auch Infos lassen den Lauf scheitern). Grundlage ist `flutter_lints`, verschärft durch `strict-casts`, `strict-inference`, `strict-raw-types` und zusätzliche Regeln (u. a. `avoid_dynamic_calls`, `unawaited_futures`, `discarded_futures`, `avoid_catches_without_on_clauses`, `prefer_single_quotes`, `directives_ordering`). Ausgeschlossen sind generierter Code und `lib/src/` (Altbestand, [ADR-0011](../adr/0011-neue-app-ersetzt-alt-app-ab-phase-1.md)). `riverpod_lint` ist als Analyzer-Plugin unter `plugins:` in `analysis_options.yaml` eingebunden; `custom_lint` wird nicht benötigt.
+`flutter analyze` muss ohne Issues durchlaufen (auch Infos lassen den Lauf scheitern). Grundlage ist `flutter_lints`, verschärft durch `strict-casts`, `strict-inference`, `strict-raw-types` und zusätzliche Regeln (u. a. `avoid_dynamic_calls`, `unawaited_futures`, `discarded_futures`, `avoid_catches_without_on_clauses`, `prefer_single_quotes`, `directives_ordering`). Ausgeschlossen ist generierter Code. `riverpod_lint` ist als Analyzer-Plugin unter `plugins:` in `analysis_options.yaml` eingebunden; `custom_lint` wird nicht benötigt.
 
 ## Code-Generierung
 ```powershell
@@ -177,10 +177,10 @@ Definiert in [`codemagic.yaml`](../../codemagic.yaml). Schritt-für-Schritt-Anle
 |---|---|---|
 | `checks` | Push auf `main`, PR mit Ziel `main` | `flutter pub get` → `dart run build_runner build` → Abbruch, falls `git status -- lib` Änderungen zeigt → `flutter analyze` → `flutter test` → Functions: `npm ci`, `lint`, `build`, `test`, `test:rules` |
 | `ios-testflight` | manuell | Release-Sperre für `main` → dieselben Prüfschritte → `env/app.json` aus `TMDB_API_KEY` schreiben → letzte TestFlight-Build-Nummer abfragen → `flutter build ipa --build-number=<letzte + 1> --dart-define-from-file=env/app.json` → dSYMs mit `Pods/FirebaseCrashlytics/upload-symbols` zu Crashlytics hochladen → Upload zu TestFlight |
-| `integration` (Phase 4) | PR auf `main` | Emulator starten, `integration_test` ausführen |
+| `integration` | PR mit Ziel `main` | iOS-Simulator starten → `integration_test` gegen Auth- und Firestore-Emulator (`demo-movies`), ohne TMDB-Key ([ADR-0019](../adr/0019-integrationstests-gegen-emulator.md)) |
 
 ### Keine Releases von `main` bis Ende Phase 3
-Seit Phase 1 startet `main` nur noch die neue App mit Platzhalter-Screens ([ADR-0011](../adr/0011-neue-app-ersetzt-alt-app-ab-phase-1.md)). **`ios-testflight` nicht von `main` starten**; der erste Schritt des Workflows bricht dort ab. Für das erste Release der neuen App die Sperre entfernen (oder einmalig die Variable `ALLOW_MAIN_RELEASE=true` setzen).
+Seit Phase 1 startet `main` nur noch die neue App, die noch nicht auf einem Gerät abgenommen ist ([ADR-0011](../adr/0011-neue-app-ersetzt-alt-app-ab-phase-1.md)). **`ios-testflight` nicht von `main` starten**; der erste Schritt des Workflows bricht dort ab. Für das erste Release der neuen App die Sperre entfernen (oder einmalig die Variable `ALLOW_MAIN_RELEASE=true` setzen).
 
 Notfall-Hotfix der App-Store-Version: Branch vom Tag `legacy-1.2.0` anlegen (`git switch -c hotfix/<name> legacy-1.2.0`), Fix committen, `ios-testflight` für diesen Branch starten. Der Stand dort enthält noch die Codemagic-Konfiguration von Phase 0.5.
 
@@ -192,7 +192,7 @@ Release-Builds erzeugen dSYMs (`DEBUG_INFORMATION_FORMAT = dwarf-with-dsym`). `i
 |---|---|
 | Env-Gruppe `movies` | `TMDB_API_KEY` (als *secret*). `SECRETS_B64` wird nicht mehr gebraucht. `ALLOW_MAIN_RELEASE` erst zum ersten Release der neuen App |
 | Integration | App-Store-Connect-Key `Codemagic API Key BuyNow` (unverändert) |
-| Repository-Webhook | nötig, damit `checks` bei Push auf `main` und bei PRs startet |
+| Repository-Webhook | nötig, damit `checks` bei Push auf `main` und bei PRs sowie `integration` bei PRs startet |
 
 Secrets (TMDB-Key, Signing) liegen nur in Codemagic-Env-Gruppen bzw. im Functions-Secret-Manager.
 

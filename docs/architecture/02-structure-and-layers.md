@@ -1,6 +1,6 @@
 # 02 – Struktur & Schichten
 
-> **Status:** in Umsetzung – App-Fundament (Phase 1), Domain, Data und Application für Library, Watchlists, Alerts und Settings (Phase 2b), Auth-Feature (Phase 3.1), Library-Feature als Startseite inkl. `TmdbGenre` und `PosterImage` (Phase 3.2), Oscars-Lookup, `MessagingTokenService` und Title-Details inkl. `/title/:type/:id` (Phase 3.3), Discover- und Person-Feature, Watchlists-Feature, `StaleSummaryRefresher`, Push-Navigation und Settings-Feature (Phase 3) umgesetzt.
+> **Status:** umgesetzt – App-Fundament (Phase 1), Domain, Data und Application für Library, Watchlists, Alerts und Settings (Phase 2b), Auth-Feature (Phase 3.1), Library-Feature als Startseite inkl. `TmdbGenre` und `PosterImage` (Phase 3.2), Oscars-Lookup, `MessagingTokenService` und Title-Details inkl. `/title/:type/:id` (Phase 3.3), Discover- und Person-Feature, Watchlists-Feature, `StaleSummaryRefresher`, Push-Navigation und Settings-Feature (Phase 3). Altbestand entfernt (Phase 4).
 
 ## Ordnerstruktur (feature-first)
 
@@ -14,7 +14,7 @@ lib/
     theme.dart
     crashlytics_user.dart     # synchronisiert Crashlytics-User-ID mit der Sitzung
     push_navigation.dart      # öffnet nach einem Push-Tap die Detailseite
-    placeholder_screens.dart  # Splash-Screen für den Auth-Ladezustand
+    splash_screen.dart        # Splash-Screen für den Auth-Ladezustand
   core/                     # featureübergreifende Infrastruktur, kennt keine Features
     config/                 # AppConfig aus --dart-define (TMDB-Key)
     domain/                 # MediaRef, MediaType, ImageSize, TmdbGenre, TMDB-Modelle (title.dart, discover_result.dart, person.dart)
@@ -32,7 +32,6 @@ lib/
   shared/
     widgets/                # wiederverwendbare, featurefreie Widgets und Helfer (PosterImage, listRowExtent)
   l10n/                     # app_de.arb + generierte AppLocalizations
-  src/                      # Altbestand, nur Nachschlagewerk bis Phase 4 (ADR-0011)
 ```
 
 TMDB-Titelmodelle (`TitleSummary`, `TitleDetails` …) liegen in `core/domain`, weil `TmdbClient` sie liefert und mehrere Features (Library, Title, Watchlists) sie nutzen. Die TMDB-DTOs liegen in `core/network/tmdb/` und werden außerhalb von `core/network` nicht importiert.

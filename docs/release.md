@@ -43,7 +43,7 @@ Zusätzlich zum regulären Ablauf, in dieser Reihenfolge:
 1. **Migrationsstand übernehmen.** Der RTDB-Client-Schreibschutz ist seit 2026-12-05 aktiv. Der anschließende vollständige Abgleich bestätigte 929 Zieldokumente samt Migrationsmarkern. Für diesen Stand ist der Migrationsschritt erledigt. Falls ein neuer Abgleich Abweichungen ergibt, das [Migrations-Runbook](architecture/08-environments-config-ci.md#rtdb-migration) mit separater Freigabe für Prod-Zugriffe anwenden.
 2. **Release-Sperre entfernen:** den Schritt *Block releases from main until Phase 3 is done* aus `codemagic.yaml` löschen (oder für einen einzelnen Lauf `ALLOW_MAIN_RELEASE=true` setzen).
 3. **Test-Crash:** aus dem TestFlight-Build einen Test-Absturz auslösen und prüfen, dass er symbolisiert in Crashlytics erscheint.
-4. Nach der Freigabe die App-Check-Metriken beobachten; Erzwingen erst in Phase 4.
+4. Nach der Freigabe die App-Check-Metriken beobachten; Erzwingen erst, wenn nur noch Versionen mit App Check im Umlauf sind (Phase 4).
 
 ## Notfall-Hotfix der App-Store-Version (bis Ende Phase 3)
 Die App-Store-Version ist der Stand vom Tag `legacy-1.2.0`.

@@ -1,7 +1,7 @@
 # Architektur
 
 > **Status:** in Umsetzung. Beschreibt die **Zielarchitektur** des Refactorings (siehe [Refactoring-Plan](../refactoring-plan.md)).
-> Der Code unter `lib/src/` ist Altbestand, wird seit Phase 1 nicht mehr gestartet und folgt diesen Regeln nicht. Sobald ein Teil umgesetzt ist, wird der Status im jeweiligen Dokument angepasst.
+> Die Alt-App (`lib/src/`) ist seit Phase 4 gelöscht; ihr letzter Stand liegt im Tag `legacy-1.2.0`. Sobald ein Teil umgesetzt ist, wird der Status im jeweiligen Dokument angepasst.
 
 Gliederung angelehnt an [arc42](https://arc42.org/) in schlanker Form, Diagramme nach dem [C4-Modell](https://c4model.com/).
 
