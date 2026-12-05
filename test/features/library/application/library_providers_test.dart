@@ -16,6 +16,7 @@ import 'package:movies/features/library/application/library_filter_providers.dar
 import 'package:movies/features/library/application/library_providers.dart';
 import 'package:movies/features/library/data/library_repository.dart';
 import 'package:movies/features/library/domain/library_entry.dart';
+import 'package:movies/features/settings/application/user_settings_providers.dart';
 import 'package:movies/features/settings/data/user_settings_repository.dart';
 import 'package:movies/features/settings/domain/user_settings.dart';
 
@@ -289,29 +290,96 @@ void main() {
     },
   );
 
-  test('saveDefaultSort writes without transactions while offline', () async {
-    final firestore = OfflineFirestore();
-    final container = ProviderContainer.test(
-      overrides: [
-        firestoreProvider.overrideWithValue(firestore),
-        currentUidProvider.overrideWithValue('a'),
-      ],
-    );
-    container.listen(libraryActionsProvider, (_, _) {});
+  test(
+    'saveDefaultSort skips writes without loaded settings and preserves currentWatchlistId offline',
+    () async {
+      final firestore = OfflineFirestore();
+      await firestore.doc('users/a').set({
+        'settings': {
+          'defaultSort': 'added',
+          'ascending': false,
+          'currentWatchlistId': 'wl-active',
+        },
+      });
 
-    container
-        .read(libraryActionsProvider.notifier)
-        .saveDefaultSort(SortOption.year, ascending: true);
-    await Future<void>.delayed(Duration.zero);
+      // Pending (loading) settings must not overwrite currentWatchlistId.
+      final loadingContainer = ProviderContainer.test(
+        overrides: [
+          firestoreProvider.overrideWithValue(firestore),
+          currentUidProvider.overrideWithValue('a'),
+          userSettingsProvider.overrideWithValue(const AsyncLoading()),
+        ],
+      );
+      loadingContainer.listen(libraryActionsProvider, (_, _) {});
+      expect(
+        loadingContainer
+            .read(libraryActionsProvider.notifier)
+            .saveDefaultSort(SortOption.year, ascending: true),
+        isFalse,
+      );
+      await Future<void>.delayed(Duration.zero);
+      expect((await firestore.doc('users/a').get()).data(), {
+        'settings': {
+          'defaultSort': 'added',
+          'ascending': false,
+          'currentWatchlistId': 'wl-active',
+        },
+      });
 
-    final doc = await firestore.doc('users/a').get();
-    expect(doc.data(), {
-      'settings': {
-        'defaultSort': 'year',
-        'ascending': true,
-        'currentWatchlistId': null,
-      },
-    });
-    expect(container.read(libraryActionsProvider).lastError, isNull);
-  });
+      // Failed settings without value must not overwrite currentWatchlistId.
+      final errorContainer = ProviderContainer.test(
+        overrides: [
+          firestoreProvider.overrideWithValue(firestore),
+          currentUidProvider.overrideWithValue('a'),
+          userSettingsProvider.overrideWithValue(
+            const AsyncError(Failure.network(), StackTrace.empty),
+          ),
+        ],
+      );
+      errorContainer.listen(libraryActionsProvider, (_, _) {});
+      expect(
+        errorContainer
+            .read(libraryActionsProvider.notifier)
+            .saveDefaultSort(SortOption.year, ascending: true),
+        isFalse,
+      );
+      await Future<void>.delayed(Duration.zero);
+      expect((await firestore.doc('users/a').get()).data(), {
+        'settings': {
+          'defaultSort': 'added',
+          'ascending': false,
+          'currentWatchlistId': 'wl-active',
+        },
+      });
+
+      // Loaded settings from Firestore save offline and preserve currentWatchlistId.
+      final loadedContainer = ProviderContainer.test(
+        overrides: [
+          firestoreProvider.overrideWithValue(firestore),
+          currentUidProvider.overrideWithValue('a'),
+        ],
+      );
+      loadedContainer.listen(userSettingsProvider, (_, _) {});
+      loadedContainer.listen(libraryActionsProvider, (_, _) {});
+      await Future<void>.delayed(Duration.zero);
+      await loadedContainer.pump();
+
+      expect(
+        loadedContainer
+            .read(libraryActionsProvider.notifier)
+            .saveDefaultSort(SortOption.year, ascending: true),
+        isTrue,
+      );
+      await Future<void>.delayed(Duration.zero);
+
+      expect((await firestore.doc('users/a').get()).data(), {
+        'settings': {
+          'defaultSort': 'year',
+          'ascending': true,
+          'currentWatchlistId': 'wl-active',
+        },
+      });
+      expect(loadedContainer.read(libraryActionsProvider).lastError, isNull);
+    },
+  );
 }

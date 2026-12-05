@@ -588,7 +588,7 @@ $FailureCopyWith<$Res> get failure {
 /// @nodoc
 mixin _$LibraryActionsState {
 
- PendingLibraryUndo? get pendingUndo; LibraryCommandError? get lastError;
+ PendingLibraryUndo? get pendingUndo; LibraryCommandError? get lastError; Set<MediaRef> get pendingDeletionRefs;
 /// Create a copy of LibraryActionsState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -600,20 +600,20 @@ $LibraryActionsStateCopyWith<LibraryActionsState> get copyWith => _$LibraryActio
 @override
 bool operator ==(Object other) {
   final _this = this as LibraryActionsState;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is LibraryActionsState&&(identical(other.pendingUndo, _this.pendingUndo) || other.pendingUndo == _this.pendingUndo)&&(identical(other.lastError, _this.lastError) || other.lastError == _this.lastError));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is LibraryActionsState&&(identical(other.pendingUndo, _this.pendingUndo) || other.pendingUndo == _this.pendingUndo)&&(identical(other.lastError, _this.lastError) || other.lastError == _this.lastError)&&const DeepCollectionEquality().equals(other.pendingDeletionRefs, _this.pendingDeletionRefs));
 }
 
 
 @override
 int get hashCode {
   final _this = this as LibraryActionsState;
-  return Object.hash(runtimeType,_this.pendingUndo,_this.lastError);
+  return Object.hash(runtimeType,_this.pendingUndo,_this.lastError,const DeepCollectionEquality().hash(_this.pendingDeletionRefs));
 }
 
 @override
 String toString() {
   final _this = this as LibraryActionsState;
-  return 'LibraryActionsState(pendingUndo: ${_this.pendingUndo}, lastError: ${_this.lastError})';
+  return 'LibraryActionsState(pendingUndo: ${_this.pendingUndo}, lastError: ${_this.lastError}, pendingDeletionRefs: ${_this.pendingDeletionRefs})';
 }
 
 
@@ -624,7 +624,7 @@ abstract mixin class $LibraryActionsStateCopyWith<$Res>  {
   factory $LibraryActionsStateCopyWith(LibraryActionsState value, $Res Function(LibraryActionsState) _then) = _$LibraryActionsStateCopyWithImpl;
 @useResult
 $Res call({
- PendingLibraryUndo? pendingUndo, LibraryCommandError? lastError
+ PendingLibraryUndo? pendingUndo, LibraryCommandError? lastError, Set<MediaRef> pendingDeletionRefs
 });
 
 
@@ -641,11 +641,12 @@ class _$LibraryActionsStateCopyWithImpl<$Res>
 
 /// Create a copy of LibraryActionsState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? pendingUndo = freezed,Object? lastError = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? pendingUndo = freezed,Object? lastError = freezed,Object? pendingDeletionRefs = null,}) {
   return _then(LibraryActionsState(
 pendingUndo: freezed == pendingUndo ? _self.pendingUndo : pendingUndo // ignore: cast_nullable_to_non_nullable
 as PendingLibraryUndo?,lastError: freezed == lastError ? _self.lastError : lastError // ignore: cast_nullable_to_non_nullable
-as LibraryCommandError?,
+as LibraryCommandError?,pendingDeletionRefs: null == pendingDeletionRefs ? _self.pendingDeletionRefs : pendingDeletionRefs // ignore: cast_nullable_to_non_nullable
+as Set<MediaRef>,
   ));
 }
 /// Create a copy of LibraryActionsState
@@ -754,10 +755,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( PendingLibraryUndo? pendingUndo,  LibraryCommandError? lastError)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( PendingLibraryUndo? pendingUndo,  LibraryCommandError? lastError,  Set<MediaRef> pendingDeletionRefs)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _LibraryActionsState() when $default != null:
-return $default(_that.pendingUndo,_that.lastError);case _:
+return $default(_that.pendingUndo,_that.lastError,_that.pendingDeletionRefs);case _:
   return orElse();
 
 }
@@ -775,10 +776,10 @@ return $default(_that.pendingUndo,_that.lastError);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( PendingLibraryUndo? pendingUndo,  LibraryCommandError? lastError)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( PendingLibraryUndo? pendingUndo,  LibraryCommandError? lastError,  Set<MediaRef> pendingDeletionRefs)  $default,) {final _that = this;
 switch (_that) {
 case _LibraryActionsState():
-return $default(_that.pendingUndo,_that.lastError);case _:
+return $default(_that.pendingUndo,_that.lastError,_that.pendingDeletionRefs);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -795,10 +796,10 @@ return $default(_that.pendingUndo,_that.lastError);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( PendingLibraryUndo? pendingUndo,  LibraryCommandError? lastError)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( PendingLibraryUndo? pendingUndo,  LibraryCommandError? lastError,  Set<MediaRef> pendingDeletionRefs)?  $default,) {final _that = this;
 switch (_that) {
 case _LibraryActionsState() when $default != null:
-return $default(_that.pendingUndo,_that.lastError);case _:
+return $default(_that.pendingUndo,_that.lastError,_that.pendingDeletionRefs);case _:
   return null;
 
 }
@@ -810,11 +811,18 @@ return $default(_that.pendingUndo,_that.lastError);case _:
 
 
 class _LibraryActionsState implements LibraryActionsState {
-  const _LibraryActionsState({this.pendingUndo, this.lastError});
+  const _LibraryActionsState({this.pendingUndo, this.lastError,  Set<MediaRef> pendingDeletionRefs = const <MediaRef>{}}): _pendingDeletionRefs = pendingDeletionRefs;
   
 
 @override final  PendingLibraryUndo? pendingUndo;
 @override final  LibraryCommandError? lastError;
+ final  Set<MediaRef> _pendingDeletionRefs;
+@override@JsonKey() Set<MediaRef> get pendingDeletionRefs {
+  if (_pendingDeletionRefs is EqualUnmodifiableSetView) return _pendingDeletionRefs;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableSetView(_pendingDeletionRefs);
+}
+
 
 /// Create a copy of LibraryActionsState
 /// with the given fields replaced by the non-null parameter values.
@@ -826,18 +834,18 @@ _$LibraryActionsStateCopyWith<_LibraryActionsState> get copyWith => __$LibraryAc
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _LibraryActionsState&&(identical(other.pendingUndo, pendingUndo) || other.pendingUndo == pendingUndo)&&(identical(other.lastError, lastError) || other.lastError == lastError));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _LibraryActionsState&&(identical(other.pendingUndo, pendingUndo) || other.pendingUndo == pendingUndo)&&(identical(other.lastError, lastError) || other.lastError == lastError)&&const DeepCollectionEquality().equals(other.pendingDeletionRefs, _pendingDeletionRefs));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,pendingUndo,lastError);
+    return Object.hash(runtimeType,pendingUndo,lastError,const DeepCollectionEquality().hash(_pendingDeletionRefs));
 }
 
 @override
 String toString() {
-    return 'LibraryActionsState(pendingUndo: $pendingUndo, lastError: $lastError)';
+    return 'LibraryActionsState(pendingUndo: $pendingUndo, lastError: $lastError, pendingDeletionRefs: $pendingDeletionRefs)';
 }
 
 
@@ -848,7 +856,7 @@ abstract mixin class _$LibraryActionsStateCopyWith<$Res> implements $LibraryActi
   factory _$LibraryActionsStateCopyWith(_LibraryActionsState value, $Res Function(_LibraryActionsState) _then) = __$LibraryActionsStateCopyWithImpl;
 @override @useResult
 $Res call({
- PendingLibraryUndo? pendingUndo, LibraryCommandError? lastError
+ PendingLibraryUndo? pendingUndo, LibraryCommandError? lastError, Set<MediaRef> pendingDeletionRefs
 });
 
 
@@ -865,11 +873,12 @@ class __$LibraryActionsStateCopyWithImpl<$Res>
 
 /// Create a copy of LibraryActionsState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? pendingUndo = freezed,Object? lastError = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? pendingUndo = freezed,Object? lastError = freezed,Object? pendingDeletionRefs = null,}) {
   return _then(_LibraryActionsState(
 pendingUndo: freezed == pendingUndo ? _self.pendingUndo : pendingUndo // ignore: cast_nullable_to_non_nullable
 as PendingLibraryUndo?,lastError: freezed == lastError ? _self.lastError : lastError // ignore: cast_nullable_to_non_nullable
-as LibraryCommandError?,
+as LibraryCommandError?,pendingDeletionRefs: null == pendingDeletionRefs ? _self._pendingDeletionRefs : pendingDeletionRefs // ignore: cast_nullable_to_non_nullable
+as Set<MediaRef>,
   ));
 }
 

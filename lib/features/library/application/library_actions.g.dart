@@ -12,7 +12,8 @@ part of 'library_actions.dart';
 ///
 /// Direkte Firestore-Schreibvorgänge nutzen die Offline-Queue ohne Transaktion
 /// und blockieren die UI nicht. Spätere Fehler werden asynchron als [Failure]
-/// erfasst. Beim Abmelden oder UID-Wechsel wird jedes offene Undo verworfen.
+/// erfasst. Beim Abmelden oder UID-Wechsel werden offene Undo-Tokens und
+/// ausstehende lokale Löschungen verworfen.
 
 @ProviderFor(LibraryActions)
 final libraryActionsProvider = LibraryActionsProvider._();
@@ -21,14 +22,16 @@ final libraryActionsProvider = LibraryActionsProvider._();
 ///
 /// Direkte Firestore-Schreibvorgänge nutzen die Offline-Queue ohne Transaktion
 /// und blockieren die UI nicht. Spätere Fehler werden asynchron als [Failure]
-/// erfasst. Beim Abmelden oder UID-Wechsel wird jedes offene Undo verworfen.
+/// erfasst. Beim Abmelden oder UID-Wechsel werden offene Undo-Tokens und
+/// ausstehende lokale Löschungen verworfen.
 final class LibraryActionsProvider
     extends $NotifierProvider<LibraryActions, LibraryActionsState> {
   /// Schreibaktionen der Bibliothek (Löschen mit Undo, Default-Sortierung, Retry).
   ///
   /// Direkte Firestore-Schreibvorgänge nutzen die Offline-Queue ohne Transaktion
   /// und blockieren die UI nicht. Spätere Fehler werden asynchron als [Failure]
-  /// erfasst. Beim Abmelden oder UID-Wechsel wird jedes offene Undo verworfen.
+  /// erfasst. Beim Abmelden oder UID-Wechsel werden offene Undo-Tokens und
+  /// ausstehende lokale Löschungen verworfen.
   LibraryActionsProvider._()
     : super(
         from: null,
@@ -56,13 +59,14 @@ final class LibraryActionsProvider
   }
 }
 
-String _$libraryActionsHash() => r'fc31bc462507c94e90f719b70954af2215c13fa0';
+String _$libraryActionsHash() => r'05922233f48a62c0518fde96e6729e68f53795d3';
 
 /// Schreibaktionen der Bibliothek (Löschen mit Undo, Default-Sortierung, Retry).
 ///
 /// Direkte Firestore-Schreibvorgänge nutzen die Offline-Queue ohne Transaktion
 /// und blockieren die UI nicht. Spätere Fehler werden asynchron als [Failure]
-/// erfasst. Beim Abmelden oder UID-Wechsel wird jedes offene Undo verworfen.
+/// erfasst. Beim Abmelden oder UID-Wechsel werden offene Undo-Tokens und
+/// ausstehende lokale Löschungen verworfen.
 
 abstract class _$LibraryActions extends $Notifier<LibraryActionsState> {
   LibraryActionsState build();

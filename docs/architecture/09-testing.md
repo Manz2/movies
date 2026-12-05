@@ -25,7 +25,7 @@
 
 ## Pflicht-Testfälle (Auszug)
 - Filter/Sort: alle sechs `SortOption`s in beiden Richtungen inkl. Default-Sortierung aus `UserSettings`, Suche und Filter greifen nicht-kumulativ auf die vollständige Quellliste zu, Gesamtzähler basiert auf der ungefilterten Liste, fehlende optionale Migrationsfelder (`year`, `runtimeMinutes`, `fsk`, `posterPath`, `tmdbFetchedAt`) werden sauber behandelt und beim Sortieren ans Ende gestellt, Gleichstand bleibt stabil (auch bei > 32 Einträgen).
-- Library-Widgets: Ansichtswechsel zwischen lazy Liste (`w185`) und Cover-Grid (`w342`) mit Persistenz in den Geräte-Settings, leere Bibliothek, Suche ohne Treffer, Ladefehler mit Retry, Filter-Sheet sowie Wischlöschen/Undo mit bewusst offenen Schreib-Futures, asynchroner `Failure`-Anzeige und UID-Wechsel bzw. Abmeldung bei offenem Undo.
+- Library-Widgets: Ansichtswechsel zwischen lazy Liste (`w185`) und Cover-Grid (`w342`) mit Persistenz in den Geräte-Settings, leere Bibliothek, Suche ohne Treffer, Ladefehler mit Retry, Filter-Sheet (inkl. deaktiviertem Speichern der Standardsortierung ohne geladenen `UserSettings`-Snapshot) sowie Wischlöschen/Undo mit bewusst offenen Schreib-Futures, verzögertem lokalem Snapshot plus Rebuild, asynchroner `Failure`-Anzeige und UID-Wechsel bzw. Abmeldung bei offenem Undo.
 - Mapper: Movie und TV inkl. FSK-Ermittlung (DE), Regie aus `credits` bzw. `aggregate_credits`, Trailer-Auswahl, fehlende Felder.
 - `TmdbClient`: 429 → Retry → Erfolg; 3× 429 → `TmdbFailure`.
 - Refresher: wählt Einträge > 150 Tage und ohne `tmdbFetchedAt`, max. 20, Parallelität 4.

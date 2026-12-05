@@ -1,6 +1,6 @@
 # 06 – Sicherheit & Multi-Tenancy
 
-> **Status:** in Umsetzung – RTDB-Rules (Phase 0), App Check und Crashlytics-User-ID (Phase 1), Firestore-Rules und serverseitige Account-Löschung lokal (Phase 2a), Mandantentrennung und Rules-Prüfung der Eltern-Watchlist (Phase 2b), Auth-Screens, Re-Auth und `signOut()` (Phase 3.1) sowie UID-gebundener Library-Filter- und Undo-Zustand (Phase 3.2) umgesetzt. Deploys sowie der vollständige Logout- und Löschablauf stehen aus.
+> **Status:** in Umsetzung – RTDB-Rules (Phase 0) und RTDB-Schreibschutz in Prod, App Check und Crashlytics-User-ID (Phase 1), Firestore-Rules und serverseitige Account-Löschung in Prod (Phase 2a), Mandantentrennung und Rules-Prüfung der Eltern-Watchlist (Phase 2b), Auth-Screens, Re-Auth und `signOut()` (Phase 3.1) sowie UID-gebundener Library-Filter- und Undo-Zustand (Phase 3.2) umgesetzt. Der vollständige Logout- und Löschablauf in Settings steht aus.
 
 ## Mandantentrennung
 Jeder Nutzer ist ein Mandant. Alle Daten liegen unter `users/{uid}/…`; es gibt keine geteilten Collections, in die Clients schreiben. Die Trennung wird auf drei Ebenen durchgesetzt:
@@ -23,7 +23,9 @@ Bei Create und Update eines Watchlist-Items prüfen die Rules zusätzlich per `e
 Die [Teststrategie](09-testing.md#ausführen) beschreibt die Emulator-Tests. Der erste Deploy setzt zusätzlich einen Vergleich mit den aktiven Prod-Rules voraus. Siehe [Umgebung und CI](08-environments-config-ci.md#deploy-der-firestore-rules).
 
 ## Realtime Database (Übergangszeit)
-**Umgesetzt (Phase 0, 2026-12-05):** `database.rules.json` erlaubt Lesen und Schreiben nur unter `users/{uid}` für den eingeloggten Nutzer selbst; alles andere ist gesperrt. Tests: `functions/test/rules/rtdb.rules.test.mjs`, Ausführung mit `npm --prefix functions run test:rules` (Database-Emulator, Projekt `demo-movies`). Die Cloud Function nutzt das Admin-SDK und ist von den Rules nicht betroffen.
+**Phase 0:** Angemeldete Nutzer durften nur ihren eigenen Teilbaum unter `users/{uid}` lesen und schreiben.
+
+**Seit 2026-12-05 in Prod:** `database.rules.json` erhält den Lesezugriff auf den eigenen Teilbaum und sperrt alle Client-Schreibzugriffe. Der Regelsatz wurde während Phase 3 vor dem ersten Release aktiviert. Das Admin SDK behält den Zugriff für die Migration und die serverseitige Account-Löschung. Der [RTDB-Regeltest](../../functions/test/rules/rtdb.rules.test.mjs) prüft den Lesezugriff sowie abgewiesene Schreibzugriffe im Demo-Emulator. [Runbook](08-environments-config-ci.md#rtdb-schreibschutz-beim-release)
 
 ## Login, Logout, Nutzerwechsel
 - **Login/Registrierung:** E-Mail und Passwort. Die App versendet nach der Registrierung eine Bestätigungsmail und hält das auf dieser Installation registrierte Konto bis zur Bestätigung auf `/verify-email`. Bei einem unbestätigten Konto ohne lokalen Registrierungseintrag zeigt die App den überspringbaren Hinweis einmal pro UID und Installation. Der Screen speichert die Anzeige im ersten Frame, der ihn zeigt. Die Verifizierung ist eine Router-Regel der App. Firestore autorisiert weiterhin anhand der UID. [ADR-0017](../adr/0017-geraetelokale-email-verifizierung.md)

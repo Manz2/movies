@@ -6,6 +6,7 @@ import '../../settings/application/user_settings_providers.dart';
 import '../../settings/domain/user_settings.dart';
 import '../domain/library_entry.dart';
 import '../domain/library_filter.dart';
+import 'library_actions.dart';
 import 'library_providers.dart';
 
 part 'library_filter_providers.g.dart';
@@ -94,24 +95,48 @@ class LibraryFilterNotifier extends _$LibraryFilterNotifier {
   );
 }
 
-/// Gesamtzähler der Bibliothek bezogen auf die ungefilterte Quellliste.
+/// Gesamtzähler der Bibliothek bezogen auf die ungefilterte Quellliste
+/// abzüglich lokal bereits weggewischter, noch nicht im Stream entfernter
+/// Einträge.
 @riverpod
-int libraryTotalCount(Ref ref) => ref.watch(libraryProvider).value?.length ?? 0;
+int libraryTotalCount(Ref ref) {
+  final entries = ref.watch(libraryProvider).value;
+  if (entries == null) return 0;
+  final pendingDeletions = ref
+      .watch(libraryActionsProvider)
+      .pendingDeletionRefs;
+  if (pendingDeletions.isEmpty) return entries.length;
+  var count = 0;
+  for (final entry in entries) {
+    if (!pendingDeletions.contains(entry.ref)) count++;
+  }
+  return count;
+}
 
 /// Abgeleitete Trefferliste aus [libraryProvider], [libraryFilterProvider] und
 /// [userSettingsProvider]. Greift bei jeder Änderung auf die unveränderte
-/// Quellliste zu.
+/// Quellliste zu und blendet lokal weggewischte Einträge bis zum Stream-Abgleich
+/// sofort aus.
 @riverpod
 AsyncValue<List<LibraryEntry>> filteredLibrary(Ref ref) {
   final library = ref.watch(libraryProvider);
   final filter = ref.watch(libraryFilterProvider);
   final effectiveSort = ref.watch(effectiveLibrarySortProvider);
-  return library.whenData(
-    (entries) => applyLibraryFilter(
-      entries,
+  final pendingDeletions = ref
+      .watch(libraryActionsProvider)
+      .pendingDeletionRefs;
+  return library.whenData((entries) {
+    final visible = pendingDeletions.isEmpty
+        ? entries
+        : [
+            for (final entry in entries)
+              if (!pendingDeletions.contains(entry.ref)) entry,
+          ];
+    return applyLibraryFilter(
+      visible,
       filter,
       defaultSort: effectiveSort.sort,
       defaultAscending: effectiveSort.ascending,
-    ),
-  );
+    );
+  });
 }

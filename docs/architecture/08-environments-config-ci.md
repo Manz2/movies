@@ -32,7 +32,7 @@ Firestore-Indizes separat mit `--only firestore:indexes` und ausdrücklich freig
 
 ### RTDB-Migration
 
-Jeden Prod-Zugriff und die Prüfschritte vor einem echten Lauf separat abstimmen. Den letzten Lauf direkt vor dem ersten Release der neuen App abschließen. Läufe seriell ausführen und die neue App erst danach für Schreibzugriffe freigeben. Änderungen der Alt-App nach dem letzten RTDB-Snapshot gehen über diesen Lauf nicht mehr mit.
+Jeden Prod-Zugriff und die Prüfschritte vor einem echten Lauf separat abstimmen. Den letzten Lauf direkt vor dem ersten Release der neuen App abschließen. Läufe seriell ausführen und die neue App erst danach für Schreibzugriffe freigeben. Für den letzten Lauf den Stand nach Aktivierung des [RTDB-Schreibschutzes](#rtdb-schreibschutz-beim-release) prüfen. So werden Änderungen erfasst, die bis zur Sperre in der RTDB ankamen.
 
 1. Nach Freigabe ein frisches RTDB-Backup lokal in `local-backups/` erstellen. Das Verzeichnis ist gitignored. Backup und Dry-Run-Bericht mit UIDs nur lokal aufbewahren.
 
@@ -69,6 +69,18 @@ Jeden Prod-Zugriff und die Prüfschritte vor einem echten Lauf separat abstimmen
    ```
 
 4. Nach ausdrücklicher Freigabe mit `npm --prefix functions run migrate:rtdb -- --project movies-1430c --apply` migrieren und Stichproben in Firestore prüfen. Mapping und Verhalten bei Wiederholung stehen im [Datenmodell](03-data-model.md#migration-aus-der-realtime-database).
+
+#### RTDB-Schreibschutz beim Release
+
+Der Schreibschutz ist in Prod seit 2026-12-05 um 13:33 Uhr (Europe/Berlin) aktiv. Der geprüfte Regelsatz aus [database.rules.json](../../database.rules.json) lässt angemeldete Nutzer ihre eigenen RTDB-Daten weiterhin lesen und sperrt das Anlegen, Ändern und Löschen durch die Alt-App. Ein erneuter Deploy erfordert eine ausdrückliche Freigabe.
+
+```powershell
+firebase deploy --only database --project movies-1430c
+```
+
+Nach der Sperre den RTDB-Zielstand inhaltlich mit Firestore und den Migrationsmarkern abgleichen. Bei Abweichungen ein frisches Backup erstellen und die Migrationsschritte oben durchlaufen. Die neue App erst nach erfolgreichem Abgleich oder verifiziertem letzten Migrationslauf für Schreibzugriffe freigeben. Privilegierte Zugriffe über das Admin SDK, etwa für Account-Löschungen, bleiben möglich.
+
+Der vollständige Prod-Abgleich am 2026-12-05 um 13:35 Uhr (Europe/Berlin) ergab 929 übereinstimmende Dokumente mit den zugehörigen Migrationsmarkern und keine Abweichungen.
 
 ## Konfiguration
 Die App liest ihre Konfiguration aus `--dart-define-from-file`:

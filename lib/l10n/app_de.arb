@@ -172,6 +172,8 @@
   "librarySortDescending": "Absteigend",
   "librarySortSaveDefault": "Sortierung als Standard speichern",
   "librarySortDefaultSaved": "Standard-Sortierung gespeichert.",
+  "librarySortDefaultLoading": "Einstellungen werden geladen …",
+  "librarySortDefaultUnavailable": "Einstellungen konnten nicht geladen werden. Standard-Sortierung kann derzeit nicht gespeichert werden.",
   "sortOptionAdded": "Hinzugefügt",
   "sortOptionTitle": "Alphabetisch",
   "sortOptionRuntime": "Laufzeit",

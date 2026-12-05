@@ -301,6 +301,13 @@ class AppLocalizationsDe extends AppLocalizations {
   String get librarySortDefaultSaved => 'Standard-Sortierung gespeichert.';
 
   @override
+  String get librarySortDefaultLoading => 'Einstellungen werden geladen …';
+
+  @override
+  String get librarySortDefaultUnavailable =>
+      'Einstellungen konnten nicht geladen werden. Standard-Sortierung kann derzeit nicht gespeichert werden.';
+
+  @override
   String get sortOptionAdded => 'Hinzugefügt';
 
   @override

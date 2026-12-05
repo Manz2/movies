@@ -1,6 +1,6 @@
 # 05 – Externe Dienste
 
-> **Status:** in Umsetzung – Oscar-JSON erzeugt, Functions modernisiert und `TmdbClient` mit Interceptors, DTOs und Mapper für die Detailseite umgesetzt (Phase 1), `onUserDeleted` lokal umgesetzt (Phase 2a) sowie `PosterImage` mit passenden TMDB-Bildgrößen in der Library eingebunden (Phase 3.2); Umbau von `checkAvailability` und `StaleSummaryRefresher` folgen in Phase 3.
+> **Status:** in Umsetzung – Oscar-JSON erzeugt, Functions modernisiert und in `europe-west3` deployt, `TmdbClient` mit Interceptors, DTOs und Mapper für die Detailseite umgesetzt (Phase 1), `onUserDeleted` in `europe-west3` deployt (Phase 2a) sowie `PosterImage` mit passenden TMDB-Bildgrößen in der Library eingebunden (Phase 3.2); Umbau von `checkAvailability` auf Firestore und `StaleSummaryRefresher` folgen in Phase 3.
 
 ## TMDB
 

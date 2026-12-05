@@ -40,10 +40,13 @@ class _SilentLogger implements AppLogger {
 /// Fake-Repository mit lokalem Stream (Latency Compensation) und steuerbaren,
 /// bewusst offenen Schreib-Futures.
 class _PendingWriteLibraryRepository implements LibraryRepository {
-  _PendingWriteLibraryRepository(List<LibraryEntry> initial)
-    : _entries = [...initial];
+  _PendingWriteLibraryRepository(
+    List<LibraryEntry> initial, {
+    this.deferLocalSnapshot = false,
+  }) : _entries = [...initial];
 
   final List<LibraryEntry> _entries;
+  final bool deferLocalSnapshot;
   final _controller = StreamController<List<LibraryEntry>>.broadcast();
   final deletedRefs = <MediaRef>[];
   final restoredEntries = <LibraryEntry>[];
@@ -81,8 +84,10 @@ class _PendingWriteLibraryRepository implements LibraryRepository {
   @override
   Future<void> delete(MediaRef ref) {
     deletedRefs.add(ref);
-    _entries.removeWhere((item) => item.ref == ref);
-    emitCurrent();
+    if (!deferLocalSnapshot) {
+      _entries.removeWhere((item) => item.ref == ref);
+      emitCurrent();
+    }
     final completer = Completer<void>();
     deleteCompleters.add(completer);
     return completer.future;
@@ -91,9 +96,11 @@ class _PendingWriteLibraryRepository implements LibraryRepository {
   @override
   Future<void> put(LibraryEntry entry) {
     restoredEntries.add(entry);
-    _entries.removeWhere((item) => item.ref == entry.ref);
-    _entries.add(entry);
-    emitCurrent();
+    if (!deferLocalSnapshot) {
+      _entries.removeWhere((item) => item.ref == entry.ref);
+      _entries.add(entry);
+      emitCurrent();
+    }
     final completer = Completer<void>();
     putCompleters.add(completer);
     return completer.future;
@@ -164,7 +171,7 @@ void main() {
     WidgetTester tester, {
     required Stream<AuthUser?> authStream,
     required Map<String, LibraryRepository> repositories,
-    UserSettings settings = const UserSettings(),
+    AsyncValue<UserSettings> settings = const AsyncData(UserSettings()),
   }) => tester.pumpWidget(
     ProviderScope(
       retry: (_, _) => null,
@@ -172,7 +179,7 @@ void main() {
         authStateProvider.overrideWith((ref) => authStream),
         sharedPreferencesProvider.overrideWithValue(prefs),
         appLoggerProvider.overrideWithValue(_SilentLogger()),
-        userSettingsProvider.overrideWithValue(AsyncData(settings)),
+        userSettingsProvider.overrideWithValue(settings),
         libraryRepositoryProvider.overrideWith(
           (ref) => repositories[ref.watch(currentUidProvider)],
         ),
@@ -466,6 +473,114 @@ void main() {
       undoB.onPressed();
       await tester.pumpAndSettle();
       expect(repoB.restoredEntries, isEmpty);
+    },
+  );
+
+  testWidgets(
+    'delayed local snapshot after swipe survives rebuilds and handles undo and async write failure',
+    (tester) async {
+      final auth = StreamController<AuthUser?>.broadcast();
+      final batman = _entry(id: 268, title: 'Batman', year: 1989);
+      final inception = _entry(id: 27205, title: 'Inception', year: 2010);
+      final repo = _PendingWriteLibraryRepository(
+        [batman, inception],
+        deferLocalSnapshot: true,
+      );
+      addTearDown(() async {
+        await auth.close();
+        await repo.dispose();
+      });
+
+      await pumpApp(
+        tester,
+        authStream: auth.stream,
+        repositories: {'a': repo},
+      );
+      auth.add(const AuthUser(uid: 'a', emailVerified: true));
+      await tester.pumpAndSettle();
+
+      // Swipe Batman away: write future stays open AND no local snapshot arrives yet.
+      await tester.drag(find.text('Batman'), const Offset(-500, 0));
+      await tester.pumpAndSettle();
+      expect(repo.deletedRefs, [batman.ref]);
+      expect(repo.deleteCompleters.single.isCompleted, isFalse);
+      expect(find.text('Batman'), findsNothing);
+      expect(find.text('Inception'), findsOneWidget);
+
+      // Trigger rebuilds via search before any local snapshot arrives.
+      await tester.enterText(find.byType(TextField), 'Inc');
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(find.text('Batman'), findsNothing);
+      expect(find.text('Inception'), findsOneWidget);
+
+      await tester.enterText(find.byType(TextField), '');
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(find.text('Batman'), findsNothing);
+
+      // Undo while both the snapshot and delete future are still pending.
+      await tester.tap(find.text(l10n.libraryUndo));
+      await tester.pumpAndSettle();
+      expect(repo.restoredEntries, [batman]);
+      expect(find.text('Batman'), findsOneWidget);
+
+      // Swipe again and fail the delayed delete future -> entry reappears with error.
+      await tester.drag(find.text('Batman'), const Offset(-500, 0));
+      await tester.pumpAndSettle();
+      expect(find.text('Batman'), findsNothing);
+
+      await tester.enterText(find.byType(TextField), 'Bat');
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(find.text('Batman'), findsNothing);
+
+      repo.deleteCompleters.last.completeError(const Failure.permission());
+      await tester.pumpAndSettle();
+      expect(find.text('Batman'), findsOneWidget);
+      expect(find.text(l10n.errorPermission), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'filter sheet disables saving default sort while user settings are unavailable',
+    (tester) async {
+      final auth = StreamController<AuthUser?>.broadcast();
+      final repo = _PendingWriteLibraryRepository([
+        _entry(id: 268, title: 'Batman', year: 1989),
+      ]);
+      addTearDown(() async {
+        await auth.close();
+        await repo.dispose();
+      });
+
+      await pumpApp(
+        tester,
+        authStream: auth.stream,
+        repositories: {'a': repo},
+        settings: const AsyncLoading(),
+      );
+      auth.add(const AuthUser(uid: 'a', emailVerified: true));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byTooltip(l10n.libraryOpenFilters));
+      await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(
+        find.text(l10n.librarySortSaveDefault),
+        200,
+        scrollable: find.byType(Scrollable).last,
+      );
+      await tester.pumpAndSettle();
+
+      final saveButton = tester.widget<OutlinedButton>(
+        find.ancestor(
+          of: find.text(l10n.librarySortSaveDefault),
+          matching: find.byType(OutlinedButton),
+        ),
+      );
+      expect(saveButton.onPressed, isNull);
+      expect(find.text(l10n.librarySortDefaultLoading), findsOneWidget);
+      expect(find.text(l10n.librarySortDefaultSaved), findsNothing);
     },
   );
 }

@@ -70,9 +70,10 @@ class _LibraryFilterSheetState extends ConsumerState<LibraryFilterSheet> {
   }
 
   void _saveAsDefault(SortOption sort, {required bool ascending}) {
-    ref
+    final started = ref
         .read(libraryActionsProvider.notifier)
         .saveDefaultSort(sort, ascending: ascending);
+    if (!started) return;
     setState(() {
       _draft = _draft.copyWith(sortBy: null, ascending: null);
     });
@@ -89,8 +90,9 @@ class _LibraryFilterSheetState extends ConsumerState<LibraryFilterSheet> {
     ref.listen(currentUidProvider, (_, _) {
       if (mounted) unawaited(Navigator.of(context).maybePop());
     });
-    final userSettings =
-        ref.watch(userSettingsProvider).value ?? const UserSettings();
+    final userSettingsState = ref.watch(userSettingsProvider);
+    final canSaveDefaultSort = userSettingsState is AsyncData<UserSettings>;
+    final userSettings = userSettingsState.value ?? const UserSettings();
     final effectiveSort = _draft.sortBy ?? userSettings.defaultSort;
     final effectiveAscending = _draft.ascending ?? userSettings.ascending;
 
@@ -397,13 +399,26 @@ class _LibraryFilterSheetState extends ConsumerState<LibraryFilterSheet> {
                 ),
                 const SizedBox(height: 12),
                 OutlinedButton.icon(
-                  onPressed: () => _saveAsDefault(
-                    effectiveSort,
-                    ascending: effectiveAscending,
-                  ),
+                  onPressed: canSaveDefaultSort
+                      ? () => _saveAsDefault(
+                          effectiveSort,
+                          ascending: effectiveAscending,
+                        )
+                      : null,
                   icon: const Icon(Icons.save_outlined),
                   label: Text(l10n.librarySortSaveDefault),
                 ),
+                if (!canSaveDefaultSort) ...[
+                  const SizedBox(height: 6),
+                  Text(
+                    userSettingsState.hasError
+                        ? l10n.librarySortDefaultUnavailable
+                        : l10n.librarySortDefaultLoading,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ],
               ],
             ),
           ),

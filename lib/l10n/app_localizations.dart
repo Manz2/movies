@@ -601,6 +601,18 @@ abstract class AppLocalizations {
   /// **'Standard-Sortierung gespeichert.'**
   String get librarySortDefaultSaved;
 
+  /// No description provided for @librarySortDefaultLoading.
+  ///
+  /// In de, this message translates to:
+  /// **'Einstellungen werden geladen …'**
+  String get librarySortDefaultLoading;
+
+  /// No description provided for @librarySortDefaultUnavailable.
+  ///
+  /// In de, this message translates to:
+  /// **'Einstellungen konnten nicht geladen werden. Standard-Sortierung kann derzeit nicht gespeichert werden.'**
+  String get librarySortDefaultUnavailable;
+
   /// No description provided for @sortOptionAdded.
   ///
   /// In de, this message translates to:
