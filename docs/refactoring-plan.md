@@ -115,8 +115,8 @@ Auf Wunsch vor den Gerätetests und dem ersten Release begonnen (Branch `refacto
 ### UI-Abgleich mit der Alt-App
 Viele UI-Entscheidungen der Phase 3 waren nicht abgestimmt. Die Gegenüberstellung mit `legacy-1.2.0` und die Entscheidungen je Punkt stehen in [`ui-abgleich-legacy.md`](ui-abgleich-legacy.md). Umsetzung je Screen in einer eigenen Session (Branch `refactor/ui-<screen>`), sauber nach der Zielarchitektur statt kopiert aus der Alt-App, Doku im selben PR.
 - [x] Bibliothek + Filter (B4, B5, B7, F3, F4, F5, F9 mit E2) – zuerst, weil F9 das Datenmodell ändert. Rules-Deploy ([ADR-0020](adr/0020-standardsortierung-pro-geraet.md)) und Prüfung auf einem Gerät stehen aus
-- [ ] Detailseite (A3, D1, D2, D4, D8, D9, D11)
-- [ ] Person + Entdecken (P1, P3, S4)
+- [ ] Detailseite (A3, D1, D2, D3, D4, D8, D9, D11)
+- [ ] Person + Entdecken (P1, P3, S3, S4)
 - [ ] Watchlists (W3, W4)
 - [ ] Einstellungen + Login (E4, L1)
 

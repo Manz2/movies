@@ -48,7 +48,7 @@ Legende in „Art“: **fehlt** = Funktion der Alt-App gibt es nicht mehr · **a
 |---|---|---|---|---|
 | S1 | anders | Suchleiste in der AppBar, Suche erst bei „Enter“ mit Lade-Dialog | **Live-Suche beim Tippen** (300 ms Verzögerung), kein Dialog | ✅ gewünscht |
 | S2 | anders | Startliste: beliebte Titel (gemischt) | „Beliebt“ mit Umschalter Filme/Serien | behalten |
-| S3 | anders | Treffer: **rundes** Bild + Name | Poster/Foto, darunter „Film · 2023 · ★ 7,5“ bzw. „Person“ | behalten |
+| S3 | anders | Treffer: **rundes** Bild + Name | Poster/Foto, darunter „Film · 2023 · ★ 7,5“ bzw. „Person“ | **anpassen:** Darstellung bleibt, aber TMDB-Bewertung als 0–100 (z. B. „★ 79“) |
 | S4 | neu | – | Markierung „In Bibliothek“ bei Treffern, die schon gespeichert sind | **anpassen:** Etikett bleibt, aber grün hinterlegt – einheitlich mit der grünen Markierung im Personen-Karussell (P3) |
 
 ## Detailseite Film/Serie
@@ -57,7 +57,7 @@ Legende in „Art“: **fehlt** = Funktion der Alt-App gibt es nicht mehr · **a
 |---|---|---|---|---|
 | D1 | anders | Oben großes Poster (volle Breite, 300 px) | Breites Szenenbild (16:9), darunter kleines Poster neben Titel und Metadaten | **zurück** |
 | D2 | anders | **FSK als Logo** neben dem Titel (Tippen → Erklärung) | FSK als Text-Chip (Tippen → gleiche Erklärung) | **zurück** |
-| D3 | anders | Zeilen „Öffentliches Rating: 7.5“, „Jahr: …“, „Genre: Action, Drama“, „Dauer: 2 Std. 5 Min.“ | Chips „Film · 2023 · 125 Min.“, „★ TMDB 7,5“, Genres als Chips | behalten |
+| D3 | anders | Zeilen „Öffentliches Rating: 7.5“, „Jahr: …“, „Genre: Action, Drama“, „Dauer: 2 Std. 5 Min.“ | Chips „Film · 2023 · 125 Min.“, „★ TMDB 7,5“, Genres als Chips | **anpassen:** Chips bleiben, aber TMDB-Bewertung wieder als 0–100 (z. B. „79“ statt „7,9“) |
 | D4 | anders | Serien: **„Dauer: N Staffeln“** | Serien: Folgenlänge in Minuten, keine Staffelzahl | **zurück** |
 | D5 | anders | Oscars: **eine Oscar-Statue pro Gewinn** als Bild | Pokal-Symbol + „N Oscars“ | behalten |
 | D6 | anders | Hinzufügen per **„+“-Button unten rechts** (verschwindet danach); Entfernen nur per Wischen in der Bibliothek | Knopfleiste: „Zur Bibliothek hinzufügen“/„Entfernen“, „Watchlist“, „Benachrichtigen“ | behalten |
@@ -116,6 +116,7 @@ Legende in „Art“: **fehlt** = Funktion der Alt-App gibt es nicht mehr · **a
 - **Bilder (D2, F3, L1):** FSK-Logos (farbig und `-bw`) und `login.png` wurden in Phase 4 gelöscht. Sie liegen noch im Tag `legacy-1.2.0` unter `assets/images/` und lassen sich von dort zurückholen.
 - **Trailer per Drehen (D11):** Braucht wieder einen eingebetteten YouTube-Player (früher `youtube_player_flutter`, in Phase 4 entfernt). Neue Abhängigkeit, also ADR.
 - **Staffelzahl (D4):** TMDB liefert `number_of_seasons` mit dem Detail-Request. Soll die Zahl auch in Liste, Filter und Sortierung erscheinen, braucht der gespeicherte Auszug ein neues Feld. Dann ändern sich Datenmodell, Rules mit Rules-Tests und ein ADR.
+- **TMDB-Bewertung 0–100 (D3, S3):** Nur die Anzeige ändert sich (Wert × 10, gerundet, wie in der Alt-App). Gespeichert, sortiert und gefiltert wird weiter mit 0–10. Ein gemeinsamer Formatierer für beide Screens.
 - **Halbe Sterne (D9, F5):** Datenmodell und Rules erlauben Werte von 0 bis 5 bereits. Nur die Eingabe fehlt.
 - **Grünes Karussell (P3):** Die Reihenfolge „Bibliothek zuerst“ gibt es schon. Neu sind nur die Darstellung und die grüne Markierung.
 - **Rückfragen (B7, W4):** Bestätigungsdialog vor dem Wischlöschen. Rückgängig bleibt zusätzlich.
@@ -133,8 +134,8 @@ Legende in „Art“: **fehlt** = Funktion der Alt-App gibt es nicht mehr · **a
 | Session | Punkte |
 |---|---|
 | Bibliothek + Filter | B4, B5, B7, F3, F4, F5, F9 (mit E2) |
-| Detailseite | A3, D1, D2, D4, D8, D9, D11 |
-| Person + Entdecken | P1, P3, S4 (gemeinsame Grün-Markierung) |
+| Detailseite | A3, D1, D2, D3, D4, D8, D9, D11 |
+| Person + Entdecken | P1, P3, S3, S4 (gemeinsame Grün-Markierung) |
 | Watchlists | W3, W4 |
 | Einstellungen + Login | E4, L1 (E2 nach der Bibliotheks-Session) |
 
