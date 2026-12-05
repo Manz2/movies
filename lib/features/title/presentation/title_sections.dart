@@ -11,24 +11,78 @@ import '../../../shared/widgets/poster_image.dart';
 import '../../../shared/widgets/star_rating_input.dart';
 import 'title_labels.dart';
 
-/// Poster und Platzhalter teilen sich beim Laden dieselbe Fläche.
+/// Abstand zwischen den Abschnitten der Detailseite.
+const titleSectionGap = 28.0;
+
+/// Wie weit Titel und Metadaten in das untere Ende des Posters ragen.
+const titleHeroOverlap = 96.0;
+
+/// Höhe des Posters oben auf der Detailseite für die Breite [width].
+double titleHeroHeight(double width) => (width * 1.1).clamp(340.0, 540.0);
+
+/// Poster über die volle Breite, unten in die Fläche der Seite verlaufend.
+///
+/// Poster und Platzhalter teilen sich beim Laden dieselbe Fläche, damit die
+/// Seite nicht springt.
 class TitlePoster extends StatelessWidget {
-  const TitlePoster({required this.posterPath, super.key});
+  const TitlePoster({
+    required this.posterPath,
+    required this.height,
+    super.key,
+  });
 
   final String? posterPath;
+  final double height;
 
   @override
-  Widget build(BuildContext context) => PosterImage(
-    posterPath: posterPath,
-    size: ImageSize.w780,
-    placeholderLabel: AppLocalizations.of(context).libraryNoPosterLabel,
-    width: double.infinity,
-    height: 300,
-    borderRadius: const BorderRadius.all(Radius.circular(12)),
-  );
+  Widget build(BuildContext context) {
+    final surface = Theme.of(context).colorScheme.surface;
+    return SizedBox(
+      height: height,
+      width: double.infinity,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          PosterImage(
+            posterPath: posterPath,
+            size: ImageSize.w780,
+            placeholderLabel: AppLocalizations.of(context).libraryNoPosterLabel,
+            width: double.infinity,
+            height: height,
+            borderRadius: BorderRadius.zero,
+          ),
+          // Oben abdunkeln, damit Statusleiste und AppBar-Symbole lesbar bleiben.
+          const DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment(0, -0.45),
+                colors: [Color(0x8C000000), Color(0x00000000)],
+              ),
+            ),
+          ),
+          // Unten in die Seitenfläche auslaufen; Titel liegt auf diesem Verlauf.
+          DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                stops: const [0.4, 0.72, 1],
+                colors: [
+                  surface.withValues(alpha: 0),
+                  surface.withValues(alpha: 0.6),
+                  surface,
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
-/// Titel und Meta-Daten unter dem Poster.
+/// Titel, TMDB-Wertung und Metadaten am unteren Rand des Posters.
 class TitleHeaderSection extends StatelessWidget {
   const TitleHeaderSection({
     required this.mediaRef,
@@ -65,24 +119,48 @@ class TitleHeaderSection extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-    final genreLabels = [
-      for (final id in summary.genreIds)
-        if (TmdbGenre.byId(id) case final genre?) titleGenreLabel(l10n, genre),
-    ];
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
           children: [
-            Flexible(
+            Expanded(
               child: Text(
                 summary.title,
-                style: theme.textTheme.headlineSmall?.copyWith(
-                  fontWeight: FontWeight.w600,
+                style: theme.textTheme.headlineLarge?.copyWith(
+                  fontWeight: FontWeight.w800,
+                  height: 1.05,
+                  letterSpacing: -0.6,
+                  color: colorScheme.onSurface,
                 ),
               ),
             ),
+            if (summary.voteAverage > 0) ...[
+              const SizedBox(width: 16),
+              _TmdbScore(voteAverage: summary.voteAverage),
+            ],
+          ],
+        ),
+        const SizedBox(height: 12),
+        Wrap(
+          spacing: 6,
+          runSpacing: 6,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            _MetaChip(label: titleMediaTypeLabel(l10n, mediaRef.type)),
+            if (summary.year case final year?) _MetaChip(label: '$year'),
+            if (mediaRef.type == MediaType.tv) ...[
+              if (numberOfSeasons case final count?)
+                _MetaChip(label: l10n.titleSeasonCount(count)),
+            ] else if (summary.runtimeMinutes case final minutes?)
+              _MetaChip(label: formatTitleRuntime(l10n, minutes)),
+            if (oscarWins > 0)
+              _MetaChip(
+                label: l10n.oscarWinsCount(oscarWins),
+                icon: Icons.emoji_events_outlined,
+                iconColor: colorScheme.tertiary,
+              ),
             if (summary.fsk case final fsk? when fsk.isNotEmpty)
               if (const {'0', '6', '12', '16', '18'}.contains(fsk))
                 Semantics(
@@ -92,7 +170,8 @@ class TitleHeaderSection extends StatelessWidget {
                     message: l10n.libraryFskBadge(fsk),
                     excludeFromSemantics: true,
                     child: IconButton(
-                      icon: FskLogo(rating: fsk, size: 32),
+                      visualDensity: VisualDensity.compact,
+                      icon: FskLogo(rating: fsk, size: 30),
                       onPressed: () => _showFskDialog(context, fsk),
                     ),
                   ),
@@ -100,99 +179,253 @@ class TitleHeaderSection extends StatelessWidget {
               else
                 ActionChip(
                   label: Text(l10n.libraryFskBadge(fsk)),
+                  visualDensity: VisualDensity.compact,
                   onPressed: () => _showFskDialog(context, fsk),
                 ),
           ],
         ),
-        const SizedBox(height: 8),
-        Wrap(
-          spacing: 8,
-          runSpacing: 6,
-          children: [
-            _MetaChip(label: titleMediaTypeLabel(l10n, mediaRef.type)),
-            if (summary.year case final year?) _MetaChip(label: '$year'),
-            if (mediaRef.type == MediaType.tv) ...[
-              if (numberOfSeasons case final count?)
-                _MetaChip(label: l10n.titleSeasonCount(count)),
-            ] else if (summary.runtimeMinutes case final minutes?)
-              _MetaChip(label: l10n.libraryRuntimeMinutes(minutes)),
-          ],
-        ),
-        const SizedBox(height: 10),
-        Wrap(
-          spacing: 12,
-          runSpacing: 6,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            if (summary.voteAverage > 0)
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    Icons.star_rounded,
-                    size: 18,
-                    color: colorScheme.primary,
-                  ),
-                  const SizedBox(width: 4),
-                  Text(
-                    l10n.titleTmdbRating(formatTmdbRating(summary.voteAverage)),
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ],
-              ),
-            if (oscarWins > 0)
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    Icons.emoji_events_outlined,
-                    size: 18,
-                    color: colorScheme.tertiary,
-                  ),
-                  const SizedBox(width: 4),
-                  Text(
-                    l10n.oscarWinsCount(oscarWins),
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ],
-              ),
-          ],
-        ),
-        if (genreLabels.isNotEmpty) ...[
-          const SizedBox(height: 12),
-          Wrap(
-            spacing: 6,
-            runSpacing: 6,
-            children: [
-              for (final label in genreLabels)
-                Chip(label: Text(label), visualDensity: VisualDensity.compact),
-            ],
-          ),
-        ],
       ],
     );
   }
 }
 
+/// TMDB-Wertung auf der Skala 0–100 (D3) mit Quelle darunter.
+class _TmdbScore extends StatelessWidget {
+  const _TmdbScore({required this.voteAverage});
+
+  final double voteAverage;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final score = formatTmdbRating(voteAverage);
+    return Semantics(
+      container: true,
+      label: l10n.titleTmdbRating(score),
+      excludeSemantics: true,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                Icons.star_rounded,
+                size: 24,
+                color: theme.colorScheme.primary,
+              ),
+              const SizedBox(width: 2),
+              Text(
+                score,
+                style: theme.textTheme.headlineSmall?.copyWith(
+                  fontWeight: FontWeight.w700,
+                  height: 1,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 2),
+          Text(
+            l10n.titleTmdbSource,
+            style: theme.textTheme.labelSmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _MetaChip extends StatelessWidget {
-  const _MetaChip({required this.label});
+  const _MetaChip({required this.label, this.icon, this.iconColor});
 
   final String label;
+  final IconData? icon;
+  final Color? iconColor;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
-        color: theme.colorScheme.surfaceContainerHighest,
-        borderRadius: BorderRadius.circular(6),
+        color: theme.colorScheme.surfaceContainerHighest.withValues(
+          alpha: 0.85,
+        ),
+        borderRadius: BorderRadius.circular(8),
       ),
-      child: Text(label, style: theme.textTheme.bodySmall),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (icon case final icon?) ...[
+            Icon(icon, size: 16, color: iconColor),
+            const SizedBox(width: 4),
+          ],
+          Text(label, style: theme.textTheme.labelLarge),
+        ],
+      ),
+    );
+  }
+}
+
+/// Hauptknopf „Zur Bibliothek hinzufügen“ plus beschriftete Kacheln.
+///
+/// Der Hauptknopf erscheint nur, solange der Titel nicht in der Bibliothek
+/// ist; entfernt wird ausschließlich per langem Drücken in der Bibliothek.
+/// Watchlist und Benachrichtigung bleiben beschriftet (D7). Den Trailer gibt
+/// es nur per Drehen ins Querformat (D11).
+class TitleActionsSection extends StatelessWidget {
+  const TitleActionsSection({
+    required this.inLibrary,
+    required this.isAlertActive,
+    required this.isTogglingAlert,
+    required this.onAddToLibrary,
+    required this.onOpenWatchlists,
+    required this.onToggleAlert,
+    super.key,
+  });
+
+  final bool inLibrary;
+  final bool isAlertActive;
+  final bool isTogglingAlert;
+  final VoidCallback onAddToLibrary;
+  final VoidCallback onOpenWatchlists;
+  final VoidCallback onToggleAlert;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (!inLibrary) ...[
+          FilledButton.icon(
+            style: FilledButton.styleFrom(
+              minimumSize: const Size.fromHeight(52),
+              shape: const RoundedRectangleBorder(
+                borderRadius: BorderRadius.all(Radius.circular(14)),
+              ),
+            ),
+            onPressed: onAddToLibrary,
+            icon: const Icon(Icons.bookmark_add_outlined),
+            label: Text(l10n.titleAddToLibrary),
+          ),
+          const SizedBox(height: 10),
+        ],
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: _ActionTile(
+                icon: Icons.playlist_add,
+                label: l10n.titleWatchlistButton,
+                onTap: onOpenWatchlists,
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: _ActionTile(
+                icon: isAlertActive
+                    ? Icons.notifications_active
+                    : Icons.notifications_none,
+                label: isAlertActive
+                    ? l10n.titleAlertDisable
+                    : l10n.titleAlertEnable,
+                selected: isAlertActive,
+                onTap: isTogglingAlert ? null : onToggleAlert,
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+class _ActionTile extends StatelessWidget {
+  const _ActionTile({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+    this.selected = false,
+  });
+
+  final IconData icon;
+  final String label;
+  final bool selected;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final enabled = onTap != null;
+    final foreground = selected
+        ? colorScheme.onSecondaryContainer
+        : colorScheme.onSurface;
+
+    final tile = Material(
+      color: selected ? colorScheme.secondaryContainer : Colors.transparent,
+      shape: RoundedRectangleBorder(
+        borderRadius: const BorderRadius.all(Radius.circular(14)),
+        side: selected
+            ? BorderSide.none
+            : BorderSide(color: colorScheme.outlineVariant),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 12),
+          child: Opacity(
+            opacity: enabled ? 1 : 0.5,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(icon, size: 22, color: foreground),
+                const SizedBox(height: 6),
+                Text(
+                  label,
+                  textAlign: TextAlign.center,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.labelMedium?.copyWith(
+                    color: foreground,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    return Semantics(button: true, enabled: enabled, child: tile);
+  }
+}
+
+/// Hinweis, dass der Trailer per Drehen eingebettet startet (D11).
+class TitleTrailerHint extends StatelessWidget {
+  const TitleTrailerHint({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final color = theme.colorScheme.onSurfaceVariant;
+    return Row(
+      children: [
+        Icon(Icons.screen_rotation_outlined, size: 16, color: color),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Text(
+            AppLocalizations.of(context).titleTrailerRotateDevice,
+            style: theme.textTheme.bodySmall?.copyWith(color: color),
+          ),
+        ),
+      ],
     );
   }
 }
@@ -214,10 +447,13 @@ class TitleRatingSection extends StatelessWidget {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
 
-    return Card(
-      margin: EdgeInsets.zero,
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: colorScheme.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(16),
+      ),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -254,7 +490,7 @@ class TitleRatingSection extends StatelessWidget {
   }
 }
 
-/// Beschreibung mit optionalem Ausklappen bei längeren Texten.
+/// Beschreibung, ab 220 Zeichen auf 4 Zeilen gekürzt (D10).
 class TitleOverviewSection extends StatefulWidget {
   const TitleOverviewSection({required this.overview, super.key});
 
@@ -273,176 +509,263 @@ class _TitleOverviewSectionState extends State<TitleOverviewSection> {
     final theme = Theme.of(context);
     final text = widget.overview.trim();
     final isLong = text.length > 220;
+    final bodyStyle = theme.textTheme.bodyLarge?.copyWith(height: 1.45);
 
+    if (text.isEmpty) {
+      return Text(
+        l10n.titleOverviewEmpty,
+        style: bodyStyle?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+      );
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(l10n.titleOverviewHeading, style: theme.textTheme.titleMedium),
-        const SizedBox(height: 8),
-        if (text.isEmpty)
-          Text(
-            l10n.titleOverviewEmpty,
-            style: theme.textTheme.bodyMedium?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
+        Text(
+          text,
+          maxLines: _expanded || !isLong ? null : 4,
+          overflow: _expanded || !isLong ? null : TextOverflow.ellipsis,
+          style: bodyStyle,
+        ),
+        if (isLong)
+          TextButton(
+            style: TextButton.styleFrom(
+              padding: EdgeInsets.zero,
+              visualDensity: VisualDensity.compact,
             ),
-          )
-        else ...[
-          Text(
-            text,
-            maxLines: _expanded || !isLong ? null : 4,
-            overflow: _expanded || !isLong ? null : TextOverflow.ellipsis,
-            style: theme.textTheme.bodyMedium,
+            onPressed: () => setState(() => _expanded = !_expanded),
+            child: Text(
+              _expanded
+                  ? l10n.titleOverviewShowLess
+                  : l10n.titleOverviewShowMore,
+            ),
           ),
-          if (isLong)
-            Align(
-              alignment: Alignment.centerLeft,
-              child: TextButton(
-                onPressed: () => setState(() => _expanded = !_expanded),
-                child: Text(
-                  _expanded
-                      ? l10n.titleOverviewShowLess
-                      : l10n.titleOverviewShowMore,
-                ),
-              ),
-            ),
-        ],
       ],
     );
   }
 }
 
-/// Trailer-Abschnitt zum Öffnen der YouTube-Trailer per `url_launcher`.
-class TitleTrailerSection extends StatelessWidget {
-  const TitleTrailerSection({
-    required this.youtubeKeys,
-    required this.onOpenTrailer,
-    super.key,
-  });
+/// Genres als Chips unter der Beschreibung.
+class TitleGenresSection extends StatelessWidget {
+  const TitleGenresSection({required this.genreIds, super.key});
 
-  final List<String> youtubeKeys;
-  final ValueChanged<String> onOpenTrailer;
+  final List<int> genreIds;
 
   @override
   Widget build(BuildContext context) {
-    if (youtubeKeys.isEmpty) return const SizedBox.shrink();
     final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    final genreLabels = [
+      for (final id in genreIds)
+        if (TmdbGenre.byId(id) case final genre?) titleGenreLabel(l10n, genre),
+    ];
+    if (genreLabels.isEmpty) return const SizedBox.shrink();
+    return Wrap(
+      spacing: 6,
+      runSpacing: 6,
       children: [
-        Text(l10n.titleTrailerHeading, style: theme.textTheme.titleMedium),
-        const SizedBox(height: 8),
-        Text(l10n.titleTrailerRotateDevice),
-        const SizedBox(height: 8),
-        FilledButton.tonalIcon(
-          onPressed: () => onOpenTrailer(youtubeKeys.first),
-          icon: const Icon(Icons.play_circle_outline),
-          label: Text(l10n.titleTrailerOpenYoutube),
+        for (final label in genreLabels)
+          Chip(label: Text(label), visualDensity: VisualDensity.compact),
+      ],
+    );
+  }
+}
+
+/// Regie als antippbare Kachel (Tippen → Personenseite).
+class TitleDirectorSection extends StatelessWidget {
+  const TitleDirectorSection({
+    required this.director,
+    required this.onOpenPerson,
+    super.key,
+  });
+
+  final PersonCredit director;
+  final ValueChanged<int> onOpenPerson;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return _FactTile(
+      label: AppLocalizations.of(context).titleDirectorLabel,
+      onTap: () => onOpenPerson(director.personId),
+      children: [
+        Text(
+          director.name,
+          style: theme.textTheme.titleSmall?.copyWith(
+            color: theme.colorScheme.primary,
+          ),
         ),
       ],
     );
   }
 }
 
-/// Regie und horizontale Besetzungsliste; Tap navigiert zu `/person/:id`.
+class _FactTile extends StatelessWidget {
+  const _FactTile({required this.label, required this.children, this.onTap});
+
+  final String label;
+  final List<Widget> children;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    return Material(
+      color: Colors.transparent,
+      shape: RoundedRectangleBorder(
+        borderRadius: const BorderRadius.all(Radius.circular(12)),
+        side: BorderSide(color: colorScheme.outlineVariant),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      label,
+                      style: theme.textTheme.labelMedium?.copyWith(
+                        color: colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ),
+                  if (onTap != null)
+                    Icon(
+                      Icons.chevron_right,
+                      size: 18,
+                      color: colorScheme.onSurfaceVariant,
+                    ),
+                ],
+              ),
+              const SizedBox(height: 6),
+              ...children,
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Überschrift eines Abschnitts mit optionaler Aktion rechts.
+class _SectionHeading extends StatelessWidget {
+  const _SectionHeading({required this.title, this.action});
+
+  final String title;
+  final Widget? action;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              title,
+              style: theme.textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
+          ?action,
+        ],
+      ),
+    );
+  }
+}
+
+/// Runde Porträts der Besetzung; Tap navigiert zu `/person/:id`.
 class TitleCastSection extends StatelessWidget {
   const TitleCastSection({
-    required this.director,
     required this.cast,
     required this.onOpenPerson,
     super.key,
   });
 
-  final PersonCredit? director;
   final List<CastMember> cast;
   final ValueChanged<int> onOpenPerson;
 
+  static const _photo = 100.0;
+
   @override
   Widget build(BuildContext context) {
-    if (director == null && cast.isEmpty) return const SizedBox.shrink();
+    if (cast.isEmpty) return const SizedBox.shrink();
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
+    final textHeight = MediaQuery.textScalerOf(context).scale(56);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (director case final dir?) ...[
-          Row(
-            children: [
-              Text(
-                '${l10n.titleDirectorLabel}: ',
-                style: theme.textTheme.titleSmall,
-              ),
-              Flexible(
-                child: TextButton(
-                  onPressed: () => onOpenPerson(dir.personId),
-                  child: Text(dir.name, overflow: TextOverflow.ellipsis),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-        ],
-        if (cast.isNotEmpty) ...[
-          Text(l10n.titleCastHeading, style: theme.textTheme.titleMedium),
-          const SizedBox(height: 8),
-          SizedBox(
-            height: 196,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              itemCount: cast.length,
-              separatorBuilder: (_, _) => const SizedBox(width: 12),
-              itemBuilder: (_, index) {
-                final member = cast[index];
-                return SizedBox(
-                  width: 100,
-                  child: InkWell(
-                    borderRadius: BorderRadius.circular(8),
-                    onTap: () => onOpenPerson(member.personId),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        PosterImage(
-                          posterPath: member.profilePath,
-                          size: ImageSize.w185,
-                          placeholderLabel: member.name,
-                          width: 100,
-                          height: 132,
+        _SectionHeading(title: l10n.titleCastHeading),
+        SizedBox(
+          height: _photo + 8 + textHeight,
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            itemCount: cast.length,
+            separatorBuilder: (_, _) => const SizedBox(width: 8),
+            itemBuilder: (_, index) {
+              final member = cast[index];
+              return SizedBox(
+                width: 110,
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(12),
+                  onTap: () => onOpenPerson(member.personId),
+                  child: Column(
+                    children: [
+                      PosterImage(
+                        posterPath: member.profilePath,
+                        size: ImageSize.w185,
+                        placeholderLabel: member.name,
+                        placeholderIcon: Icons.person_outline,
+                        width: _photo,
+                        height: _photo,
+                        borderRadius: const BorderRadius.all(
+                          Radius.circular(_photo / 2),
                         ),
-                        const SizedBox(height: 6),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        member.name,
+                        maxLines: 2,
+                        textAlign: TextAlign.center,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.labelLarge,
+                      ),
+                      if (member.character case final character?
+                          when character.isNotEmpty)
                         Text(
-                          member.name,
+                          character,
                           maxLines: 1,
+                          textAlign: TextAlign.center,
                           overflow: TextOverflow.ellipsis,
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            fontWeight: FontWeight.w600,
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant,
                           ),
                         ),
-                        if (member.character case final character?
-                            when character.isNotEmpty)
-                          Text(
-                            character,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: theme.textTheme.labelSmall?.copyWith(
-                              color: theme.colorScheme.onSurfaceVariant,
-                            ),
-                          ),
-                      ],
-                    ),
+                    ],
                   ),
-                );
-              },
-            ),
+                ),
+              );
+            },
           ),
-        ],
+        ),
       ],
     );
   }
 }
 
+enum _OfferKind { flatrate, rent, buy }
+
 /// Watch-Provider in Deutschland mit verpflichtender JustWatch-Attribution.
+///
+/// Ein Anbieter erscheint einmal; darunter steht, wie er den Titel anbietet.
 class TitleWatchProvidersSection extends StatelessWidget {
   const TitleWatchProvidersSection({
     required this.providers,
@@ -453,114 +776,152 @@ class TitleWatchProvidersSection extends StatelessWidget {
   final WatchProviders providers;
   final ValueChanged<String> onOpenLink;
 
+  String _kindLabel(AppLocalizations l10n, _OfferKind kind) => switch (kind) {
+    _OfferKind.flatrate => l10n.titleProvidersFlatrate,
+    _OfferKind.rent => l10n.titleProvidersRent,
+    _OfferKind.buy => l10n.titleProvidersBuy,
+  };
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final link = providers.link;
+    final hasLink = link != null && link.isNotEmpty;
+
+    final offers = <int, (WatchProvider, Set<_OfferKind>)>{};
+    for (final (kind, items) in [
+      (_OfferKind.flatrate, providers.flatrate),
+      (_OfferKind.rent, providers.rent),
+      (_OfferKind.buy, providers.buy),
+    ]) {
+      for (final provider in items) {
+        offers.putIfAbsent(provider.id, () => (provider, {})).$2.add(kind);
+      }
+    }
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(l10n.titleProvidersHeading, style: theme.textTheme.titleMedium),
-        const SizedBox(height: 8),
-        if (providers.isEmpty)
+        _SectionHeading(
+          title: l10n.titleProvidersHeading,
+          action: hasLink
+              ? TextButton.icon(
+                  style: TextButton.styleFrom(
+                    visualDensity: VisualDensity.compact,
+                  ),
+                  onPressed: () => onOpenLink(link),
+                  iconAlignment: IconAlignment.end,
+                  icon: const Icon(Icons.chevron_right, size: 18),
+                  label: Text(l10n.titleProvidersOpenLink),
+                )
+              : null,
+        ),
+        if (offers.isEmpty)
           Text(
             l10n.titleProvidersEmpty,
             style: theme.textTheme.bodyMedium?.copyWith(
               color: theme.colorScheme.onSurfaceVariant,
             ),
           )
-        else ...[
-          if (providers.flatrate.isNotEmpty)
-            _ProviderGroup(
-              title: l10n.titleProvidersFlatrate,
-              items: providers.flatrate,
-              onTap: link == null ? null : () => onOpenLink(link),
+        else
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            clipBehavior: Clip.none,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                for (final (index, (provider, kinds)) in offers.values.indexed)
+                  Padding(
+                    padding: EdgeInsets.only(left: index == 0 ? 0 : 8),
+                    child: _ProviderTile(
+                      provider: provider,
+                      offerLabel: [
+                        for (final kind in _OfferKind.values)
+                          if (kinds.contains(kind)) _kindLabel(l10n, kind),
+                      ].join(', '),
+                      onTap: hasLink ? () => onOpenLink(link) : null,
+                    ),
+                  ),
+              ],
             ),
-          if (providers.rent.isNotEmpty)
-            _ProviderGroup(
-              title: l10n.titleProvidersRent,
-              items: providers.rent,
-              onTap: link == null ? null : () => onOpenLink(link),
-            ),
-          if (providers.buy.isNotEmpty)
-            _ProviderGroup(
-              title: l10n.titleProvidersBuy,
-              items: providers.buy,
-              onTap: link == null ? null : () => onOpenLink(link),
-            ),
-        ],
-        const SizedBox(height: 6),
+          ),
+        const SizedBox(height: 8),
         Text(
           l10n.titleProvidersAttribution,
           style: theme.textTheme.bodySmall?.copyWith(
             color: theme.colorScheme.onSurfaceVariant,
           ),
         ),
-        if (link != null && link.isNotEmpty)
-          Align(
-            alignment: Alignment.centerLeft,
-            child: TextButton.icon(
-              onPressed: () => onOpenLink(link),
-              icon: const Icon(Icons.open_in_new, size: 16),
-              label: Text(l10n.titleProvidersOpenLink),
-            ),
-          ),
       ],
     );
   }
 }
 
-class _ProviderGroup extends StatelessWidget {
-  const _ProviderGroup({
-    required this.title,
-    required this.items,
+class _ProviderTile extends StatelessWidget {
+  const _ProviderTile({
+    required this.provider,
+    required this.offerLabel,
     required this.onTap,
   });
 
-  final String title;
-  final List<WatchProvider> items;
+  final WatchProvider provider;
+  final String offerLabel;
   final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(title, style: theme.textTheme.labelLarge),
-          const SizedBox(height: 6),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              for (final provider in items)
-                InkWell(
-                  borderRadius: BorderRadius.circular(8),
-                  onTap: onTap,
-                  child: Tooltip(
-                    message: provider.name,
-                    child: PosterImage(
-                      posterPath: provider.logoPath,
-                      size: ImageSize.w92,
-                      placeholderLabel: provider.name,
-                      width: 44,
-                      height: 44,
-                    ),
+    final colorScheme = theme.colorScheme;
+    return SizedBox(
+      width: 96,
+      child: Material(
+        color: colorScheme.surfaceContainerLow,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.all(Radius.circular(14)),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(8, 12, 8, 10),
+            child: Column(
+              children: [
+                PosterImage(
+                  posterPath: provider.logoPath,
+                  size: ImageSize.w92,
+                  placeholderLabel: provider.name,
+                  placeholderIcon: Icons.live_tv_outlined,
+                  width: 44,
+                  height: 44,
+                  borderRadius: const BorderRadius.all(Radius.circular(10)),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  provider.name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.labelMedium,
+                ),
+                Text(
+                  offerLabel,
+                  maxLines: 2,
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: colorScheme.onSurfaceVariant,
                   ),
                 ),
-            ],
+              ],
+            ),
           ),
-        ],
+        ),
       ),
     );
   }
 }
 
-/// Empfehlungen als horizontale Liste; Tap navigiert zum jeweiligen Titel.
+/// Empfehlungen als Poster mit Titel im Bild; Tap navigiert zum Titel.
 class TitleRecommendationsSection extends StatelessWidget {
   const TitleRecommendationsSection({
     required this.recommendations,
@@ -571,6 +932,9 @@ class TitleRecommendationsSection extends StatelessWidget {
   final List<RecommendedTitle> recommendations;
   final ValueChanged<MediaRef> onOpenTitle;
 
+  static const _width = 118.0;
+  static const _height = 177.0;
+
   @override
   Widget build(BuildContext context) {
     if (recommendations.isEmpty) return const SizedBox.shrink();
@@ -580,42 +944,60 @@ class TitleRecommendationsSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          l10n.titleRecommendationsHeading,
-          style: theme.textTheme.titleMedium,
-        ),
-        const SizedBox(height: 8),
+        _SectionHeading(title: l10n.titleRecommendationsHeading),
         SizedBox(
-          height: 204,
+          height: _height,
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
             itemCount: recommendations.length,
-            separatorBuilder: (_, _) => const SizedBox(width: 12),
+            separatorBuilder: (_, _) => const SizedBox(width: 10),
             itemBuilder: (_, index) {
               final rec = recommendations[index];
               return SizedBox(
-                width: 106,
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(8),
-                  onTap: () => onOpenTitle(rec.ref),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      PosterImage(
-                        posterPath: rec.summary.posterPath,
-                        size: ImageSize.w185,
-                        placeholderLabel: rec.summary.title,
-                        width: 106,
-                        height: 158,
-                      ),
-                      const SizedBox(height: 6),
-                      Text(
-                        rec.summary.title,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.bodySmall,
-                      ),
-                    ],
+                width: _width,
+                child: Material(
+                  shape: const RoundedRectangleBorder(
+                    borderRadius: BorderRadius.all(Radius.circular(10)),
+                  ),
+                  clipBehavior: Clip.antiAlias,
+                  child: InkWell(
+                    onTap: () => onOpenTitle(rec.ref),
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        PosterImage(
+                          posterPath: rec.summary.posterPath,
+                          size: ImageSize.w185,
+                          placeholderLabel: rec.summary.title,
+                          width: _width,
+                          height: _height,
+                          borderRadius: BorderRadius.zero,
+                        ),
+                        const DecoratedBox(
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              begin: Alignment(0, 0.1),
+                              end: Alignment.bottomCenter,
+                              colors: [Color(0x00000000), Color(0xD9000000)],
+                            ),
+                          ),
+                        ),
+                        Positioned(
+                          left: 8,
+                          right: 8,
+                          bottom: 8,
+                          child: Text(
+                            rec.summary.title,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.labelLarge?.copyWith(
+                              color: Colors.white,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               );
@@ -644,28 +1026,45 @@ class TitleDetailsSkeleton extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (includeHeader) ...[
-            _SkeletonBox(width: double.infinity, height: 32, color: color),
-            const SizedBox(height: 8),
-            _SkeletonBox(width: 140, height: 24, color: color),
+            _SkeletonBox(width: double.infinity, height: 36, color: color),
+            const SizedBox(height: 12),
+            _SkeletonBox(width: 180, height: 26, color: color),
             const SizedBox(height: 20),
+            _SkeletonBox(width: double.infinity, height: 52, color: color),
+            const SizedBox(height: titleSectionGap),
           ],
-          _SkeletonBox(width: 120, height: 18, color: color),
+          _SkeletonBox(width: double.infinity, height: 16, color: color),
           const SizedBox(height: 8),
-          _SkeletonBox(width: double.infinity, height: 14, color: color),
-          const SizedBox(height: 6),
-          _SkeletonBox(width: double.infinity, height: 14, color: color),
-          const SizedBox(height: 6),
-          _SkeletonBox(width: 220, height: 14, color: color),
-          const SizedBox(height: 20),
-          _SkeletonBox(width: 160, height: 18, color: color),
-          const SizedBox(height: 10),
+          _SkeletonBox(width: double.infinity, height: 16, color: color),
+          const SizedBox(height: 8),
+          _SkeletonBox(width: 220, height: 16, color: color),
+          const SizedBox(height: titleSectionGap),
           Row(
             children: [
-              _SkeletonBox(width: 44, height: 44, color: color),
-              const SizedBox(width: 8),
-              _SkeletonBox(width: 44, height: 44, color: color),
-              const SizedBox(width: 8),
-              _SkeletonBox(width: 44, height: 44, color: color),
+              Expanded(
+                child: _SkeletonBox(
+                  width: double.infinity,
+                  height: 72,
+                  color: color,
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: _SkeletonBox(
+                  width: double.infinity,
+                  height: 72,
+                  color: color,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: titleSectionGap),
+          Row(
+            children: [
+              for (var i = 0; i < 3; i++) ...[
+                if (i > 0) const SizedBox(width: 8),
+                _SkeletonBox(width: 96, height: 104, color: color),
+              ],
             ],
           ),
         ],
@@ -691,7 +1090,7 @@ class _SkeletonBox extends StatelessWidget {
     height: height,
     decoration: BoxDecoration(
       color: color,
-      borderRadius: BorderRadius.circular(8),
+      borderRadius: BorderRadius.circular(10),
     ),
   );
 }

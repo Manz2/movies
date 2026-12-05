@@ -421,11 +421,23 @@ abstract class AppLocalizations {
   /// **'Serien'**
   String get libraryMediaTypeTvPlural;
 
-  /// No description provided for @libraryRuntimeMinutes.
+  /// No description provided for @titleRuntimeMinutes.
   ///
   /// In de, this message translates to:
-  /// **'{minutes} Min.'**
-  String libraryRuntimeMinutes(int minutes);
+  /// **'{minutes}min'**
+  String titleRuntimeMinutes(int minutes);
+
+  /// No description provided for @titleRuntimeHours.
+  ///
+  /// In de, this message translates to:
+  /// **'{hours}h'**
+  String titleRuntimeHours(int hours);
+
+  /// No description provided for @titleRuntimeHoursMinutes.
+  ///
+  /// In de, this message translates to:
+  /// **'{hours}h {minutes}min'**
+  String titleRuntimeHoursMinutes(int hours, int minutes);
 
   /// No description provided for @libraryFskBadge.
   ///
@@ -853,12 +865,6 @@ abstract class AppLocalizations {
   /// **'Zur Bibliothek hinzufügen'**
   String get titleAddToLibrary;
 
-  /// No description provided for @titleRemoveFromLibrary.
-  ///
-  /// In de, this message translates to:
-  /// **'Aus Bibliothek entfernen'**
-  String get titleRemoveFromLibrary;
-
   /// No description provided for @titleInLibrary.
   ///
   /// In de, this message translates to:
@@ -871,12 +877,6 @@ abstract class AppLocalizations {
   /// **'Zur Bibliothek hinzugefügt.'**
   String get titleAddedToLibrary;
 
-  /// No description provided for @titleRemovedFromLibrary.
-  ///
-  /// In de, this message translates to:
-  /// **'Aus der Bibliothek entfernt.'**
-  String get titleRemovedFromLibrary;
-
   /// No description provided for @titlePrivateRatingLabel.
   ///
   /// In de, this message translates to:
@@ -888,6 +888,12 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'{rating} / 5'**
   String titlePrivateRatingValue(String rating);
+
+  /// No description provided for @titleTmdbSource.
+  ///
+  /// In de, this message translates to:
+  /// **'TMDB'**
+  String get titleTmdbSource;
 
   /// No description provided for @titleTmdbRating.
   ///
@@ -997,12 +1003,6 @@ abstract class AppLocalizations {
   /// **'Benachrichtigungen sind auf diesem Gerät nicht erlaubt.'**
   String get titleAlertPermissionDenied;
 
-  /// No description provided for @titleOverviewHeading.
-  ///
-  /// In de, this message translates to:
-  /// **'Beschreibung'**
-  String get titleOverviewHeading;
-
   /// No description provided for @titleOverviewEmpty.
   ///
   /// In de, this message translates to:
@@ -1020,12 +1020,6 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Weniger anzeigen'**
   String get titleOverviewShowLess;
-
-  /// No description provided for @titleTrailerHeading.
-  ///
-  /// In de, this message translates to:
-  /// **'Trailer'**
-  String get titleTrailerHeading;
 
   /// No description provided for @titleTrailerRotateDevice.
   ///
@@ -1072,13 +1066,13 @@ abstract class AppLocalizations {
   /// No description provided for @titleProvidersHeading.
   ///
   /// In de, this message translates to:
-  /// **'Streaming & Kauf (DE)'**
+  /// **'Verfügbar bei'**
   String get titleProvidersHeading;
 
   /// No description provided for @titleProvidersFlatrate.
   ///
   /// In de, this message translates to:
-  /// **'Flatrate'**
+  /// **'Abo'**
   String get titleProvidersFlatrate;
 
   /// No description provided for @titleProvidersRent.
@@ -1108,13 +1102,13 @@ abstract class AppLocalizations {
   /// No description provided for @titleProvidersOpenLink.
   ///
   /// In de, this message translates to:
-  /// **'Alle Angebote bei TMDB / JustWatch ansehen'**
+  /// **'Alle Angebote'**
   String get titleProvidersOpenLink;
 
   /// No description provided for @titleRecommendationsHeading.
   ///
   /// In de, this message translates to:
-  /// **'Ähnliche Titel'**
+  /// **'Das könnte dir gefallen'**
   String get titleRecommendationsHeading;
 
   /// No description provided for @titleExternalLinkError.

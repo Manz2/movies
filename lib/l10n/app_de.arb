@@ -90,9 +90,28 @@
   "libraryMediaTypeTv": "Serie",
   "libraryMediaTypeMoviesPlural": "Filme",
   "libraryMediaTypeTvPlural": "Serien",
-  "libraryRuntimeMinutes": "{minutes} Min.",
-  "@libraryRuntimeMinutes": {
+  "titleRuntimeMinutes": "{minutes}min",
+  "@titleRuntimeMinutes": {
     "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "titleRuntimeHours": "{hours}h",
+  "@titleRuntimeHours": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "titleRuntimeHoursMinutes": "{hours}h {minutes}min",
+  "@titleRuntimeHoursMinutes": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      },
       "minutes": {
         "type": "int"
       }
@@ -228,10 +247,8 @@
   "titleBackToLibrary": "Zur Bibliothek",
   "titleLoadErrorTitle": "Details konnten nicht geladen werden",
   "titleAddToLibrary": "Zur Bibliothek hinzufügen",
-  "titleRemoveFromLibrary": "Aus Bibliothek entfernen",
   "titleInLibrary": "In der Bibliothek",
   "titleAddedToLibrary": "Zur Bibliothek hinzugefügt.",
-  "titleRemovedFromLibrary": "Aus der Bibliothek entfernt.",
   "titlePrivateRatingLabel": "Eigene Bewertung",
   "titlePrivateRatingValue": "{rating} / 5",
   "@titlePrivateRatingValue": {
@@ -241,6 +258,7 @@
       }
     }
   },
+  "titleTmdbSource": "TMDB",
   "titleTmdbRating": "TMDB {rating}",
   "@titleTmdbRating": {
     "placeholders": {
@@ -271,11 +289,9 @@
   "titleAlertEnabledMessage": "Verfügbarkeits-Benachrichtigung aktiviert.",
   "titleAlertDisabledMessage": "Verfügbarkeits-Benachrichtigung deaktiviert.",
   "titleAlertPermissionDenied": "Benachrichtigungen sind auf diesem Gerät nicht erlaubt.",
-  "titleOverviewHeading": "Beschreibung",
   "titleOverviewEmpty": "Keine Beschreibung verfügbar.",
   "titleOverviewShowMore": "Mehr anzeigen",
   "titleOverviewShowLess": "Weniger anzeigen",
-  "titleTrailerHeading": "Trailer",
   "titleTrailerRotateDevice": "Gerät drehen, um den Trailer im Vollbild abzuspielen.",
   "titleTrailerOpenYoutube": "Trailer auf YouTube öffnen",
   "titleTrailerLoading": "Trailer wird geladen …",
@@ -283,14 +299,14 @@
   "titleTrailerTapToPlay": "Tippe auf Wiedergabe, um den Trailer zu starten.",
   "titleDirectorLabel": "Regie",
   "titleCastHeading": "Besetzung",
-  "titleProvidersHeading": "Streaming & Kauf (DE)",
-  "titleProvidersFlatrate": "Flatrate",
+  "titleProvidersHeading": "Verfügbar bei",
+  "titleProvidersFlatrate": "Abo",
   "titleProvidersRent": "Leihen",
   "titleProvidersBuy": "Kaufen",
   "titleProvidersEmpty": "Aktuell keine Streaming-Anbieter in Deutschland gefunden.",
   "titleProvidersAttribution": "Streaming-Daten: JustWatch",
-  "titleProvidersOpenLink": "Alle Angebote bei TMDB / JustWatch ansehen",
-  "titleRecommendationsHeading": "Ähnliche Titel",
+  "titleProvidersOpenLink": "Alle Angebote",
+  "titleRecommendationsHeading": "Das könnte dir gefallen",
   "titleExternalLinkError": "Link konnte nicht geöffnet werden.",
   "titleFskDescription0": "Keine Altersbeschränkung.",
   "titleFskDescription6": "Freigegeben ab 6 Jahren.",

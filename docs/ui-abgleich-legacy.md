@@ -56,22 +56,24 @@ Legende in „Art“: **fehlt** = Funktion der Alt-App gibt es nicht mehr · **a
 
 | # | Art | Vorher | Jetzt | Entscheidung |
 |---|---|---|---|---|
-| D1 | anders | Oben großes Poster (volle Breite, 300 px) | Breites Szenenbild (16:9), darunter kleines Poster neben Titel und Metadaten | **zurück** – **umgesetzt** |
+| D1 | anders | Oben großes Poster (volle Breite, 300 px) | Breites Szenenbild (16:9), darunter kleines Poster neben Titel und Metadaten | **zurück** – **umgesetzt** Neugestaltung: Poster randlos über die volle Breite, läuft unten in die Seite aus; Titel liegt auf dem Verlauf. |
 | D2 | anders | **FSK als Logo** neben dem Titel (Tippen → Erklärung) | FSK als Text-Chip (Tippen → gleiche Erklärung) | **zurück** – **umgesetzt** |
-| D3 | anders | Zeilen „Öffentliches Rating: 7.5“, „Jahr: …“, „Genre: Action, Drama“, „Dauer: 2 Std. 5 Min.“ | Chips „Film · 2023 · 125 Min.“, „★ TMDB 7,5“, Genres als Chips | **anpassen:** Chips bleiben, aber TMDB-Bewertung wieder als 0–100 (z. B. „79“ statt „7,9“) – **umgesetzt** |
+| D3 | anders | Zeilen „Öffentliches Rating: 7.5“, „Jahr: …“, „Genre: Action, Drama“, „Dauer: 2 Std. 5 Min.“ | Chips „Film · 2023 · 125 Min.“, „★ TMDB 7,5“, Genres als Chips | **anpassen:** Chips bleiben, aber TMDB-Bewertung wieder als 0–100 (z. B. „79“ statt „7,9“) – **umgesetzt** Neugestaltung: Typ, Jahr, Dauer/Staffeln und Oscars bleiben Chips am Titel, die Genre-Chips stehen unter der Beschreibung; die Laufzeit steht wieder in Stunden und Minuten („30min“, „2h 20min“); die TMDB-Wertung (0–100) steht groß rechts neben dem Titel. |
 | D4 | anders | Serien: **„Dauer: N Staffeln“** | Serien: Folgenlänge in Minuten, keine Staffelzahl | **zurück** – **umgesetzt** |
 | D5 | anders | Oscars: **eine Oscar-Statue pro Gewinn** als Bild | Pokal-Symbol + „N Oscars“ | behalten |
-| D6 | anders | Hinzufügen per **„+“-Button unten rechts** (verschwindet danach); Entfernen nur per Wischen in der Bibliothek | Knopfleiste: „Zur Bibliothek hinzufügen“/„Entfernen“, „Watchlist“, „Benachrichtigen“ | behalten |
-| D7 | anders | Glocke und Auge (Watchlist) als Symbole in der AppBar | Als beschriftete Knöpfe in der Knopfleiste | behalten |
+| D6 | anders | Hinzufügen per **„+“-Button unten rechts** (verschwindet danach); Entfernen nur per Wischen in der Bibliothek | Knopfleiste: „Zur Bibliothek hinzufügen“/„Entfernen“, „Watchlist“, „Benachrichtigen“ | behalten Neugestaltung: „Zur Bibliothek hinzufügen“ als breiter Hauptknopf, nur solange der Titel nicht in der Bibliothek ist. Den Knopf „Aus Bibliothek entfernen“ gibt es nicht mehr; entfernt wird nur per langem Drücken in der Bibliothek (wie in der Alt-App nur dort). |
+| D7 | anders | Glocke und Auge (Watchlist) als Symbole in der AppBar | Als beschriftete Knöpfe in der Knopfleiste | behalten Neugestaltung: Watchlist und Benachrichtigen als beschriftete Kacheln. |
 | D8 | anders | Watchlist-Dialog: Liste antippen → hinzugefügt, Dialog schließt | Checkboxen je Liste (hinzufügen **und** entfernen), mehrere Listen möglich, „Neue Liste“ im Dialog | **zurück** – **umgesetzt**. Vorhandene Einträge sind mit einem Haken markiert. „Neue Liste“ legt die Liste an und fügt den Titel direkt hinzu. |
 | D9 | anders | **Bewertung: 5 Sterne mit halben Sternen** (Tippen/Ziehen) | Nur ganze Sterne per Tippen; erneutes Tippen auf denselben Stern setzt 0. Halbe Werte werden nur angezeigt (z. B. aus migrierten Daten) | **zurück** – **umgesetzt** |
-| D10 | anders | Beschreibung ohne Überschrift, ab ~300 Zeichen auf 5 Zeilen gekürzt, Tippen auf den Text klappt auf | Überschrift „Beschreibung“, ab 220 Zeichen auf 4 Zeilen, Knopf „Mehr anzeigen“ | behalten |
-| D11 | fehlt | **Trailer: Gerät drehen → eingebetteter Player startet im Vollbild**; Hinweis „Gerät rotieren“ + Knopf „YouTube“ | Nur Knopf „Trailer auf YouTube öffnen“ (öffnet YouTube-App/Browser). Der eingebettete Player (`youtube_player_flutter`) wurde in Phase 4 entfernt | **zurück** – **umgesetzt** |
-| D12 | anders | „Director: Name“ als Link über der Beschreibung | „Regie: Name“ als Link über der Besetzung | behalten |
-| D13 | anders | Besetzung mit **runden** Fotos, Name, Rolle | Rechteckige Fotos, Name, Rolle | behalten |
-| D14 | anders | Anbieter: alle Logos (50 px) in einer Zeile, Tippen öffnet JustWatch-Seite | Gruppiert nach „Flatrate“, „Leihen“, „Kaufen“ (44 px), Hinweis „Streaming-Daten: JustWatch“, Link-Knopf | Pflicht (Attribution) |
-| D15 | anders | „Das könnte dir gefallen:“ | „Ähnliche Titel“ | behalten |
+| D10 | anders | Beschreibung ohne Überschrift, ab ~300 Zeichen auf 5 Zeilen gekürzt, Tippen auf den Text klappt auf | Überschrift „Beschreibung“, ab 220 Zeichen auf 4 Zeilen, Knopf „Mehr anzeigen“ | behalten Neugestaltung: ohne Überschrift, sonst unverändert. |
+| D11 | fehlt | **Trailer: Gerät drehen → eingebetteter Player startet im Vollbild**; Hinweis „Gerät rotieren“ + Knopf „YouTube“ | Nur Knopf „Trailer auf YouTube öffnen“ (öffnet YouTube-App/Browser). Der eingebettete Player (`youtube_player_flutter`) wurde in Phase 4 entfernt | **zurück** – **umgesetzt** Neugestaltung: kein Trailer-Knopf mehr, nur Drehen; der Drehhinweis bleibt. YouTube öffnet nur noch der Player bei einem Fehler. |
+| D12 | anders | „Director: Name“ als Link über der Beschreibung | „Regie: Name“ als Link über der Besetzung | behalten Neugestaltung: Regie als antippbare Kachel unter Beschreibung und Genres. |
+| D13 | anders | Besetzung mit **runden** Fotos, Name, Rolle | Rechteckige Fotos, Name, Rolle | behalten Neugestaltung: wieder **runde** Fotos (100 px). |
+| D14 | anders | Anbieter: alle Logos (50 px) in einer Zeile, Tippen öffnet JustWatch-Seite | Gruppiert nach „Flatrate“, „Leihen“, „Kaufen“ (44 px), Hinweis „Streaming-Daten: JustWatch“, Link-Knopf | Pflicht (Attribution) Neugestaltung: „Verfügbar bei“ zeigt jeden Anbieter einmal als Kachel mit Angebotsart („Abo“, „Leihen“, „Kaufen“); Attribution darunter, „Alle Angebote“ öffnet die TMDB-Watch-Seite. |
+| D15 | anders | „Das könnte dir gefallen:“ | „Ähnliche Titel“ | behalten Neugestaltung: wieder „Das könnte dir gefallen“, Titel im Poster. |
 | D16 | neu | – | Fehlerkarte mit „Erneut versuchen“, wenn TMDB nicht lädt | behalten |
+
+**Neugestaltung (2026-12-05):** Die Detailseite folgt einem dunklen, bildbetonten Entwurf, ohne die Entscheidungen mit „zurück“ oder „anpassen“ aufzugeben. Wo beide kollidieren, gelten diese Entscheidungen; Punkte mit „behalten“ durften dem Entwurf folgen. Änderungen stehen als „Neugestaltung“ in den Zeilen oben. Nicht übernommen: Drehbuch (liefert der Detail-Request nicht), Stimmenzahl (nicht im Auszug), Abspielen-Knopf (es gibt nur Trailer).
 
 ## Person (Schauspieler/Regie)
 

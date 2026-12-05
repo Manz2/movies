@@ -63,5 +63,14 @@ String titleFskDescription(AppLocalizations l10n, String fsk) => switch (fsk) {
   _ => l10n.titleFskDescriptionUnknown,
 };
 
+/// Laufzeit als „30min“, „2h“ oder „2h 20min“.
+String formatTitleRuntime(AppLocalizations l10n, int totalMinutes) {
+  final hours = totalMinutes ~/ 60;
+  final minutes = totalMinutes % 60;
+  if (hours == 0) return l10n.titleRuntimeMinutes(minutes);
+  if (minutes == 0) return l10n.titleRuntimeHours(hours);
+  return l10n.titleRuntimeHoursMinutes(hours, minutes);
+}
+
 String formatDecimalRating(AppLocalizations l10n, double value) =>
     NumberFormat('0.#', l10n.localeName).format(value);

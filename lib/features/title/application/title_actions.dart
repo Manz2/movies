@@ -33,7 +33,6 @@ abstract class TitleCommandError with _$TitleCommandError {
 enum TitleActionFeedbackKind {
   addedToLibrary,
   addedToWatchlist,
-  removedFromLibrary,
   alertEnabled,
   alertDisabled,
   alertPermissionDenied,
@@ -98,21 +97,6 @@ class TitleActions extends _$TitleActions {
     );
     _emitFeedback(TitleActionFeedbackKind.addedToLibrary);
     unawaited(_trackWrite(uid, () => repository.put(entry)));
-  }
-
-  /// Entfernt [media] aus der Bibliothek (offline-fähig).
-  void removeFromLibrary(MediaRef media) {
-    final uid = ref.read(currentUidProvider);
-    final repository = ref.read(libraryRepositoryProvider);
-    if (uid == null || repository == null) return;
-
-    _reconciledSummaries.remove(media);
-    if (state.pendingRatings.containsKey(media)) {
-      final nextRatings = {...state.pendingRatings}..remove(media);
-      state = state.copyWith(pendingRatings: nextRatings);
-    }
-    _emitFeedback(TitleActionFeedbackKind.removedFromLibrary);
-    unawaited(_trackWrite(uid, () => repository.delete(media)));
   }
 
   /// Speichert das private Rating (`0.0..5.0`) für [media] (offline-fähig).

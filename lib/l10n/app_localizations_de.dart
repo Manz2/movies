@@ -197,8 +197,18 @@ class AppLocalizationsDe extends AppLocalizations {
   String get libraryMediaTypeTvPlural => 'Serien';
 
   @override
-  String libraryRuntimeMinutes(int minutes) {
-    return '$minutes Min.';
+  String titleRuntimeMinutes(int minutes) {
+    return '${minutes}min';
+  }
+
+  @override
+  String titleRuntimeHours(int hours) {
+    return '${hours}h';
+  }
+
+  @override
+  String titleRuntimeHoursMinutes(int hours, int minutes) {
+    return '${hours}h ${minutes}min';
   }
 
   @override
@@ -431,16 +441,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get titleAddToLibrary => 'Zur Bibliothek hinzufügen';
 
   @override
-  String get titleRemoveFromLibrary => 'Aus Bibliothek entfernen';
-
-  @override
   String get titleInLibrary => 'In der Bibliothek';
 
   @override
   String get titleAddedToLibrary => 'Zur Bibliothek hinzugefügt.';
-
-  @override
-  String get titleRemovedFromLibrary => 'Aus der Bibliothek entfernt.';
 
   @override
   String get titlePrivateRatingLabel => 'Eigene Bewertung';
@@ -449,6 +453,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String titlePrivateRatingValue(String rating) {
     return '$rating / 5';
   }
+
+  @override
+  String get titleTmdbSource => 'TMDB';
 
   @override
   String titleTmdbRating(String rating) {
@@ -518,9 +525,6 @@ class AppLocalizationsDe extends AppLocalizations {
       'Benachrichtigungen sind auf diesem Gerät nicht erlaubt.';
 
   @override
-  String get titleOverviewHeading => 'Beschreibung';
-
-  @override
   String get titleOverviewEmpty => 'Keine Beschreibung verfügbar.';
 
   @override
@@ -528,9 +532,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get titleOverviewShowLess => 'Weniger anzeigen';
-
-  @override
-  String get titleTrailerHeading => 'Trailer';
 
   @override
   String get titleTrailerRotateDevice =>
@@ -557,10 +558,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get titleCastHeading => 'Besetzung';
 
   @override
-  String get titleProvidersHeading => 'Streaming & Kauf (DE)';
+  String get titleProvidersHeading => 'Verfügbar bei';
 
   @override
-  String get titleProvidersFlatrate => 'Flatrate';
+  String get titleProvidersFlatrate => 'Abo';
 
   @override
   String get titleProvidersRent => 'Leihen';
@@ -576,11 +577,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get titleProvidersAttribution => 'Streaming-Daten: JustWatch';
 
   @override
-  String get titleProvidersOpenLink =>
-      'Alle Angebote bei TMDB / JustWatch ansehen';
+  String get titleProvidersOpenLink => 'Alle Angebote';
 
   @override
-  String get titleRecommendationsHeading => 'Ähnliche Titel';
+  String get titleRecommendationsHeading => 'Das könnte dir gefallen';
 
   @override
   String get titleExternalLinkError => 'Link konnte nicht geöffnet werden.';

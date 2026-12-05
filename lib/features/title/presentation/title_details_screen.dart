@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -44,13 +45,34 @@ class TitleDetailsScreen extends ConsumerStatefulWidget {
 }
 
 class _TitleDetailsScreenState extends ConsumerState<TitleDetailsScreen> {
+  final _scrollController = ScrollController();
+
+  /// Zuletzt berechnete Posterhöhe; bestimmt, ab wann die AppBar deckend wird.
+  double _heroHeight = 0;
+  var _heroScrolledAway = false;
+
   @override
   void initState() {
     super.initState();
+    _scrollController.addListener(_onScroll);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       _tryReconcileSummary();
     });
+  }
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  void _onScroll() {
+    final threshold = _heroHeight - titleHeroOverlap - kToolbarHeight;
+    final hidden = _scrollController.offset > threshold;
+    if (hidden != _heroScrolledAway) {
+      setState(() => _heroScrolledAway = hidden);
+    }
   }
 
   void _tryReconcileSummary({
@@ -109,8 +131,6 @@ class _TitleDetailsScreenState extends ConsumerState<TitleDetailsScreen> {
     final message = switch (feedback.kind) {
       TitleActionFeedbackKind.addedToLibrary => l10n.titleAddedToLibrary,
       TitleActionFeedbackKind.addedToWatchlist => l10n.titleWatchlistAdded,
-      TitleActionFeedbackKind.removedFromLibrary =>
-        l10n.titleRemovedFromLibrary,
       TitleActionFeedbackKind.alertEnabled => l10n.titleAlertEnabledMessage,
       TitleActionFeedbackKind.alertDisabled => l10n.titleAlertDisabledMessage,
       TitleActionFeedbackKind.alertPermissionDenied =>
@@ -197,107 +217,149 @@ class _TitleDetailsScreenState extends ConsumerState<TitleDetailsScreen> {
     final showTrailer = trailerId != null && landscape;
     final isCurrent = ModalRoute.isCurrentOf(context) ?? true;
 
+    final colorScheme = Theme.of(context).colorScheme;
+    final heroHeight = titleHeroHeight(MediaQuery.sizeOf(context).width);
+    _heroHeight = heroHeight;
+    final heroHidden = _heroScrolledAway;
+
     final detailPage = Scaffold(
+      extendBodyBehindAppBar: true,
       appBar: AppBar(
-        title: Text(summary?.title ?? ''),
+        backgroundColor: heroHidden ? colorScheme.surface : Colors.transparent,
+        foregroundColor: heroHidden ? colorScheme.onSurface : Colors.white,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        scrolledUnderElevation: 0,
+        systemOverlayStyle: heroHidden ? null : SystemUiOverlayStyle.light,
+        title: AnimatedOpacity(
+          opacity: heroHidden ? 1 : 0,
+          duration: const Duration(milliseconds: 150),
+          child: Text(summary?.title ?? ''),
+        ),
         actions: [HomeAppBarButton(onPressed: () => context.go(Routes.home))],
       ),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        controller: _scrollController,
+        padding: EdgeInsets.only(
+          bottom: 32 + MediaQuery.paddingOf(context).bottom,
+        ),
         children: [
-          TitlePoster(posterPath: summary?.posterPath),
-          const SizedBox(height: 16),
-          if (summary != null) ...[
-            TitleHeaderSection(
-              mediaRef: widget.mediaRef,
-              summary: summary,
-              oscarWins: oscarWins,
-              numberOfSeasons: details?.numberOfSeasons,
-            ),
-            const SizedBox(height: 16),
-            _TitleActionBar(
-              mediaRef: widget.mediaRef,
-              summary: summary,
-              inLibrary: entry != null,
-              isAlertActive: isAlertActive,
-              isTogglingAlert: isTogglingAlert,
-              onToggleLibrary: () {
-                final actions = ref.read(titleActionsProvider.notifier);
-                if (entry != null) {
-                  actions.removeFromLibrary(widget.mediaRef);
-                } else {
-                  actions.addToLibrary(widget.mediaRef, summary);
-                }
-              },
-              onOpenWatchlists: () => unawaited(
-                showTitleWatchlistDialog(
-                  context,
-                  media: widget.mediaRef,
-                  title: summary.title,
-                  posterPath: summary.posterPath,
+          Stack(
+            children: [
+              TitlePoster(posterPath: summary?.posterPath, height: heroHeight),
+              if (summary != null)
+                Padding(
+                  padding: EdgeInsets.fromLTRB(
+                    16,
+                    heroHeight - titleHeroOverlap,
+                    16,
+                    0,
+                  ),
+                  child: TitleHeaderSection(
+                    mediaRef: widget.mediaRef,
+                    summary: summary,
+                    oscarWins: oscarWins,
+                    numberOfSeasons: details?.numberOfSeasons,
+                  ),
                 ),
-              ),
-              onToggleAlert: () => unawaited(
-                ref
-                    .read(titleActionsProvider.notifier)
-                    .toggleAlert(media: widget.mediaRef, title: summary.title),
-              ),
-            ),
-            if (entry != null) ...[
-              const SizedBox(height: 12),
-              TitleRatingSection(
-                rating: pendingRating ?? entry.privateRating,
-                onRatingChanged: (rating) => ref
-                    .read(titleActionsProvider.notifier)
-                    .setPrivateRating(widget.mediaRef, rating),
-              ),
             ],
-            const SizedBox(height: 20),
-          ],
-          switch (detailsAsync) {
-            AsyncLoading() => TitleDetailsSkeleton(
-              includeHeader: summary == null,
-            ),
-            AsyncError(:final error) => _TitleDetailsErrorCard(
-              message: titleErrorMessage(l10n, error),
-              onRetry: () => ref
-                  .read(titleActionsProvider.notifier)
-                  .retryDetails(widget.mediaRef),
-            ),
-            AsyncData(:final value) => Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                TitleOverviewSection(overview: value.overview),
-                if (value.youtubeTrailerKeys.isNotEmpty) ...[
+                if (summary != null) ...[
                   const SizedBox(height: 20),
-                  TitleTrailerSection(
-                    youtubeKeys: value.youtubeTrailerKeys,
-                    onOpenTrailer: (key) => unawaited(_openTrailer(key)),
+                  TitleActionsSection(
+                    inLibrary: entry != null,
+                    isAlertActive: isAlertActive,
+                    isTogglingAlert: isTogglingAlert,
+                    onAddToLibrary: () => ref
+                        .read(titleActionsProvider.notifier)
+                        .addToLibrary(widget.mediaRef, summary),
+                    onOpenWatchlists: () => unawaited(
+                      showTitleWatchlistDialog(
+                        context,
+                        media: widget.mediaRef,
+                        title: summary.title,
+                        posterPath: summary.posterPath,
+                      ),
+                    ),
+                    onToggleAlert: () => unawaited(
+                      ref
+                          .read(titleActionsProvider.notifier)
+                          .toggleAlert(
+                            media: widget.mediaRef,
+                            title: summary.title,
+                          ),
+                    ),
                   ),
+                  if (trailerId != null) ...[
+                    const SizedBox(height: 10),
+                    const TitleTrailerHint(),
+                  ],
+                  if (entry != null) ...[
+                    const SizedBox(height: 16),
+                    TitleRatingSection(
+                      rating: pendingRating ?? entry.privateRating,
+                      onRatingChanged: (rating) => ref
+                          .read(titleActionsProvider.notifier)
+                          .setPrivateRating(widget.mediaRef, rating),
+                    ),
+                  ],
                 ],
-                if (value.director != null || value.cast.isNotEmpty) ...[
-                  const SizedBox(height: 20),
-                  TitleCastSection(
-                    director: value.director,
-                    cast: value.cast,
-                    onOpenPerson: _navigateToPerson,
+                const SizedBox(height: 24),
+                switch (detailsAsync) {
+                  AsyncLoading() => TitleDetailsSkeleton(
+                    includeHeader: summary == null,
                   ),
-                ],
-                const SizedBox(height: 20),
-                TitleWatchProvidersSection(
-                  providers: value.providers,
-                  onOpenLink: (url) => unawaited(_openExternalUrl(url)),
-                ),
-                if (value.recommendations.isNotEmpty) ...[
-                  const SizedBox(height: 20),
-                  TitleRecommendationsSection(
-                    recommendations: value.recommendations,
-                    onOpenTitle: _navigateToTitle,
+                  AsyncError(:final error) => _TitleDetailsErrorCard(
+                    message: titleErrorMessage(l10n, error),
+                    onRetry: () => ref
+                        .read(titleActionsProvider.notifier)
+                        .retryDetails(widget.mediaRef),
                   ),
-                ],
+                  AsyncData(:final value) => Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      TitleOverviewSection(overview: value.overview),
+                      if (value.summary.genreIds.isNotEmpty) ...[
+                        const SizedBox(height: 16),
+                        TitleGenresSection(genreIds: value.summary.genreIds),
+                      ],
+                      if (value.director case final director?) ...[
+                        const SizedBox(height: 20),
+                        TitleDirectorSection(
+                          director: director,
+                          onOpenPerson: _navigateToPerson,
+                        ),
+                      ],
+                      const SizedBox(height: titleSectionGap),
+                      TitleWatchProvidersSection(
+                        providers: value.providers,
+                        onOpenLink: (url) => unawaited(_openExternalUrl(url)),
+                      ),
+                      if (value.cast.isNotEmpty) ...[
+                        const SizedBox(height: titleSectionGap),
+                        TitleCastSection(
+                          cast: value.cast,
+                          onOpenPerson: _navigateToPerson,
+                        ),
+                      ],
+                      if (value.recommendations.isNotEmpty) ...[
+                        const SizedBox(height: titleSectionGap),
+                        TitleRecommendationsSection(
+                          recommendations: value.recommendations,
+                          onOpenTitle: _navigateToTitle,
+                        ),
+                      ],
+                    ],
+                  ),
+                },
               ],
             ),
-          },
+          ),
         ],
       ),
     );
@@ -313,68 +375,6 @@ class _TitleDetailsScreenState extends ConsumerState<TitleDetailsScreen> {
             fullscreen: showTrailer,
             playing: showTrailer && isCurrent,
             onOpenYoutube: () => unawaited(_openTrailer(trailerId)),
-          ),
-      ],
-    );
-  }
-}
-
-class _TitleActionBar extends StatelessWidget {
-  const _TitleActionBar({
-    required this.mediaRef,
-    required this.summary,
-    required this.inLibrary,
-    required this.isAlertActive,
-    required this.isTogglingAlert,
-    required this.onToggleLibrary,
-    required this.onOpenWatchlists,
-    required this.onToggleAlert,
-  });
-
-  final MediaRef mediaRef;
-  final TitleSummary summary;
-  final bool inLibrary;
-  final bool isAlertActive;
-  final bool isTogglingAlert;
-  final VoidCallback onToggleLibrary;
-  final VoidCallback onOpenWatchlists;
-  final VoidCallback onToggleAlert;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return Wrap(
-      spacing: 8,
-      runSpacing: 8,
-      children: [
-        if (inLibrary)
-          FilledButton.tonalIcon(
-            onPressed: onToggleLibrary,
-            icon: const Icon(Icons.bookmark_remove_outlined),
-            label: Text(l10n.titleRemoveFromLibrary),
-          )
-        else
-          FilledButton.icon(
-            onPressed: onToggleLibrary,
-            icon: const Icon(Icons.bookmark_add_outlined),
-            label: Text(l10n.titleAddToLibrary),
-          ),
-        OutlinedButton.icon(
-          onPressed: onOpenWatchlists,
-          icon: const Icon(Icons.playlist_add),
-          label: Text(l10n.titleWatchlistButton),
-        ),
-        if (isAlertActive)
-          FilledButton.tonalIcon(
-            onPressed: isTogglingAlert ? null : onToggleAlert,
-            icon: const Icon(Icons.notifications_active),
-            label: Text(l10n.titleAlertDisable),
-          )
-        else
-          OutlinedButton.icon(
-            onPressed: isTogglingAlert ? null : onToggleAlert,
-            icon: const Icon(Icons.notifications_none),
-            label: Text(l10n.titleAlertEnable),
           ),
       ],
     );

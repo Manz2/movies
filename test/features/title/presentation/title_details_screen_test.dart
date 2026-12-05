@@ -166,7 +166,8 @@ void main() {
       delta,
       scrollable: find.byType(Scrollable).first,
     );
-    await tester.ensureVisible(finder);
+    // Mittig ausrichten: Oben liegt die transparente AppBar über dem Inhalt.
+    await Scrollable.ensureVisible(tester.element(finder), alignment: 0.5);
     await tester.pumpAndSettle();
   }
 
@@ -203,7 +204,7 @@ void main() {
 
       expect(find.text('Batman'), findsAtLeastNWidgets(1));
       expect(find.text('1989'), findsOneWidget);
-      expect(find.text('126 Min.'), findsOneWidget);
+      expect(find.text('2h 6min'), findsOneWidget);
       expect(find.text('1 Oscar'), findsOneWidget);
       expect(find.text('4 / 5'), findsOneWidget);
       await scrollTo(tester, find.byType(TitleDetailsSkeleton));
@@ -252,7 +253,11 @@ void main() {
       expect(find.text('Freigegeben ab 12 Jahren.'), findsOneWidget);
       await tester.tap(find.text('Schließen'));
       await tester.pumpAndSettle();
-      expect(find.text('TMDB 72'), findsOneWidget);
+      expect(find.text('72'), findsOneWidget);
+      final scoreSemantics = tester.ensureSemantics();
+      await tester.pump();
+      expect(find.bySemanticsLabel('TMDB 72'), findsOneWidget);
+      scoreSemantics.dispose();
       expect(find.text('1 Oscar'), findsOneWidget);
       await scrollTo(tester, find.text('Fantasy'));
       expect(find.text('Fantasy'), findsOneWidget);
@@ -266,15 +271,11 @@ void main() {
         findsOneWidget,
       );
 
-      // Trailer button opens YouTube.
-      await scrollTo(tester, find.text('Trailer auf YouTube öffnen'));
+      // Trailer only by rotating: hint, no button.
+      await scrollTo(tester, find.textContaining('Gerät drehen'));
       expect(find.textContaining('Gerät drehen'), findsOneWidget);
-      await tester.tap(find.text('Trailer auf YouTube öffnen'));
-      await tester.pump();
-      expect(
-        launchedUrls,
-        contains(Uri.parse('https://www.youtube.com/watch?v=dgC9Q0uhX70')),
-      );
+      expect(find.text('Trailer'), findsNothing);
+      expect(find.text('Trailer auf YouTube öffnen'), findsNothing);
 
       // Director tap navigates to /person/510.
       await scrollTo(tester, find.text('Tim Burton'));
@@ -285,15 +286,13 @@ void main() {
       // Watch providers with mandatory JustWatch attribution and link tap.
       await scrollTo(tester, find.text('Streaming-Daten: JustWatch'));
       expect(find.text('Streaming-Daten: JustWatch'), findsOneWidget);
-      expect(find.text('Flatrate'), findsOneWidget);
+      expect(find.text('Netflix'), findsOneWidget);
+      expect(find.text('Abo'), findsOneWidget);
       expect(find.text('Leihen'), findsOneWidget);
       expect(find.text('Kaufen'), findsOneWidget);
 
-      await scrollTo(
-        tester,
-        find.text('Alle Angebote bei TMDB / JustWatch ansehen'),
-      );
-      await tester.tap(find.text('Alle Angebote bei TMDB / JustWatch ansehen'));
+      await scrollTo(tester, find.text('Alle Angebote'));
+      await tester.tap(find.text('Alle Angebote'));
       await tester.pump();
       expect(
         launchedUrls,
@@ -461,7 +460,7 @@ void main() {
     await tester.pumpAndSettle();
     final poster = find.byType(TitlePoster);
     final initialRect = tester.getRect(poster);
-    expect(initialRect.size, const Size(568, 300));
+    expect(initialRect.size, Size(600, titleHeroHeight(600)));
     expect(find.byType(TitleDetailsSkeleton), findsOneWidget);
 
     pendingDetails.complete(
@@ -476,7 +475,7 @@ void main() {
     expect(tester.getRect(poster), initialRect);
     expect(tester.widget<TitlePoster>(poster).posterPath, '/batman.jpg');
     expect(find.text('8 Staffeln'), findsOneWidget);
-    expect(find.text('54 Min.'), findsNothing);
+    expect(find.text('54min'), findsNothing);
   });
 
   testWidgets('home button goes directly to the library', (tester) async {
@@ -580,7 +579,9 @@ void main() {
       await tester.tap(find.text('Zur Bibliothek hinzufügen'));
       await tester.pumpAndSettle();
 
-      expect(find.text('Aus Bibliothek entfernen'), findsOneWidget);
+      // Removing is only possible via long press in the library.
+      expect(find.text('Zur Bibliothek hinzufügen'), findsNothing);
+      expect(find.text('Aus Bibliothek entfernen'), findsNothing);
       await scrollTo(tester, find.text('Eigene Bewertung'));
       expect(find.text('Eigene Bewertung'), findsOneWidget);
 
