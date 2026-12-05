@@ -71,5 +71,13 @@
         "job": "Producer"
       }
     ]
+  },
+  "images": {
+    "profiles": [
+      {"file_path": "/photo1.jpg", "iso_639_1": null},
+      {"file_path": "/photo2.jpg", "iso_639_1": null},
+      {"file_path": "/photo1.jpg", "iso_639_1": null},
+      {"file_path": "  ", "iso_639_1": null}
+    ]
   }
 }

@@ -8,7 +8,6 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/router.dart';
 import '../../../core/domain/media_ref.dart';
 import '../../../core/domain/person.dart';
-import '../../../core/error/failure.dart';
 import '../../../core/time/clock_provider.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/hero_header.dart';
@@ -18,6 +17,8 @@ import '../../../shared/widgets/meta_chip.dart';
 import '../../../shared/widgets/poster_title_tile.dart';
 import '../application/person_providers.dart';
 import '../domain/person_filmography.dart';
+import 'person_error_message.dart';
+import 'person_gallery_section.dart';
 
 const _sectionGap = 28.0;
 
@@ -72,7 +73,7 @@ class PersonScreen extends ConsumerWidget {
         _PersonMessageState(
           icon: Icons.error_outline,
           title: l10n.personLoadErrorTitle,
-          body: _personErrorMessage(l10n, error),
+          body: personErrorMessage(l10n, error),
           actionLabel: l10n.retry,
           onAction: () => ref.invalidate(personDetailsProvider(personId)),
         ),
@@ -87,6 +88,9 @@ class PersonScreen extends ConsumerWidget {
           filmography: filmography.asData?.value ?? const [],
           now: now,
           onSelectTitle: (mediaRef) => _openTitle(context, mediaRef),
+          onOpenImage: (index) => unawaited(
+            context.push<void>(Routes.personImages(personId, start: index)),
+          ),
         ),
       ),
     };
@@ -121,6 +125,7 @@ class _PersonContent extends StatefulWidget {
     required this.filmography,
     required this.now,
     required this.onSelectTitle,
+    required this.onOpenImage,
   });
 
   final ScrollController scrollController;
@@ -128,6 +133,7 @@ class _PersonContent extends StatefulWidget {
   final List<PersonFilmographyItem> filmography;
   final DateTime now;
   final void Function(MediaRef ref) onSelectTitle;
+  final ValueChanged<int> onOpenImage;
 
   @override
   State<_PersonContent> createState() => _PersonContentState();
@@ -177,6 +183,17 @@ class _PersonContentState extends State<_PersonContent> {
             child: Padding(
               padding: const EdgeInsets.fromLTRB(16, 20, 16, 0),
               child: _ExpandableBiography(text: person.biography),
+            ),
+          ),
+        // Ein einzelnes Foto steht schon als Kopfbild oben.
+        if (person.photoPaths.length > 1)
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, _sectionGap, 16, 0),
+              child: PersonGallerySection(
+                paths: person.photoPaths,
+                onOpenImage: widget.onOpenImage,
+              ),
             ),
           ),
         SliverToBoxAdapter(
@@ -573,13 +590,3 @@ String _formatCreditRoles(
   ];
   return parts.join(' · ');
 }
-
-String _personErrorMessage(AppLocalizations l10n, Object? error) =>
-    switch (error) {
-      NetworkFailure() => l10n.errorNetwork,
-      TmdbFailure() => l10n.errorTmdb,
-      NotFoundFailure() => l10n.errorNotFound,
-      PermissionFailure() => l10n.errorPermission,
-      AuthFailure() => l10n.errorAuth,
-      _ => l10n.errorUnexpected,
-    };

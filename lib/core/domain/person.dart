@@ -5,13 +5,16 @@ import 'media_ref.dart';
 part 'person.freezed.dart';
 
 /// Personen-Details inkl. zusammengeführter Filmografie aus einem TMDB-Request
-/// (`/person/{id}?append_to_response=combined_credits`).
+/// (`/person/{id}?append_to_response=combined_credits,images`).
 @freezed
 abstract class PersonDetails with _$PersonDetails {
   const factory PersonDetails({
     required int personId,
     required String name,
     String? profilePath,
+
+    /// Porträts in der Reihenfolge von TMDB, höchstens 30.
+    @Default(<String>[]) List<String> photoPaths,
     @Default('') String biography,
     DateTime? birthday,
     DateTime? deathday,

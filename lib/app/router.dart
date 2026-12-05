@@ -10,6 +10,7 @@ import '../features/auth/presentation/auth_form_screen.dart';
 import '../features/auth/presentation/verify_email_screen.dart';
 import '../features/discover/presentation/discover_screen.dart';
 import '../features/library/presentation/library_screen.dart';
+import '../features/person/presentation/person_gallery_screen.dart';
 import '../features/person/presentation/person_screen.dart';
 import '../features/settings/presentation/settings_screen.dart';
 import '../features/title/presentation/title_details_screen.dart';
@@ -28,6 +29,7 @@ abstract final class Routes {
   static const home = '/';
   static const discover = '/discover';
   static const personPath = '/person/:id';
+  static const personImagesPattern = '/person/:id/images';
   static const titlePattern = '/title/:type/:id';
   static const titleImagesPattern = '/title/:type/:id/images';
   static const watchlists = '/watchlists';
@@ -35,6 +37,10 @@ abstract final class Routes {
   static const watchlistPath = '/watchlists/:id';
 
   static String person(int id) => '/person/$id';
+
+  /// Fotos einer Person, beginnend beim Bild [start].
+  static String personImages(int id, {int start = 0}) =>
+      '${person(id)}/images?start=$start';
 
   static String title(MediaRef ref) => '/title/${ref.type.name}/${ref.tmdbId}';
 
@@ -124,6 +130,20 @@ GoRouter router(Ref ref) {
             return const InvalidPersonScreen();
           }
           return PersonScreen(personId: id);
+        },
+      ),
+      GoRoute(
+        path: Routes.personImagesPattern,
+        builder: (_, state) {
+          final id = int.tryParse(state.pathParameters['id'] ?? '');
+          if (id == null || id <= 0) {
+            return const InvalidPersonScreen();
+          }
+          final start = state.uri.queryParameters['start'] ?? '';
+          return PersonGalleryScreen(
+            personId: id,
+            initialIndex: int.tryParse(start) ?? 0,
+          );
         },
       ),
       GoRoute(

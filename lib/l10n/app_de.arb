@@ -147,26 +147,19 @@
   "libraryUndo": "Rückgängig",
   "libraryNoPosterLabel": "Kein Poster verfügbar",
   "libraryFilterTitle": "Filter",
-  "libraryFilterResultSummary": "{total, plural, =1{{count} von 1 Titel} other{{count} von {total} Titeln}}",
-  "@libraryFilterResultSummary": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
-  "libraryFilterShowResults": "{count, plural, =0{Keine Treffer} =1{1 Titel anzeigen} other{{count} Titel anzeigen}}",
-  "@libraryFilterShowResults": {
+  "libraryFilterTabWithCount": "Filter ({count})",
+  "@libraryFilterTabWithCount": {
     "placeholders": {
       "count": {
         "type": "int"
       }
     }
   },
-  "libraryFilterClose": "Schließen",
+  "libraryFilterApply": "Anwenden",
+  "libraryFilterMediaType": "Typ",
+  "libraryFilterAll": "Alle",
+  "libraryFilterRuntimeAny": "Beliebig",
+  "libraryFilterYearAny": "Jederzeit",
   "libraryFilterReset": "Zurücksetzen",
   "libraryFilterFsk": "Altersfreigabe",
   "libraryFilterRuntime": "Laufzeit",
@@ -175,7 +168,6 @@
   "libraryFilterRuntimeLong": "2–2,5 Std.",
   "libraryFilterRuntimeVeryLong": "über 2,5 Std.",
   "libraryFilterPrivateRating": "Deine Bewertung",
-  "libraryFilterPrivateRatingAny": "Alle",
   "libraryFilterPrivateRatingFrom": "ab ★ {rating}",
   "@libraryFilterPrivateRatingFrom": {
     "placeholders": {
@@ -199,6 +191,7 @@
   },
   "libraryFilterBefore2000": "Vor 2000",
   "libraryFilterSort": "Sortierung",
+  "librarySortFlipHint": "Erneut antippen dreht die Richtung um.",
   "librarySortAscending": "Aufsteigend",
   "librarySortDescending": "Absteigend",
   "librarySortSaveDefault": "Als Standard speichern",
@@ -310,16 +303,16 @@
   "titleProvidersOpenLink": "Alle Angebote",
   "titleRecommendationsHeading": "Das könnte dir gefallen",
   "titleGalleryHeading": "Bilder",
-  "titleGalleryOpen": "Bild {index} von {count} öffnen",
-  "@titleGalleryOpen": {"placeholders": {"index": {"type": "int"}, "count": {"type": "int"}}},
-  "titleGalleryOpenAll": "Alle {count} Bilder ansehen",
-  "@titleGalleryOpenAll": {"placeholders": {"count": {"type": "int"}}},
-  "titleGalleryMore": "+{count}",
-  "@titleGalleryMore": {"placeholders": {"count": {"type": "int"}}},
-  "titleGalleryPosition": "{index} von {count}",
-  "@titleGalleryPosition": {"placeholders": {"index": {"type": "int"}, "count": {"type": "int"}}},
-  "titleGalleryImage": "Bild {index} von {count}",
-  "@titleGalleryImage": {"placeholders": {"index": {"type": "int"}, "count": {"type": "int"}}},
+  "galleryOpen": "Bild {index} von {count} öffnen",
+  "@galleryOpen": {"placeholders": {"index": {"type": "int"}, "count": {"type": "int"}}},
+  "galleryOpenAll": "Alle {count} Bilder ansehen",
+  "@galleryOpenAll": {"placeholders": {"count": {"type": "int"}}},
+  "galleryMore": "+{count}",
+  "@galleryMore": {"placeholders": {"count": {"type": "int"}}},
+  "galleryPosition": "{index} von {count}",
+  "@galleryPosition": {"placeholders": {"index": {"type": "int"}, "count": {"type": "int"}}},
+  "galleryImage": "Bild {index} von {count}",
+  "@galleryImage": {"placeholders": {"index": {"type": "int"}, "count": {"type": "int"}}},
   "titleGalleryEmpty": "Keine Bilder vorhanden.",
   "titleExternalLinkError": "Link konnte nicht geöffnet werden.",
   "titleFskDescription0": "Keine Altersbeschränkung.",
@@ -475,6 +468,8 @@
       }
     }
   },
+  "personGalleryHeading": "Fotos",
+  "personGalleryEmpty": "Keine Fotos vorhanden.",
   "personFilmographyTitle": "Filmografie",
   "personFilmographyEmpty": "Keine Einträge in der Filmografie.",
   "personRoleDirector": "Regie",

@@ -493,23 +493,41 @@ abstract class AppLocalizations {
   /// **'Filter'**
   String get libraryFilterTitle;
 
-  /// No description provided for @libraryFilterResultSummary.
+  /// No description provided for @libraryFilterTabWithCount.
   ///
   /// In de, this message translates to:
-  /// **'{total, plural, =1{{count} von 1 Titel} other{{count} von {total} Titeln}}'**
-  String libraryFilterResultSummary(int count, int total);
+  /// **'Filter ({count})'**
+  String libraryFilterTabWithCount(int count);
 
-  /// No description provided for @libraryFilterShowResults.
+  /// No description provided for @libraryFilterApply.
   ///
   /// In de, this message translates to:
-  /// **'{count, plural, =0{Keine Treffer} =1{1 Titel anzeigen} other{{count} Titel anzeigen}}'**
-  String libraryFilterShowResults(int count);
+  /// **'Anwenden'**
+  String get libraryFilterApply;
 
-  /// No description provided for @libraryFilterClose.
+  /// No description provided for @libraryFilterMediaType.
   ///
   /// In de, this message translates to:
-  /// **'Schließen'**
-  String get libraryFilterClose;
+  /// **'Typ'**
+  String get libraryFilterMediaType;
+
+  /// No description provided for @libraryFilterAll.
+  ///
+  /// In de, this message translates to:
+  /// **'Alle'**
+  String get libraryFilterAll;
+
+  /// No description provided for @libraryFilterRuntimeAny.
+  ///
+  /// In de, this message translates to:
+  /// **'Beliebig'**
+  String get libraryFilterRuntimeAny;
+
+  /// No description provided for @libraryFilterYearAny.
+  ///
+  /// In de, this message translates to:
+  /// **'Jederzeit'**
+  String get libraryFilterYearAny;
 
   /// No description provided for @libraryFilterReset.
   ///
@@ -558,12 +576,6 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Deine Bewertung'**
   String get libraryFilterPrivateRating;
-
-  /// No description provided for @libraryFilterPrivateRatingAny.
-  ///
-  /// In de, this message translates to:
-  /// **'Alle'**
-  String get libraryFilterPrivateRatingAny;
 
   /// No description provided for @libraryFilterPrivateRatingFrom.
   ///
@@ -618,6 +630,12 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Sortierung'**
   String get libraryFilterSort;
+
+  /// No description provided for @librarySortFlipHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Erneut antippen dreht die Richtung um.'**
+  String get librarySortFlipHint;
 
   /// No description provided for @librarySortAscending.
   ///
@@ -1129,35 +1147,35 @@ abstract class AppLocalizations {
   /// **'Bilder'**
   String get titleGalleryHeading;
 
-  /// No description provided for @titleGalleryOpen.
+  /// No description provided for @galleryOpen.
   ///
   /// In de, this message translates to:
   /// **'Bild {index} von {count} öffnen'**
-  String titleGalleryOpen(int index, int count);
+  String galleryOpen(int index, int count);
 
-  /// No description provided for @titleGalleryOpenAll.
+  /// No description provided for @galleryOpenAll.
   ///
   /// In de, this message translates to:
   /// **'Alle {count} Bilder ansehen'**
-  String titleGalleryOpenAll(int count);
+  String galleryOpenAll(int count);
 
-  /// No description provided for @titleGalleryMore.
+  /// No description provided for @galleryMore.
   ///
   /// In de, this message translates to:
   /// **'+{count}'**
-  String titleGalleryMore(int count);
+  String galleryMore(int count);
 
-  /// No description provided for @titleGalleryPosition.
+  /// No description provided for @galleryPosition.
   ///
   /// In de, this message translates to:
   /// **'{index} von {count}'**
-  String titleGalleryPosition(int index, int count);
+  String galleryPosition(int index, int count);
 
-  /// No description provided for @titleGalleryImage.
+  /// No description provided for @galleryImage.
   ///
   /// In de, this message translates to:
   /// **'Bild {index} von {count}'**
-  String titleGalleryImage(int index, int count);
+  String galleryImage(int index, int count);
 
   /// No description provided for @titleGalleryEmpty.
   ///
@@ -1566,6 +1584,18 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Verstorben am {date}'**
   String personDiedDateOnly(String date);
+
+  /// No description provided for @personGalleryHeading.
+  ///
+  /// In de, this message translates to:
+  /// **'Fotos'**
+  String get personGalleryHeading;
+
+  /// No description provided for @personGalleryEmpty.
+  ///
+  /// In de, this message translates to:
+  /// **'Keine Fotos vorhanden.'**
+  String get personGalleryEmpty;
 
   /// No description provided for @personFilmographyTitle.
   ///

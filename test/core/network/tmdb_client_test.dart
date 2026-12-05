@@ -279,7 +279,7 @@ void main() {
     });
 
     test(
-      'fetchPersonDetails nutzt append_to_response=combined_credits und Cache',
+      'fetchPersonDetails nutzt append_to_response und Cache',
       () async {
         adapter.onGet(
           '/person/510',
@@ -298,7 +298,7 @@ void main() {
         expect(requests, hasLength(1));
         expect(
           requests.single.queryParameters['append_to_response'],
-          'combined_credits',
+          'combined_credits,images',
         );
       },
     );

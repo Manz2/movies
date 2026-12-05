@@ -1,8 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/domain/image_size.dart';
 import '../../../l10n/app_localizations.dart';
-import '../../../shared/widgets/poster_image.dart';
+import '../../../shared/widgets/gallery_tile.dart';
 
 /// Szenenbilder als Mosaik: ein großes Bild, darunter zwei kleine; das letzte
 /// nennt die Zahl der weiteren Bilder.
@@ -52,14 +51,14 @@ class TitleGallerySection extends StatelessWidget {
             final smallWidth = (width - _gap) / 2;
 
             Widget tile(int index, double tileWidth, {int more = 0}) {
-              return _GalleryTile(
+              return GalleryTile(
                 path: paths[index],
                 width: tileWidth,
                 height: tileWidth / _aspectRatio,
                 more: more,
                 semanticLabel: more > 0
-                    ? l10n.titleGalleryOpenAll(paths.length)
-                    : l10n.titleGalleryOpen(index + 1, paths.length),
+                    ? l10n.galleryOpenAll(paths.length)
+                    : l10n.galleryOpen(index + 1, paths.length),
                 onTap: () => onOpenImage(index),
               );
             }
@@ -88,77 +87,6 @@ class TitleGallerySection extends StatelessWidget {
           },
         ),
       ],
-    );
-  }
-}
-
-class _GalleryTile extends StatelessWidget {
-  const _GalleryTile({
-    required this.path,
-    required this.width,
-    required this.height,
-    required this.more,
-    required this.semanticLabel,
-    required this.onTap,
-  });
-
-  final String path;
-  final double width;
-  final double height;
-
-  /// Zahl der nicht gezeigten Bilder; `0` ohne Abdeckung.
-  final int more;
-  final String semanticLabel;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    return Semantics(
-      container: true,
-      button: true,
-      label: semanticLabel,
-      onTap: onTap,
-      excludeSemantics: true,
-      child: ClipRRect(
-        borderRadius: const BorderRadius.all(Radius.circular(10)),
-        child: SizedBox(
-          width: width,
-          height: height,
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              PosterImage(
-                posterPath: path,
-                size: ImageSize.w780,
-                placeholderLabel: semanticLabel,
-                placeholderIcon: Icons.image_outlined,
-                width: width,
-                height: height,
-                borderRadius: BorderRadius.zero,
-              ),
-              if (more > 0)
-                ColoredBox(
-                  color: const Color(0x9E000000),
-                  child: Center(
-                    child: Text(
-                      l10n.titleGalleryMore(more),
-                      style: theme.textTheme.titleLarge?.copyWith(
-                        color: Colors.white,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ),
-                ),
-              Material(
-                type: MaterialType.transparency,
-                child: InkWell(onTap: onTap),
-              ),
-            ],
-          ),
-        ),
-      ),
     );
   }
 }

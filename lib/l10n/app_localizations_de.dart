@@ -245,30 +245,24 @@ class AppLocalizationsDe extends AppLocalizations {
   String get libraryFilterTitle => 'Filter';
 
   @override
-  String libraryFilterResultSummary(int count, int total) {
-    String _temp0 = intl.Intl.pluralLogic(
-      total,
-      locale: localeName,
-      other: '$count von $total Titeln',
-      one: '$count von 1 Titel',
-    );
-    return '$_temp0';
+  String libraryFilterTabWithCount(int count) {
+    return 'Filter ($count)';
   }
 
   @override
-  String libraryFilterShowResults(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count Titel anzeigen',
-      one: '1 Titel anzeigen',
-      zero: 'Keine Treffer',
-    );
-    return '$_temp0';
-  }
+  String get libraryFilterApply => 'Anwenden';
 
   @override
-  String get libraryFilterClose => 'Schließen';
+  String get libraryFilterMediaType => 'Typ';
+
+  @override
+  String get libraryFilterAll => 'Alle';
+
+  @override
+  String get libraryFilterRuntimeAny => 'Beliebig';
+
+  @override
+  String get libraryFilterYearAny => 'Jederzeit';
 
   @override
   String get libraryFilterReset => 'Zurücksetzen';
@@ -293,9 +287,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get libraryFilterPrivateRating => 'Deine Bewertung';
-
-  @override
-  String get libraryFilterPrivateRatingAny => 'Alle';
 
   @override
   String libraryFilterPrivateRatingFrom(String rating) {
@@ -327,6 +318,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get libraryFilterSort => 'Sortierung';
+
+  @override
+  String get librarySortFlipHint => 'Erneut antippen dreht die Richtung um.';
 
   @override
   String get librarySortAscending => 'Aufsteigend';
@@ -605,27 +599,27 @@ class AppLocalizationsDe extends AppLocalizations {
   String get titleGalleryHeading => 'Bilder';
 
   @override
-  String titleGalleryOpen(int index, int count) {
+  String galleryOpen(int index, int count) {
     return 'Bild $index von $count öffnen';
   }
 
   @override
-  String titleGalleryOpenAll(int count) {
+  String galleryOpenAll(int count) {
     return 'Alle $count Bilder ansehen';
   }
 
   @override
-  String titleGalleryMore(int count) {
+  String galleryMore(int count) {
     return '+$count';
   }
 
   @override
-  String titleGalleryPosition(int index, int count) {
+  String galleryPosition(int index, int count) {
     return '$index von $count';
   }
 
   @override
-  String titleGalleryImage(int index, int count) {
+  String galleryImage(int index, int count) {
     return 'Bild $index von $count';
   }
 
@@ -881,6 +875,12 @@ class AppLocalizationsDe extends AppLocalizations {
   String personDiedDateOnly(String date) {
     return 'Verstorben am $date';
   }
+
+  @override
+  String get personGalleryHeading => 'Fotos';
+
+  @override
+  String get personGalleryEmpty => 'Keine Fotos vorhanden.';
 
   @override
   String get personFilmographyTitle => 'Filmografie';

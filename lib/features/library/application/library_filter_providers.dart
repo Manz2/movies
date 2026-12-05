@@ -117,21 +117,6 @@ int libraryTotalCount(Ref ref) {
   return count;
 }
 
-/// Trefferzahl, die [draft] nach dem Anwenden hätte. Die Sortierung ändert
-/// daran nichts.
-@riverpod
-int libraryFilterPreviewCount(Ref ref, LibraryFilter draft) {
-  final entries = ref.watch(libraryProvider).value;
-  if (entries == null) return 0;
-  final pendingDeletions = ref
-      .watch(libraryActionsProvider)
-      .pendingDeletionRefs;
-  return applyLibraryFilter([
-    for (final entry in entries)
-      if (!pendingDeletions.contains(entry.ref)) entry,
-  ], draft).length;
-}
-
 /// Abgeleitete Trefferliste aus [libraryProvider], [libraryFilterProvider] und
 /// [effectiveLibrarySortProvider]. Greift bei jeder Änderung auf die unveränderte
 /// Quellliste zu und blendet lokal weggewischte Einträge bis zum Stream-Abgleich

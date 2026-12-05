@@ -395,7 +395,19 @@ TmdbPersonDetailsDto _$TmdbPersonDetailsDtoFromJson(
       : TmdbCombinedCreditsDto.fromJson(
           json['combined_credits'] as Map<String, dynamic>,
         ),
+  images: json['images'] == null
+      ? null
+      : TmdbPersonImagesDto.fromJson(json['images'] as Map<String, dynamic>),
 );
+
+TmdbPersonImagesDto _$TmdbPersonImagesDtoFromJson(Map<String, dynamic> json) =>
+    TmdbPersonImagesDto(
+      profiles:
+          (json['profiles'] as List<dynamic>?)
+              ?.map((e) => TmdbImageDto.fromJson(e as Map<String, dynamic>))
+              .toList() ??
+          const [],
+    );
 
 TmdbCombinedCreditsDto _$TmdbCombinedCreditsDtoFromJson(
   Map<String, dynamic> json,

@@ -492,6 +492,7 @@ class TmdbPersonDetailsDto {
     this.deathday,
     this.knownForDepartment,
     this.combinedCredits,
+    this.images,
   });
 
   factory TmdbPersonDetailsDto.fromJson(Map<String, dynamic> json) =>
@@ -505,6 +506,18 @@ class TmdbPersonDetailsDto {
   final String? deathday;
   final String? knownForDepartment;
   final TmdbCombinedCreditsDto? combinedCredits;
+  final TmdbPersonImagesDto? images;
+}
+
+/// `images` einer Person enthält nur Porträts.
+@JsonSerializable(createToJson: false)
+class TmdbPersonImagesDto {
+  const TmdbPersonImagesDto({this.profiles = const []});
+
+  factory TmdbPersonImagesDto.fromJson(Map<String, dynamic> json) =>
+      _$TmdbPersonImagesDtoFromJson(json);
+
+  final List<TmdbImageDto> profiles;
 }
 
 @JsonSerializable(createToJson: false)

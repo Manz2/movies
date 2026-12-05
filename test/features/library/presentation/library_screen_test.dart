@@ -51,7 +51,8 @@ class _PendingWriteLibraryRepository implements LibraryRepository {
   Failure? watchError;
   var watchAllCalls = 0;
 
-  void emitCurrent() => _controller.add(List<LibraryEntry>.unmodifiable(_entries));
+  void emitCurrent() =>
+      _controller.add(List<LibraryEntry>.unmodifiable(_entries));
 
   void emitError(Failure failure) => _controller.addError(failure);
 
@@ -171,22 +172,22 @@ void main() {
     addTearDown(tester.view.reset);
     return tester.pumpWidget(
       ProviderScope(
-      retry: (_, _) => null,
-      overrides: [
-        authStateProvider.overrideWith((ref) => authStream),
-        sharedPreferencesProvider.overrideWithValue(prefs),
-        appLoggerProvider.overrideWithValue(_SilentLogger()),
-        libraryRepositoryProvider.overrideWith(
-          (ref) => repositories[ref.watch(currentUidProvider)],
+        retry: (_, _) => null,
+        overrides: [
+          authStateProvider.overrideWith((ref) => authStream),
+          sharedPreferencesProvider.overrideWithValue(prefs),
+          appLoggerProvider.overrideWithValue(_SilentLogger()),
+          libraryRepositoryProvider.overrideWith(
+            (ref) => repositories[ref.watch(currentUidProvider)],
+          ),
+        ],
+        child: const MaterialApp(
+          locale: Locale('de'),
+          supportedLocales: AppLocalizations.supportedLocales,
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          home: LibraryScreen(),
         ),
-      ],
-      child: const MaterialApp(
-        locale: Locale('de'),
-        supportedLocales: AppLocalizations.supportedLocales,
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        home: LibraryScreen(),
       ),
-    ),
     );
   }
 
@@ -375,54 +376,55 @@ void main() {
     expect(repoB.deletedRefs, isEmpty);
   });
 
-  testWidgets('shows empty library, no-matches search state with unfiltered count, and load error with retry', (
-    tester,
-  ) async {
-    final auth = StreamController<AuthUser?>.broadcast();
-    final emptyRepo = _PendingWriteLibraryRepository(const []);
-    addTearDown(() async {
-      await auth.close();
-      await emptyRepo.dispose();
-    });
+  testWidgets(
+    'shows empty library, no-matches search state with unfiltered count, and load error with retry',
+    (tester) async {
+      final auth = StreamController<AuthUser?>.broadcast();
+      final emptyRepo = _PendingWriteLibraryRepository(const []);
+      addTearDown(() async {
+        await auth.close();
+        await emptyRepo.dispose();
+      });
 
-    await pumpApp(
-      tester,
-      authStream: auth.stream,
-      repositories: {'empty': emptyRepo},
-    );
-    auth.add(const AuthUser(uid: 'empty', emailVerified: true));
-    await tester.pumpAndSettle();
+      await pumpApp(
+        tester,
+        authStream: auth.stream,
+        repositories: {'empty': emptyRepo},
+      );
+      auth.add(const AuthUser(uid: 'empty', emailVerified: true));
+      await tester.pumpAndSettle();
 
-    expect(find.text(l10n.libraryEmptyTitle), findsOneWidget);
-    expect(find.text(l10n.libraryTotalCount(0)), findsOneWidget);
+      expect(find.text(l10n.libraryEmptyTitle), findsOneWidget);
+      expect(find.text(l10n.libraryTotalCount(0)), findsOneWidget);
 
-    // Populate locally -> search with no hits keeps total count = 1.
-    emptyRepo.restoreLocally(_entry(id: 1, title: 'Inception', year: 2010));
-    await tester.pumpAndSettle();
-    expect(find.text('Inception'), findsOneWidget);
-    expect(find.text(l10n.libraryTotalCount(1)), findsOneWidget);
+      // Populate locally -> search with no hits keeps total count = 1.
+      emptyRepo.restoreLocally(_entry(id: 1, title: 'Inception', year: 2010));
+      await tester.pumpAndSettle();
+      expect(find.text('Inception'), findsOneWidget);
+      expect(find.text(l10n.libraryTotalCount(1)), findsOneWidget);
 
-    await tester.enterText(find.byType(TextField), 'Matrix');
-    await tester.pumpAndSettle();
-    expect(find.text(l10n.libraryNoMatchesTitle), findsOneWidget);
-    expect(find.text(l10n.libraryTotalCount(1)), findsOneWidget);
+      await tester.enterText(find.byType(TextField), 'Matrix');
+      await tester.pumpAndSettle();
+      expect(find.text(l10n.libraryNoMatchesTitle), findsOneWidget);
+      expect(find.text(l10n.libraryTotalCount(1)), findsOneWidget);
 
-    await tester.tap(find.text(l10n.libraryResetFilters));
-    await tester.pumpAndSettle();
-    expect(find.text('Inception'), findsOneWidget);
+      await tester.tap(find.text(l10n.libraryResetFilters));
+      await tester.pumpAndSettle();
+      expect(find.text('Inception'), findsOneWidget);
 
-    // Emit load error -> shows localized error message and retry button.
-    emptyRepo.watchError = const Failure.network();
-    emptyRepo.emitError(const Failure.network());
-    await tester.pumpAndSettle();
-    expect(find.text(l10n.libraryLoadErrorTitle), findsOneWidget);
-    expect(find.text(l10n.errorNetwork), findsOneWidget);
+      // Emit load error -> shows localized error message and retry button.
+      emptyRepo.watchError = const Failure.network();
+      emptyRepo.emitError(const Failure.network());
+      await tester.pumpAndSettle();
+      expect(find.text(l10n.libraryLoadErrorTitle), findsOneWidget);
+      expect(find.text(l10n.errorNetwork), findsOneWidget);
 
-    emptyRepo.watchError = null;
-    await tester.tap(find.text(l10n.retry));
-    await tester.pumpAndSettle();
-    expect(find.text('Inception'), findsOneWidget);
-  });
+      emptyRepo.watchError = null;
+      await tester.tap(find.text(l10n.retry));
+      await tester.pumpAndSettle();
+      expect(find.text('Inception'), findsOneWidget);
+    },
+  );
 
   testWidgets(
     'filter sheet filters entries while keeping total count based on full source list',
@@ -451,11 +453,7 @@ void main() {
         await repo.dispose();
       });
 
-      await pumpApp(
-        tester,
-        authStream: auth.stream,
-        repositories: {'a': repo},
-      );
+      await pumpApp(tester, authStream: auth.stream, repositories: {'a': repo});
       auth.add(const AuthUser(uid: 'a', emailVerified: true));
       await tester.pumpAndSettle();
 
@@ -463,9 +461,11 @@ void main() {
       await tester.tap(find.byTooltip(l10n.libraryOpenFilters));
       await tester.pumpAndSettle();
 
+      await tester.tap(find.text(l10n.libraryFilterMediaType));
+      await tester.pumpAndSettle();
       await tester.tap(find.text(l10n.libraryMediaTypeTvPlural));
       await tester.pumpAndSettle();
-      await tester.tap(find.text(l10n.libraryFilterShowResults(1)));
+      await tester.tap(find.text(l10n.libraryFilterApply));
       await tester.pumpAndSettle();
 
       expect(find.text('Game of Thrones'), findsOneWidget);
@@ -495,11 +495,7 @@ void main() {
         await repo.dispose();
       });
 
-      await pumpApp(
-        tester,
-        authStream: auth.stream,
-        repositories: {'a': repo},
-      );
+      await pumpApp(tester, authStream: auth.stream, repositories: {'a': repo});
       auth.add(const AuthUser(uid: 'a', emailVerified: true));
       await tester.pumpAndSettle();
 
@@ -594,20 +590,16 @@ void main() {
       final auth = StreamController<AuthUser?>.broadcast();
       final batman = _entry(id: 268, title: 'Batman', year: 1989);
       final inception = _entry(id: 27205, title: 'Inception', year: 2010);
-      final repo = _PendingWriteLibraryRepository(
-        [batman, inception],
-        deferLocalSnapshot: true,
-      );
+      final repo = _PendingWriteLibraryRepository([
+        batman,
+        inception,
+      ], deferLocalSnapshot: true);
       addTearDown(() async {
         await auth.close();
         await repo.dispose();
       });
 
-      await pumpApp(
-        tester,
-        authStream: auth.stream,
-        repositories: {'a': repo},
-      );
+      await pumpApp(tester, authStream: auth.stream, repositories: {'a': repo});
       auth.add(const AuthUser(uid: 'a', emailVerified: true));
       await tester.pumpAndSettle();
 
@@ -677,14 +669,51 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  Future<void> apply(WidgetTester tester, {required int results}) async {
-    await tester.tap(find.text(l10n.libraryFilterShowResults(results)));
+  Future<void> tapText(WidgetTester tester, String text) async {
+    await tester.tap(find.text(text).last);
     await tester.pumpAndSettle();
   }
+
+  testWidgets('rows expand one at a time and show the chosen value', (
+    tester,
+  ) async {
+    await openFilterSheet(tester);
+    expect(find.text(l10n.libraryFilterPrivateRatingMax), findsNothing);
+
+    await tapText(tester, l10n.libraryFilterPrivateRating);
+    await tapText(tester, l10n.libraryFilterPrivateRatingMax);
+    expect(find.text(l10n.libraryFilterTabWithCount(1)), findsOneWidget);
+
+    await tapText(tester, l10n.libraryFilterRuntime);
+    // Die Bewertungszeile ist zu, ihr Wert bleibt sichtbar.
+    expect(find.text(l10n.libraryFilterPrivateRatingFrom('3')), findsNothing);
+    expect(find.text(l10n.libraryFilterPrivateRatingMax), findsOneWidget);
+
+    await tapText(tester, l10n.libraryFilterReset);
+    expect(find.text(l10n.libraryFilterTabWithCount(1)), findsNothing);
+  });
+
+  testWidgets('row symbols sit at the right edge of the sheet', (
+    tester,
+  ) async {
+    await openFilterSheet(tester, size: const Size(390, 900));
+
+    final symbols = find.byIcon(Icons.add);
+    // Die sechs Zeilen und der FAB der Startseite dahinter.
+    final inRows = [
+      for (var i = 0; i < symbols.evaluate().length; i++)
+        tester.getRect(symbols.at(i)),
+    ].where((rect) => rect.width == 20);
+    expect(inRows, hasLength(6));
+    for (final rect in inRows) {
+      expect(rect.right, moreOrLessEquals(390 - 32, epsilon: 1));
+    }
+  });
 
   testWidgets('FSK is chosen with logos, colored when active', (tester) async {
     final semantics = tester.ensureSemantics();
     await openFilterSheet(tester);
+    await tapText(tester, l10n.libraryFilterFsk);
 
     FskLogo logo(String rating) => tester.widget<FskLogo>(
       find.byWidgetPredicate((w) => w is FskLogo && w.rating == rating),
@@ -692,72 +721,38 @@ void main() {
     expect(find.byType(FskLogo), findsNWidgets(5));
     expect(logo('12').active, isFalse);
 
-    await tester.tap(find.bySemanticsLabel(l10n.libraryFskBadge('12')));
+    await tester.tap(find.bySemanticsLabel(l10n.libraryFskBadge('12')).last);
     await tester.pumpAndSettle();
     expect(logo('12').active, isTrue);
     expect(logo('16').active, isFalse);
 
-    await apply(tester, results: 1);
+    await tapText(tester, l10n.libraryFilterApply);
     expect(find.text('Twelve'), findsOneWidget);
     expect(find.text('Sixteen'), findsNothing);
     semantics.dispose();
   });
 
-  testWidgets('the result count follows the draft before applying', (
-    tester,
-  ) async {
+  testWidgets('a minimum rating filters the library', (tester) async {
     await openFilterSheet(tester);
-    expect(find.text(l10n.libraryFilterResultSummary(2, 2)), findsOneWidget);
+    await tapText(tester, l10n.libraryFilterPrivateRating);
+    await tapText(tester, l10n.libraryFilterPrivateRatingFrom('3,5'));
+    await tapText(tester, l10n.libraryFilterApply);
 
-    await tester.tap(find.text(l10n.libraryFilterPrivateRatingFrom('3,5')));
-    await tester.pumpAndSettle();
-    expect(find.text(l10n.libraryFilterResultSummary(1, 2)), findsOneWidget);
-
-    await apply(tester, results: 1);
     expect(find.text('Sixteen'), findsOneWidget);
     expect(find.text('Twelve'), findsNothing);
   });
 
-  testWidgets('five stars can be selected as a filter', (tester) async {
-    await openFilterSheet(tester);
-
-    await tester.tap(find.text(l10n.libraryFilterPrivateRatingMax));
-    await tester.pumpAndSettle();
-
-    expect(find.text(l10n.libraryFilterShowResults(0)), findsOneWidget);
-  });
-
-  testWidgets('the close button sits at the right edge of the sheet', (
-    tester,
-  ) async {
-    await openFilterSheet(tester, size: const Size(390, 900));
-
-    final close = tester.getRect(find.byTooltip(l10n.libraryFilterClose));
-    expect(close.right, moreOrLessEquals(390 - 16, epsilon: 4));
-    expect(
-      tester.getRect(find.text(l10n.libraryFilterReset)).right,
-      greaterThan(close.left - 24),
-    );
-  });
-
   testWidgets('choosing a runtime switches the type to movies', (tester) async {
-    final semantics = tester.ensureSemantics();
     await openFilterSheet(tester);
-    Matcher selected(bool value) => isSemantics(isSelected: value);
-    final tv = find.text(l10n.libraryMediaTypeTvPlural);
-    final movies = find.text(l10n.libraryMediaTypeMoviesPlural);
+    await tapText(tester, l10n.libraryFilterMediaType);
+    await tapText(tester, l10n.libraryMediaTypeTvPlural);
 
-    await tester.tap(tv);
-    await tester.pumpAndSettle();
-    expect(tester.getSemantics(tv), selected(true));
+    await tapText(tester, l10n.libraryFilterRuntime);
+    await tapText(tester, l10n.libraryFilterRuntimeShort);
 
-    await tester.tap(find.text(l10n.libraryFilterRuntimeShort));
-    await tester.pumpAndSettle();
-    expect(tester.getSemantics(movies), selected(true));
-    expect(tester.getSemantics(tv), selected(false));
-    // Ohne gespeicherte Laufzeit passt kein Titel.
-    expect(find.text(l10n.libraryFilterShowResults(0)), findsOneWidget);
-    semantics.dispose();
+    // Der Wert der zugeklappten Typzeile.
+    expect(find.text(l10n.libraryMediaTypeMoviesPlural), findsOneWidget);
+    expect(find.text(l10n.libraryMediaTypeTvPlural), findsNothing);
   });
 
   for (final scale in [25 / 16, 3.0]) {
@@ -769,18 +764,17 @@ void main() {
       await openFilterSheet(tester, size: const Size(320, 640));
 
       expect(tester.takeException(), isNull);
-      expect(find.text(l10n.libraryFilterShowResults(2)), findsOneWidget);
+      expect(find.text(l10n.libraryFilterApply), findsOneWidget);
     });
   }
 
   testWidgets('saving the default sort writes to this device', (tester) async {
     await openFilterSheet(tester);
+    await tapText(tester, l10n.libraryFilterSort);
 
-    await tester.tap(find.text(l10n.librarySortDescending));
-    await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text(l10n.librarySortSaveDefault));
-    await tester.tap(find.text(l10n.librarySortSaveDefault));
-    await tester.pumpAndSettle();
+    // Standard ist „Hinzugefügt“ absteigend; erneutes Antippen dreht um.
+    await tapText(tester, l10n.sortOptionAdded);
+    await tapText(tester, l10n.librarySortSaveDefault);
 
     expect(prefs.values[DeviceSettingsKeys.defaultSort], SortOption.added.name);
     expect(prefs.values[DeviceSettingsKeys.sortAscending], isTrue);

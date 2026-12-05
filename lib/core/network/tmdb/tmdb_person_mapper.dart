@@ -1,8 +1,9 @@
-// Übersetzt TMDB-Personen-DTOs (`/person/{id}?append_to_response=combined_credits`)
+// Übersetzt TMDB-Personen-DTOs (`/person/{id}?append_to_response=combined_credits,images`)
 // in Domain-Modelle. Reine Funktionen, ohne I/O.
 import '../../domain/media_ref.dart';
 import '../../domain/person.dart';
 import 'tmdb_dtos.dart';
+import 'tmdb_title_mapper.dart' show maxGalleryImages;
 
 PersonDetails mapPersonDetails(TmdbPersonDetailsDto dto) {
   final merged = <MediaRef, _CreditAccumulator>{};
@@ -43,6 +44,7 @@ PersonDetails mapPersonDetails(TmdbPersonDetailsDto dto) {
     personId: dto.id,
     name: _blankToNull(dto.name) ?? '',
     profilePath: _blankToNull(dto.profilePath),
+    photoPaths: _photoPaths(dto.images),
     biography: _blankToNull(dto.biography) ?? '',
     birthday: _parseDate(dto.birthday),
     deathday: _parseDate(dto.deathday),
@@ -50,6 +52,12 @@ PersonDetails mapPersonDetails(TmdbPersonDetailsDto dto) {
     filmography: filmography,
   );
 }
+
+/// Porträts ohne Duplikate in der Reihenfolge von TMDB.
+List<String> _photoPaths(TmdbPersonImagesDto? images) => {
+  for (final image in images?.profiles ?? const <TmdbImageDto>[])
+    ?_blankToNull(image.filePath),
+}.take(maxGalleryImages).toList();
 
 class _CreditAccumulator {
   _CreditAccumulator({required this.ref});

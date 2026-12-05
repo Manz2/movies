@@ -40,7 +40,7 @@ class TmdbClient {
   static const _tvAppend =
       'aggregate_credits,content_ratings,videos,recommendations,watch/providers,'
       'external_ids,images';
-  static const _personAppend = 'combined_credits';
+  static const _personAppend = 'combined_credits,images';
   static const _videoLanguages = 'de,en,null';
 
   /// Ohne diesen Filter liefert TMDB bei `language=de-DE` keine Bilder ohne
@@ -100,7 +100,7 @@ class TmdbClient {
     );
   }
 
-  /// Personen-Details inkl. Filmografie mit **einem** Request.
+  /// Personen-Details inkl. Filmografie und Porträts mit **einem** Request.
   Future<PersonDetails> fetchPersonDetails(int personId) async {
     final json = await _getJson(
       '/person/$personId',

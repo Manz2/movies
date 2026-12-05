@@ -32,12 +32,12 @@ Galerie: aus `images` werden nur die `backdrops` gemappt (`TitleDetails.galleryP
 GET /3/search/multi?query=...&page=1
 GET /3/movie/popular?page=1
 GET /3/tv/popular?page=1
-GET /3/person/{id}?append_to_response=combined_credits
+GET /3/person/{id}?append_to_response=combined_credits,images
 ```
-`/search/multi` bildet `movie`, `tv` und `person` auf `DiscoverResult` ab und filtert unbekannte Medientypen oder ungültige IDs heraus. `/person/{id}?append_to_response=combined_credits` lädt Personen-Details und Filmografie in einem Request (7 Tage HTTP-Cache-TTL) und führt doppelte Darsteller- und Regie-Credits (`job == 'Director'`) je `MediaRef` zusammen.
+`/search/multi` bildet `movie`, `tv` und `person` auf `DiscoverResult` ab und filtert unbekannte Medientypen oder ungültige IDs heraus. `/person/{id}?append_to_response=combined_credits,images` lädt Personen-Details, Porträts und Filmografie in einem Request (7 Tage HTTP-Cache-TTL) und führt doppelte Darsteller- und Regie-Credits (`job == 'Director'`) je `MediaRef` zusammen. Aus `images` werden die `profiles` gemappt (`PersonDetails.photoPaths`): TMDB-Reihenfolge, ohne Duplikate, höchstens 30, nur angezeigt und nie gespeichert. Ein `include_image_language` ist hier nicht nötig (am 2026-12-05 gegen die API geprüft).
 
 ### Bilder
-URLs werden in der Presentation über `PosterImage` (`shared/widgets/poster_image.dart`) aus `posterPath` + `ImageSize` gebaut: `w92`/`w185` für Listen, `w500` für das Cover-Grid (`LibraryCoverGrid`), `w780` für das große Titelposter und die Mosaik-Kacheln der Galerie, `w1280` für die Galerie im Vollbild, `w300` für ihre Vorschauleiste. `cached_network_image` nutzt eine passende `memCacheWidth` und zeigt bei fehlendem Pfad oder Ladefehler einen Platzhalter.
+URLs werden in der Presentation über `PosterImage` (`shared/widgets/poster_image.dart`) aus `posterPath` + `ImageSize` gebaut: `w92`/`w185` für Listen, `w500` für das Cover-Grid (`LibraryCoverGrid`), `w780` für das große Titelposter und die Mosaik-Kacheln der Galerie, `w1280` für die Galerie im Vollbild, `w300` für ihre Vorschauleiste; das Foto-Mosaik der Personenseite nutzt `w500`. `cached_network_image` nutzt eine passende `memCacheWidth` und zeigt bei fehlendem Pfad oder Ladefehler einen Platzhalter.
 
 ### Rate Limits
 TMDB nennt kein festes Limit, sondern „im Bereich von ~40 Requests pro Sekunde“ pro IP und antwortet bei Überschreitung mit 429. In der App verteilen sich Requests auf die IPs der Geräte; relevant ist das Limit vor allem für die Cloud Function (alle Requests von Google-IPs) → Deduplizierung und begrenzte Parallelität.
