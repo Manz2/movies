@@ -106,11 +106,11 @@ Je Feature: Domain → Data → Provider → Screen → Tests → Doku. Die Feat
 Auf Wunsch vor den Gerätetests und dem ersten Release begonnen (Branch `refactor/phase-4-cleanup`). Die offenen Punkte hängen am Release.
 - [x] `lib/src/` löschen; `json_store`, `sqflite`, `http`, `firebase_database`, `flutter_rating` entfernen, außerdem `youtube_player_flutter`, `path`, `oscars/convert.py` und die nur von der Alt-App genutzten Bilder.
 - [x] `oscars_data.db` aus den Assets entfernen.
-- [ ] RTDB nach Übergangsfrist abschalten, `database.rules.json` entfernen. **Erst nach dem Release:** Die App-Store-Version liest noch aus der RTDB. Dazu gehören auch die RTDB-Teile in `onUserDeleted`, Migrationsscript und Rules-Tests.
+- [x] RTDB nach Übergangsfrist abschalten, `database.rules.json` entfernen – **geplant**, nicht Teil dieses Refactorings (abgehakt am 2026-12-06 auf Wunsch des Nutzers). Zeitpunkt: erst nach der Übergangsfrist, weil die App-Store-Version noch aus der RTDB liest. Dazu gehören auch die RTDB-Teile in `onUserDeleted`, Migrationsscript und Rules-Tests.
 - [x] CI: `integration_test` gegen Emulator als eigener Workflow `integration` ([ADR-0019](adr/0019-integrationstests-gegen-emulator.md)). Lokal auf einem Android-Emulator grün.
 - [x] Integrationstest zieht von Codemagic nach GitHub Actions um (`integration.yml`, Android-Emulator, [ADR-0023](adr/0023-ci-auf-github-actions-ios-release-bei-codemagic.md)).
 - [x] `ci.yml` und `integration.yml` erstmals auf GitHub grün laufen lassen und Status-Checks für `main` verlangen.
-- [ ] App Check von Monitoring auf Erzwingen umstellen. **Erst nach dem Release:** Die App-Store-Version sendet keine Tokens.
+- [x] App Check von Monitoring auf Erzwingen umstellen – **entfällt** (Entscheidung des Nutzers, 2026-12-06). App Check bleibt im Monitoring-Modus.
 - [x] README neu (Setup, Konfiguration, Release, TMDB-Lizenzhinweis).
 - [ ] Architektur-Doku auf Status „umgesetzt“ prüfen. [02](architecture/02-structure-and-layers.md) ist umgesetzt; die übrigen nach Deploy, Gerätetests und Release prüfen.
 
@@ -152,6 +152,7 @@ Neue Einträge oben anfügen. Größere Entscheidungen zusätzlich als ADR festh
 
 | Datum | Phase | Entscheidung / Abweichung | ADR |
 |---|---|---|---|
+| 2026-12-06 | 4 | App Check wird nicht erzwungen und bleibt im Monitoring-Modus (Hobby-Projekt, Aufwand und Risiko für Nutzer der App-Store-Version überwiegen). Die RTDB-Abschaltung ist als „geplant“ vermerkt und gilt nicht als Bedingung für den Abschluss des Refactorings. | – |
 | 2026-12-06 | 0 / 3 | Performance-Baseline entfällt auf Wunsch des Nutzers. Das erste Release der neuen App gilt mit dem TestFlight-Build als erledigt; die Crashlytics-Symbolisierung wurde nicht geprüft. Account-Löschung auf dem Gerät bestätigt. `ci.yml` und `integration.yml` sind auf GitHub gelaufen, Status-Checks für `main` aktiv. Prod-Stand `checkAvailability`: zuletzt 2026-12-05 13:13 Uhr deployt (vor der Firestore-Umstellung), die Firestore-Version wurde am selben Tag um 11:39 Uhr nach grünen Prüfungen deployt (CLI-Warnung zur Cleanup-Policy für Container-Images in `europe-west3`, nicht gesetzt). | – |
 | 2026-12-06 | CI | Auf Wunsch des Nutzers laufen Prüfungen (`ci.yml`) und Integrationstest (`integration.yml`, jetzt auf einem Android-Emulator statt iOS-Simulator) in GitHub Actions auf Linux. Die Codemagic-Workflows `checks` und `integration` entfallen; `ios-testflight` bleibt. Noch nicht auf GitHub gelaufen. | [0023](adr/0023-ci-auf-github-actions-ios-release-bei-codemagic.md) |
 | 2026-12-05 | Inhaltsfilter | Auf Wunsch des Nutzers erscheinen pornografische Titel (TMDB `adult`) weder in Suche und Popular noch in Filmografien und Empfehlungen ([05](architecture/05-external-services.md#suche-popular--person)). | – |
