@@ -8,7 +8,7 @@ Flutter-App (iOS, perspektivisch Android) zum Verwalten gesehener Filme/Serien m
 Neuer Code entsteht nur nach der Zielstruktur (`lib/app`, `lib/core`, `lib/features`, `lib/shared`). Die Alt-App ist gelöscht; zum Nachschlagen dient der Tag `legacy-1.2.0`. [`docs/refactoring-plan.md`](docs/refactoring-plan.md) ist Archiv des Neuaufbaus. Fortgeschrieben wird nur, was dort noch aussteht (RTDB-Abschaltung, Crashlytics-Symbolisierung). Release-Ablauf und Hotfix: [`docs/release.md`](docs/release.md).
 
 ## Arbeitsweise
-- Commits und Pushes nur nach Aufforderung.
+- Commits und Pushes auf `main` nur nach Aufforderung.
 - Neue Entscheidungen und Abweichungen von der Architektur als ADR festhalten (Vorlage `docs/adr/template.md`, Index ergänzen). Bestehende ADRs nicht umschreiben, sondern per neuem ADR ablösen. Auch neue Abhängigkeiten, Abweichungen von Schichtregeln und Datenmodelländerungen brauchen ein ADR.
 - **Code und Doku gemeinsam ändern, im selben Commit/PR.** Betrifft die Änderung Struktur, Datenmodell, Datenfluss, externe Dienste, Sicherheit, Fehlerbehandlung, Umgebung/CI oder Tests, das passende Dokument in `docs/architecture/` anpassen. Neue Befehle, Umgebungsvariablen oder Setup-Schritte kommen in `08-environments-config-ci.md` und hierher.
 - Der **Status** oben in einem Architekturdokument ist ein kurzer Satz (`geplant` / `in Umsetzung` / `umgesetzt`, Stand, offene Punkte), kein Änderungsprotokoll. Verlauf gehört in Git und ADRs.
