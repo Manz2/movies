@@ -1,0 +1,97 @@
+# Prüfungen für jeden PR und für Push auf main (läuft auf Linux, kein Mac nötig).
+# Doku: docs/architecture/08-environments-config-ci.md#ci-github-actions
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+# Ein neuer Push auf denselben Branch/PR bricht den veralteten Lauf ab.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  flutter:
+    name: Flutter (Codegen, Analyse, Tests)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Pakete laden
+        # pub get erzeugt auch die l10n-Dateien (generate: true).
+        run: flutter pub get
+
+      - name: Code generieren
+        run: dart run build_runner build
+
+      - name: Generierte Dateien auf Aktualität prüfen
+        # *.g.dart, *.freezed.dart und lib/l10n sind eingecheckt und müssen aktuell sein.
+        run: |
+          if [ -n "$(git status --porcelain -- lib)" ]; then
+            echo "Generierte Dateien sind veraltet. Lokal 'dart run build_runner build' ausführen und committen:" >&2
+            git status --porcelain -- lib >&2
+            git --no-pager diff --stat -- lib >&2
+            exit 1
+          fi
+
+      - name: Analyse
+        run: flutter analyze
+
+      - name: Tests
+        run: flutter test
+
+  functions:
+    name: Functions (Lint, Build, Tests, Rules)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: functions/package-lock.json
+
+      # Der Firebase-Emulator braucht Java.
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Emulator-Downloads cachen
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/firebase/emulators
+          key: firebase-emulators-${{ runner.os }}-14-${{ hashFiles('firebase.json') }}
+          restore-keys: firebase-emulators-${{ runner.os }}-14-
+
+      - name: Firebase CLI installieren
+        run: npm install -g firebase-tools@14
+
+      - name: Abhängigkeiten installieren
+        run: npm --prefix functions ci
+
+      - name: Lint
+        run: npm --prefix functions run lint
+
+      - name: Build
+        run: npm --prefix functions run build
+
+      - name: Unit-Tests
+        run: npm --prefix functions test
+
+      - name: Rules- und Migrationstests (Emulator)
+        run: npm --prefix functions run test:rules

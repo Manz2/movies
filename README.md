@@ -51,7 +51,7 @@ firebase emulators:exec --only auth,firestore --project demo-movies "flutter tes
 ```
 
 ## Release
-iOS über Codemagic nach TestFlight: [Release-Anleitung](docs/release.md). Android wird noch nicht veröffentlicht.
+Prüfungen und Integrationstest laufen in GitHub Actions, iOS geht über Codemagic nach TestFlight: [Release-Anleitung](docs/release.md). Android wird noch nicht veröffentlicht.
 
 ## Dokumentation
 - [Architektur](docs/architecture/README.md)

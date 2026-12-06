@@ -50,7 +50,7 @@ Siehe [Umgebung, Konfiguration & CI](architecture/08-environments-config-ci.md).
 - [x] Firestore-Datenbank in `movies-1430c` in `europe-west3` (bzw. `eur3`) anlegen – **nicht mehr änderbar**. Existierte bereits in `europe-west3`.
 - [x] Repo-Hygiene: `Placeholder.docx`, `oscars/build/`, `.idx/` entfernen und ignorieren; `flutter_launcher_icons` nach `dev_dependencies`; `custom_lint` + `riverpod_lint`.
 - [x] Codemagic-Workflow `checks` (bei jedem Push/PR): `flutter analyze`, `flutter test`, Functions `npm ci && npm run lint && npm run build && npm test`. iOS-Release-Workflow nutzt `--dart-define-from-file`.
-- [ ] In Codemagic `TMDB_API_KEY` setzen, Webhook prüfen und `checks` einmal grün laufen lassen (nach dem Push).
+- [ ] In Codemagic `TMDB_API_KEY` setzen. Die früheren `checks` laufen seit 2026-12-06 als GitHub-Workflow `ci` ([ADR-0023](adr/0023-ci-auf-github-actions-ios-release-bei-codemagic.md)).
 
 ### Phase 1 – Fundament
 Siehe [Struktur & Schichten](architecture/02-structure-and-layers.md), [State & Datenfluss](architecture/04-state-and-data-flow.md), [Fehlerbehandlung](architecture/07-error-handling-and-observability.md).
@@ -64,7 +64,7 @@ Siehe [Struktur & Schichten](architecture/02-structure-and-layers.md), [State & 
 - [x] Codemagic: `build_runner`-Diff-Prüfung in `checks`, dSYM-Upload und Release-Sperre für `main` in `ios-testflight`; Release-Anleitung in [`release.md`](release.md).
 - [ ] Apple-Developer-Portal (manuell, durch den Nutzer): Fähigkeit *App Attest* an der App-ID `com.movies2.ios` aktivieren – Voraussetzung für den nächsten iOS-Build (neues Entitlement).
 - [ ] Firebase-Konsole (manuell, durch den Nutzer): Crashlytics aktivieren, App-Check-Debug-Token registrieren (siehe [Umgebung › App Check](architecture/08-environments-config-ci.md#app-check-in-debug-builds)).
-- [ ] Codemagic `checks` mit `build_runner`-Prüfung einmal grün laufen lassen (nach dem Push). dSYM-Upload wird beim ersten Release der neuen App geprüft (Test-Crash symbolisiert in Crashlytics).
+- [ ] GitHub-Workflow `ci` mit `build_runner`-Prüfung einmal grün laufen lassen (nach dem Push). dSYM-Upload wird beim ersten Release der neuen App geprüft (Test-Crash symbolisiert in Crashlytics).
 - [x] Oscar-Preprocessing-Script (`oscars/build_oscar_wins.py`) → `assets/data/oscar_wins.json`. Für alle 5264 IMDb-IDs gegen die alte SQLite-Abfrage verglichen: keine Abweichung.
 - [x] Cloud Functions modernisieren: aktuelle `firebase-admin`/`firebase-functions`, `fetch` statt `axios`, `strict` TS, ESLint, Struktur `functions/src/{alerts,users,lib}/`, Region `europe-west3`, Tests ([ADR-0010](adr/0010-functions-toolchain.md)).
 - [x] `checkAvailability` am 2026-12-05 in `europe-west3` deployt und die alte Instanz samt Scheduler-Job in `us-central1` gelöscht. Der Scheduler in `europe-west3` läuft täglich um 09:00 Uhr (Europe/Berlin). Der einmalig freigegebene manuelle Lauf endete mit HTTP 200. Bei fünf von acht Push-Versuchen meldete FCM nicht mehr registrierte Geräte-Tokens. [Deploy der Functions](architecture/08-environments-config-ci.md#deploy-der-functions)
@@ -108,7 +108,8 @@ Auf Wunsch vor den Gerätetests und dem ersten Release begonnen (Branch `refacto
 - [x] `oscars_data.db` aus den Assets entfernen.
 - [ ] RTDB nach Übergangsfrist abschalten, `database.rules.json` entfernen. **Erst nach dem Release:** Die App-Store-Version liest noch aus der RTDB. Dazu gehören auch die RTDB-Teile in `onUserDeleted`, Migrationsscript und Rules-Tests.
 - [x] CI: `integration_test` gegen Emulator als eigener Workflow `integration` ([ADR-0019](adr/0019-integrationstests-gegen-emulator.md)). Lokal auf einem Android-Emulator grün.
-- [ ] Codemagic `integration` erstmals grün laufen lassen (iOS-Simulator, noch nie ausgeführt).
+- [x] Integrationstest zieht von Codemagic nach GitHub Actions um (`integration.yml`, Android-Emulator, [ADR-0023](adr/0023-ci-auf-github-actions-ios-release-bei-codemagic.md)).
+- [ ] `ci.yml` und `integration.yml` erstmals auf GitHub grün laufen lassen und Status-Checks für `main` verlangen.
 - [ ] App Check von Monitoring auf Erzwingen umstellen. **Erst nach dem Release:** Die App-Store-Version sendet keine Tokens.
 - [x] README neu (Setup, Konfiguration, Release, TMDB-Lizenzhinweis).
 - [ ] Architektur-Doku auf Status „umgesetzt“ prüfen. [02](architecture/02-structure-and-layers.md) ist umgesetzt; die übrigen nach Deploy, Gerätetests und Release prüfen.
@@ -131,7 +132,7 @@ Details: [Teststrategie](architecture/09-testing.md).
 - `integration_test`: Login → suchen → hinzufügen → in Bibliothek → bewerten → löschen/Undo.
 
 ## Verifikation (Abnahme)
-1. `dart run build_runner build`, `flutter analyze` (0 Issues), `flutter test` grün; Codemagic `checks` grün.
+1. `dart run build_runner build`, `flutter analyze` (0 Issues), `flutter test` grün; GitHub-Workflow `ci` grün.
 2. App startet mit `env/app.json` (kein `secrets.dart` mehr); Test-Crash aus einem Release-Build erscheint symbolisiert in Crashlytics; Firestore-Standort = `europe-west3`/`eur3`.
 3. Migration abgeschlossen. Backup, Emulatorlauf, Prod-Dry-Run, Schreibdurchlauf und Stichproben sind in Phase 2 dokumentiert. Der vollständige Abgleich nach RTDB-Schreibschutz ist in Phase 3 abgehakt. [Migrations-Runbook](architecture/08-environments-config-ci.md#rtdb-migration)
 4. Rules-Tests: fremde UID und unauthentifiziert → denied (inkl. Subcollections).
@@ -151,6 +152,7 @@ Neue Einträge oben anfügen. Größere Entscheidungen zusätzlich als ADR festh
 
 | Datum | Phase | Entscheidung / Abweichung | ADR |
 |---|---|---|---|
+| 2026-12-06 | CI | Auf Wunsch des Nutzers laufen Prüfungen (`ci.yml`) und Integrationstest (`integration.yml`, jetzt auf einem Android-Emulator statt iOS-Simulator) in GitHub Actions auf Linux. Die Codemagic-Workflows `checks` und `integration` entfallen; `ios-testflight` bleibt. Noch nicht auf GitHub gelaufen. | [0023](adr/0023-ci-auf-github-actions-ios-release-bei-codemagic.md) |
 | 2026-12-05 | Inhaltsfilter | Auf Wunsch des Nutzers erscheinen pornografische Titel (TMDB `adult`) weder in Suche und Popular noch in Filmografien und Empfehlungen ([05](architecture/05-external-services.md#suche-popular--person)). | – |
 | 2026-12-05 | UI (Designs) | Auf Wunsch des Nutzers wählbare Designs „Automatisch“, „Matinee“, „Spätvorstellung“, „Samtsaal“ und „Abspann“ statt Hell/Dunkel/System; Indigo entfällt. Direkt auf `main`. Die Prüfung auf einem Gerät steht aus. | [0022](adr/0022-waehlbare-designs.md) |
 | 2026-12-05 | Neue Funktion Personenseite | Fotogalerie auf Wunsch des Nutzers nach Mockup „B: Mosaik“: Porträts (`images` im vorhandenen Personen-Request, höchstens 30) und eigene Vollbild-Route `/person/:id/images`; Vollbildansicht und Kachel nach `shared/widgets/` verschoben, ARB-Schlüssel der Galerie von `titleGallery*` auf `gallery*` umbenannt. Nur Anzeige, daher kein ADR. Die Prüfung auf einem Gerät steht aus. | – |

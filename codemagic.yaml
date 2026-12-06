@@ -1,6 +1,7 @@
 definitions:
   scripts:
-    # Gemeinsame Prüfschritte für `checks` und `ios-testflight`.
+    # Prüfschritte als Sicherheitsnetz vor dem Release. Die Prüfungen für PRs
+    # laufen in GitHub Actions (.github/workflows/ci.yml).
     - &flutter_checks
       name: Flutter codegen check, analyze & test
       script: |
@@ -31,84 +32,6 @@ definitions:
         npm --prefix functions run test:rules
 
 workflows:
-  checks:
-    name: Checks
-    instance_type: mac_mini_m2
-    max_build_duration: 30
-
-    # Push nur auf main, dazu PRs mit Ziel main. So startet ein Push auf einen
-    # PR-Branch den Workflow einmal (als PR-Build) statt zweimal.
-    triggering:
-      events:
-        - push
-        - pull_request
-      branch_patterns:
-        - pattern: main
-          include: true
-          source: true   # Push auf main
-        - pattern: main
-          include: true
-          source: false  # PR mit Ziel main
-      cancel_previous_builds: true
-
-    environment:
-      flutter: stable
-      node: 22
-      java: 21
-
-    cache:
-      cache_paths:
-        - $FLUTTER_ROOT/.pub-cache
-        - $HOME/.npm
-        - $HOME/.cache/firebase/emulators
-
-    scripts:
-      - *flutter_checks
-      - *functions_checks
-
-  integration:
-    name: Integration tests
-    instance_type: mac_mini_m2
-    max_build_duration: 45
-
-    # Nur PRs mit Ziel main: Der iOS-Build macht den Lauf deutlich länger als
-    # `checks`.
-    triggering:
-      events:
-        - pull_request
-      branch_patterns:
-        - pattern: main
-          include: true
-          source: false
-      cancel_previous_builds: true
-
-    environment:
-      flutter: stable
-      node: 22
-      java: 21
-
-    cache:
-      cache_paths:
-        - $FLUTTER_ROOT/.pub-cache
-        - $HOME/.npm
-        - $HOME/Library/Caches/CocoaPods
-        - $HOME/.cache/firebase/emulators
-
-    scripts:
-      - name: Integration tests on iOS simulator
-        script: |
-          set -e
-          npm install -g firebase-tools@14
-          flutter pub get
-          # Neuestes iPhone der neuesten installierten iOS-Runtime.
-          UDID=$(xcrun simctl list devices available -j | jq -r '
-            [.devices | to_entries | sort_by(.key | [scan("[0-9]+") | tonumber])[]
-              | select(.key | test("SimRuntime.iOS"))
-              | .value[] | select(.name | startswith("iPhone"))] | last | .udid')
-          xcrun simctl boot "$UDID"
-          xcrun simctl bootstatus "$UDID"
-          firebase emulators:exec --only auth,firestore --project demo-movies             "flutter test integration_test -d $UDID"
-
   ios-testflight:
     name: iOS TestFlight Build
     instance_type: mac_mini_m2

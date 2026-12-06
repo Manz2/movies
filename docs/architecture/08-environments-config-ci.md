@@ -168,7 +168,7 @@ Rückweg: den vorherigen Commit auschecken, dort `npm --prefix functions ci`, de
 ```powershell
 dart run build_runner build
 ```
-(`-d`/`--delete-conflicting-outputs` ist in aktuellen `build_runner`-Versionen entfallen.) Generierte Dateien werden eingecheckt (siehe [Struktur](02-structure-and-layers.md#code-generierung)); `checks` führt `build_runner` aus und bricht ab, wenn sich unter `lib/` danach etwas ändert.
+(`-d`/`--delete-conflicting-outputs` ist in aktuellen `build_runner`-Versionen entfallen.) Generierte Dateien werden eingecheckt (siehe [Struktur](02-structure-and-layers.md#code-generierung)); `ci.yml` (Job `flutter`) führt `build_runner` aus und bricht ab, wenn sich unter `lib/` danach etwas ändert.
 
 ### Zeilenenden
 [`.gitattributes`](../../.gitattributes) legt LF für alle Textdateien fest (Ausnahme: `*.bat`/`*.cmd`), unabhängig von `core.autocrlf`. Ohne diese Regel bekommen Windows-Checkouts CRLF, während `build_runner` und Flutter generierte Dateien mit LF schreiben – sie erschienen dann nach jedem Codegen-Lauf als geändert. Ein Checkout von vor dieser Regel einmalig neu auschecken (verwirft nur Zeilenenden, keine Inhalte; vorher eigene Änderungen committen):
@@ -177,14 +177,33 @@ dart run build_runner build
 git rm -r --cached -q .; git reset --hard
 ```
 
+## CI (GitHub Actions)
+Prüfungen und Integrationstest laufen auf Linux-Runnern ([ADR-0023](../adr/0023-ci-auf-github-actions-ios-release-bei-codemagic.md)). Die Workflows liegen in [`.github/workflows/`](../../.github/workflows/).
+
+| Workflow | Auslöser | Jobs und Schritte |
+|---|---|---|
+| [`ci.yml`](../../.github/workflows/ci.yml) | Push auf `main`, PR mit Ziel `main` | Job `flutter`: `flutter pub get` → `dart run build_runner build` → Abbruch, falls `git status -- lib` Änderungen zeigt → `flutter analyze` → `flutter test`.<br>Job `functions` (parallel): `npm ci` → `lint` → `build` → `test` → `test:rules` |
+| [`integration.yml`](../../.github/workflows/integration.yml) | PR mit Ziel `main` (nicht bei reinen Änderungen unter `docs/` oder an `*.md`), manuell | Android-Emulator (API 34, x86_64, KVM) → `firebase emulators:exec --only auth,firestore --project demo-movies "flutter test integration_test"`; kein TMDB-Key nötig ([ADR-0019](../adr/0019-integrationstests-gegen-emulator.md)) |
+
+Gemeinsame Regeln:
+- Rechte `contents: read`, keine Secrets. `concurrency` bricht veraltete Läufe desselben Branches ab.
+- Gecacht werden Flutter-SDK und pub (`subosito/flutter-action`), npm (`setup-node`), Gradle (`setup-java`), die Firebase-Emulator-Downloads (`~/.cache/firebase/emulators`, Schlüssel aus `firebase.json`) und der AVD-Snapshot des Emulators (Schlüssel `avd-api34-x86_64-v1`; bei geänderter API-Stufe die Version im Schlüssel erhöhen).
+- Die Schritte entsprechen den [Befehlen](../../CLAUDE.md#befehle); lokal laufen sie unverändert.
+- Der Prüfschritt für generierte Dateien ist derselbe wie bei Codemagic (`ios-testflight`).
+
+Einrichtung auf GitHub (einmalig):
+1. Repository nach GitHub pushen; Actions sind standardmäßig aktiv. Private Repositories haben ein monatliches Minutenkontingent, öffentliche nicht.
+2. Beide Workflows einmal grün laufen lassen (`integration.yml` auch manuell über *Run workflow* möglich).
+3. Unter *Settings → Rules* für `main` die Status-Checks `Flutter (Codegen, Analyse, Tests)` und `Functions (Lint, Build, Tests, Rules)` verlangen. `Android-Emulator` nur dann, wenn `paths-ignore` aus `integration.yml` entfernt wird, sonst bleibt ein reiner Doku-PR auf „ausstehend“.
+
 ## CI (Codemagic)
-Definiert in [`codemagic.yaml`](../../codemagic.yaml). Schritt-für-Schritt-Anleitung für Releases und Hotfixes: [Release](../release.md).
+Definiert in [`codemagic.yaml`](../../codemagic.yaml); enthält nur noch den iOS-Release. Schritt-für-Schritt-Anleitung für Releases und Hotfixes: [Release](../release.md).
 
 | Workflow | Auslöser | Schritte |
 |---|---|---|
-| `checks` | Push auf `main`, PR mit Ziel `main` | `flutter pub get` → `dart run build_runner build` → Abbruch, falls `git status -- lib` Änderungen zeigt → `flutter analyze` → `flutter test` → Functions: `npm ci`, `lint`, `build`, `test`, `test:rules` |
-| `ios-testflight` | manuell | dieselben Prüfschritte → `env/app.json` aus `TMDB_API_KEY` schreiben → letzte TestFlight-Build-Nummer abfragen → `flutter build ipa --build-number=<letzte + 1> --dart-define-from-file=env/app.json` → dSYMs mit Firebase Crashlytics `upload-symbols` hochladen → Upload zu TestFlight |
-| `integration` | PR mit Ziel `main` | iOS-Simulator starten → `integration_test` gegen Auth- und Firestore-Emulator (`demo-movies`), ohne TMDB-Key ([ADR-0019](../adr/0019-integrationstests-gegen-emulator.md)) |
+| `ios-testflight` | manuell | dieselben Prüfschritte wie `ci.yml` (Sicherheitsnetz vor dem Release) → `env/app.json` aus `TMDB_API_KEY` schreiben → letzte TestFlight-Build-Nummer abfragen → `flutter build ipa --build-number=<letzte + 1> --dart-define-from-file=env/app.json` → dSYMs mit Firebase Crashlytics `upload-symbols` hochladen → Upload zu TestFlight |
+
+Die früheren Codemagic-Workflows `checks` und `integration` wurden am 2026-12-06 durch `ci.yml` und `integration.yml` ersetzt.
 
 ### Release-Sperre für `main` (aufgehoben)
 Bis zum Ende von Phase 3 brach `ios-testflight` auf `main` ab ([ADR-0011](../adr/0011-neue-app-ersetzt-alt-app-ab-phase-1.md)). Die Sperre ist am 2026-12-05 auf Wunsch des Nutzers entfernt worden, damit die neue App auf einem iOS-Gerät getestet werden kann. Der Workflow läuft seitdem auch von `main` und lädt nach TestFlight hoch; die App-Store-Freigabe bleibt ein manueller Schritt in App Store Connect.
@@ -199,7 +218,6 @@ Release-Builds erzeugen dSYMs (`DEBUG_INFORMATION_FORMAT = dwarf-with-dsym`). `i
 |---|---|
 | Env-Gruppe `movies` | `TMDB_API_KEY` (als *secret*). `SECRETS_B64` wird nicht mehr gebraucht |
 | Integration | App-Store-Connect-Key `Codemagic_01` |
-| Repository-Webhook | nötig, damit `checks` bei Push auf `main` und bei PRs sowie `integration` bei PRs startet |
 
 Secrets (TMDB-Key, Signing) liegen nur in Codemagic-Env-Gruppen bzw. im Functions-Secret-Manager.
 

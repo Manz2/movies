@@ -1,14 +1,14 @@
 # Release (CI/CD-Anleitung)
 
-> **Status:** in Umsetzung – iOS-Release über Codemagic steht; bis zum Ende von Phase 3 **keine Releases von `main`** ([ADR-0011](adr/0011-neue-app-ersetzt-alt-app-ab-phase-1.md)). Android wird noch nicht veröffentlicht.
+> **Status:** in Umsetzung – Prüfungen laufen in GitHub Actions, der iOS-Release über Codemagic steht; bis zum Ende von Phase 3 **keine Releases von `main`** ([ADR-0011](adr/0011-neue-app-ersetzt-alt-app-ab-phase-1.md)). Android wird noch nicht veröffentlicht.
 
-Schritt-für-Schritt-Anleitung für Releases. Die technische Beschreibung der Workflows steht in [Umgebung, Konfiguration & CI](architecture/08-environments-config-ci.md#ci-codemagic).
+Schritt-für-Schritt-Anleitung für Releases. Die technische Beschreibung der Workflows steht in [Umgebung, Konfiguration & CI](architecture/08-environments-config-ci.md#ci-github-actions).
 
 ## Überblick
 
 ```mermaid
 flowchart LR
-  dev[Branch / PR] --> checks[Codemagic: checks<br/>codegen · analyze · test · functions]
+  dev[Branch / PR] --> checks[GitHub Actions: ci + integration<br/>codegen · analyze · test · functions · Emulator]
   checks --> main[main]
   main -. manuell .-> tf[Codemagic: ios-testflight]
   tf --> asc[App Store Connect<br/>TestFlight]
@@ -18,19 +18,21 @@ flowchart LR
 
 | Workflow | Start | Ergebnis |
 |---|---|---|
-| `checks` | automatisch bei Push auf `main` und PRs mit Ziel `main` | Prüft generierten Code, Analyse, Tests, Functions |
+| `ci` (GitHub Actions) | automatisch bei Push auf `main` und PRs mit Ziel `main` | Prüft generierten Code, Analyse, Tests, Functions |
+| `integration` (GitHub Actions) | automatisch bei PRs mit Ziel `main`, manuell möglich | Integrationstest auf Android-Emulator gegen Auth und Firestore |
 | `ios-testflight` | manuell in Codemagic (Branch wählen) | IPA in TestFlight, dSYMs in Crashlytics |
 
 ## Einmalige Voraussetzungen
 | Wo | Was | Stand |
 |---|---|---|
 | Apple-Developer-Portal | App-ID `com.movies2.ios` → *Capabilities*: **App Attest** und **Push Notifications** aktiviert. Ohne App Attest enthält das Provisioning-Profil das Entitlement aus `ios/Runner/Runner.entitlements` nicht, und das Signieren schlägt fehl. | App Attest: offen |
-| Codemagic | Env-Gruppe `movies` mit `TMDB_API_KEY` (*secret*); Integration `Codemagic_01` (App Store Connect); Repository-Webhook | offen: Lauf nach dem Push |
+| Codemagic | Env-Gruppe `movies` mit `TMDB_API_KEY` (*secret*); Integration `Codemagic_01` (App Store Connect) | offen: erster Lauf nach dem Push |
+| GitHub | Workflows `ci` und `integration` einmal grün laufen lassen; Status-Checks für `main` verlangen ([Einrichtung](architecture/08-environments-config-ci.md#ci-github-actions)) | offen |
 | Firebase-Konsole | Crashlytics für iOS aktiviert | offen |
 | Firebase-Konsole | App Check: iOS mit **App Attest**, Android mit **Play Integrity** registriert; im Tab *APIs* nichts erzwungen, solange Versionen ohne App Check im Umlauf sind | registriert |
 
 ## Regulärer iOS-Release
-1. **Voraussetzungen prüfen:** Phase 3 abgeschlossen (gilt bis zum ersten Release der neuen App), `checks` auf `main` grün.
+1. **Voraussetzungen prüfen:** Phase 3 abgeschlossen (gilt bis zum ersten Release der neuen App), `ci` auf `main` grün.
 2. **Version anheben:** `version:` in `pubspec.yaml` (`x.y.z`); die Build-Nummer (`+n`) setzt Codemagic selbst auf „letzte TestFlight-Build-Nummer + 1“. Änderung per PR nach `main`.
 3. **Build starten:** Codemagic → App `movies` → *Start new build* → Workflow `ios-testflight`, Branch `main`.
    - Der Workflow prüft Codegen, Analyse und Tests erneut, schreibt `env/app.json` aus `TMDB_API_KEY`, baut die IPA, lädt die dSYMs zu Crashlytics hoch und reicht den Build bei TestFlight ein.
