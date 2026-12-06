@@ -312,6 +312,18 @@ void main() {
     expect(count, findsOneWidget);
     expect(settings, findsOneWidget);
     expect(find.byKey(const ValueKey('movie_28')), findsNothing);
+
+    // Mit Fokus im Suchfeld bleibt der Kopf auch beim Weiterscrollen stehen.
+    await tester.tap(search);
+    await tester.pump();
+    final position = tester
+        .state<ScrollableState>(find.byType(Scrollable).first)
+        .position;
+    position.jumpTo(position.pixels + 300);
+    await tester.pumpAndSettle();
+    expect(search, findsOneWidget);
+    expect(count, findsOneWidget);
+    expect(settings, findsOneWidget);
   });
 
   testWidgets('long press asks before deleting', (tester) async {
@@ -705,9 +717,7 @@ void main() {
     expect(find.text(l10n.libraryFilterTabWithCount(1)), findsNothing);
   });
 
-  testWidgets('row symbols sit at the right edge of the sheet', (
-    tester,
-  ) async {
+  testWidgets('row symbols sit at the right edge of the sheet', (tester) async {
     await openFilterSheet(tester, size: const Size(390, 900));
 
     final symbols = find.byIcon(Icons.add);
