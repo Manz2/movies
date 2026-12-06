@@ -93,6 +93,21 @@ class Registration extends _$Registration {
   }
 }
 
+/// Gleicht den gecachten `emailVerified`-Wert einmal pro Sitzung und UID mit
+/// dem Server ab. Das SDK aktualisiert ihn nicht von selbst: Wurde die Adresse
+/// auf einem anderen Gerät bestätigt, bliebe sonst die Nachfrage bestehen.
+/// Schlägt der Abgleich fehl (z. B. offline), gilt der gecachte Stand.
+@Riverpod(keepAlive: true)
+Future<void> verificationRefresh(Ref ref, String uid) async {
+  final repository = ref.read(authRepositoryProvider);
+  final logger = ref.read(appLoggerProvider);
+  try {
+    await repository.reloadUser(uid).timeout(const Duration(seconds: 8));
+  } on Object {
+    logger.warning('Bestätigungsstatus konnte nicht abgeglichen werden');
+  }
+}
+
 enum AuthDestination {
   loading,
   signedOut,
@@ -112,6 +127,10 @@ AuthDestination authDestination(Ref ref) {
   if (user.emailVerified) return AuthDestination.home;
   if (ref.watch(registrationProvider).busy) {
     return AuthDestination.registering;
+  }
+  // Erst nach dem Serverabgleich entscheiden, ob die Nachfrage nötig ist.
+  if (ref.watch(verificationRefreshProvider(user.uid)).isLoading) {
+    return AuthDestination.loading;
   }
   final history = ref.watch(verificationHistoryProvider);
   if (history.registered.contains(user.uid)) {

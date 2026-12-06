@@ -112,6 +112,8 @@ void main() {
       });
       when(repository.userChanges).thenAnswer((_) => auth.stream);
       when(repository.signOut).thenAnswer((_) async => auth.add(null));
+      // Serverabgleich beim Start: Standardmäßig noch unbestätigt.
+      when(() => repository.reloadUser(any())).thenAnswer((_) async => false);
       when(() => tmdbClient.fetchPopular(any()))
           .thenAnswer((_) async => const []);
     });
@@ -164,7 +166,11 @@ void main() {
             });
         when(() => repository.sendVerificationEmail(newUser.uid))
             .thenThrow(const Failure.network());
+        var reloads = 0;
         when(() => repository.reloadUser(newUser.uid)).thenAnswer((_) async {
+          // Der erste Aufruf ist der Serverabgleich direkt nach der
+          // Registrierung, der zweite der Button „Ich habe bestätigt“.
+          if (++reloads == 1) return false;
           auth.add(newUser.copyWith(emailVerified: true));
           return true;
         });
@@ -198,6 +204,39 @@ void main() {
         expect(find.byType(LibraryScreen), findsOneWidget);
       },
     );
+
+    testWidgets(
+      'an account verified on another device skips the prompt after the '
+      'server refresh',
+      (tester) async {
+        when(() => repository.reloadUser(existing.uid)).thenAnswer((_) async {
+          auth.add(existing.copyWith(emailVerified: true));
+          return true;
+        });
+
+        await start(tester);
+        auth.add(existing);
+        await tester.pumpAndSettle();
+
+        expect(find.byType(LibraryScreen), findsOneWidget);
+        expect(find.byType(VerifyEmailScreen), findsNothing);
+        verify(() => repository.reloadUser(existing.uid)).called(1);
+        expect(values[DeviceSettingsKeys.authPromptedUids], isNull);
+      },
+    );
+
+    testWidgets('a failing server refresh falls back to the cached state', (
+      tester,
+    ) async {
+      when(() => repository.reloadUser(existing.uid))
+          .thenThrow(const Failure.network());
+
+      await start(tester);
+      auth.add(existing);
+      await tester.pumpAndSettle();
+
+      expect(find.byType(VerifyEmailScreen), findsOneWidget);
+    });
 
     testWidgets('a pending registration stays on a locked login page', (
       tester,

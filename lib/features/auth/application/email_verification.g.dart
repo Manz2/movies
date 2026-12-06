@@ -116,6 +116,100 @@ abstract class _$Registration extends $Notifier<RegistrationState> {
   }
 }
 
+/// Gleicht den gecachten `emailVerified`-Wert einmal pro Sitzung und UID mit
+/// dem Server ab. Das SDK aktualisiert ihn nicht von selbst: Wurde die Adresse
+/// auf einem anderen Gerät bestätigt, bliebe sonst die Nachfrage bestehen.
+/// Schlägt der Abgleich fehl (z. B. offline), gilt der gecachte Stand.
+
+@ProviderFor(verificationRefresh)
+final verificationRefreshProvider = VerificationRefreshFamily._();
+
+/// Gleicht den gecachten `emailVerified`-Wert einmal pro Sitzung und UID mit
+/// dem Server ab. Das SDK aktualisiert ihn nicht von selbst: Wurde die Adresse
+/// auf einem anderen Gerät bestätigt, bliebe sonst die Nachfrage bestehen.
+/// Schlägt der Abgleich fehl (z. B. offline), gilt der gecachte Stand.
+
+final class VerificationRefreshProvider
+    extends $FunctionalProvider<AsyncValue<void>, void, FutureOr<void>>
+    with $FutureModifier<void>, $FutureProvider<void> {
+  /// Gleicht den gecachten `emailVerified`-Wert einmal pro Sitzung und UID mit
+  /// dem Server ab. Das SDK aktualisiert ihn nicht von selbst: Wurde die Adresse
+  /// auf einem anderen Gerät bestätigt, bliebe sonst die Nachfrage bestehen.
+  /// Schlägt der Abgleich fehl (z. B. offline), gilt der gecachte Stand.
+  VerificationRefreshProvider._({
+    required VerificationRefreshFamily super.from,
+    required String super.argument,
+  }) : super(
+         retry: null,
+         name: r'verificationRefreshProvider',
+         isAutoDispose: false,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$verificationRefreshHash();
+
+  @override
+  String toString() {
+    return r'verificationRefreshProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $FutureProviderElement<void> $createElement($ProviderPointer pointer) =>
+      $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<void> create(Ref ref) {
+    final argument = this.argument as String;
+    return verificationRefresh(ref, argument);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is VerificationRefreshProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$verificationRefreshHash() =>
+    r'aa6b930b2e442d77619ddd7efe22c9be27fa8762';
+
+/// Gleicht den gecachten `emailVerified`-Wert einmal pro Sitzung und UID mit
+/// dem Server ab. Das SDK aktualisiert ihn nicht von selbst: Wurde die Adresse
+/// auf einem anderen Gerät bestätigt, bliebe sonst die Nachfrage bestehen.
+/// Schlägt der Abgleich fehl (z. B. offline), gilt der gecachte Stand.
+
+final class VerificationRefreshFamily extends $Family
+    with $FunctionalFamilyOverride<FutureOr<void>, String> {
+  VerificationRefreshFamily._()
+    : super(
+        retry: null,
+        name: r'verificationRefreshProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: false,
+      );
+
+  /// Gleicht den gecachten `emailVerified`-Wert einmal pro Sitzung und UID mit
+  /// dem Server ab. Das SDK aktualisiert ihn nicht von selbst: Wurde die Adresse
+  /// auf einem anderen Gerät bestätigt, bliebe sonst die Nachfrage bestehen.
+  /// Schlägt der Abgleich fehl (z. B. offline), gilt der gecachte Stand.
+
+  VerificationRefreshProvider call(String uid) =>
+      VerificationRefreshProvider._(argument: uid, from: this);
+
+  @override
+  String toString() => r'verificationRefreshProvider';
+}
+
 @ProviderFor(authDestination)
 final authDestinationProvider = AuthDestinationProvider._();
 
@@ -156,4 +250,4 @@ final class AuthDestinationProvider
   }
 }
 
-String _$authDestinationHash() => r'a2aba1ef927d24bb6abfa0779acb5849e28a207d';
+String _$authDestinationHash() => r'cad56cde13bdad38173e2e7fd28bac2644e4afb8';
