@@ -15,7 +15,8 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$DeviceSettings {
 
- AppDesign get design; double get fontSize; SortOption get defaultSort; bool get sortAscending;
+ AppDesign get design; double get fontSize; SortOption get defaultSort; bool get sortAscending;/// Ob der Hinweis auf die KI-Suche auf diesem Gerät schon erschien.
+ bool get aiSearchIntroSeen;
 /// Create a copy of DeviceSettings
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -27,20 +28,20 @@ $DeviceSettingsCopyWith<DeviceSettings> get copyWith => _$DeviceSettingsCopyWith
 @override
 bool operator ==(Object other) {
   final _this = this as DeviceSettings;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is DeviceSettings&&(identical(other.design, _this.design) || other.design == _this.design)&&(identical(other.fontSize, _this.fontSize) || other.fontSize == _this.fontSize)&&(identical(other.defaultSort, _this.defaultSort) || other.defaultSort == _this.defaultSort)&&(identical(other.sortAscending, _this.sortAscending) || other.sortAscending == _this.sortAscending));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is DeviceSettings&&(identical(other.design, _this.design) || other.design == _this.design)&&(identical(other.fontSize, _this.fontSize) || other.fontSize == _this.fontSize)&&(identical(other.defaultSort, _this.defaultSort) || other.defaultSort == _this.defaultSort)&&(identical(other.sortAscending, _this.sortAscending) || other.sortAscending == _this.sortAscending)&&(identical(other.aiSearchIntroSeen, _this.aiSearchIntroSeen) || other.aiSearchIntroSeen == _this.aiSearchIntroSeen));
 }
 
 
 @override
 int get hashCode {
   final _this = this as DeviceSettings;
-  return Object.hash(runtimeType,_this.design,_this.fontSize,_this.defaultSort,_this.sortAscending);
+  return Object.hash(runtimeType,_this.design,_this.fontSize,_this.defaultSort,_this.sortAscending,_this.aiSearchIntroSeen);
 }
 
 @override
 String toString() {
   final _this = this as DeviceSettings;
-  return 'DeviceSettings(design: ${_this.design}, fontSize: ${_this.fontSize}, defaultSort: ${_this.defaultSort}, sortAscending: ${_this.sortAscending})';
+  return 'DeviceSettings(design: ${_this.design}, fontSize: ${_this.fontSize}, defaultSort: ${_this.defaultSort}, sortAscending: ${_this.sortAscending}, aiSearchIntroSeen: ${_this.aiSearchIntroSeen})';
 }
 
 
@@ -51,7 +52,7 @@ abstract mixin class $DeviceSettingsCopyWith<$Res>  {
   factory $DeviceSettingsCopyWith(DeviceSettings value, $Res Function(DeviceSettings) _then) = _$DeviceSettingsCopyWithImpl;
 @useResult
 $Res call({
- AppDesign design, double fontSize, SortOption defaultSort, bool sortAscending
+ AppDesign design, double fontSize, SortOption defaultSort, bool sortAscending, bool aiSearchIntroSeen
 });
 
 
@@ -68,12 +69,13 @@ class _$DeviceSettingsCopyWithImpl<$Res>
 
 /// Create a copy of DeviceSettings
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? design = null,Object? fontSize = null,Object? defaultSort = null,Object? sortAscending = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? design = null,Object? fontSize = null,Object? defaultSort = null,Object? sortAscending = null,Object? aiSearchIntroSeen = null,}) {
   return _then(DeviceSettings(
 design: null == design ? _self.design : design // ignore: cast_nullable_to_non_nullable
 as AppDesign,fontSize: null == fontSize ? _self.fontSize : fontSize // ignore: cast_nullable_to_non_nullable
 as double,defaultSort: null == defaultSort ? _self.defaultSort : defaultSort // ignore: cast_nullable_to_non_nullable
 as SortOption,sortAscending: null == sortAscending ? _self.sortAscending : sortAscending // ignore: cast_nullable_to_non_nullable
+as bool,aiSearchIntroSeen: null == aiSearchIntroSeen ? _self.aiSearchIntroSeen : aiSearchIntroSeen // ignore: cast_nullable_to_non_nullable
 as bool,
   ));
 }
@@ -159,10 +161,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( AppDesign design,  double fontSize,  SortOption defaultSort,  bool sortAscending)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( AppDesign design,  double fontSize,  SortOption defaultSort,  bool sortAscending,  bool aiSearchIntroSeen)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _DeviceSettings() when $default != null:
-return $default(_that.design,_that.fontSize,_that.defaultSort,_that.sortAscending);case _:
+return $default(_that.design,_that.fontSize,_that.defaultSort,_that.sortAscending,_that.aiSearchIntroSeen);case _:
   return orElse();
 
 }
@@ -180,10 +182,10 @@ return $default(_that.design,_that.fontSize,_that.defaultSort,_that.sortAscendin
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( AppDesign design,  double fontSize,  SortOption defaultSort,  bool sortAscending)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( AppDesign design,  double fontSize,  SortOption defaultSort,  bool sortAscending,  bool aiSearchIntroSeen)  $default,) {final _that = this;
 switch (_that) {
 case _DeviceSettings():
-return $default(_that.design,_that.fontSize,_that.defaultSort,_that.sortAscending);case _:
+return $default(_that.design,_that.fontSize,_that.defaultSort,_that.sortAscending,_that.aiSearchIntroSeen);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -200,10 +202,10 @@ return $default(_that.design,_that.fontSize,_that.defaultSort,_that.sortAscendin
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( AppDesign design,  double fontSize,  SortOption defaultSort,  bool sortAscending)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( AppDesign design,  double fontSize,  SortOption defaultSort,  bool sortAscending,  bool aiSearchIntroSeen)?  $default,) {final _that = this;
 switch (_that) {
 case _DeviceSettings() when $default != null:
-return $default(_that.design,_that.fontSize,_that.defaultSort,_that.sortAscending);case _:
+return $default(_that.design,_that.fontSize,_that.defaultSort,_that.sortAscending,_that.aiSearchIntroSeen);case _:
   return null;
 
 }
@@ -215,13 +217,15 @@ return $default(_that.design,_that.fontSize,_that.defaultSort,_that.sortAscendin
 
 
 class _DeviceSettings implements DeviceSettings {
-  const _DeviceSettings({this.design = AppDesign.system, this.fontSize = DeviceSettings.defaultFontSize, this.defaultSort = SortOption.added, this.sortAscending = false});
+  const _DeviceSettings({this.design = AppDesign.system, this.fontSize = DeviceSettings.defaultFontSize, this.defaultSort = SortOption.added, this.sortAscending = false, this.aiSearchIntroSeen = false});
   
 
 @override@JsonKey() final  AppDesign design;
 @override@JsonKey() final  double fontSize;
 @override@JsonKey() final  SortOption defaultSort;
 @override@JsonKey() final  bool sortAscending;
+/// Ob der Hinweis auf die KI-Suche auf diesem Gerät schon erschien.
+@override@JsonKey() final  bool aiSearchIntroSeen;
 
 /// Create a copy of DeviceSettings
 /// with the given fields replaced by the non-null parameter values.
@@ -233,18 +237,18 @@ _$DeviceSettingsCopyWith<_DeviceSettings> get copyWith => __$DeviceSettingsCopyW
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _DeviceSettings&&(identical(other.design, design) || other.design == design)&&(identical(other.fontSize, fontSize) || other.fontSize == fontSize)&&(identical(other.defaultSort, defaultSort) || other.defaultSort == defaultSort)&&(identical(other.sortAscending, sortAscending) || other.sortAscending == sortAscending));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _DeviceSettings&&(identical(other.design, design) || other.design == design)&&(identical(other.fontSize, fontSize) || other.fontSize == fontSize)&&(identical(other.defaultSort, defaultSort) || other.defaultSort == defaultSort)&&(identical(other.sortAscending, sortAscending) || other.sortAscending == sortAscending)&&(identical(other.aiSearchIntroSeen, aiSearchIntroSeen) || other.aiSearchIntroSeen == aiSearchIntroSeen));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,design,fontSize,defaultSort,sortAscending);
+    return Object.hash(runtimeType,design,fontSize,defaultSort,sortAscending,aiSearchIntroSeen);
 }
 
 @override
 String toString() {
-    return 'DeviceSettings(design: $design, fontSize: $fontSize, defaultSort: $defaultSort, sortAscending: $sortAscending)';
+    return 'DeviceSettings(design: $design, fontSize: $fontSize, defaultSort: $defaultSort, sortAscending: $sortAscending, aiSearchIntroSeen: $aiSearchIntroSeen)';
 }
 
 
@@ -255,7 +259,7 @@ abstract mixin class _$DeviceSettingsCopyWith<$Res> implements $DeviceSettingsCo
   factory _$DeviceSettingsCopyWith(_DeviceSettings value, $Res Function(_DeviceSettings) _then) = __$DeviceSettingsCopyWithImpl;
 @override @useResult
 $Res call({
- AppDesign design, double fontSize, SortOption defaultSort, bool sortAscending
+ AppDesign design, double fontSize, SortOption defaultSort, bool sortAscending, bool aiSearchIntroSeen
 });
 
 
@@ -272,12 +276,13 @@ class __$DeviceSettingsCopyWithImpl<$Res>
 
 /// Create a copy of DeviceSettings
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? design = null,Object? fontSize = null,Object? defaultSort = null,Object? sortAscending = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? design = null,Object? fontSize = null,Object? defaultSort = null,Object? sortAscending = null,Object? aiSearchIntroSeen = null,}) {
   return _then(_DeviceSettings(
 design: null == design ? _self.design : design // ignore: cast_nullable_to_non_nullable
 as AppDesign,fontSize: null == fontSize ? _self.fontSize : fontSize // ignore: cast_nullable_to_non_nullable
 as double,defaultSort: null == defaultSort ? _self.defaultSort : defaultSort // ignore: cast_nullable_to_non_nullable
 as SortOption,sortAscending: null == sortAscending ? _self.sortAscending : sortAscending // ignore: cast_nullable_to_non_nullable
+as bool,aiSearchIntroSeen: null == aiSearchIntroSeen ? _self.aiSearchIntroSeen : aiSearchIntroSeen // ignore: cast_nullable_to_non_nullable
 as bool,
   ));
 }

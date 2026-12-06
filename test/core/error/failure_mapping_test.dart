@@ -100,6 +100,7 @@ void main() {
       NotFoundFailure() => 'notFound',
       PermissionFailure() => 'permission',
       AuthFailure(:final code) => 'auth $code',
+      AiFailure(:final reason) => 'ai ${reason.name}',
       UnexpectedFailure() => 'unexpected',
     };
     expect(describe(const Failure.tmdb(429)), 'tmdb 429');

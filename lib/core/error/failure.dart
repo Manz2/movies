@@ -2,6 +2,9 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'failure.freezed.dart';
 
+/// Grund eines [AiFailure].
+enum AiFailureReason { quotaExceeded, unavailable }
+
 /// Fachlicher Fehler, den Repositories statt Paket-Exceptions werfen.
 ///
 /// Höhere Schichten fangen nur [Failure], nie Dio- oder Firebase-Exceptions.
@@ -22,6 +25,9 @@ sealed class Failure with _$Failure implements Exception {
 
   /// `FirebaseAuthException` mit ihrem Code.
   const factory Failure.auth(String code) = AuthFailure;
+
+  /// KI-Suche: Tageslimit erreicht oder Dienst nicht erreichbar.
+  const factory Failure.ai(AiFailureReason reason) = AiFailure;
 
   /// Alles andere; wird an Crashlytics gemeldet.
   const factory Failure.unexpected(Object error, StackTrace stackTrace) =

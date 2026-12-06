@@ -84,6 +84,7 @@ Regeln:
 - `SortOption` (`core/domain/sort_option.dart`) ist ein Enum (`added`, `title`, `runtime`, `voteAverage`, `privateRating`, `year`), keine deutschen Strings.
 - Die Standardsortierung gehört nicht zum Konto, sondern zum Gerät: `DeviceSettings.defaultSort` und `sortAscending` in `SharedPreferencesWithCache` (`device.default_sort`, `device.sort_ascending`). [ADR-0020](../adr/0020-standardsortierung-pro-geraet.md)
 - Auch das Design ist gerätebezogen (`device.design`). [ADR-0022](../adr/0022-waehlbare-designs.md)
+- `device.ai_search_intro_seen` merkt sich, dass der Einführungshinweis zur KI-Suche auf diesem Gerät erschien ([11 – KI-Suche](11-ai-search.md#einführungshinweis)).
 
 ## Firestore-Schema
 

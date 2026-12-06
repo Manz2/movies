@@ -105,6 +105,7 @@ void main() {
       when(
         () => prefs.getStringList(any()),
       ).thenAnswer((call) => values[call.positionalArguments.single as String]);
+      when(() => prefs.setBool(any(), any())).thenAnswer((_) async {});
       when(() => prefs.setStringList(any(), any())).thenAnswer((call) async {
         values[call.positionalArguments[0] as String] =
             call.positionalArguments[1] as List<String>;

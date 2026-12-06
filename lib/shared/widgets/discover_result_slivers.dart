@@ -34,23 +34,26 @@ class DiscoverResultSlivers extends StatelessWidget {
   Widget build(BuildContext context) {
     final people = results.whereType<DiscoverPerson>().toList();
     final titles = results.whereType<DiscoverTitle>().toList();
-    final textScale = MediaQuery.textScalerOf(context).scale(12) / 12;
 
     return SliverMainAxisGroup(
       slivers: [
         if (people.isNotEmpty)
           SliverToBoxAdapter(
-            child: SizedBox(
-              height: 84 + 36 * textScale,
-              child: ListView.separated(
-                scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                itemCount: people.length,
-                separatorBuilder: (_, _) => const SizedBox(width: 14),
-                itemBuilder: (context, index) => _PersonAvatar(
-                  person: people[index],
-                  onTap: () => onSelectPerson(people[index].personId),
-                ),
+            // Natürliche Höhe: Foto plus Name in einer oder zwei Zeilen, ohne
+            // festen Leerraum darunter.
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                spacing: 14,
+                children: [
+                  for (final person in people)
+                    _PersonAvatar(
+                      person: person,
+                      onTap: () => onSelectPerson(person.personId),
+                    ),
+                ],
               ),
             ),
           ),
@@ -154,6 +157,7 @@ class _PersonAvatar extends StatelessWidget {
         child: SizedBox(
           width: 78,
           child: Column(
+            mainAxisSize: MainAxisSize.min,
             children: [
               PosterImage(
                 posterPath: person.profilePath,
@@ -166,15 +170,13 @@ class _PersonAvatar extends StatelessWidget {
                 placeholderLabel: l10n.personNoPhotoLabel,
               ),
               const SizedBox(height: 6),
-              Flexible(
-                child: Text(
-                  person.name,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  textAlign: TextAlign.center,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: theme.colorScheme.onSurfaceVariant,
-                  ),
+              Text(
+                person.name,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
                 ),
               ),
             ],

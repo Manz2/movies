@@ -428,6 +428,29 @@
   "discoverPopularEmptyBody": "Derzeit sind keine beliebten Titel verfügbar.",
   "discoverLoadErrorTitle": "Inhalte konnten nicht geladen werden",
   "discoverNoImageLabel": "Kein Bild verfügbar",
+  "aiSearchBarLabel": "KI-Suche",
+  "aiSearchIntroTitle": "Die Suche versteht dich jetzt",
+  "aiSearchIntroBody": "Beschreib einfach, was du sehen willst. Tippfehler sind kein Problem.",
+  "aiSearchIntroExampleLabel": "Probier es aus",
+  "aiSearchIntroExample": "Weihnachtsfilm mit Tom Hanks",
+  "aiSearchIntroDismiss": "Verstanden",
+  "aiSearchHintTitle": "Das klingt nach einer Beschreibung",
+  "aiSearchHintBody": "Die KI sucht passende Filme, Serien und Personen.",
+  "aiSearchTitleOnly": "Nur nach Titel suchen",
+  "aiSearchLoading": "KI sucht passende Treffer …",
+  "aiSearchResultsHeading": "Vorschläge der KI",
+  "aiSearchInterpretationLabel": "Verstanden als",
+  "aiSearchEmptyTitle": "Keine Vorschläge",
+  "aiSearchEmptyBody": "Auch die KI hat zu „{query}“ keinen passenden Treffer gefunden.",
+  "@aiSearchEmptyBody": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "aiSearchErrorQuota": "Das Tageslimit der KI-Suche ist erreicht. Die Titelsuche funktioniert weiter.",
+  "aiSearchErrorUnavailable": "Die KI-Suche ist gerade nicht erreichbar.",
   "personTitle": "Person",
   "personInvalidIdTitle": "Person nicht gefunden",
   "personInvalidIdBody": "Die angegebene Personen-ID ist ungültig.",

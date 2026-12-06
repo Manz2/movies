@@ -34,4 +34,5 @@ Architecture Decision Records halten fest, **warum** eine Entscheidung getroffen
 | [0022](0022-waehlbare-designs.md) | Wählbare Designs statt Hell/Dunkel-Schalter | angenommen |
 | [0023](0023-ci-auf-github-actions-ios-release-bei-codemagic.md) | Prüfungen in GitHub Actions, iOS-Release bei Codemagic | angenommen |
 | [0024](0024-rueckmeldungen-ohne-snackbar.md) | Rückmeldungen dort anzeigen, wo gehandelt wurde, statt als Snackbar | angenommen |
-| [0025](0025-ki-suche-ueber-cloud-function-und-gemini.md) | KI-Suche über eine Cloud Function mit Gemini | vorgeschlagen |
+| [0025](0025-ki-suche-ueber-cloud-function-und-gemini.md) | KI-Suche über eine Cloud Function mit Gemini | angenommen |
+| [0026](0026-ki-modell-gemini-3-8-flash-in-region-global.md) | KI-Suche nutzt gemini-3.8-flash in der Vertex-Region „global“ | angenommen |

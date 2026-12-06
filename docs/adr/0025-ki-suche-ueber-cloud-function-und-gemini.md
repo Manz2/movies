@@ -1,6 +1,6 @@
 # ADR-0025: KI-Suche über eine Cloud Function mit Gemini
 
-- **Status:** vorgeschlagen
+- **Status:** angenommen
 - **Datum:** 2026-12-06
 
 ## Kontext
@@ -10,7 +10,7 @@ Die Titelsuche in „Entdecken“ verlangt exakte Schreibweisen und kennt keine 
 - Die App ruft eine **Callable Cloud Function** (`aiSearch`, `europe-west3`) auf. Diese fragt ein **Gemini-Modell der Flash-Klasse über Vertex AI** mit festem JSON-Schema und liefert nur Titel, Jahr, Typ und einen kurzen Grund.
 - Die **App löst die Titel über den bestehenden `TmdbClient`** auf. Die Function spricht nicht mit TMDB.
 - Ein **Tageslimit je Nutzer** (Start: 30) wird in `users/{uid}/aiUsage/{Tag}` von der Function gezählt.
-- Neue Abhängigkeit: `cloud_functions` in der App, `@google/genai` (oder das Vertex-SDK) in den Functions.
+- Neue Abhängigkeit: `cloud_functions` (^7.1.0, mit `firebase_core`/`firebase_auth` abgestimmt) in der App, `@google/genai` (3.x, Vertex-Modus mit Dienstkonto) in den Functions, umgesetzt in `functions/src/ai/`.
 - Die Modell-ID ist eine Umgebungsvariable und kann ohne Code-Änderung gewechselt werden.
 
 ## Betrachtete Alternativen
