@@ -1,6 +1,6 @@
 # 05 – Externe Dienste
 
-> **Status:** umgesetzt – Oscar-JSON erzeugt, Functions modernisiert und in `europe-west3` deployt, `TmdbClient` mit Interceptors, DTOs und Mapper für Detailseite (Phase 1) sowie Suche, Popular und Person (`combined_credits`, Phase 3) umgesetzt, `onUserDeleted` in `europe-west3` deployt (Phase 2a), `PosterImage` mit passenden TMDB-Bildgrößen eingebunden (Phase 3.2), `oscarWinsProvider`, Detailseiten-Abruf, JustWatch-Attribution und `MessagingTokenService` umgesetzt (Phase 3.3) `checkAvailability` im Code auf Firestore umgestellt, `StaleSummaryRefresher`, App-FCM und „Über“-Attribution (Phase 3) umgesetzt. Die neue Function ist seit 2026-12-06 in Prod deployt; die Push-Zustellung ist am 2026-12-06 auf einem Gerät geprüft. Der Detailseiten-Abgleich ergänzt Serien-Staffelzahlen und eingebettete YouTube-Trailer. Die eingebettete Trailer-Wiedergabe nutzt den Bildschirm ohne permanent sichtbare Bedienelemente und startet mit Ton.
+> **Status:** umgesetzt (Stand 2026-12-06) – `checkAvailability` und `onUserDeleted` laufen in `europe-west3` in Prod, die Push-Zustellung ist auf einem Gerät geprüft.
 
 ## TMDB
 

@@ -1,6 +1,6 @@
 # 10 – Performance
 
-> **Status:** umgesetzt – Offline-first-Lesepfad, schlanke Dokumente, `TmdbClient`-HTTP-Cache, Oscar-JSON-Map, lazy Cover-Grid, `PosterImage` mit `ImageSize`/`memCacheWidth`, abgeleiteter Filter-/Sort-Provider (Phase 3.2) sowie 300-ms-Such-Debounce, nicht-blockierendes Person-Skeleton und lazy Filmografie (seit dem UI-Abgleich horizontal mit `ListView.separated`) umgesetzt. Die Baseline der Alt-App und eine Profile-Build-Messung entfallen (Entscheidung vom 2026-12-06); die Budgets sind nicht gemessen. Die Bibliothek hat seit dem UI-Abgleich nur noch das Cover-Grid.
+> **Status:** umgesetzt (Stand 2026-12-06) – die Budgets sind nicht gemessen; Baseline der Alt-App und Profile-Messung entfallen (Entscheidung vom 2026-12-06).
 
 ## Budgets
 Gemessen im Profile-Build auf einem realen Gerät.

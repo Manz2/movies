@@ -1,6 +1,6 @@
 # 08 – Umgebung, Konfiguration & CI
 
-> **Status:** umgesetzt – Konfiguration, CI und Emulatortests für Firestore und RTDB sind eingerichtet. Firestore-Rules und -Indizes, `onUserDeleted` und `checkAvailability` sind in Prod deployt. Die erste Prod-Migration, der RTDB-Client-Schreibschutz und der anschließende Firestore-Abgleich sind abgeschlossen. Der Flutter-Integrationstest läuft lokal auf Android; die GitHub-Workflows `ci` und `integration` laufen auf GitHub, Status-Checks für `main` sind aktiv. [Refactoring-Plan](../refactoring-plan.md#phase-2--firestore--migration) Der iOS-Trailer-Player setzt Swift Package Manager voraus.
+> **Status:** umgesetzt (Stand 2026-12-06) – Konfiguration, CI (`ci`, `integration`, Codemagic `ios-testflight`) und Emulatortests sind eingerichtet. Rules, Indizes und Functions sind in Prod deployt, die erste Migration ist abgeschlossen. Der iOS-Trailer-Player setzt Swift Package Manager voraus.
 
 ## iOS-Abhängigkeiten
 Der Trailer-Player benötigt Flutter 3.50 und Swift Package Manager. Flutter aktiviert die Integration beim iOS-Build standardmäßig und kann für andere Plugins weiterhin CocoaPods verwenden. Der Codemagic-dSYM-Schritt sucht das Crashlytics-Werkzeug zuerst im SwiftPM-Checkout des Runner-Builds und verwendet bei einer CocoaPods-Installation das Werkzeug unter `ios/Pods`. [ADR-0021](../adr/0021-youtube-trailer-player.md)
@@ -27,7 +27,7 @@ Firebase-Befehle laufen ohne Alias gegen das Default-Projekt aus `.firebaserc`. 
 
 Vor dem ersten Deploy nach ausdrücklicher Freigabe den aktiven Regelsatz in der Firebase-Konsole unter *Firestore Database → Regeln* auslesen. Den Unterschied zu `firestore.rules` zur Freigabe vorlegen. Den bestätigten Stand erst nach grünen Emulator-Tests separat deployen.
 
-Stand 2026-12-06: Die Rules für `users/{uid}.settings` ohne Pflichtfelder `defaultSort` und `ascending` ([ADR-0020](../adr/0020-standardsortierung-pro-geraet.md)) sind in Prod deployt. Der vorherige Prod-Stand liegt lokal in `local-backups/firestore.rules.prod` (gitignored).
+Der Prod-Stand vor dem letzten Deploy liegt lokal in `local-backups/firestore.rules.prod` (gitignored).
 
 ```powershell
 firebase deploy --only firestore:rules --project movies-1430c
@@ -207,10 +207,10 @@ Definiert in [`codemagic.yaml`](../../codemagic.yaml); enthält nur noch den iOS
 
 Die früheren Codemagic-Workflows `checks` und `integration` wurden am 2026-12-06 durch `ci.yml` und `integration.yml` ersetzt.
 
-### Release-Sperre für `main` (aufgehoben)
-Bis zum Ende von Phase 3 brach `ios-testflight` auf `main` ab ([ADR-0011](../adr/0011-neue-app-ersetzt-alt-app-ab-phase-1.md)). Die Sperre ist am 2026-12-05 auf Wunsch des Nutzers entfernt worden, damit die neue App auf einem iOS-Gerät getestet werden kann. Der Workflow läuft seitdem auch von `main` und lädt nach TestFlight hoch; die App-Store-Freigabe bleibt ein manueller Schritt in App Store Connect.
+### Release von `main` und Hotfix
+`ios-testflight` läuft auch von `main` und lädt nach TestFlight hoch; die App-Store-Freigabe bleibt ein manueller Schritt in App Store Connect. Die frühere Release-Sperre ist seit 2026-12-05 aufgehoben ([ADR-0011](../adr/0011-neue-app-ersetzt-alt-app-ab-phase-1.md)).
 
-Notfall-Hotfix der App-Store-Version: Branch vom Tag `legacy-1.2.0` anlegen (`git switch -c hotfix/<name> legacy-1.2.0`), Fix committen, `ios-testflight` für diesen Branch starten. Der Stand dort enthält noch die Codemagic-Konfiguration von Phase 0.5.
+Notfall-Hotfix der App-Store-Version: Branch vom Tag `legacy-1.2.0` anlegen (`git switch -c hotfix/<name> legacy-1.2.0`), Fix committen, `ios-testflight` für diesen Branch starten. Der Stand dort enthält noch die alte Codemagic-Konfiguration. Ablauf: [Release](../release.md).
 
 ### dSYM-Upload
 Release-Builds erzeugen dSYMs (`DEBUG_INFORMATION_FORMAT = dwarf-with-dsym`). `ios-testflight` lädt sie nach `flutter build ipa` aus `build/ios/archive/Runner.xcarchive/dSYMs` mit dem Skript `upload-symbols` aus dem CocoaPod `FirebaseCrashlytics` hoch (Konfiguration aus `ios/Runner/GoogleService-Info.plist`, kein zusätzliches Secret). Geprüft wird das beim ersten Release der neuen App mit einem Test-Crash.

@@ -1,6 +1,6 @@
 # 04 – State & Datenfluss
 
-> **Status:** umgesetzt – Basis-Provider (Phase 1), UID-gebundene Lese- und Repository-Provider, Alt-Prefs-Übernahme und Offline-Schreibpfade (Phase 2b), Auth-State und Auth-Formulare (Phase 3.1), Library-Suche, Filter, Sortierung und Wischlöschen mit Undo (Phase 3.2), Oscars-Lookup, Title-Details, Auszug-Abgleich und Alert-Toggle (Phase 3.3), Discover-Suche mit Debounce und Person-Filmografie mit Bibliotheksabgleich Watchlists-Verwaltung und Item-Undo, `StaleSummaryRefresher`, Push-Navigation und Settings (Phase 3) umgesetzt. UI-Abgleich Bibliothek + Filter: Löschen im Raster mit Rückfrage, Standardsortierung pro Gerät. UI-Abgleich Detailseite: feste Posterfläche, halbe Sterne, direkte Watchlist-Auswahl und Trailer per Drehung. UI-Abgleich Einstellungen + Login: alle Alerts löschen, eine Anmeldeseite. Die Großansicht der Titelgalerie nutzt die animierten Ladefiguren der Detailseite. Rückmeldungen ohne Snackbar: Undo-Kachel im Raster, Hinweiskarten, Quittungen an Knöpfen und Kacheln ([ADR-0024](../adr/0024-rueckmeldungen-ohne-snackbar.md)).
+> **Status:** umgesetzt (Stand 2026-12-06) – Rückmeldungen ohne Snackbar: [ADR-0024](../adr/0024-rueckmeldungen-ohne-snackbar.md).
 
 ## Riverpod als State und DI
 Alle Abhängigkeiten (Firestore, Auth, `TmdbClient`, Repositories) und aller Zustand werden über Riverpod-Provider bereitgestellt ([ADR-0001](../adr/0001-riverpod-als-state-management.md)). Provider werden mit `riverpod_generator` (`@riverpod`) definiert.

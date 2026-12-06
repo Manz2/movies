@@ -1,6 +1,6 @@
 # 02 – Struktur & Schichten
 
-> **Status:** umgesetzt – App-Fundament (Phase 1), Domain, Data und Application für Library, Watchlists, Alerts und Settings (Phase 2b), Auth-Feature (Phase 3.1), Library-Feature als Startseite inkl. `TmdbGenre` und `PosterImage` (Phase 3.2), Oscars-Lookup, `MessagingTokenService` und Title-Details inkl. `/title/:type/:id` (Phase 3.3), Discover- und Person-Feature, Watchlists-Feature, `StaleSummaryRefresher`, Push-Navigation und Settings-Feature (Phase 3). Altbestand entfernt (Phase 4). UI-Abgleich Bibliothek + Filter: nur noch Raster, gemeinsame Widgets `ConfirmDialog`, `FskLogo` und `StarRatingInput`. UI-Abgleich Detailseite: `HomeAppBarButton`, gemeinsamer TMDB-Formatierer und austauschbare Player-Anbindung. UI-Abgleich Person + Entdecken: gemeinsame Bibliotheksmarkierung als `LibraryMembershipBadge`. UI-Abgleich Einstellungen + Login: Anmeldeseite mit Bild und `AlertActions`. Bibliothek nach Vorlage (B10): Seitenkopf statt AppBar. Bildergalerie der Detailseite.
+> **Status:** umgesetzt (Stand 2026-12-06) – die Struktur entspricht dem Code, der Altbestand `lib/src/` ist entfernt.
 
 ## Ordnerstruktur (feature-first)
 
