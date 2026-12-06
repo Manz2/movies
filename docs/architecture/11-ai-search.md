@@ -1,0 +1,93 @@
+# 11 – KI-Suche
+
+> **Status:** geplant – Konzept vom 2026-12-06, noch kein Code. Entscheidung: [ADR-0025](../adr/0025-ki-suche-ueber-cloud-function-und-gemini.md). Gestaltungsentwurf: [`docs/mockups/ki-suche.html`](../mockups/ki-suche.html), Variante B. Beim Umsetzen den Status auf `in Umsetzung` und `umgesetzt` setzen.
+
+## Ziel
+Wer in „Entdecken“ nach etwas sucht, das die Titelsuche nicht kennt, bekommt trotzdem Treffer: bei Tippfehlern („weihanchstfilm mit tom hanx“) und bei Beschreibungen („Film, in dem einer auf dem Mars Kartoffeln anbaut“). Die KI antwortet **nicht mit Text, sondern mit Filmkacheln**, die wie normale Suchtreffer aussehen und sich genauso öffnen lassen.
+
+## Ablauf
+```mermaid
+sequenceDiagram
+    actor U as Nutzer
+    participant D as DiscoverScreen
+    participant T as TMDB-Suche
+    participant F as Function aiSearch
+    participant G as Gemini
+
+    U->>D: tippt Suchbegriff (Debounce 300 ms)
+    D->>T: search/multi
+    alt Treffer vorhanden
+        T-->>D: Titel und Personen
+        D-->>U: normale Treffer
+    else keine Treffer
+        D-->>U: Hinweis, Leiste mit KI-Rand, Platzhalter
+        D->>F: aiSearch(query)
+        F->>F: Anmeldung prüfen, Tageslimit prüfen
+        F->>G: Anfrage mit festem Schema
+        G-->>F: Verständnis und Titelvorschläge
+        F-->>D: höchstens 8 Vorschläge
+        D->>T: je Vorschlag search (Titel, Jahr)
+        T-->>D: TMDB-Titel
+        D-->>U: Kacheln unter „Vorschläge der KI“
+    end
+```
+
+- **Auslöser:** automatisch, wenn die Titelsuche für einen Begriff mit mindestens 3 Zeichen weder Titel noch Personen liefert. Ein Hinweis nennt, dass jetzt die KI sucht, und bietet „Nur nach Titel suchen“ an. Dieser Schalter gilt für die aktuelle Suche und wird beim Leeren der Leiste zurückgesetzt.
+- **Offline** und bei Fehlern ruft die App die KI nicht auf bzw. zeigt die normale Leere-Ansicht mit Fehlertext.
+- **Je Begriff ein Aufruf:** Das Ergebnis bleibt, solange der Screen lebt, im Provider. Erneutes Tippen desselben Begriffs kostet nichts.
+
+## Verantwortlichkeiten
+Die Function liefert **nur Titel, Jahr, Typ und einen kurzen Grund**, nie IDs, Poster oder Beschreibungen. Die App löst jeden Vorschlag über den vorhandenen `TmdbClient` auf. Damit:
+- erfindet die KI keine Titel: Was TMDB nicht kennt, wird verworfen;
+- gelten die [TMDB-Regeln](05-external-services.md#tmdb-nutzungsbedingungen) unverändert, es gibt keinen TMDB-Proxy ([ADR-0005](../adr/0005-tmdb-key-im-client.md));
+- bleiben die Requests auf die Geräte-IPs verteilt (rund 8 Suchanfragen je KI-Suche, parallel, mit dem bekannten 429-Backoff).
+
+## Struktur
+Neues Feature nach der [Schichtenregel](02-structure-and-layers.md):
+
+| Schicht | Inhalt |
+|---|---|
+| `domain` | `AiSuggestion` (`title`, `year`, `MediaType`, `reason`), `AiInterpretation` (`kind`, `label`), `AiSearchResult`, Interface `AiSearchRepository`. Kein Flutter, kein Firebase. |
+| `data` | `FirebaseAiSearchRepository` ruft die Callable über `cloud_functions` auf. Das Antwort-DTO verlässt `data/` nicht. Fehler werden zu `Failure`. |
+| `application` | `aiSearchProvider(query)` hängt von `currentUidProvider` und dem leeren Ergebnis von `discoverResultsProvider` ab, ruft das Repository auf und löst die Vorschläge über den `TmdbClient` zu `DiscoverTitle` auf (Reihenfolge der KI, Duplikate raus, Jahr als Entscheidungshilfe). |
+| `presentation` | `AiSearchSection` im Entdecken-Screen: Hinweisstreifen, Platzhalter, Kachelraster mit demselben Poster-Widget und `LibraryGlow` wie die Suche. Die Suchleiste bekommt den KI-Zustand. Alle Texte aus den ARB-Dateien. |
+
+Kein `BuildContext` unterhalb der Presentation, Zustand und DI nur über `@riverpod`. Das Modell `AiSearchResult` ist `freezed`.
+
+## Cloud Function `aiSearch`
+- **Art:** Callable (`onCall`), Region `europe-west3`, Node 22 wie die übrigen Functions ([ADR-0010](../adr/0010-functions-toolchain.md)), Ordner `functions/src/ai/`.
+- **Aufruf:** nur mit angemeldetem Nutzer (`request.auth`) und mit App-Check-Token im Monitoring-Modus wie der Rest ([Sicherheit](06-security-and-multi-tenancy.md#app-check)). Eingabe: `query`, höchstens 200 Zeichen, sonst `invalid-argument`.
+- **Modell:** Gemini der Flash-Klasse über Vertex AI. Die Function nutzt ihr Dienstkonto, es gibt keinen API-Key. Die Modell-ID steht in einer Umgebungsvariable (`AI_MODEL`), damit ein Wechsel kein Code-Change ist.
+- **Antwortformat:** festes JSON-Schema (Structured Output), niedrige Temperatur, Zeitlimit 15 s:
+  ```json
+  {
+    "interpretation": [{ "kind": "occasion|person|genre|other", "label": "Weihnachten" }],
+    "suggestions": [{ "title": "Der Polarexpress", "year": 2004, "type": "movie", "reason": "Hanks spielt Schaffner und Weihnachtsmann." }]
+  }
+  ```
+  Die Function prüft die Antwort erneut, kürzt `reason` auf 100 Zeichen, begrenzt auf 8 Vorschläge und verwirft alles, was nicht zum Schema passt. Der Suchtext steht im Prompt klar abgegrenzt als Daten, nicht als Anweisung.
+- **Tageslimit:** 30 Aufrufe je Nutzer und Tag, gezählt in `users/{uid}/aiUsage/{JJJJ-MM-TT}`. Das Dokument schreibt nur die Function. Die [Rules](06-security-and-multi-tenancy.md#security-rules-firestore) sperren unbekannte Pfade für Clients bereits, ein Rules-Test hält das fest. Bei Überschreitung antwortet die Function mit `resource-exhausted`. Die Löschung des Accounts entfernt die Zähler mit `users/{uid}`.
+- **Kosten:** Eine Anfrage hat wenige hundert Token. Das Tageslimit begrenzt das Risiko in der Prod-Umgebung ([ADR-0009](../adr/0009-nur-prod-umgebung.md)). Zusätzlich ein Budget-Alarm im Google-Cloud-Projekt.
+
+## Fehlerbehandlung
+Neue Variante `AiFailure(reason)` in `Failure` (`quotaExceeded`, `unavailable`). Abbildung der Callable-Codes: `resource-exhausted` → `quotaExceeded`, `unavailable`/`deadline-exceeded`/`internal` → `unavailable`, fehlende Verbindung → `NetworkFailure`. Die UI zeigt im KI-Bereich eine Meldung mit Text aus den ARB-Dateien und fällt auf die normale Leere-Ansicht zurück, ohne Snackbar ([ADR-0024](../adr/0024-rueckmeldungen-ohne-snackbar.md)). Die Function loggt nur Fehlerart und Dauer, **nie den Suchtext oder die UID**.
+
+## Datenschutz
+- Der Suchtext geht an Google (Vertex AI, Dienstkonto, kein Training mit Kundendaten nach den Vertex-Bedingungen). Die UID erreicht das Modell nicht. Die App speichert keine Suchtexte und keinen KI-Verlauf.
+- Die Datenschutzerklärung nennt die KI-Suche und diese Weitergabe.
+- Region: Function in `europe-west3`. Ob das gewählte Modell in einer EU-Region läuft, ist vor der Umsetzung zu prüfen (siehe offene Punkte).
+
+## Tests
+Keine Live-Aufrufe ([Teststrategie](09-testing.md)).
+- **Function (Vitest):** Schema-Prüfung und Kürzung, Eingabegrenzen, Anmeldepflicht, Tageslimit, Fehlerabbildung. Das Modell wird durch einen Fake ersetzt.
+- **Rules:** Clients dürfen `users/{uid}/aiUsage` weder lesen noch schreiben.
+- **Repository:** Abbildung der Callable-Fehler auf `AiFailure`/`NetworkFailure`.
+- **Provider:** Auslöser nur bei leerer Titelsuche, Auflösung über Fake-TMDB, UID-Wechsel, Schalter „Nur nach Titel suchen“.
+- **Widget:** Hinweis, Platzhalter, Kacheln, Fehlerzustand, Tipp öffnet die Detailseite.
+- **Nicht abgedeckt:** Integrationstest mit echtem Modell. Der Emulator kann Gemini nicht ersetzen und ein Live-Aufruf wäre langsam, kostenpflichtig und nicht deterministisch. Die Lücke beim Umsetzen in [09-testing.md](09-testing.md) unter „Nicht abgedeckt“ vermerken.
+
+## Offene Punkte
+- Modell-ID und Region festlegen: aktuelle Flash/Flash-Lite-Version, in `europe-west3` oder einer anderen EU-Region verfügbar? Preise und Kontingente prüfen.
+- Qualitätstest mit 30 bis 50 echten Suchen (Tippfehler, Schauspieler, vage Beschreibungen) vor dem Release; danach über Flash oder Flash-Lite entscheiden.
+- Greift die Titelsuche mit schlechten Treffern statt gar keinen (z. B. „tom hanx“ liefert irgendeinen Titel), springt die KI nicht an. Falls das stört: am Ende der Trefferliste „Nicht gefunden? Mit KI suchen“.
+- Tageslimit (30) nach den ersten Wochen anhand der echten Nutzung anpassen.

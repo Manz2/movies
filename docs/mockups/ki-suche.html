@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KI-Suche Mockups</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Oswald:wght@500;600&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* Palette = Design „Late Show“ der App; Lila ist ausschließlich für KI reserviert.
+   Layout: Zwei Abschnitte, je eine Reihe Handy-Rahmen in Ablaufreihenfolge. */
+:root {
+  --page: #071012;
+  --page-ink: #E6F2F1;
+  --page-muted: #8FA9AB;
+  --page-line: #1d3236;
+
+  --surface: #0C1A1D;
+  --c-low: #112226;
+  --c: #15292E;
+  --c-high: #193035;
+  --c-highest: #223D43;
+  --on: #E6F2F1;
+  --on-var: #A3BCBD;
+  --outline-var: #365157;
+  --primary: #FF8F70;
+  --on-primary: #3D0E02;
+  --lib: #C3EE5B;
+  --ai: #B9A7FF;
+  --ai-2: #7FD6E8;
+  --ai-tint: rgba(185,167,255,.16);
+
+  --font-page: "Instrument Sans", system-ui, sans-serif;
+  --font-app: Roboto, system-ui, sans-serif;
+  --font-poster: Oswald, Impact, sans-serif;
+}
+@property --a { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+
+* { box-sizing: border-box; }
+html { background: var(--page); color-scheme: dark; }
+body { margin: 0; background: var(--page); color: var(--page-ink); font-family: var(--font-page); line-height: 1.55; }
+.wrap { max-width: 1280px; margin: 0 auto; padding: 48px 16px 80px; }
+h1 { font-size: clamp(28px, 4vw, 40px); line-height: 1.1; font-weight: 600; margin: 0 0 12px; text-wrap: balance; letter-spacing: -.01em; }
+h2 { font-size: 24px; line-height: 1.2; font-weight: 600; margin: 0 0 8px; text-wrap: balance; }
+.lead { max-width: 62ch; color: var(--page-muted); margin: 0; font-size: 17px; }
+section { margin-top: 64px; }
+.sec-head { display: grid; gap: 4px; max-width: 70ch; margin-bottom: 28px; }
+.sec-head p { margin: 0; color: var(--page-muted); }
+.row { display: flex; gap: 28px; overflow-x: auto; padding: 4px 4px 20px; scroll-snap-type: x mandatory; }
+.item { flex: none; width: 290px; scroll-snap-align: start; }
+.item figcaption { margin-top: 16px; font-size: 14px; color: var(--page-muted); max-width: 290px; }
+.item figcaption b { display: block; color: var(--page-ink); font-weight: 600; font-size: 15px; margin-bottom: 2px; }
+.notes { margin-top: 24px; display: grid; gap: 12px; max-width: 70ch; border-left: 2px solid var(--ai); padding-left: 16px; }
+.notes p { margin: 0; color: var(--page-muted); font-size: 15px; }
+.notes b { color: var(--page-ink); font-weight: 600; }
+
+/* ---------- Handy ---------- */
+.phone { position: relative; width: 290px; height: 610px; border-radius: 40px; background: var(--surface); border: 1px solid #2a4348; box-shadow: 0 24px 48px rgba(0,0,0,.45); overflow: hidden; font-family: var(--font-app); color: var(--on); font-size: 14px; line-height: 1.35; }
+.status { height: 30px; padding: 10px 24px 0; display: flex; justify-content: space-between; font-size: 11px; color: var(--on-var); }
+.ico { width: 22px; height: 22px; fill: currentColor; flex: none; }
+.ico.s { width: 18px; height: 18px; }
+.appbar { height: 52px; padding: 0 8px 0 12px; display: flex; align-items: center; gap: 8px; }
+.appbar h3 { margin: 0; font-size: 20px; font-weight: 500; flex: 1; }
+.beta { font-size: 11px; padding: 2px 8px; border-radius: 99px; background: var(--ai-tint); color: var(--ai); }
+.body { position: absolute; inset: 82px 0 0; overflow: hidden; }
+
+/* Poster als Platzhalter-Grafik */
+.poster { position: relative; aspect-ratio: 2 / 3; border-radius: 8px; overflow: hidden; display: flex; align-items: flex-end; padding: 8px; background: var(--c-high); }
+.poster span { font-family: var(--font-poster); font-weight: 600; color: #fff; line-height: 1.05; font-size: var(--fs, 15px); text-shadow: 0 1px 6px rgba(0,0,0,.5); }
+.poster.nt span { display: none; }
+.p-polar { background: radial-gradient(circle at 70% 24%, #fff7d6 0 9%, transparent 10%), linear-gradient(180deg, #0b1d3a, #1d4b7a 60%, #d9453b); }
+.p-seattle { background: radial-gradient(circle at 50% 30%, #ffd1a1 0 14%, transparent 15%), linear-gradient(180deg, #2b1b4a, #b5476b 65%, #f29a56); }
+.p-cast { background: radial-gradient(circle at 30% 26%, #fff0b3 0 10%, transparent 11%), linear-gradient(180deg, #0e5a63, #3aa7a3 55%, #e8d5a1 56%, #c9a96b); }
+.p-mars { background: radial-gradient(circle at 50% 40%, #ffb27a 0 18%, transparent 19%), linear-gradient(180deg, #5a1a0d, #c4472a 60%, #e8854f); }
+.p-a { background: linear-gradient(160deg, #2b2f55, #0f1230); }
+.p-b { background: linear-gradient(160deg, #3a5a2a, #10200e); }
+.p-c { background: linear-gradient(160deg, #5a2a3a, #1a0c12); }
+.glow { box-shadow: 0 0 0 2px var(--lib), 0 0 14px 1px rgba(195,238,91,.45); }
+
+/* Schwebende Suche, wie im Entdecken-Screen */
+.pill { position: absolute; left: 12px; right: 12px; bottom: 14px; height: 50px; border-radius: 99px; background: var(--c-highest); display: flex; align-items: center; gap: 10px; padding: 0 8px 0 16px; box-shadow: 0 6px 18px rgba(0,0,0,.45); color: var(--on-var); border: 1.5px solid transparent; }
+.pill .txt { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pill .txt.val { color: var(--on); }
+.pill .caret { display: inline-block; width: 1.5px; height: 17px; background: var(--primary); vertical-align: -3px; margin-left: 1px; }
+.spark-btn { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--ai-tint); color: var(--ai); flex: none; }
+.spark-btn.on { background: var(--ai); color: #1c1340; }
+.pill.ai { background: linear-gradient(var(--c-highest), var(--c-highest)) padding-box, conic-gradient(from var(--a), var(--ai), var(--ai-2), var(--ai)) border-box; }
+.pill.ai .lead-ico { color: var(--ai); }
+.pill.searching { animation: spin 3s linear infinite; }
+
+.tip { position: absolute; right: 14px; bottom: 74px; max-width: 200px; background: var(--ai); color: #1c1340; border-radius: 14px 14px 4px 14px; padding: 10px 12px; font-size: 13px; font-weight: 500; }
+
+/* Chips */
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border-radius: 8px; background: var(--c-high); color: var(--on); font-size: 13px; border: 1px solid var(--outline-var); }
+.chip.ai { background: var(--ai-tint); border-color: transparent; color: var(--ai); }
+.chip.ai .ico { width: 14px; height: 14px; }
+
+/* Screen A */
+.hero { margin: 0 12px; height: 190px; border-radius: 18px; padding: 14px; display: flex; align-items: flex-end; font-family: var(--font-poster); font-size: 28px; font-weight: 600; line-height: 1; }
+.sec-title { margin: 18px 16px 8px; font-size: 16px; font-weight: 500; }
+.mini { display: flex; gap: 8px; padding: 0 16px; }
+.mini .poster { width: 84px; }
+.dim { opacity: .55; }
+
+.ask { padding: 12px 16px; }
+.ask h4 { margin: 8px 0 6px; font-size: 24px; line-height: 1.15; font-weight: 500; text-wrap: balance; }
+.ask p { margin: 0 0 18px; color: var(--on-var); }
+.ex { display: grid; gap: 8px; }
+.ex button { all: unset; box-sizing: border-box; display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 14px; background: var(--c); color: var(--on); font-size: 14px; }
+.ex button .ico { color: var(--ai); width: 18px; height: 18px; }
+.send { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--ai); color: #1c1340; flex: none; }
+.send.off { background: var(--c-high); color: var(--outline-var); }
+
+.said { margin: 4px 16px 0 auto; max-width: 78%; padding: 9px 13px; border-radius: 16px 16px 4px 16px; background: var(--c-highest); width: fit-content; }
+.read { padding: 12px 16px 6px; display: grid; gap: 8px; }
+.read small { color: var(--on-var); font-size: 12px; }
+
+.rc { display: grid; grid-template-columns: 62px 1fr 36px; gap: 12px; align-items: start; padding: 8px 12px 8px 16px; }
+.rc h4 { margin: 0; font-size: 15px; font-weight: 500; }
+.rc .meta { margin: 0; color: var(--on-var); font-size: 12px; }
+.rc .why { margin: 4px 0 0; font-size: 13px; color: var(--on); }
+.rc .lib { display: inline-block; margin-top: 4px; font-size: 11px; color: var(--lib); }
+.add { all: unset; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; background: var(--c-high); color: var(--on); }
+
+/* Screen B */
+.strip { margin: 4px 16px 10px; display: flex; align-items: center; gap: 8px; color: var(--ai); font-weight: 500; }
+.strip .ico { width: 18px; height: 18px; }
+.strip .grow { flex: 1; }
+.strip a { color: var(--on-var); font-size: 12px; font-weight: 400; text-decoration: underline; text-underline-offset: 3px; }
+.grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px 10px; padding: 0 16px; }
+.cell b { display: block; font-weight: 500; font-size: 12px; line-height: 1.25; margin-top: 6px; }
+.grid .poster { padding: 5px; }
+.more { font-size: 11px; }
+.cell small { color: var(--on-var); font-size: 12px; }
+.more { aspect-ratio: 2 / 3; border-radius: 8px; border: 1.5px dashed var(--ai); color: var(--ai); display: grid; place-content: center; justify-items: center; gap: 6px; text-align: center; font-size: 13px; padding: 8px; }
+
+.empty { display: grid; justify-items: center; text-align: center; gap: 6px; padding: 60px 32px 0; color: var(--on-var); }
+.empty .ico { width: 36px; height: 36px; }
+.empty b { color: var(--on); font-weight: 500; font-size: 16px; }
+
+.banner { position: absolute; left: 12px; right: 12px; bottom: 74px; border-radius: 18px; padding: 12px 14px; background: var(--c-high); border: 1.5px solid transparent; background: linear-gradient(var(--c-high), var(--c-high)) padding-box, linear-gradient(120deg, var(--ai), var(--ai-2)) border-box; display: grid; gap: 4px; }
+.banner b { display: flex; align-items: center; gap: 6px; font-weight: 500; color: var(--ai); }
+.banner b .ico { width: 16px; height: 16px; }
+.banner span { color: var(--on-var); font-size: 13px; }
+.banner a { color: var(--on); font-size: 13px; text-decoration: underline; text-underline-offset: 3px; justify-self: start; margin-top: 2px; }
+
+.sk { display: grid; grid-template-columns: 62px 1fr; gap: 12px; padding: 8px 16px; }
+.sk .bx { border-radius: 8px; aspect-ratio: 2 / 3; }
+.sk .ln { height: 12px; border-radius: 6px; margin-bottom: 8px; }
+.sh { background: linear-gradient(100deg, var(--c) 30%, var(--c-highest) 50%, var(--c) 70%) 0 0 / 250% 100%; animation: shim 1.6s ease-in-out infinite; }
+.spin { animation: spin-ico 2.4s linear infinite; transform-origin: 50% 50%; }
+
+@keyframes spin { to { --a: 360deg; } }
+@keyframes shim { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+@keyframes spin-ico { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .pill.searching, .sh, .spin { animation: none; }
+}
+a:focus-visible, button:focus-visible { outline: 2px solid var(--ai); outline-offset: 2px; }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M10 2c.7 5 2.7 8.3 8 10-5.3 1.7-7.3 5-8 10-.7-5-2.7-8.3-8-10 5.300-1.700 7.300-5 8-10zM19 2c.3 1.900 1 3.100 3 3.800-2 .7-2.700 1.900-3 3.800-.3-1.900-1-3.100-3-3.800 2-.7 2.700-1.900 3-3.800z"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><path d="M15.500 14h-.8l-.3-.3A6.500 6.500 0 1 0 14 15.500l.3.3v.8l5 5 1.500-1.500-5-5zm-6 0a4.500 4.500 0 1 1 0-9 4.500 4.500 0 0 1 0 9z"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M20 11H7.800l5.600-5.600L12 4l-8 8 8 8 1.400-1.400L7.800 13H20z"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6z"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M19 6.400 17.600 5 12 10.600 6.400 5 5 6.400 10.600 12 5 17.600 6.400 19 12 13.400 17.600 19 19 17.600 13.400 12z"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M4 12l1.400 1.400L11 7.800V20h2V7.800l5.600 5.600L20 12l-8-8z"/></symbol>
+  <symbol id="i-off" viewBox="0 0 24 24"><path d="M15.500 14h-.8l-.3-.3A6.500 6.500 0 1 0 14 15.500l.3.3v.8l5 5 1.500-1.500-5-5zm-6 0a4.500 4.500 0 1 1 0-9 4.500 4.500 0 0 1 0 9zM7 8.500h5v1H7z"/></symbol>
+</svg>
+
+<div class="wrap">
+  <header>
+    <h1>KI-Suche für movies</h1>
+    <p class="lead">Du tippst, wie du es einem Freund sagen würdest, auch mit Tippfehlern. Die KI antwortet nicht mit Text, sondern mit Filmkacheln, die du direkt öffnen oder merken kannst. Zwei Wege, das in die Suche zu bringen.</p>
+  </header>
+
+  <!-- ===================== Variante A ===================== -->
+  <section aria-labelledby="a">
+    <div class="sec-head">
+      <h2 id="a">A. Eigener Screen</h2>
+      <p>Neben der normalen Suche steht ein Sparkle-Knopf. Er öffnet einen Screen nur für die KI. Die normale Suche bleibt unverändert und schnell.</p>
+    </div>
+    <div class="row">
+
+      <figure class="item" style="margin:0">
+        <div class="phone">
+          <div class="status"><span>9:41</span><span>5G ▮▮▮</span></div>
+          <div class="appbar"><h3>Entdecken</h3></div>
+          <div class="body">
+            <div class="hero p-mars dim">Der Marsianer</div>
+            <div class="sec-title dim">Beliebte Filme</div>
+            <div class="mini dim"><div class="poster nt p-b"></div><div class="poster nt p-c"></div><div class="poster nt p-a"></div></div>
+          </div>
+          <div class="tip">Beschreibe einen Film, die KI sucht ihn.</div>
+          <div class="pill">
+            <svg class="ico lead-ico"><use href="#i-search"/></svg>
+            <span class="txt">Titel oder Person</span>
+            <span class="spark-btn" role="img" aria-label="KI-Suche"><svg class="ico s"><use href="#i-spark"/></svg></span>
+          </div>
+        </div>
+        <figcaption><b>Einstieg</b>Der Sparkle-Knopf sitzt in der Suchleiste. Beim ersten Mal erklärt ein Hinweis, wofür er da ist.</figcaption>
+      </figure>
+
+      <figure class="item" style="margin:0">
+        <div class="phone">
+          <div class="status"><span>9:41</span><span>5G ▮▮▮</span></div>
+          <div class="appbar">
+            <svg class="ico"><use href="#i-back"/></svg>
+            <h3>KI-Suche</h3><span class="beta">Beta</span>
+          </div>
+          <div class="body">
+            <div class="ask">
+              <h4>Was möchtest du sehen?</h4>
+              <p>Beschreibe es in deinen Worten. Tippfehler sind egal.</p>
+              <div class="ex">
+                <button type="button"><svg class="ico"><use href="#i-spark"/></svg>Weihnachtsfilm mit Tom Hanks</button>
+                <button type="button"><svg class="ico"><use href="#i-spark"/></svg>Der Film, in dem einer auf dem Mars Kartoffeln anbaut</button>
+                <button type="button"><svg class="ico"><use href="#i-spark"/></svg>Wie Inception, nur nicht so verwirrend</button>
+                <button type="button"><svg class="ico"><use href="#i-spark"/></svg>Serie über Anwälte, nicht zu düster</button>
+              </div>
+            </div>
+          </div>
+          <div class="pill ai">
+            <span class="txt">Beschreibe deinen Film</span>
+            <span class="send off"><svg class="ico s"><use href="#i-send"/></svg></span>
+          </div>
+        </div>
+        <figcaption><b>Leerer Zustand</b>Beispiele zeigen, was möglich ist. Ein Tipp auf ein Beispiel startet die Suche.</figcaption>
+      </figure>
+
+      <figure class="item" style="margin:0">
+        <div class="phone">
+          <div class="status"><span>9:41</span><span>5G ▮▮▮</span></div>
+          <div class="appbar">
+            <svg class="ico"><use href="#i-back"/></svg>
+            <h3>KI-Suche</h3><span class="beta">Beta</span>
+          </div>
+          <div class="body">
+            <div class="said">weihanchstfilm mit tom hanx</div>
+            <div class="read">
+              <small>Verstanden als</small>
+              <div class="chips"><span class="chip ai"><svg class="ico"><use href="#i-spark"/></svg>Weihnachten</span><span class="chip ai"><svg class="ico"><use href="#i-spark"/></svg>Tom Hanks</span></div>
+            </div>
+            <article class="rc">
+              <div class="poster nt p-polar"></div>
+              <div><h4>Der Polarexpress</h4><p class="meta">2004 · 1 Std. 40 Min.</p><p class="why">Hanks spielt Schaffner, Weihnachtsmann und mehr.</p></div>
+              <button class="add" type="button" aria-label="Merken"><svg class="ico s"><use href="#i-plus"/></svg></button>
+            </article>
+            <article class="rc">
+              <div class="poster nt p-seattle"></div>
+              <div><h4>Schlaflos in Seattle</h4><p class="meta">1993 · 1 Std. 45 Min.</p><p class="why">Beginnt an Weihnachten, endet am Valentinstag.</p></div>
+              <button class="add" type="button" aria-label="Merken"><svg class="ico s"><use href="#i-plus"/></svg></button>
+            </article>
+            <article class="rc">
+              <div class="poster nt p-cast glow"></div>
+              <div><h4>Cast Away</h4><p class="meta">2000 · 2 Std. 23 Min.</p><p class="why">Startet mit einem Weihnachtsabend.</p><span class="lib">In deiner Bibliothek</span></div>
+              <button class="add" type="button" aria-label="Details"><svg class="ico s"><use href="#i-back" style="transform:rotate(180deg);transform-origin:50% 50%"/></svg></button>
+            </article>
+          </div>
+          <div class="pill ai">
+            <span class="txt">Verfeinern, z. B. „kürzer“</span>
+            <span class="send off"><svg class="ico s"><use href="#i-send"/></svg></span>
+          </div>
+        </div>
+        <figcaption><b>Ergebnis</b>Keine Textantwort. Die KI zeigt, wie sie die Eingabe gelesen hat, dann kommen die Titel. Wer schon in der Bibliothek ist, leuchtet wie überall in der App.</figcaption>
+      </figure>
+
+    </div>
+  </section>
+
+  <!-- ===================== Variante B ===================== -->
+  <section aria-labelledby="b">
+    <div class="sec-head">
+      <h2 id="b">B. In die Suche integriert</h2>
+      <p>Es gibt nur eine Suchleiste. Findet die normale Suche nichts oder klingt die Eingabe nach einer Beschreibung, übernimmt die KI. Die Leiste bekommt einen lila Rand und die Ergebnisse tragen ein KI-Zeichen.</p>
+    </div>
+    <div class="row">
+
+      <figure class="item" style="margin:0">
+        <div class="phone">
+          <div class="status"><span>9:41</span><span>5G ▮▮▮</span></div>
+          <div class="appbar"><h3>Entdecken</h3></div>
+          <div class="body">
+            <div class="empty">
+              <svg class="ico"><use href="#i-off"/></svg>
+              <b>Kein Titel heißt so</b>
+              <span>Für „weihanchstfilm mit tom hanx“ gibt es keinen Treffer.</span>
+            </div>
+          </div>
+          <div class="banner">
+            <b><svg class="ico"><use href="#i-spark"/></svg>Das klingt nach einer Beschreibung</b>
+            <span>Die KI sucht passende Filme.</span>
+            <a href="#b" onclick="return false">Nur nach Titel suchen</a>
+          </div>
+          <div class="pill ai">
+            <svg class="ico lead-ico"><use href="#i-spark"/></svg>
+            <span class="txt val">weihanchstfilm mit tom hanx</span>
+            <svg class="ico"><use href="#i-close"/></svg>
+          </div>
+        </div>
+        <figcaption><b>Eingabe</b>Die Titelsuche findet nichts. Die Leiste wechselt das Lupen-Symbol gegen das KI-Zeichen und bekommt den lila Rand. Wer das nicht will, schaltet mit einem Tipp zurück.</figcaption>
+      </figure>
+
+      <figure class="item" style="margin:0">
+        <div class="phone">
+          <div class="status"><span>9:41</span><span>5G ▮▮▮</span></div>
+          <div class="appbar"><h3>Entdecken</h3></div>
+          <div class="body">
+            <div class="strip"><svg class="ico spin"><use href="#i-spark"/></svg><span class="grow">KI sucht passende Titel …</span></div>
+            <div class="sk"><div class="bx sh"></div><div><div class="ln sh" style="width:70%"></div><div class="ln sh" style="width:40%"></div><div class="ln sh" style="width:90%"></div></div></div>
+            <div class="sk"><div class="bx sh"></div><div><div class="ln sh" style="width:60%"></div><div class="ln sh" style="width:35%"></div><div class="ln sh" style="width:80%"></div></div></div>
+            <div class="sk"><div class="bx sh"></div><div><div class="ln sh" style="width:75%"></div><div class="ln sh" style="width:45%"></div><div class="ln sh" style="width:85%"></div></div></div>
+          </div>
+          <div class="pill ai searching">
+            <svg class="ico lead-ico"><use href="#i-spark"/></svg>
+            <span class="txt val">weihanchstfilm mit tom hanx</span>
+            <svg class="ico"><use href="#i-close"/></svg>
+          </div>
+        </div>
+        <figcaption><b>KI sucht</b>Der Rand der Leiste läuft im Kreis, darunter wartet das Gerüst der Kacheln. Die Wartezeit ist klar der KI zugeordnet.</figcaption>
+      </figure>
+
+      <figure class="item" style="margin:0">
+        <div class="phone">
+          <div class="status"><span>9:41</span><span>5G ▮▮▮</span></div>
+          <div class="appbar"><h3>Entdecken</h3></div>
+          <div class="body">
+            <div class="strip"><svg class="ico"><use href="#i-spark"/></svg><span class="grow">Vorschläge der KI</span><a href="#b" onclick="return false">Nur Titel suchen</a></div>
+            <div class="chips" style="padding:0 16px 12px"><span class="chip ai">Weihnachten</span><span class="chip ai">Tom Hanks</span></div>
+            <div class="grid">
+              <div class="cell"><div class="poster p-polar" style="--fs:11px"><span>Der Polarexpress</span></div><b>Der Polarexpress</b><small>2004</small></div>
+              <div class="cell"><div class="poster p-seattle" style="--fs:11px"><span>Schlaflos in Seattle</span></div><b>Schlaflos in Seattle</b><small>1993</small></div>
+              <div class="cell"><div class="poster p-cast glow" style="--fs:11px"><span>Cast Away</span></div><b>Cast Away</b><small>2000 · in Bibliothek</small></div>
+              <div class="more"><svg class="ico"><use href="#i-spark"/></svg>Mehr Vorschläge</div>
+            </div>
+          </div>
+          <div class="pill ai">
+            <svg class="ico lead-ico"><use href="#i-spark"/></svg>
+            <span class="txt val">weihanchstfilm mit tom hanx</span>
+            <svg class="ico"><use href="#i-close"/></svg>
+          </div>
+        </div>
+        <figcaption><b>Ergebnis</b>Dieselben Poster-Kacheln wie bei jeder Suche, nur mit dem Streifen „Vorschläge der KI“ darüber. Ein Tipp öffnet die Detailseite.</figcaption>
+      </figure>
+
+    </div>
+  </section>
+
+  <section aria-labelledby="c">
+    <div class="sec-head"><h2 id="c">Worauf es ankommt</h2></div>
+    <div class="notes">
+      <p><b>A</b> ist ruhiger und lässt Raum für Nachfragen wie „kürzer“ oder „nur vor 2000“. <b>B</b> braucht keinen neuen Weg und fühlt sich schneller an, weil jede Suche automatisch besser wird.</p>
+      <p><b>Lila gehört nur der KI.</b> Das Grün der Bibliothek und das Korallrot der App bleiben, was sie sind.</p>
+      <p><b>Dahinter:</b> Die KI nennt nur Titel und Jahr. Die App holt Poster und Daten wie bisher von TMDB, so erfindet die KI keine Filme und die TMDB-Regeln gelten weiter.</p>
+    </div>
+  </section>
+</div>
+</body>
+</html>

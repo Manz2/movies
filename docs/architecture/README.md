@@ -17,5 +17,6 @@ Gliederung angelehnt an [arc42](https://arc42.org/) in schlanker Form, Diagramme
 | 08 | [Umgebung, Konfiguration & CI](08-environments-config-ci.md) | Nur Prod und wie man dort sicher arbeitet, Emulator für Tests, Secrets, CI (GitHub Actions, Codemagic) |
 | 09 | [Teststrategie](09-testing.md) | Testpyramide, Werkzeuge, Konventionen |
 | 10 | [Performance](10-performance.md) | Budgets, Maßnahmen, Messung |
+| 11 | [KI-Suche](11-ai-search.md) | Geplant: KI springt ein, wenn die Titelsuche nichts findet (Gemini über Cloud Function) |
 
 Begründungen für die wichtigsten Entscheidungen: [ADRs](../adr/README.md).

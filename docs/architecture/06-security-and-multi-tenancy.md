@@ -50,5 +50,6 @@ Die [Teststrategie](09-testing.md#ausführen) beschreibt die Emulator-Tests. Der
 - Der TMDB-Key der Cloud Functions liegt in `functions/.env` (gitignored, wird beim Deploy übertragen), nie im Repo; ohne Key bricht `checkAvailability` den Lauf ab ([Details](08-environments-config-ci.md)). Der Umstieg auf den Secret Manager ist offen.
 
 ## Datenschutz
+- **Geplant (KI-Suche):** Der Suchtext geht an Google (Vertex AI), die UID nicht; es werden keine Suchtexte gespeichert. Details und Tageslimit: [11 – KI-Suche](11-ai-search.md#datenschutz).
 - Datenhaltung in `europe-west3` (Firestore und Functions).
 - Gespeicherte personenbezogene Daten: E-Mail (Auth), FCM-Tokens, Bibliothek/Watchlists/Bewertungen. Die Datenschutzerklärung muss diese Punkte abdecken.
