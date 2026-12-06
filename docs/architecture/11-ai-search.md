@@ -1,6 +1,6 @@
 # 11 – KI-Suche
 
-> **Status:** geplant – Konzept vom 2026-12-06, noch kein Code. Entscheidung: [ADR-0025](../adr/0025-ki-suche-ueber-cloud-function-und-gemini.md). Gestaltungsentwurf: [`docs/mockups/ki-suche.html`](../mockups/ki-suche.html), Variante B. Beim Umsetzen den Status auf `in Umsetzung` und `umgesetzt` setzen.
+> **Status:** in Umsetzung – Konzept vom 2026-12-06; **Oberfläche umgesetzt** (`AiSearchSection`, KI-Suchleiste, Theme-Rolle, Widget-Tests; sie arbeitet bis zur Zusammenführung gegen Platzhalter-Provider), Function und App-Logik folgen. Entscheidung: [ADR-0025](../adr/0025-ki-suche-ueber-cloud-function-und-gemini.md). Gestaltungsentwurf: [`docs/mockups/ki-suche.html`](../mockups/ki-suche.html), Variante B. Beim Umsetzen den Status auf `in Umsetzung` und `umgesetzt` setzen.
 
 ## Ziel
 Wer in „Entdecken“ nach etwas sucht, das die Titelsuche nicht kennt, bekommt trotzdem Treffer: bei Tippfehlern („weihanchstfilm mit tom hanx“) und bei Beschreibungen („Film, in dem einer auf dem Mars Kartoffeln anbaut“). Die KI antwortet **nicht mit Text, sondern mit Filmkacheln**, die wie normale Suchtreffer aussehen und sich genauso öffnen lassen.
@@ -51,6 +51,15 @@ Neues Feature nach der [Schichtenregel](02-structure-and-layers.md):
 | `data` | `FirebaseAiSearchRepository` ruft die Callable über `cloud_functions` auf. Das Antwort-DTO verlässt `data/` nicht. Fehler werden zu `Failure`. |
 | `application` | `aiSearchProvider(query)` hängt von `currentUidProvider` und dem leeren Ergebnis von `discoverResultsProvider` ab, ruft das Repository auf und löst die Vorschläge über den `TmdbClient` zu `DiscoverTitle` auf (Reihenfolge der KI, Duplikate raus, Jahr als Entscheidungshilfe). |
 | `presentation` | `AiSearchSection` im Entdecken-Screen: Hinweisstreifen, Platzhalter, Kachelraster mit demselben Poster-Widget und `LibraryGlow` wie die Suche. Die Suchleiste bekommt den KI-Zustand. Alle Texte aus den ARB-Dateien. |
+
+## Oberfläche
+Umgesetzt in `lib/features/ai_search/presentation/` und im Suchfeld von `DiscoverScreen`:
+- **Zuständigkeit:** `DiscoverScreen` fragt `aiSearchActiveProvider`. Ist die KI zuständig und die Titelsuche leer, ersetzt `AiSearchSection` die Leere-Ansicht „Keine Treffer“; der Trefferzähler im Kopf entfällt dann.
+- **Zustände der Section:** Wartend zeigt sie den Hinweis „Das klingt nach einer Beschreibung“ (mit „Nur nach Titel suchen“), die Zeile „KI sucht passende Titel …“ und ein Gerüst aus vier Kacheln. Mit Ergebnis steht der Streifen „Vorschläge der KI“ mit demselben Schalter, darunter die Lesart als Chips und die Titel über `DiscoverResultSlivers`, also dasselbe Poster-Widget (`PosterTitleTile`) und dasselbe `LibraryGlow` wie die normale Suche. Ein Tipp öffnet wie dort die Detailseite. Löst die KI nichts auf, erscheint eine eigene Leere-Ansicht.
+- **Fehler:** Eine `InlineNotice` über der normalen Leere-Ansicht ([ADR-0024](../adr/0024-rueckmeldungen-ohne-snackbar.md)), keine Snackbar. „Erneut versuchen“ gibt es außer beim Tageslimit.
+- **Suchleiste:** Ist die KI zuständig, steht das KI-Zeichen statt der Lupe, und ein Verlaufsrand (`AiGradientFrame`) ersetzt den Fokusrand. Während der Suche läuft der Verlauf im Kreis. Bei abgeschalteten Animationen stehen Rand und Gerüst still.
+- **Farbe:** Lila gehört nur der KI. Es kommt aus `AppColors` (`ai`, `aiAccent`, `onAi`), in jedem der vier Designs gesetzt, nicht hart kodiert.
+- **Schnittstelle zur App-Logik:** Die Oberfläche braucht `aiSearchProvider(query)` (Ergebnis mit `interpretation` und aufgelösten `DiscoverTitle`), `aiSearchActiveProvider`, `aiTitleOnlyProvider` (Schalter, beim Leeren zurückgesetzt) und für Fehler die Abbildung `AiFailure`/`NetworkFailure`. Bis dahin liegen dünne Platzhalter in `ai_search_placeholders.dart`; sie fallen beim Zusammenführen weg. `aiSearchProvider` muss wie die übrigen Such-Provider ohne automatisches Neuversuchen laufen (`retry` aus), sonst bleibt ein Fehler im Ladezustand.
 
 Kein `BuildContext` unterhalb der Presentation, Zustand und DI nur über `@riverpod`. Das Modell `AiSearchResult` ist `freezed`.
 
