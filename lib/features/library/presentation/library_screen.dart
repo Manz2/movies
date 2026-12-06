@@ -11,6 +11,7 @@ import '../../../core/domain/media_ref.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/confirm_dialog.dart';
 import '../../../shared/widgets/discover_result_slivers.dart';
+import '../../../shared/widgets/inline_notice.dart';
 import '../../auth/application/auth_providers.dart';
 import '../../discover/application/discover_providers.dart';
 import '../application/library_actions.dart';
@@ -54,6 +55,12 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
 
   /// Vertikale Verschiebung des Seitenkopfs: 0 = sichtbar, -Höhe = ausgeblendet.
   final ValueNotifier<double> _headerOffset = ValueNotifier(0);
+
+  /// Platz im Raster, an dem der zuletzt gelöschte Titel stand.
+  var _undoIndex = 0;
+
+  /// Fehlermeldung, die der Nutzer schon weggeklickt hat.
+  int? _dismissedErrorId;
 
   bool _onScroll(ScrollUpdateNotification notification) {
     if (notification.depth != 0) return false;
@@ -119,50 +126,15 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
     if (confirmed != true || !mounted || ref.read(currentUidProvider) != uid) {
       return;
     }
+    final shown = ref.read(filteredLibraryProvider).value;
+    _undoIndex = (shown?.indexOf(entry) ?? 0).clamp(0, shown?.length ?? 0);
     ref.read(libraryActionsProvider.notifier).deleteEntry(entry);
-  }
-
-  void _showUndoSnackBar(PendingLibraryUndo undo) {
-    final l10n = AppLocalizations.of(context);
-    final messenger = ScaffoldMessenger.of(context);
-    messenger.hideCurrentSnackBar();
-    final controller = messenger.showSnackBar(
-      SnackBar(
-        content: Text(l10n.libraryDeletedMessage(undo.entry.summary.title)),
-        action: SnackBarAction(
-          label: l10n.libraryUndo,
-          onPressed: () =>
-              ref.read(libraryActionsProvider.notifier).undoDelete(undo),
-        ),
-      ),
-    );
-    unawaited(
-      controller.closed.then((reason) {
-        if (!mounted || reason == SnackBarClosedReason.action) return;
-        ref.read(libraryActionsProvider.notifier).clearUndo(undo.id);
-      }),
-    );
-  }
-
-  void _showErrorSnackBar(LibraryCommandError commandError) {
-    final l10n = AppLocalizations.of(context);
-    final messenger = ScaffoldMessenger.of(context);
-    messenger
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(libraryErrorMessage(l10n, commandError.failure)),
-        ),
-      );
   }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
 
-    ref.listen(currentUidProvider, (_, _) {
-      ScaffoldMessenger.maybeOf(context)?.hideCurrentSnackBar();
-    });
     ref.listen(libraryFilterProvider.select((filter) => filter.searchQuery), (
       _,
       next,
@@ -183,30 +155,13 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
         discoverQuery.setQuery(next);
       }
     });
-    ref.listen(libraryActionsProvider.select((state) => state.pendingUndo), (
-      previous,
-      next,
-    ) {
-      if (next == null) {
-        if (previous != null) {
-          ScaffoldMessenger.maybeOf(context)?.hideCurrentSnackBar();
-        }
-        return;
-      }
-      if (next.id != previous?.id) {
-        _showUndoSnackBar(next);
-      }
-    });
-    ref.listen(libraryActionsProvider.select((state) => state.lastError), (
-      previous,
-      next,
-    ) {
-      if (next != null && next.id != previous?.id) {
-        _showErrorSnackBar(next);
-      }
-    });
-
     final filtered = ref.watch(filteredLibraryProvider);
+    final pendingUndo = ref.watch(
+      libraryActionsProvider.select((state) => state.pendingUndo),
+    );
+    final lastError = ref.watch(
+      libraryActionsProvider.select((state) => state.lastError),
+    );
     final hasLibraryData = ref.watch(
       libraryProvider.select((state) => state.hasValue),
     );
@@ -237,6 +192,18 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                     builder: (_, height, _) => SizedBox(height: height),
                   ),
                 ),
+                if (lastError != null && lastError.id != _dismissedErrorId)
+                  SliverPadding(
+                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+                    sliver: SliverToBoxAdapter(
+                      child: InlineNotice(
+                        message: libraryErrorMessage(l10n, lastError.failure),
+                        dismissLabel: l10n.noticeDismiss,
+                        onDismiss: () =>
+                            setState(() => _dismissedErrorId = lastError.id),
+                      ),
+                    ),
+                  ),
                 if (catalogResults != null && catalogQuery != null)
                   _CatalogSearchSlivers(
                     query: catalogQuery,
@@ -266,15 +233,17 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                             ref.read(libraryActionsProvider.notifier).retry(),
                       ),
                     ),
-                    AsyncData() when emptyLibrary => SliverFillRemaining(
-                      hasScrollBody: false,
-                      child: _LibraryMessageState(
-                        icon: Icons.movie_outlined,
-                        title: l10n.libraryEmptyTitle,
-                        body: l10n.libraryEmptyBody,
+                    AsyncData() when emptyLibrary && pendingUndo == null =>
+                      SliverFillRemaining(
+                        hasScrollBody: false,
+                        child: _LibraryMessageState(
+                          icon: Icons.movie_outlined,
+                          title: l10n.libraryEmptyTitle,
+                          body: l10n.libraryEmptyBody,
+                        ),
                       ),
-                    ),
-                    AsyncData(:final value) when value.isEmpty =>
+                    AsyncData(:final value)
+                        when value.isEmpty && pendingUndo == null =>
                       SliverFillRemaining(
                         hasScrollBody: false,
                         child: _LibraryMessageState(
@@ -295,6 +264,18 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                         padding: const EdgeInsets.only(top: 4, bottom: 96),
                         sliver: LibraryCoverGrid(
                           entries: value,
+                          undoEntry: pendingUndo?.entry,
+                          undoIndex: _undoIndex,
+                          onUndo: pendingUndo == null
+                              ? null
+                              : () => ref
+                                    .read(libraryActionsProvider.notifier)
+                                    .undoDelete(pendingUndo),
+                          onUndoElapsed: pendingUndo == null
+                              ? null
+                              : () => ref
+                                    .read(libraryActionsProvider.notifier)
+                                    .clearUndo(pendingUndo.id),
                           onSelectEntry: widget.onSelectEntry,
                           onDeleteEntry: (entry) =>
                               unawaited(_confirmDelete(entry)),

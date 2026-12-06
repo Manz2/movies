@@ -109,6 +109,12 @@ abstract class AppLocalizations {
   /// **'Erneut versuchen'**
   String get retry;
 
+  /// No description provided for @noticeDismiss.
+  ///
+  /// In de, this message translates to:
+  /// **'Hinweis schließen'**
+  String get noticeDismiss;
+
   /// Meldung bei NetworkFailure.
   ///
   /// In de, this message translates to:
@@ -469,11 +475,11 @@ abstract class AppLocalizations {
   /// **'Löschen'**
   String get libraryDeleteAction;
 
-  /// No description provided for @libraryDeletedMessage.
+  /// No description provided for @libraryDeletedTileLabel.
   ///
   /// In de, this message translates to:
-  /// **'„{title}“ wurde gelöscht.'**
-  String libraryDeletedMessage(String title);
+  /// **'Gelöscht'**
+  String get libraryDeletedTileLabel;
 
   /// No description provided for @libraryDeleteConfirmTitle.
   ///
@@ -673,11 +679,29 @@ abstract class AppLocalizations {
   /// **'Als Standard speichern'**
   String get librarySortSaveDefault;
 
-  /// No description provided for @librarySortDefaultSaved.
+  /// No description provided for @librarySortSaved.
   ///
   /// In de, this message translates to:
-  /// **'Standard-Sortierung gespeichert.'**
-  String get librarySortDefaultSaved;
+  /// **'Gespeichert'**
+  String get librarySortSaved;
+
+  /// No description provided for @librarySortUndo.
+  ///
+  /// In de, this message translates to:
+  /// **'Rückgängig'**
+  String get librarySortUndo;
+
+  /// No description provided for @librarySortIsDefault.
+  ///
+  /// In de, this message translates to:
+  /// **'Das ist dein Standard'**
+  String get librarySortIsDefault;
+
+  /// No description provided for @librarySortDefaultLine.
+  ///
+  /// In de, this message translates to:
+  /// **'Dein Standard: {sort} · {direction}'**
+  String librarySortDefaultLine(String sort, String direction);
 
   /// No description provided for @ratingStarsValue.
   ///
@@ -919,11 +943,11 @@ abstract class AppLocalizations {
   /// **'In der Bibliothek'**
   String get titleInLibrary;
 
-  /// No description provided for @titleAddedToLibrary.
+  /// No description provided for @titleUndo.
   ///
   /// In de, this message translates to:
-  /// **'Zur Bibliothek hinzugefügt.'**
-  String get titleAddedToLibrary;
+  /// **'Rückgängig'**
+  String get titleUndo;
 
   /// No description provided for @titlePrivateRatingLabel.
   ///
@@ -961,11 +985,23 @@ abstract class AppLocalizations {
   /// **'Watchlist'**
   String get titleWatchlistButton;
 
-  /// No description provided for @titleWatchlistAdded.
+  /// No description provided for @titleWatchlistOnList.
   ///
   /// In de, this message translates to:
-  /// **'Zur Watchlist hinzugefügt.'**
-  String get titleWatchlistAdded;
+  /// **'Auf Watchlist'**
+  String get titleWatchlistOnList;
+
+  /// No description provided for @titleWatchlistItemAdded.
+  ///
+  /// In de, this message translates to:
+  /// **'Hinzugefügt'**
+  String get titleWatchlistItemAdded;
+
+  /// No description provided for @titleWatchlistUndo.
+  ///
+  /// In de, this message translates to:
+  /// **'Rückgängig'**
+  String get titleWatchlistUndo;
 
   /// No description provided for @titleWatchlistAlreadyAdded.
   ///
@@ -1027,17 +1063,11 @@ abstract class AppLocalizations {
   /// **'Benachrichtigung aktiv'**
   String get titleAlertDisable;
 
-  /// No description provided for @titleAlertEnabledMessage.
+  /// No description provided for @titleAlertDenied.
   ///
   /// In de, this message translates to:
-  /// **'Verfügbarkeits-Benachrichtigung aktiviert.'**
-  String get titleAlertEnabledMessage;
-
-  /// No description provided for @titleAlertDisabledMessage.
-  ///
-  /// In de, this message translates to:
-  /// **'Verfügbarkeits-Benachrichtigung deaktiviert.'**
-  String get titleAlertDisabledMessage;
+  /// **'Nicht erlaubt'**
+  String get titleAlertDenied;
 
   /// No description provided for @titleAlertPermissionDenied.
   ///
@@ -1417,17 +1447,17 @@ abstract class AppLocalizations {
   /// **'„{name}“ wurde gelöscht'**
   String watchlistsDeletedMessage(String name);
 
-  /// No description provided for @watchlistsItemRemovedMessage.
-  ///
-  /// In de, this message translates to:
-  /// **'„{title}“ wurde entfernt.'**
-  String watchlistsItemRemovedMessage(String title);
-
   /// No description provided for @watchlistsUndo.
   ///
   /// In de, this message translates to:
   /// **'Rückgängig'**
   String get watchlistsUndo;
+
+  /// No description provided for @watchlistsRemovedTileLabel.
+  ///
+  /// In de, this message translates to:
+  /// **'Entfernt'**
+  String get watchlistsRemovedTileLabel;
 
   /// No description provided for @watchlistsNoPosterLabel.
   ///
@@ -1849,6 +1879,18 @@ abstract class AppLocalizations {
   /// **'Abbrechen'**
   String get settingsCancel;
 
+  /// No description provided for @settingsErrorTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Das hat nicht geklappt'**
+  String get settingsErrorTitle;
+
+  /// No description provided for @settingsOk.
+  ///
+  /// In de, this message translates to:
+  /// **'OK'**
+  String get settingsOk;
+
   /// No description provided for @settingsWrongPassword.
   ///
   /// In de, this message translates to:
@@ -1920,12 +1962,6 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Löschen'**
   String get settingsDeleteAlertsConfirm;
-
-  /// No description provided for @settingsAlertsDeleted.
-  ///
-  /// In de, this message translates to:
-  /// **'Alle Benachrichtigungen wurden gelöscht.'**
-  String get settingsAlertsDeleted;
 
   /// No description provided for @settingsAboutSection.
   ///

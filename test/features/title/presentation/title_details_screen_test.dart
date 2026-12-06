@@ -732,7 +732,13 @@ void main() {
       // 1) Add to library.
       await scrollTo(tester, find.text('Zur Bibliothek hinzufügen'));
       await tester.tap(find.text('Zur Bibliothek hinzufügen'));
+      await tester.pump();
+
+      // The button confirms itself and offers to undo for a few seconds.
+      expect(find.text('In der Bibliothek'), findsOneWidget);
+      expect(find.text('Rückgängig'), findsOneWidget);
       await tester.pumpAndSettle();
+      expect(find.text('In der Bibliothek'), findsNothing);
 
       // Removing is only possible via long press in the library.
       expect(find.text('Zur Bibliothek hinzufügen'), findsNothing);
@@ -772,6 +778,10 @@ void main() {
 
       expect(find.text('Klassiker'), findsOneWidget);
       await tester.tap(find.text('Klassiker'));
+      await tester.pump();
+      // The tile confirms itself and the dialog stays open for the undo.
+      expect(find.text('Hinzugefügt'), findsOneWidget);
+      expect(find.text('Rückgängig'), findsOneWidget);
       await tester.pumpAndSettle();
 
       final existingItemsSnap = await tester.runAsync(
@@ -782,8 +792,9 @@ void main() {
       expect(existingItemsSnap?.docs.map((d) => d.id), [media.key]);
 
       expect(find.byType(Dialog), findsNothing);
-      expect(find.text('Zur Watchlist hinzugefügt.'), findsOneWidget);
-      await tester.tap(find.text('Watchlist'));
+      // The watchlist tile now shows that the title is on a list.
+      expect(find.text('Auf Watchlist'), findsOneWidget);
+      await tester.tap(find.text('Auf Watchlist'));
       await tester.pumpAndSettle();
       final existingTile = find.widgetWithText(ListTile, 'Klassiker');
       expect(
@@ -815,7 +826,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byType(Dialog), findsNothing);
-      expect(find.text('Zur Watchlist hinzugefügt.'), findsOneWidget);
+      expect(find.text('Auf Watchlist'), findsOneWidget);
       final newItems = await tester.runAsync(() async {
         final lists = await watchlistRepo.watchAll().first;
         final created = lists.singleWhere((list) => list.name == 'Wochenende');
@@ -844,4 +855,114 @@ void main() {
       expect(alertsSnap?.docs, isEmpty);
     },
   );
+
+  testWidgets('undoing the add to library removes the entry again', (
+    tester,
+  ) async {
+    final firestore = FakeFirebaseFirestore();
+    final tmdb = _MockTmdbClient();
+    when(() => tmdb.fetchTitleDetails(media))
+        .thenAnswer((_) async => fullDetails);
+    final tokenService = _MockMessagingTokenService();
+    when(tokenService.getToken).thenAnswer((_) async => 'tok-1');
+
+    await pumpScreen(
+      tester,
+      firestore: firestore,
+      tmdbClient: tmdb,
+      tokenService: tokenService,
+    );
+    await tester.pumpAndSettle();
+
+    await scrollTo(tester, find.text('Zur Bibliothek hinzufügen'));
+    await tester.tap(find.text('Zur Bibliothek hinzufügen'));
+    await tester.pump();
+    await tester.tap(find.text('Rückgängig'));
+    await tester.pumpAndSettle();
+
+    final doc = await tester.runAsync(
+      () => firestore.doc('users/user-a/library/movie_268').get(),
+    );
+    expect(doc?.exists, isFalse);
+    expect(find.text('Zur Bibliothek hinzufügen'), findsOneWidget);
+    expect(find.text('In der Bibliothek'), findsNothing);
+  });
+
+  testWidgets('undoing the watchlist add keeps the dialog open', (
+    tester,
+  ) async {
+    final firestore = FakeFirebaseFirestore();
+    final watchlistRepo = WatchlistRepository(firestore, 'user-a');
+    final list = await watchlistRepo.create('Klassiker', addedAt);
+    final tmdb = _MockTmdbClient();
+    when(() => tmdb.fetchTitleDetails(media))
+        .thenAnswer((_) async => fullDetails);
+    final tokenService = _MockMessagingTokenService();
+    when(tokenService.getToken).thenAnswer((_) async => 'tok-1');
+
+    await pumpScreen(
+      tester,
+      firestore: firestore,
+      tmdbClient: tmdb,
+      tokenService: tokenService,
+    );
+    await tester.pumpAndSettle();
+
+    await scrollTo(tester, find.text('Watchlist'), delta: -200);
+    await tester.tap(find.text('Watchlist'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Klassiker'));
+    await tester.pump();
+    expect(find.text('Hinzugefügt'), findsOneWidget);
+
+    await tester.tap(find.text('Rückgängig'));
+    await tester.pump(const Duration(milliseconds: 300));
+
+    final items = await tester.runAsync(
+      () => watchlistRepo.watchItems(list.id).first,
+    );
+    expect(items, isEmpty);
+    expect(find.text('Hinzugefügt'), findsNothing);
+    expect(find.text('Zur Watchlist hinzufügen'), findsOneWidget);
+  });
+
+  testWidgets('a denied notification permission shows at the alert tile', (
+    tester,
+  ) async {
+    final firestore = FakeFirebaseFirestore();
+    final tmdb = _MockTmdbClient();
+    when(() => tmdb.fetchTitleDetails(media))
+        .thenAnswer((_) async => fullDetails);
+    final tokenService = _MockMessagingTokenService();
+    when(
+      () => tokenService.getToken(
+        requestPermission: any(named: 'requestPermission'),
+      ),
+    ).thenAnswer((_) async => null);
+
+    await pumpScreen(
+      tester,
+      firestore: firestore,
+      tmdbClient: tmdb,
+      tokenService: tokenService,
+    );
+    await tester.pumpAndSettle();
+
+    await scrollTo(tester, find.text('Benachrichtigen'));
+    await tester.tap(find.text('Benachrichtigen'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Nicht erlaubt'), findsOneWidget);
+    expect(
+      find.text('Benachrichtigungen sind auf diesem Gerät nicht erlaubt.'),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.byTooltip('Hinweis schließen'));
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Benachrichtigungen sind auf diesem Gerät nicht erlaubt.'),
+      findsNothing,
+    );
+  });
 }

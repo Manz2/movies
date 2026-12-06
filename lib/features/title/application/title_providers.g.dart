@@ -357,3 +357,90 @@ final class IsTitleAlertActiveFamily extends $Family
   @override
   String toString() => r'isTitleAlertActiveProvider';
 }
+
+/// Ob [media] auf mindestens einer Watchlist des Kontos steht.
+
+@ProviderFor(isTitleOnWatchlist)
+final isTitleOnWatchlistProvider = IsTitleOnWatchlistFamily._();
+
+/// Ob [media] auf mindestens einer Watchlist des Kontos steht.
+
+final class IsTitleOnWatchlistProvider
+    extends $FunctionalProvider<bool, bool, bool>
+    with $Provider<bool> {
+  /// Ob [media] auf mindestens einer Watchlist des Kontos steht.
+  IsTitleOnWatchlistProvider._({
+    required IsTitleOnWatchlistFamily super.from,
+    required MediaRef super.argument,
+  }) : super(
+         retry: null,
+         name: r'isTitleOnWatchlistProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$isTitleOnWatchlistHash();
+
+  @override
+  String toString() {
+    return r'isTitleOnWatchlistProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $ProviderElement<bool> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  bool create(Ref ref) {
+    final argument = this.argument as MediaRef;
+    return isTitleOnWatchlist(ref, argument);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(bool value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<bool>(value),
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is IsTitleOnWatchlistProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$isTitleOnWatchlistHash() =>
+    r'cc9ff1b8ed1c0d4c6174c2c0c62fa8432b7bdb09';
+
+/// Ob [media] auf mindestens einer Watchlist des Kontos steht.
+
+final class IsTitleOnWatchlistFamily extends $Family
+    with $FunctionalFamilyOverride<bool, MediaRef> {
+  IsTitleOnWatchlistFamily._()
+    : super(
+        retry: null,
+        name: r'isTitleOnWatchlistProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// Ob [media] auf mindestens einer Watchlist des Kontos steht.
+
+  IsTitleOnWatchlistProvider call(MediaRef media) =>
+      IsTitleOnWatchlistProvider._(argument: media, from: this);
+
+  @override
+  String toString() => r'isTitleOnWatchlistProvider';
+}

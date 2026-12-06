@@ -8,6 +8,7 @@ import '../../../core/domain/sort_option.dart';
 import '../../../core/domain/tmdb_genres.dart';
 import '../../../core/settings/device_settings.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../../shared/widgets/countdown_line.dart';
 import '../../../shared/widgets/fsk_logo.dart';
 import '../../auth/application/auth_providers.dart';
 import '../application/library_filter_providers.dart';
@@ -42,6 +43,10 @@ class _LibraryFilterSheetState extends ConsumerState<LibraryFilterSheet> {
 
   /// Immer höchstens eine Zeile ist aufgeklappt.
   _FilterRow? _openRow;
+
+  /// Gerade gespeicherter Standard samt dem Stand davor, solange „Rückgängig“
+  /// angeboten wird.
+  _SavedDefault? _savedDefault;
 
   @override
   void initState() {
@@ -94,17 +99,40 @@ class _LibraryFilterSheetState extends ConsumerState<LibraryFilterSheet> {
   }
 
   void _saveAsDefault(SortOption sort, {required bool ascending}) {
+    final settings = ref.read(deviceSettingsProvider);
     unawaited(
       ref
           .read(deviceSettingsProvider.notifier)
           .setDefaultSort(sort, ascending: ascending),
     );
     setState(() {
+      _savedDefault = _SavedDefault(
+        previousSort: settings.defaultSort,
+        previousAscending: settings.sortAscending,
+        sort: sort,
+        ascending: ascending,
+      );
       _draft = _draft.copyWith(sortBy: null, ascending: null);
     });
-    final l10n = AppLocalizations.of(context);
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(l10n.librarySortDefaultSaved)));
+  }
+
+  /// Stellt den früheren Standard wieder her und behält die Auswahl, damit
+  /// nichts anderes springt.
+  void _undoDefault() {
+    final saved = _savedDefault;
+    if (saved == null) return;
+    unawaited(
+      ref
+          .read(deviceSettingsProvider.notifier)
+          .setDefaultSort(
+            saved.previousSort,
+            ascending: saved.previousAscending,
+          ),
+    );
+    setState(() {
+      _savedDefault = null;
+      _draft = _draft.copyWith(sortBy: saved.sort, ascending: saved.ascending);
+    });
   }
 
   @override
@@ -359,12 +387,15 @@ class _LibraryFilterSheetState extends ConsumerState<LibraryFilterSheet> {
                 selected: sort == option,
                 ascending: ascending,
                 // Erneutes Antippen dreht die Richtung um.
-                onTap: () => _update(
-                  _draft.copyWith(
-                    sortBy: option,
-                    ascending: sort == option ? !ascending : ascending,
-                  ),
-                ),
+                onTap: () {
+                  _savedDefault = null;
+                  _update(
+                    _draft.copyWith(
+                      sortBy: option,
+                      ascending: sort == option ? !ascending : ascending,
+                    ),
+                  );
+                },
               ),
           ],
         ),
@@ -378,11 +409,59 @@ class _LibraryFilterSheetState extends ConsumerState<LibraryFilterSheet> {
           ),
         ),
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 4),
-          child: TextButton(
-            onPressed: () => _saveAsDefault(sort, ascending: ascending),
-            child: Text(l10n.librarySortSaveDefault),
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+          child: Row(
+            children: [
+              Icon(
+                Icons.star_rounded,
+                size: 18,
+                color: theme.colorScheme.primary,
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  l10n.librarySortDefaultLine(
+                    sortOptionLabel(l10n, deviceSettings.defaultSort),
+                    deviceSettings.sortAscending
+                        ? l10n.librarySortAscending
+                        : l10n.librarySortDescending,
+                  ),
+                  style: theme.textTheme.bodyMedium,
+                ),
+              ),
+            ],
           ),
+        ),
+        AnimatedSwitcher(
+          duration: const Duration(milliseconds: 200),
+          child: switch (_savedDefault) {
+            final saved? => _DefaultSavedBar(
+              key: ValueKey(saved),
+              savedLabel: l10n.librarySortSaved,
+              undoLabel: l10n.librarySortUndo,
+              onUndo: _undoDefault,
+              onElapsed: () {
+                if (mounted && _savedDefault == saved) {
+                  setState(() => _savedDefault = null);
+                }
+              },
+            ),
+            _
+                when sort == deviceSettings.defaultSort &&
+                    ascending == deviceSettings.sortAscending =>
+              _DefaultInfoBar(
+                key: const ValueKey('is-default'),
+                label: l10n.librarySortIsDefault,
+              ),
+            _ => FilledButton.tonal(
+              key: const ValueKey('save-default'),
+              style: FilledButton.styleFrom(
+                minimumSize: const Size.fromHeight(52),
+              ),
+              onPressed: () => _saveAsDefault(sort, ascending: ascending),
+              child: Text(l10n.librarySortSaveDefault),
+            ),
+          },
         ),
       ],
     );
@@ -752,4 +831,130 @@ class _FskToggle extends StatelessWidget {
       ),
     ),
   );
+}
+
+/// Gerade gespeicherter Standard und der Stand davor.
+@immutable
+class _SavedDefault {
+  const _SavedDefault({
+    required this.previousSort,
+    required this.previousAscending,
+    required this.sort,
+    required this.ascending,
+  });
+
+  final SortOption previousSort;
+  final bool previousAscending;
+  final SortOption sort;
+  final bool ascending;
+
+  @override
+  bool operator ==(Object other) =>
+      other is _SavedDefault &&
+      other.previousSort == previousSort &&
+      other.previousAscending == previousAscending &&
+      other.sort == sort &&
+      other.ascending == ascending;
+
+  @override
+  int get hashCode =>
+      Object.hash(previousSort, previousAscending, sort, ascending);
+}
+
+/// Quittung für „Als Standard speichern“: Der Knopf selbst zeigt
+/// „Gespeichert“ und bietet kurz „Rückgängig“ an.
+class _DefaultSavedBar extends StatelessWidget {
+  const _DefaultSavedBar({
+    required this.savedLabel,
+    required this.undoLabel,
+    required this.onUndo,
+    required this.onElapsed,
+    super.key,
+  });
+
+  static const duration = Duration(seconds: 4);
+
+  final String savedLabel;
+  final String undoLabel;
+  final VoidCallback onUndo;
+  final VoidCallback onElapsed;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+    return Semantics(
+      container: true,
+      liveRegion: true,
+      child: ClipRRect(
+        borderRadius: const BorderRadius.all(Radius.circular(26)),
+        child: ColoredBox(
+          color: colors.primary,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              SizedBox(
+                height: 49,
+                child: Row(
+                  children: [
+                    const SizedBox(width: 20),
+                    Icon(Icons.check, size: 20, color: colors.onPrimary),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        savedLabel,
+                        style: textTheme.titleSmall?.copyWith(
+                          color: colors.onPrimary,
+                        ),
+                      ),
+                    ),
+                    TextButton(
+                      style: TextButton.styleFrom(
+                        foregroundColor: colors.onPrimary,
+                        minimumSize: const Size(0, 44),
+                        padding: const EdgeInsets.symmetric(horizontal: 18),
+                      ),
+                      onPressed: onUndo,
+                      child: Text(undoLabel),
+                    ),
+                    const SizedBox(width: 4),
+                  ],
+                ),
+              ),
+              CountdownLine(
+                duration: duration,
+                onElapsed: onElapsed,
+                color: colors.onPrimary,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Zeigt, dass die gewählte Sortierung schon der Standard ist.
+class _DefaultInfoBar extends StatelessWidget {
+  const _DefaultInfoBar({required this.label, super.key});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    return Container(
+      height: 52,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        borderRadius: const BorderRadius.all(Radius.circular(26)),
+        border: Border.all(color: colors.outlineVariant),
+      ),
+      child: Text(
+        label,
+        style: Theme.of(context).textTheme.titleSmall
+            ?.copyWith(color: colors.onSurfaceVariant),
+      ),
+    );
+  }
 }

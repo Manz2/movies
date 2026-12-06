@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/domain/media_ref.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../../shared/widgets/countdown_line.dart';
 import '../../auth/application/auth_providers.dart';
 import '../../watchlists/application/watchlist_providers.dart';
 import '../../watchlists/domain/watchlist.dart';
@@ -48,7 +49,14 @@ class TitleWatchlistDialog extends ConsumerStatefulWidget {
 }
 
 class _TitleWatchlistDialogState extends ConsumerState<TitleWatchlistDialog> {
+  /// Zeit, in der „Rückgängig“ gilt, bevor der Dialog sich schließt.
+  static const _undoDuration = Duration(milliseconds: 2500);
+
   String? _createForUid;
+
+  /// Watchlist, zu der der Titel eben hinzugefügt wurde. Ihre Kachel zeigt
+  /// „Hinzugefügt“ samt „Rückgängig“, danach schließt der Dialog.
+  String? _pendingId;
 
   void _cancelCreate() => setState(() => _createForUid = null);
 
@@ -147,6 +155,17 @@ class _TitleWatchlistDialogState extends ConsumerState<TitleWatchlistDialog> {
                     media: widget.media,
                     title: widget.title,
                     posterPath: widget.posterPath,
+                    pending: _pendingId == watchlists[index].id,
+                    blocked:
+                        _pendingId != null &&
+                        _pendingId != watchlists[index].id,
+                    undoDuration: _undoDuration,
+                    onAdded: () =>
+                        setState(() => _pendingId = watchlists[index].id),
+                    onUndone: () => setState(() => _pendingId = null),
+                    onElapsed: () {
+                      if (mounted) Navigator.of(context).pop();
+                    },
                   ),
                 ),
               ),
@@ -172,6 +191,12 @@ class _WatchlistTile extends ConsumerWidget {
     required this.watchlist,
     required this.media,
     required this.title,
+    required this.pending,
+    required this.blocked,
+    required this.undoDuration,
+    required this.onAdded,
+    required this.onUndone,
+    required this.onElapsed,
     this.posterPath,
   });
 
@@ -179,6 +204,16 @@ class _WatchlistTile extends ConsumerWidget {
   final MediaRef media;
   final String title;
   final String? posterPath;
+
+  /// Der Titel wurde eben hinzugefügt; „Rückgängig“ gilt noch.
+  final bool pending;
+
+  /// Eine andere Liste wartet auf ihr „Rückgängig“.
+  final bool blocked;
+  final Duration undoDuration;
+  final VoidCallback onAdded;
+  final VoidCallback onUndone;
+  final VoidCallback onElapsed;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -190,6 +225,61 @@ class _WatchlistTile extends ConsumerWidget {
 
     final l10n = AppLocalizations.of(context);
     final colors = Theme.of(context).colorScheme;
+
+    if (pending) {
+      return Semantics(
+        container: true,
+        liveRegion: true,
+        child: Material(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+          clipBehavior: Clip.antiAlias,
+          color: colors.secondaryContainer,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ListTile(
+                contentPadding: const EdgeInsetsDirectional.only(
+                  start: 10,
+                  end: 4,
+                ),
+                visualDensity: VisualDensity.compact,
+                minTileHeight: 48,
+                leading: Icon(
+                  Icons.check,
+                  size: 20,
+                  color: colors.onSecondaryContainer,
+                ),
+                title: Text(watchlist.name),
+                subtitle: Text(
+                  l10n.titleWatchlistItemAdded,
+                  style: TextStyle(color: colors.onSecondaryContainer),
+                ),
+                trailing: TextButton(
+                  style: TextButton.styleFrom(
+                    foregroundColor: colors.onSecondaryContainer,
+                  ),
+                  onPressed: () {
+                    if (ref.read(currentUidProvider) != uid) return;
+                    ref
+                        .read(titleActionsProvider.notifier)
+                        .removeFromWatchlist(watchlist.id, media);
+                    onUndone();
+                  },
+                  child: Text(l10n.titleWatchlistUndo),
+                ),
+              ),
+              CountdownLine(
+                duration: undoDuration,
+                onElapsed: onElapsed,
+                color: colors.onSecondaryContainer,
+              ),
+            ],
+          ),
+        ),
+      );
+    }
 
     // Keep the row's paint inside the scroll viewport, including ink effects.
     return Material(
@@ -221,7 +311,7 @@ class _WatchlistTile extends ConsumerWidget {
             : uid != null && itemsAsync.hasValue
             ? Icon(Icons.add, size: 18, color: colors.onSurfaceVariant)
             : null,
-        onTap: uid == null || !itemsAsync.hasValue || containsTitle
+        onTap: uid == null || !itemsAsync.hasValue || containsTitle || blocked
             ? null
             : () {
                 if (ref.read(currentUidProvider) != uid) return;
@@ -233,7 +323,7 @@ class _WatchlistTile extends ConsumerWidget {
                       title: title,
                       posterPath: posterPath,
                     );
-                Navigator.of(context).pop();
+                onAdded();
               },
       ),
     );

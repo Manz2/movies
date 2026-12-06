@@ -72,14 +72,14 @@ flowchart TB
 | Schicht | Darf verwenden | Darf **nicht** |
 |---|---|---|
 | `domain` | Dart-Core, `freezed`-Annotationen, andere `domain`-Typen, `core/domain` | Flutter-Widgets, Firebase, Dio, Riverpod |
-| `data` | `domain`, `core`, Firebase/Dio | Widgets, `BuildContext`, Navigation, Snackbars |
+| `data` | `domain`, `core`, Firebase/Dio | Widgets, `BuildContext`, Navigation, Dialoge, Hinweise |
 | `application` | `domain`, `data` (über Provider), `core` | Widgets, `BuildContext` |
 | `presentation` | `application`-Provider, `domain`-Typen, `shared` | Repositories/DTOs direkt, Firebase/Dio direkt |
 | `core` | externe Pakete | irgendein `features/*` |
 | `shared` | Flutter, `core/domain` | irgendein `features/*` |
 
 Weitere Regeln:
-- **Kein `BuildContext` unterhalb der Presentation.** Snackbars, Dialoge und Navigation lösen ausschließlich Widgets aus, z. B. als Reaktion auf einen Notifier-Zustand oder ein Ergebnis.
+- **Kein `BuildContext` unterhalb der Presentation.** Dialoge, Hinweise und Navigation lösen ausschließlich Widgets aus, z. B. als Reaktion auf einen Notifier-Zustand oder ein Ergebnis. Die App zeigt keine Snackbars; Rückmeldungen stehen dort, wo gehandelt wurde ([ADR-0024](../adr/0024-rueckmeldungen-ohne-snackbar.md)).
 - **Features importieren einander nicht direkt** – mit einer Ausnahme: Ein Feature darf die öffentlichen `domain`-Typen und Provider eines anderen Features nutzen (z. B. `title` liest `libraryEntryProvider`). Keine Importe in fremde `data/`- oder `presentation/`-Ordner.
 - **DTOs verlassen `data/` nie.** Repositories geben Domain-Modelle oder `Failure` zurück.
 - **Keine Singletons/Statics** für Dienste – alles wird über Provider bereitgestellt und ist in Tests überschreibbar.

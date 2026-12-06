@@ -19,6 +19,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get retry => 'Erneut versuchen';
 
   @override
+  String get noticeDismiss => 'Hinweis schließen';
+
+  @override
   String get errorNetwork => 'Keine Verbindung. Bitte später erneut versuchen.';
 
   @override
@@ -230,9 +233,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get libraryDeleteAction => 'Löschen';
 
   @override
-  String libraryDeletedMessage(String title) {
-    return '„$title“ wurde gelöscht.';
-  }
+  String get libraryDeletedTileLabel => 'Gelöscht';
 
   @override
   String get libraryDeleteConfirmTitle => 'Titel löschen?';
@@ -342,7 +343,18 @@ class AppLocalizationsDe extends AppLocalizations {
   String get librarySortSaveDefault => 'Als Standard speichern';
 
   @override
-  String get librarySortDefaultSaved => 'Standard-Sortierung gespeichert.';
+  String get librarySortSaved => 'Gespeichert';
+
+  @override
+  String get librarySortUndo => 'Rückgängig';
+
+  @override
+  String get librarySortIsDefault => 'Das ist dein Standard';
+
+  @override
+  String librarySortDefaultLine(String sort, String direction) {
+    return 'Dein Standard: $sort · $direction';
+  }
 
   @override
   String ratingStarsValue(String rating) {
@@ -467,7 +479,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get titleInLibrary => 'In der Bibliothek';
 
   @override
-  String get titleAddedToLibrary => 'Zur Bibliothek hinzugefügt.';
+  String get titleUndo => 'Rückgängig';
 
   @override
   String get titlePrivateRatingLabel => 'Eigene Bewertung';
@@ -500,7 +512,13 @@ class AppLocalizationsDe extends AppLocalizations {
   String get titleWatchlistButton => 'Watchlist';
 
   @override
-  String get titleWatchlistAdded => 'Zur Watchlist hinzugefügt.';
+  String get titleWatchlistOnList => 'Auf Watchlist';
+
+  @override
+  String get titleWatchlistItemAdded => 'Hinzugefügt';
+
+  @override
+  String get titleWatchlistUndo => 'Rückgängig';
 
   @override
   String get titleWatchlistAlreadyAdded => 'Bereits hinzugefügt';
@@ -534,12 +552,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get titleAlertDisable => 'Benachrichtigung aktiv';
 
   @override
-  String get titleAlertEnabledMessage =>
-      'Verfügbarkeits-Benachrichtigung aktiviert.';
-
-  @override
-  String get titleAlertDisabledMessage =>
-      'Verfügbarkeits-Benachrichtigung deaktiviert.';
+  String get titleAlertDenied => 'Nicht erlaubt';
 
   @override
   String get titleAlertPermissionDenied =>
@@ -778,12 +791,10 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String watchlistsItemRemovedMessage(String title) {
-    return '„$title“ wurde entfernt.';
-  }
+  String get watchlistsUndo => 'Rückgängig';
 
   @override
-  String get watchlistsUndo => 'Rückgängig';
+  String get watchlistsRemovedTileLabel => 'Entfernt';
 
   @override
   String get watchlistsNoPosterLabel => 'Kein Poster verfügbar';
@@ -1021,6 +1032,12 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settingsCancel => 'Abbrechen';
 
   @override
+  String get settingsErrorTitle => 'Das hat nicht geklappt';
+
+  @override
+  String get settingsOk => 'OK';
+
+  @override
   String get settingsWrongPassword => 'Das Passwort ist falsch.';
 
   @override
@@ -1067,10 +1084,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settingsDeleteAlertsConfirm => 'Löschen';
-
-  @override
-  String get settingsAlertsDeleted =>
-      'Alle Benachrichtigungen wurden gelöscht.';
 
   @override
   String get settingsAboutSection => 'Über';

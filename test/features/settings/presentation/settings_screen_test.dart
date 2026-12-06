@@ -209,17 +209,18 @@ void main() {
     await tester.tap(find.text('Löschen'));
     await tester.pumpAndSettle();
     expect(alertActions.deletedFor, ['a']);
-    expect(
-      find.text('Alle Benachrichtigungen wurden gelöscht.'),
-      findsOneWidget,
-    );
 
     alertActions.fail();
     await tester.pumpAndSettle();
+    // Errors appear in a dialog instead of a snackbar.
+    expect(find.text('Das hat nicht geklappt'), findsOneWidget);
     expect(
       find.text('Keine Verbindung. Bitte versuche es erneut.'),
       findsOneWidget,
     );
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+    expect(find.text('Das hat nicht geklappt'), findsNothing);
   });
 
   testWidgets('an account change closes the confirmation', (tester) async {

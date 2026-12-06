@@ -145,3 +145,5 @@ Legende in „Art“: **fehlt** = Funktion der Alt-App gibt es nicht mehr · **a
 | Einstellungen + Login | E4, L1 (E2 nach der Bibliotheks-Session) |
 
 Reihenfolge: Bibliothek zuerst (F9/E2 ändern Datenmodell), Person + Entdecken vor oder nach der Detailseite. Gemeinsame Dateien (ARB, Router, `lib/shared`) bei parallelen Sessions abstimmen.
+
+> **Hinweis (2026-12-06):** Die Snackbars mit „Rückgängig“ (B7, W3, W4) sind durch Undo-Kachel und Hinweiskarte ersetzt, siehe [ADR-0024](adr/0024-rueckmeldungen-ohne-snackbar.md).

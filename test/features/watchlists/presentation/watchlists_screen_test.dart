@@ -24,6 +24,7 @@ import 'package:movies/features/watchlists/presentation/watchlists_screen.dart';
 import 'package:movies/l10n/app_localizations.dart';
 import 'package:movies/l10n/app_localizations_de.dart';
 import 'package:movies/shared/widgets/poster_title_tile.dart';
+import 'package:movies/shared/widgets/undo_poster_tile.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class _Prefs extends Mock implements SharedPreferencesWithCache {}
@@ -418,7 +419,9 @@ void main() {
     expect(find.text(l10n.watchlistsDeleteConfirmTitle), findsOneWidget);
 
     await tester.tap(find.text(l10n.watchlistsDelete));
-    await tester.pumpAndSettle();
+    // Kein pumpAndSettle: Der Hinweis läuft sonst vollständig ab.
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
 
     expect(repo.deletedIds, ['wl-1']);
     expect(find.widgetWithText(ChoiceChip, 'Neu'), findsNothing);
@@ -457,7 +460,9 @@ void main() {
     for (final list in [first, second]) {
       await _chooseListAction(tester, l10n.watchlistsDeleteAction);
       await tester.tap(find.text(l10n.watchlistsDelete));
-      await tester.pumpAndSettle();
+      // Kein pumpAndSettle: Der Hinweis läuft sonst vollständig ab.
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
       expect(
         find.text(l10n.watchlistsDeletedMessage(list.name)),
         findsOneWidget,
@@ -506,15 +511,14 @@ void main() {
     await tester.longPress(find.text('Batman'));
     await tester.pumpAndSettle();
     await tester.tap(find.text(l10n.watchlistsRemoveItemAction));
-    await tester.pumpAndSettle();
+    // Kein pumpAndSettle: Die Rückgängig-Kachel läuft sonst vollständig ab.
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
 
     expect(repo.removedItems, [('wl-1', batman.ref)]);
     expect(repo.removeCompleters.single.isCompleted, isFalse);
-    expect(find.text('Batman'), findsNothing);
-    expect(
-      find.text(l10n.watchlistsItemRemovedMessage('Batman')),
-      findsOneWidget,
-    );
+    // The removed cover turns into an undo tile at the same place.
+    expect(find.text(l10n.watchlistsRemovedTileLabel), findsOneWidget);
 
     // Tap Undo while remove future is still open.
     await tester.tap(find.text(l10n.watchlistsUndo));
@@ -522,6 +526,78 @@ void main() {
 
     expect(repo.restoredItems, [('wl-1', batman)]);
     expect(find.text('Batman'), findsOneWidget);
+  });
+
+  testWidgets('the removal undo tile takes the cover place and expires', (
+    tester,
+  ) async {
+    final wl1 = _watchlist('wl-1', 'Favoriten');
+    final batman = _item(id: 268, title: 'Batman');
+    final repo = _FakeWatchlistRepository(
+      initialLists: [wl1],
+      initialItems: {
+        'wl-1': [batman],
+      },
+    );
+    addTearDown(repo.dispose);
+
+    await _pumpApp(tester, child: const WatchlistsScreen(), repo: repo);
+    await tester.pumpAndSettle();
+    final slot = tester.getRect(
+      find.ancestor(
+        of: find.text('Batman'),
+        matching: find.byType(PosterTitleTile),
+      ),
+    );
+
+    await tester.longPress(find.text('Batman'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l10n.watchlistsRemoveItemAction));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+
+    expect(tester.getRect(find.byType(UndoPosterTile)), slot);
+
+    await tester.pump(const Duration(seconds: 7));
+    expect(find.byType(UndoPosterTile), findsNothing);
+    expect(repo.restoredItems, isEmpty);
+  });
+
+  testWidgets('the deleted-list notice expires after its countdown', (
+    tester,
+  ) async {
+    final list = _watchlist('wl-1', 'Favoriten');
+    final repo = _FakeWatchlistRepository(
+      initialLists: [list],
+      initialItems: {'wl-1': const []},
+    );
+    final settingsRepo = _FakeUserSettingsRepository(
+      const UserSettings(currentWatchlistId: 'wl-1'),
+    );
+    addTearDown(repo.dispose);
+    addTearDown(settingsRepo.dispose);
+
+    await _pumpApp(
+      tester,
+      child: const WatchlistsScreen(),
+      repo: repo,
+      settingsRepo: settingsRepo,
+    );
+    await tester.pumpAndSettle();
+
+    await _chooseListAction(tester, l10n.watchlistsDeleteAction);
+    await tester.tap(find.text(l10n.watchlistsDelete));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(
+      find.text(l10n.watchlistsDeletedMessage('Favoriten')),
+      findsOneWidget,
+    );
+    expect(find.byType(SnackBar), findsNothing);
+
+    await tester.pump(const Duration(seconds: 7));
+    expect(find.text(l10n.watchlistsDeletedMessage('Favoriten')), findsNothing);
+    expect(await repo.deleteCleanup[list.id], isTrue);
   });
 
   testWidgets('changing accounts closes an open removal confirmation', (

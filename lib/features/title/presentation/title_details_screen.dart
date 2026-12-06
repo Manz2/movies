@@ -11,6 +11,7 @@ import '../../../core/error/app_logger.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/hero_header.dart';
 import '../../../shared/widgets/home_app_bar_button.dart';
+import '../../../shared/widgets/inline_notice.dart';
 import '../../auth/application/auth_providers.dart';
 import '../../library/application/library_providers.dart';
 import '../../library/domain/library_entry.dart';
@@ -55,6 +56,12 @@ class TitleDetailsScreen extends ConsumerStatefulWidget {
 }
 
 class _TitleDetailsScreenState extends ConsumerState<TitleDetailsScreen> {
+  /// Fehler der letzten Aktion; steht als Hinweis über den Aktionen.
+  String? _errorMessage;
+
+  /// Das Gerät hat Benachrichtigungen abgelehnt; die Kachel zeigt das.
+  var _alertDenied = false;
+
   @override
   void initState() {
     super.initState();
@@ -85,14 +92,14 @@ class _TitleDetailsScreenState extends ConsumerState<TitleDetailsScreen> {
   Future<void> _openExternalUrl(String rawUrl) async {
     final uri = Uri.tryParse(rawUrl);
     if (uri == null) {
-      _showSnackBar(AppLocalizations.of(context).titleExternalLinkError);
+      _showError(AppLocalizations.of(context).titleExternalLinkError);
       return;
     }
     try {
       final launched = await ref.read(externalUrlLauncherProvider)(uri);
       if (!mounted) return;
       if (!launched) {
-        _showSnackBar(AppLocalizations.of(context).titleExternalLinkError);
+        _showError(AppLocalizations.of(context).titleExternalLinkError);
       }
     } on Object catch (error, stackTrace) {
       ref
@@ -103,29 +110,21 @@ class _TitleDetailsScreenState extends ConsumerState<TitleDetailsScreen> {
             stackTrace,
           );
       if (!mounted) return;
-      _showSnackBar(AppLocalizations.of(context).titleExternalLinkError);
+      _showError(AppLocalizations.of(context).titleExternalLinkError);
     }
   }
 
-  void _showSnackBar(String message) {
-    final messenger = ScaffoldMessenger.maybeOf(context);
-    if (messenger == null) return;
-    messenger
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message)));
+  void _showError(String message) {
+    if (!mounted) return;
+    setState(() => _errorMessage = message);
   }
 
   void _handleFeedback(TitleActionFeedback feedback) {
-    final l10n = AppLocalizations.of(context);
-    final message = switch (feedback.kind) {
-      TitleActionFeedbackKind.addedToLibrary => l10n.titleAddedToLibrary,
-      TitleActionFeedbackKind.addedToWatchlist => l10n.titleWatchlistAdded,
-      TitleActionFeedbackKind.alertEnabled => l10n.titleAlertEnabledMessage,
-      TitleActionFeedbackKind.alertDisabled => l10n.titleAlertDisabledMessage,
-      TitleActionFeedbackKind.alertPermissionDenied =>
-        l10n.titleAlertPermissionDenied,
-    };
-    _showSnackBar(message);
+    // Erfolge zeigen die Kacheln selbst; nur die Ablehnung braucht Platz.
+    setState(
+      () => _alertDenied =
+          feedback.kind == TitleActionFeedbackKind.alertPermissionDenied,
+    );
   }
 
   void _navigateToPerson(int personId) {
@@ -171,7 +170,10 @@ class _TitleDetailsScreenState extends ConsumerState<TitleDetailsScreen> {
     final l10n = AppLocalizations.of(context);
 
     ref.listen(currentUidProvider, (_, _) {
-      ScaffoldMessenger.maybeOf(context)?.hideCurrentSnackBar();
+      setState(() {
+        _errorMessage = null;
+        _alertDenied = false;
+      });
     });
     ref.listen(libraryEntryProvider(widget.mediaRef), (_, next) {
       final entry = next.value;
@@ -190,7 +192,7 @@ class _TitleDetailsScreenState extends ConsumerState<TitleDetailsScreen> {
       next,
     ) {
       if (next != null && next.id != previous?.id) {
-        _showSnackBar(titleErrorMessage(l10n, next.failure));
+        _showError(titleErrorMessage(l10n, next.failure));
       }
     });
     ref.listen(titleActionsProvider.select((state) => state.lastFeedback), (
@@ -210,6 +212,9 @@ class _TitleDetailsScreenState extends ConsumerState<TitleDetailsScreen> {
         ref.watch(oscarWinsForImdbProvider(summary?.imdbId)).value ?? 0;
     final isAlertActive = ref.watch(
       isTitleAlertActiveProvider(widget.mediaRef),
+    );
+    final isOnWatchlist = ref.watch(
+      isTitleOnWatchlistProvider(widget.mediaRef),
     );
     final isTogglingAlert = ref.watch(
       titleActionsProvider.select((state) => state.isTogglingAlert),
@@ -279,15 +284,30 @@ class _TitleDetailsScreenState extends ConsumerState<TitleDetailsScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
+                if (_errorMessage case final message?) ...[
+                  const SizedBox(height: 20),
+                  InlineNotice(
+                    message: message,
+                    dismissLabel: l10n.noticeDismiss,
+                    onDismiss: () => setState(() => _errorMessage = null),
+                  ),
+                ],
                 if (summary != null) ...[
                   const SizedBox(height: 20),
                   TitleActionsSection(
                     inLibrary: entry != null,
+                    isOnWatchlist: isOnWatchlist,
                     isAlertActive: isAlertActive,
+                    isAlertDenied: _alertDenied,
                     isTogglingAlert: isTogglingAlert,
+                    onDismissAlertDenied: () =>
+                        setState(() => _alertDenied = false),
                     onAddToLibrary: () => ref
                         .read(titleActionsProvider.notifier)
                         .addToLibrary(widget.mediaRef, summary),
+                    onUndoAddToLibrary: () => ref
+                        .read(titleActionsProvider.notifier)
+                        .undoAddToLibrary(widget.mediaRef),
                     onOpenWatchlists: () => unawaited(
                       showTitleWatchlistDialog(
                         context,

@@ -53,7 +53,7 @@ final class TitleActionsProvider
   }
 }
 
-String _$titleActionsHash() => r'244b4b976a3a205628658cc94cd8bb5070362a50';
+String _$titleActionsHash() => r'623d09c16e21bf0b3b8e2584b3f963316cb1e1f9';
 
 /// Schreibaktionen der Detailseite ohne `BuildContext`.
 ///
