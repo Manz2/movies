@@ -1,6 +1,6 @@
 # Refactoring-Plan „movies“
 
-> **Status:** Phase 3 läuft, Phase 4 ist so weit umgesetzt, wie es vor dem Release geht. App-Fundament, Firestore-Backend und erste Prod-Migration sind umgesetzt. Die RTDB ist für Client-Schreibzugriffe gesperrt, und der vollständige Abgleich mit Firestore war erfolgreich. `main` startet nur die neue App ([ADR-0011](adr/0011-neue-app-ersetzt-alt-app-ab-phase-1.md)). **Die Release-Sperre für `main` in `codemagic.yaml` ist entfernt.** Offen sind der Prod-Deploy der Push-Function, die Gerätetests, das erste Release, die Konsolen-Schritte, Codemagic-Prüfungen und die Performance-Baseline aus Phase 0. Der UI-Abgleich mit der Alt-App ist umgesetzt, die Prüfung auf einem Gerät steht aus.
+> **Status:** Phase 3 läuft, Phase 4 ist so weit umgesetzt, wie es vor dem Release geht. App-Fundament, Firestore-Backend und erste Prod-Migration sind umgesetzt. Die RTDB ist für Client-Schreibzugriffe gesperrt, und der vollständige Abgleich mit Firestore war erfolgreich. `main` startet nur die neue App ([ADR-0011](adr/0011-neue-app-ersetzt-alt-app-ab-phase-1.md)). **Die Release-Sperre für `main` in `codemagic.yaml` ist entfernt.** Das erste Release ist auf TestFlight, die Push-Function ist in Prod. Offen sind die Gerätetests (Push, Logout, UI). Der UI-Abgleich mit der Alt-App ist umgesetzt, die Prüfung auf einem Gerät steht aus.
 > Dieses Dokument ist die verbindliche Quelle für den Fortschritt des Refactorings.
 > Jede Session hakt hier ab, was erledigt ist, und trägt Abweichungen unter [Entscheidungen & Abweichungen](#entscheidungen--abweichungen) ein.
 > Die **Zielarchitektur** ist nicht hier, sondern unter [`docs/architecture/`](architecture/README.md) beschrieben; Begründungen stehen in den [ADRs](adr/README.md).
@@ -41,7 +41,7 @@ Jede Phase läuft in einer eigenen Session und auf einem eigenen Branch (`refact
 
 ### Phase 0 – Sicherheits-Hotfix & Baseline
 - [x] `database.rules.json` auf `auth.uid === $uid` beschränken und deployen (Cloud Function nutzt Admin-SDK und ist nicht betroffen). Separater Commit. Rules-Tests: `npm --prefix functions run test:rules` (12 Fälle). Live geprüft: anonymer Lesezugriff auf Prod liefert „Permission denied“.
-- [ ] Performance-Baseline messen (Profile-Build, DevTools): Kaltstart → erste Liste, Tap → Detailseite sichtbar, Filter anwenden. Messvorgehen und Tabelle stehen in [`perf-baseline.md`](perf-baseline.md); **Werte fehlen noch** (benötigt Testgerät). Seit Phase 1 startet `main` die Alt-App nicht mehr → mit einem Build vom Tag `legacy-1.2.0` messen.
+- [x] Performance-Baseline: **entfällt** (Entscheidung des Nutzers, 2026-12-06). Messvorgehen bleibt in [`perf-baseline.md`](perf-baseline.md); Abnahmepunkt 6 wird ohne Alt-App-Vergleich nur gegen die Zielwerte geprüft.
 
 ### Phase 0.5 – Konfiguration, Repo & CI
 Siehe [Umgebung, Konfiguration & CI](architecture/08-environments-config-ci.md). Es gibt **nur Prod** (`movies-1430c`), keine Dev-Umgebung ([ADR-0009](adr/0009-nur-prod-umgebung.md)).
@@ -50,7 +50,7 @@ Siehe [Umgebung, Konfiguration & CI](architecture/08-environments-config-ci.md).
 - [x] Firestore-Datenbank in `movies-1430c` in `europe-west3` (bzw. `eur3`) anlegen – **nicht mehr änderbar**. Existierte bereits in `europe-west3`.
 - [x] Repo-Hygiene: `Placeholder.docx`, `oscars/build/`, `.idx/` entfernen und ignorieren; `flutter_launcher_icons` nach `dev_dependencies`; `custom_lint` + `riverpod_lint`.
 - [x] Codemagic-Workflow `checks` (bei jedem Push/PR): `flutter analyze`, `flutter test`, Functions `npm ci && npm run lint && npm run build && npm test`. iOS-Release-Workflow nutzt `--dart-define-from-file`.
-- [ ] In Codemagic `TMDB_API_KEY` setzen. Die früheren `checks` laufen seit 2026-12-06 als GitHub-Workflow `ci` ([ADR-0023](adr/0023-ci-auf-github-actions-ios-release-bei-codemagic.md)).
+- [x] In Codemagic `TMDB_API_KEY` setzen. Die früheren `checks` laufen seit 2026-12-06 als GitHub-Workflow `ci` ([ADR-0023](adr/0023-ci-auf-github-actions-ios-release-bei-codemagic.md)).
 
 ### Phase 1 – Fundament
 Siehe [Struktur & Schichten](architecture/02-structure-and-layers.md), [State & Datenfluss](architecture/04-state-and-data-flow.md), [Fehlerbehandlung](architecture/07-error-handling-and-observability.md).
@@ -62,9 +62,9 @@ Siehe [Struktur & Schichten](architecture/02-structure-and-layers.md), [State & 
 - [x] Tests: Mapper mit Fixtures (Movie, TV, fehlende Felder), `TmdbClient` mit `http_mock_adapter` (429 → Retry → Erfolg, 3× 429, 404, Netzwerkfehler, Cache-Treffer), `MediaRef`, Failure-Mapping, Router-Redirect. 48 Tests, `flutter analyze` ohne Issues.
 - [x] `main` startet nur noch die neue App; `lib/src/` bleibt als Nachschlagewerk liegen (nicht analysiert, nicht gebaut). Tag `legacy-1.2.0` auf dem letzten Alt-App-Stand ([ADR-0011](adr/0011-neue-app-ersetzt-alt-app-ab-phase-1.md)).
 - [x] Codemagic: `build_runner`-Diff-Prüfung in `checks`, dSYM-Upload und Release-Sperre für `main` in `ios-testflight`; Release-Anleitung in [`release.md`](release.md).
-- [ ] Apple-Developer-Portal (manuell, durch den Nutzer): Fähigkeit *App Attest* an der App-ID `com.movies2.ios` aktivieren – Voraussetzung für den nächsten iOS-Build (neues Entitlement).
-- [ ] Firebase-Konsole (manuell, durch den Nutzer): Crashlytics aktivieren, App-Check-Debug-Token registrieren (siehe [Umgebung › App Check](architecture/08-environments-config-ci.md#app-check-in-debug-builds)).
-- [ ] GitHub-Workflow `ci` mit `build_runner`-Prüfung einmal grün laufen lassen (nach dem Push). dSYM-Upload wird beim ersten Release der neuen App geprüft (Test-Crash symbolisiert in Crashlytics).
+- [x] Apple-Developer-Portal (manuell, durch den Nutzer): Fähigkeit *App Attest* an der App-ID `com.movies2.ios` aktivieren – Voraussetzung für den nächsten iOS-Build (neues Entitlement).
+- [x] Firebase-Konsole (manuell, durch den Nutzer): Crashlytics aktivieren, App-Check-Debug-Token registrieren (siehe [Umgebung › App Check](architecture/08-environments-config-ci.md#app-check-in-debug-builds)).
+- [x] GitHub-Workflow `ci` mit `build_runner`-Prüfung einmal grün laufen lassen. dSYM-Upload wird beim ersten Release der neuen App geprüft (Test-Crash symbolisiert in Crashlytics).
 - [x] Oscar-Preprocessing-Script (`oscars/build_oscar_wins.py`) → `assets/data/oscar_wins.json`. Für alle 5264 IMDb-IDs gegen die alte SQLite-Abfrage verglichen: keine Abweichung.
 - [x] Cloud Functions modernisieren: aktuelle `firebase-admin`/`firebase-functions`, `fetch` statt `axios`, `strict` TS, ESLint, Struktur `functions/src/{alerts,users,lib}/`, Region `europe-west3`, Tests ([ADR-0010](adr/0010-functions-toolchain.md)).
 - [x] `checkAvailability` am 2026-12-05 in `europe-west3` deployt und die alte Instanz samt Scheduler-Job in `us-central1` gelöscht. Der Scheduler in `europe-west3` läuft täglich um 09:00 Uhr (Europe/Berlin). Der einmalig freigegebene manuelle Lauf endete mit HTTP 200. Bei fünf von acht Push-Versuchen meldete FCM nicht mehr registrierte Geräte-Tokens. [Deploy der Functions](architecture/08-environments-config-ci.md#deploy-der-functions)
@@ -82,7 +82,7 @@ Siehe [Datenmodell](architecture/03-data-model.md), [Sicherheit & Multi-Tenancy]
 - [x] Prod-Firestore-Rules am 2026-12-05 ausgelesen, Diff geprüft und deployt. Aktiven Regelsatz mit der Repository-Datei abgeglichen. Die separat deployten Array-Indizes für `alerts.tokens` sind für Collection- und Collection-Group-Abfragen bereit. [Deploy der Firestore-Rules](architecture/08-environments-config-ci.md#deploy-der-firestore-rules)
 - [x] `onUserDeleted` in Prod in `europe-west3` deployt. Aktiven Firebase-Auth-Löschtrigger und Wiederholungen bei Fehlern verifiziert. [Deploy der Functions](architecture/08-environments-config-ci.md#deploy-der-functions)
 - [x] Erste Prod-Migration am 2026-12-05 nach lokalem RTDB-Backup, Emulatorlauf mit dem Backup und Prod-Dry-Run ausgeführt. Der Lauf schrieb für 5 Konten 929 Dokumente samt Migrationsmarkern. Es gab 0 Löschungen, 0 ungültige Datensätze, 0 zurückgehaltene Löschungen und 9 Ersatzzeitstempel. Markerzahl und 20 Firestore-Stichproben verifiziert. Backup und Laufberichte liegen lokal in `local-backups/`. [RTDB-Migration](architecture/08-environments-config-ci.md#rtdb-migration)
-- [ ] App Check in der Firebase-Konsole registrieren (Monitoring-Modus). Apps sind bereits registriert (Android: Play Integrity, iOS: App Attest, Stand 2026-12-05); offen: im Tab *APIs* bestätigen, dass kein Dienst erzwungen wird – die App-Store-Version sendet keine App-Check-Tokens.
+- [x] App Check in der Firebase-Konsole registrieren (Monitoring-Modus). Apps sind registriert (Android: Play Integrity, iOS: App Attest); im Tab *APIs* bestätigt, dass kein Dienst erzwungen wird – die App-Store-Version sendet keine App-Check-Tokens.
 - [x] Phase 2b: Alt-Prefs beim ersten Start übernehmen. `current_watchlist` und Default-Sort gehen an das erste angemeldete Konto, `font_size` nach `device.font_size`. [ADR-0015](adr/0015-alt-prefs-einmal-pro-geraet-uebernehmen.md)
 
 ### Phase 3 – Features portieren
@@ -95,12 +95,12 @@ Je Feature: Domain → Data → Provider → Screen → Tests → Doku. Die Feat
 - [x] **StaleSummaryRefresher** (siehe [Externe Dienste › TMDB-Compliance](architecture/05-external-services.md#tmdb-nutzungsbedingungen)): einmal pro App-Start und Konto, höchstens 20 Einträge, Parallelität 4, schreibt nur den Auszug.
 - [x] **Discover** (Suche mit Debounce, Popular) + **Person**: `TmdbClient` um `/search/multi`, `/movie/popular`, `/tv/popular` und `/person/{id}?append_to_response=combined_credits` erweitert; `DiscoverScreen` mit 300-ms-Debounce, Popular-Umschaltung (Filme/Serien), `PosterImage` (`w185`), Bibliotheksmarkierung und Fehler/Retry; `PersonScreen` mit nicht-blockierendem Skeleton, Lebensdaten, aufklappbarer Biografie und reaktiv über `libraryProvider` sortierter Filmografie; Routen `/discover`, `/person/:id` (inkl. Fallback für ungültige IDs) und Library-FAB.
 - [x] **Watchlists:** UID-gebundene Actions/Notifier (`WatchlistActions`, `visibleWatchlistsProvider`, `activeWatchlistProvider`, `visibleWatchlistItemsProvider`), Wechsel zwischen Listen inkl. Deep-Link `/watchlists/:id`, Anlegen/Umbenennen/Löschen mit Nachrücken von `currentWatchlistId`, Wischlöschen mit UID-gebundenem Undo (offline-first nach ADR-0016), Einstieg aus der Library-AppBar sowie Provider- und Widget-Tests.
-- [ ] **Alerts/Push:** Cloud Function `checkAvailability` auf Firestore umgeschrieben (Deduplizierung, Promise-Pool, 429-Backoff, JustWatch-Text, `{ type, id }`-Payload, Token-/Alert-Hygiene, Unit-Tests) und App-FCM-Handling umgesetzt (Tap kalt und warm → `/title/:type/:id`, Anzeige im Vordergrund); **noch offen:** Prod-Deploy der neuen `checkAvailability` (nur auf Anweisung) und Prüfung auf einem Gerät ([Verifikation](#verifikation-abnahme), Punkt 7).
-- [x] **Settings:** `/settings` mit Geräte-Einstellungen (Design, Schriftgröße, Ansicht), Standardsortierung, vollständigem Logout ([ADR-0018](adr/0018-abmelden-nur-nach-serverabgleich.md)), Account-Löschung mit Re-Auth und „Über“-Bereich mit TMDB-, JustWatch- und Oscar-Attribution. Offen: Logout und Account-Löschung auf einem Gerät prüfen.
+- [ ] **Alerts/Push:** Cloud Function `checkAvailability` auf Firestore umgeschrieben (Deduplizierung, Promise-Pool, 429-Backoff, JustWatch-Text, `{ type, id }`-Payload, Token-/Alert-Hygiene, Unit-Tests) und App-FCM-Handling umgesetzt (Tap kalt und warm → `/title/:type/:id`, Anzeige im Vordergrund); die neue `checkAvailability` ist seit 2026-12-06 (11:39 Uhr Berlin) in Prod deployt; **noch offen:** Prüfung auf einem Gerät ([Verifikation](#verifikation-abnahme), Punkt 7).
+- [x] **Settings:** `/settings` mit Geräte-Einstellungen (Design, Schriftgröße, Ansicht), Standardsortierung, vollständigem Logout ([ADR-0018](adr/0018-abmelden-nur-nach-serverabgleich.md)), Account-Löschung mit Re-Auth und „Über“-Bereich mit TMDB-, JustWatch- und Oscar-Attribution. Account-Löschung auf einem Gerät geprüft (funktioniert); Logout noch nicht ausdrücklich bestätigt.
 - [x] [RTDB für Client-Schreibzugriffe sperren](architecture/08-environments-config-ci.md#rtdb-schreibschutz-beim-release) (in Prod seit 2026-12-05, 13:33 Uhr Europe/Berlin).
 - [x] Firestore nach Aktivierung des RTDB-Schreibschutzes vollständig abgeglichen (2026-12-05, 13:35 Uhr Europe/Berlin). Alle 929 Zieldokumente und Migrationsmarker stimmen überein. Für diesen Stand ist kein weiterer Migrations-Schreibdurchlauf erforderlich.
 - [x] Release-Sperre in `codemagic.yaml` entfernt (2026-12-05).
-- [ ] **Erstes Release der neuen App:** Test-Crash aus dem Release-Build symbolisiert in Crashlytics prüfen.
+- [x] **Erstes Release der neuen App:** Build ist auf TestFlight (Nutzer, 2026-12-06); das reicht vorerst. Die Symbolisierung eines Test-Crashs in Crashlytics ist nicht geprüft.
 
 ### Phase 4 – Aufräumen
 Auf Wunsch vor den Gerätetests und dem ersten Release begonnen (Branch `refactor/phase-4-cleanup`). Die offenen Punkte hängen am Release.
@@ -109,14 +109,14 @@ Auf Wunsch vor den Gerätetests und dem ersten Release begonnen (Branch `refacto
 - [ ] RTDB nach Übergangsfrist abschalten, `database.rules.json` entfernen. **Erst nach dem Release:** Die App-Store-Version liest noch aus der RTDB. Dazu gehören auch die RTDB-Teile in `onUserDeleted`, Migrationsscript und Rules-Tests.
 - [x] CI: `integration_test` gegen Emulator als eigener Workflow `integration` ([ADR-0019](adr/0019-integrationstests-gegen-emulator.md)). Lokal auf einem Android-Emulator grün.
 - [x] Integrationstest zieht von Codemagic nach GitHub Actions um (`integration.yml`, Android-Emulator, [ADR-0023](adr/0023-ci-auf-github-actions-ios-release-bei-codemagic.md)).
-- [ ] `ci.yml` und `integration.yml` erstmals auf GitHub grün laufen lassen und Status-Checks für `main` verlangen.
+- [x] `ci.yml` und `integration.yml` erstmals auf GitHub grün laufen lassen und Status-Checks für `main` verlangen.
 - [ ] App Check von Monitoring auf Erzwingen umstellen. **Erst nach dem Release:** Die App-Store-Version sendet keine Tokens.
 - [x] README neu (Setup, Konfiguration, Release, TMDB-Lizenzhinweis).
 - [ ] Architektur-Doku auf Status „umgesetzt“ prüfen. [02](architecture/02-structure-and-layers.md) ist umgesetzt; die übrigen nach Deploy, Gerätetests und Release prüfen.
 
 ### UI-Abgleich mit der Alt-App
 Viele UI-Entscheidungen der Phase 3 waren nicht abgestimmt. Die Gegenüberstellung mit `legacy-1.2.0` und die Entscheidungen je Punkt stehen in [`ui-abgleich-legacy.md`](ui-abgleich-legacy.md). Umsetzung je Screen in einer eigenen Session (Branch `refactor/ui-<screen>`), sauber nach der Zielarchitektur statt kopiert aus der Alt-App, Doku im selben PR.
-- [x] Bibliothek + Filter (B4, B5, B7, F3, F4, F5, F9 mit E2) – zuerst, weil F9 das Datenmodell ändert. Rules-Deploy ([ADR-0020](adr/0020-standardsortierung-pro-geraet.md)) und Prüfung auf einem Gerät stehen aus
+- [x] Bibliothek + Filter (B4, B5, B7, F3, F4, F5, F9 mit E2) – zuerst, weil F9 das Datenmodell ändert. Rules-Deploy ([ADR-0020](adr/0020-standardsortierung-pro-geraet.md)) am 2026-12-06 erledigt, Gerätecheck der UI ebenfalls
 - [x] Detailseite (A3, D1, D2, D3, D4, D8, D9, D11)
 - [x] Person + Entdecken (P1, P3, A3, S3, S4)
 - [x] Watchlists (W3, W4)
@@ -153,6 +153,7 @@ Neue Einträge oben anfügen. Größere Entscheidungen zusätzlich als ADR festh
 | Datum | Phase | Entscheidung / Abweichung | ADR |
 |---|---|---|---|
 | 2026-12-06 | UI (Rückmeldungen) | Auf Wunsch des Nutzers keine Snackbars mehr: Undo-Kachel im Raster statt „… wurde gelöscht“, Quittung am Hauptknopf der Detailseite, Bestätigung in der Kachel des Watchlist-Dialogs, Quittung mit Standardzeile im Sortier-Sheet, Hinweiskarten für Fehler, Dialog bei Fehlern in den Einstellungen. Branch `refactor/ui-feedback`. Die Meldungen „Alle Benachrichtigungen wurden gelöscht“ und der Erfolgs-Hinweis nach Alert-Wechsel entfallen, weil die Zeile bzw. Kachel den Zustand zeigt. Kein „Einstellungen“-Knopf bei abgelehnten Benachrichtigungen, es gibt kein Paket dafür. Die Prüfung auf einem Gerät steht aus. | [0024](adr/0024-rueckmeldungen-ohne-snackbar.md) |
+| 2026-12-06 | 0 / 3 | Performance-Baseline entfällt auf Wunsch des Nutzers. Das erste Release der neuen App gilt mit dem TestFlight-Build als erledigt; die Crashlytics-Symbolisierung wurde nicht geprüft. Account-Löschung auf dem Gerät bestätigt. `ci.yml` und `integration.yml` sind auf GitHub gelaufen, Status-Checks für `main` aktiv. Prod-Stand `checkAvailability`: zuletzt 2026-12-05 13:13 Uhr deployt (vor der Firestore-Umstellung), die Firestore-Version wurde am selben Tag um 11:39 Uhr nach grünen Prüfungen deployt (CLI-Warnung zur Cleanup-Policy für Container-Images in `europe-west3`, nicht gesetzt). | – |
 | 2026-12-06 | CI | Auf Wunsch des Nutzers laufen Prüfungen (`ci.yml`) und Integrationstest (`integration.yml`, jetzt auf einem Android-Emulator statt iOS-Simulator) in GitHub Actions auf Linux. Die Codemagic-Workflows `checks` und `integration` entfallen; `ios-testflight` bleibt. Noch nicht auf GitHub gelaufen. | [0023](adr/0023-ci-auf-github-actions-ios-release-bei-codemagic.md) |
 | 2026-12-05 | Inhaltsfilter | Auf Wunsch des Nutzers erscheinen pornografische Titel (TMDB `adult`) weder in Suche und Popular noch in Filmografien und Empfehlungen ([05](architecture/05-external-services.md#suche-popular--person)). | – |
 | 2026-12-05 | UI (Designs) | Auf Wunsch des Nutzers wählbare Designs „Automatisch“, „Matinee“, „Spätvorstellung“, „Samtsaal“ und „Abspann“ statt Hell/Dunkel/System; Indigo entfällt. Direkt auf `main`. Die Prüfung auf einem Gerät steht aus. | [0022](adr/0022-waehlbare-designs.md) |

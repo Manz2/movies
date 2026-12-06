@@ -27,7 +27,7 @@ Firebase-Befehle laufen ohne Alias gegen das Default-Projekt aus `.firebaserc`. 
 
 Vor dem ersten Deploy nach ausdrücklicher Freigabe den aktiven Regelsatz in der Firebase-Konsole unter *Firestore Database → Regeln* auslesen. Den Unterschied zu `firestore.rules` zur Freigabe vorlegen. Den bestätigten Stand erst nach grünen Emulator-Tests separat deployen.
 
-**Offen:** Die Rules für `users/{uid}.settings` ohne Pflichtfelder `defaultSort` und `ascending` ([ADR-0020](../adr/0020-standardsortierung-pro-geraet.md)) müssen vor dem nächsten Release deployt werden. Mit dem bisherigen Stand kann ein Konto ohne diese Felder `currentWatchlistId` nicht speichern.
+Stand 2026-12-06: Die Rules für `users/{uid}.settings` ohne Pflichtfelder `defaultSort` und `ascending` ([ADR-0020](../adr/0020-standardsortierung-pro-geraet.md)) sind in Prod deployt. Der vorherige Prod-Stand liegt lokal in `local-backups/firestore.rules.prod` (gitignored).
 
 ```powershell
 firebase deploy --only firestore:rules --project movies-1430c
