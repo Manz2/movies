@@ -72,6 +72,9 @@ Im Repository umgesetzt (Prod-Deploy erfolgt nach Abnahme gemeinsam mit dem App-
 4. Bei Flatrate-Verfügbarkeit in DE: Batch-Versand über `Messaging.sendEach` (max. 500 Nachrichten pro Batch) an alle eindeutigen Tokens des Alerts; Text nennt die Anbieter und endet mit „(Daten: JustWatch)“; Daten-Payload `{ type, id }` (Strings) für den Deep-Link `/title/:type/:id`.
 5. Token- & Alert-Hygiene: Ungültige Tokens (`messaging/registration-token-not-registered`, `messaging/invalid-registration-token`) werden per `FieldValue.arrayRemove` aus `tokens` entfernt. Erfolgreich zugestellte Alerts (mindestens ein erfolgreicher Push) werden gelöscht; schlägt der Versand für alle gültigen Tokens vorübergehend fehl, bleibt der Alert für den nächsten Lauf erhalten.
 
+### `aiSearch` (Callable, geplant)
+Übersetzt Suchtexte, die die Titelsuche nicht findet, über Gemini in Titelvorschläge. Die App löst sie bei TMDB auf. Konzept: [11 – KI-Suche](11-ai-search.md), Entscheidung: [ADR-0025](../adr/0025-ki-suche-ueber-cloud-function-und-gemini.md).
+
 ### `onUserDeleted` (Auth-Trigger)
 Löscht `users/{uid}` rekursiv (`firestore.recursiveDelete`), während der Übergangszeit auch die RTDB-Altdaten. Details: [Sicherheit](06-security-and-multi-tenancy.md#account-löschung).
 

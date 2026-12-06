@@ -12,6 +12,7 @@
 | `NotFoundFailure` | Titel/Watchlist existiert nicht | leerer Zustand |
 | `PermissionFailure` | Firestore `permission-denied` | Logout erzwingen / Hinweis |
 | `AuthFailure(code)` | `FirebaseAuthException` | lokalisierte Meldung je Code |
+| `AiFailure(reason)` (geplant) | KI-Suche: Tageslimit erreicht oder Dienst nicht erreichbar, siehe [11 – KI-Suche](11-ai-search.md#fehlerbehandlung) | Hinweis im KI-Bereich, normale Leere-Ansicht |
 | `UnexpectedFailure(error, stack)` | alles andere | generische Meldung, wird an Crashlytics gemeldet |
 
 Regeln:
