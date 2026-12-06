@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -9,10 +10,18 @@ import 'package:youtube_player/youtube_player.dart';
 
 import '../../../core/error/app_logger.dart';
 import '../../../l10n/app_localizations.dart';
+import 'trailer_loading_animation.dart';
 
 part 'title_trailer_playback.g.dart';
 
-enum TrailerPlaybackStatus { loading, started, autoplayBlocked, failed }
+enum TrailerPlaybackStatus {
+  loading,
+  ready,
+  started,
+  autoplayBlocked,
+  failed,
+  ended,
+}
 
 typedef TrailerPlayerBuilder = Widget Function(
   String videoId,
@@ -73,6 +82,9 @@ class _TitleTrailerPlaybackState extends ConsumerState<TitleTrailerPlayback> {
     super.didUpdateWidget(oldWidget);
     _started = _started || widget.playing;
     if (widget.playing != oldWidget.playing) {
+      if (widget.playing && _status == TrailerPlaybackStatus.ended) {
+        _resetPlayer();
+      }
       _updateTimeout();
       unawaited(_setImmersive(widget.playing));
     }
@@ -115,15 +127,18 @@ class _TitleTrailerPlaybackState extends ConsumerState<TitleTrailerPlayback> {
   }
 
   void _updateTimeout() {
-    _startupTimer?.cancel();
-    if (widget.playing && _status == TrailerPlaybackStatus.loading) {
-      _startupTimer = Timer(const Duration(seconds: 15), () {
-        ref
-            .read(appLoggerProvider)
-            .warning('Zeitlimit beim Start des YouTube-Trailers erreicht');
-        _setStatus(TrailerPlaybackStatus.failed);
-      });
+    final waitingForStart =
+        _status == TrailerPlaybackStatus.loading ||
+        _status == TrailerPlaybackStatus.ready;
+    if (!widget.playing || !waitingForStart) {
+      _startupTimer?.cancel();
+      _startupTimer = null;
+      return;
     }
+    _startupTimer ??= Timer(const Duration(seconds: 15), () {
+      _logger.warning('Zeitlimit beim Start des YouTube-Trailers erreicht');
+      _setStatus(TrailerPlaybackStatus.failed);
+    });
   }
 
   void _setStatus(TrailerPlaybackStatus status) {
@@ -133,11 +148,13 @@ class _TitleTrailerPlaybackState extends ConsumerState<TitleTrailerPlayback> {
   }
 
   void _retry() {
-    setState(() {
-      _attempt++;
-      _status = TrailerPlaybackStatus.loading;
-    });
+    setState(_resetPlayer);
     _updateTimeout();
+  }
+
+  void _resetPlayer() {
+    _attempt++;
+    _status = TrailerPlaybackStatus.loading;
   }
 
   @override
@@ -153,10 +170,11 @@ class _TitleTrailerPlaybackState extends ConsumerState<TitleTrailerPlayback> {
       offstage: !widget.fullscreen,
       child: ColoredBox(
         color: colors.scrim,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+        child: Stack(
+          fit: StackFit.expand,
           children: [
-            Expanded(
+            Offstage(
+              offstage: _status == TrailerPlaybackStatus.ended,
               child: KeyedSubtree(
                 key: ValueKey(attempt),
                 child: TickerMode(
@@ -167,40 +185,53 @@ class _TitleTrailerPlaybackState extends ConsumerState<TitleTrailerPlayback> {
                 ),
               ),
             ),
-            if (widget.playing && _status != TrailerPlaybackStatus.started)
-              Material(
-                color: colors.surface,
-                child: SafeArea(
-                  top: false,
-                  minimum: const EdgeInsets.all(8),
-                  child: Wrap(
-                    alignment: WrapAlignment.center,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    spacing: 12,
-                    children: [
-                      if (_status == TrailerPlaybackStatus.loading)
-                        const SizedBox.square(
-                          dimension: 18,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        ),
-                      Text(switch (_status) {
-                        TrailerPlaybackStatus.loading =>
-                          l10n.titleTrailerLoading,
-                        TrailerPlaybackStatus.autoplayBlocked =>
-                          l10n.titleTrailerTapToPlay,
-                        _ => l10n.titleTrailerPlaybackError,
-                      }),
-                      if (_status == TrailerPlaybackStatus.failed)
-                        OutlinedButton(
-                          onPressed: _retry,
-                          child: Text(l10n.retry),
-                        ),
-                      TextButton(
-                        onPressed: widget.onOpenYoutube,
-                        child: Text(l10n.titleTrailerOpenYoutube),
+            if (widget.playing && _status == TrailerPlaybackStatus.loading)
+              const IgnorePointer(child: TrailerLoadingAnimation()),
+            if (widget.playing &&
+                (_status == TrailerPlaybackStatus.autoplayBlocked ||
+                    _status == TrailerPlaybackStatus.failed))
+              SafeArea(
+                minimum: const EdgeInsets.all(8),
+                child: Align(
+                  alignment: Alignment.topCenter,
+                  child: Material(
+                    color: colors.surface,
+                    borderRadius: BorderRadius.circular(12),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 8,
                       ),
-                    ],
+                      child: Wrap(
+                        alignment: WrapAlignment.center,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        spacing: 12,
+                        children: [
+                          if (_status == TrailerPlaybackStatus.autoplayBlocked)
+                            Text(l10n.titleTrailerTapToPlay)
+                          else ...[
+                            Text(l10n.titleTrailerPlaybackError),
+                            OutlinedButton(
+                              onPressed: _retry,
+                              child: Text(l10n.retry),
+                            ),
+                          ],
+                          TextButton(
+                            onPressed: widget.onOpenYoutube,
+                            child: Text(l10n.titleTrailerOpenYoutube),
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
+                ),
+              ),
+            if (widget.playing && _status == TrailerPlaybackStatus.ended)
+              Center(
+                child: FilledButton.icon(
+                  onPressed: _retry,
+                  icon: const Icon(Icons.replay),
+                  label: Text(l10n.titleTrailerReplay),
                 ),
               ),
           ],
@@ -228,18 +259,35 @@ class _YoutubeTrailer extends StatefulWidget {
 }
 
 class _YoutubeTrailerState extends State<_YoutubeTrailer> {
+  static const _playerAspectRatio = 16 / 9;
+  static const _cinemaAspectRatio = 2.39;
+
   late final _controller = YoutubePlayerController.fromVideoId(
     videoId: widget.videoId,
-    autoPlay: widget.playing,
     params: const YoutubePlayerParams(
-      mute: false,
       showControls: false,
       showFullscreenButton: false,
+      strictRelatedVideos: true,
     ),
+    elementVisibility: kIsWeb ? null : _isPlayerElementVisible,
   );
   late final StreamSubscription<YoutubePlayerValue> _subscription;
   var _hasHost = false;
+  var _ready = false;
+  var _triedMutedAutoplay = false;
   var _reportedStatus = TrailerPlaybackStatus.loading;
+
+  static bool _isPlayerElementVisible(PlayerElement element) =>
+      switch (element) {
+        PlayerElement.title ||
+        PlayerElement.channel ||
+        PlayerElement.watchLaterButton ||
+        PlayerElement.shareButton ||
+        PlayerElement.copyLinkButton ||
+        PlayerElement.moreVideos ||
+        PlayerElement.relatedVideo => false,
+        _ => true,
+      };
 
   @override
   void initState() {
@@ -262,37 +310,56 @@ class _YoutubeTrailerState extends State<_YoutubeTrailer> {
         error,
         stackTrace,
       );
-      widget.onStatusChanged(TrailerPlaybackStatus.failed);
+      _reportStatus(TrailerPlaybackStatus.failed);
     }
   }
 
   void _onPlayerValue(YoutubePlayerValue value) {
+    if (!mounted) return;
+    if (value.isReady && !_ready) {
+      _ready = true;
+      if (widget.playing) _controller.playVideo();
+    }
+
+    if (widget.playing && value.isAutoplayBlocked && !_triedMutedAutoplay) {
+      _triedMutedAutoplay = true;
+      _controller.mute();
+      _controller.playVideo();
+    }
+
     final status = switch (value) {
       YoutubePlayerValue(loadError: _?) => TrailerPlaybackStatus.failed,
       YoutubePlayerValue(hasError: true) => TrailerPlaybackStatus.failed,
+      YoutubePlayerValue(playerState: PlayerState.playing) =>
+        TrailerPlaybackStatus.started,
+      YoutubePlayerValue(playerState: PlayerState.ended) =>
+        TrailerPlaybackStatus.ended,
       YoutubePlayerValue(isAutoplayBlocked: true) =>
         TrailerPlaybackStatus.autoplayBlocked,
-      YoutubePlayerValue(
-        playerState: PlayerState.playing || PlayerState.ended,
-      ) =>
-        TrailerPlaybackStatus.started,
+      YoutubePlayerValue(isReady: true)
+          when _reportedStatus == TrailerPlaybackStatus.loading =>
+        TrailerPlaybackStatus.ready,
       _ => _reportedStatus,
     };
-    if (status == _reportedStatus) return;
-    _reportedStatus = status;
-    if (status == TrailerPlaybackStatus.failed) {
+    if (status == TrailerPlaybackStatus.failed && status != _reportedStatus) {
       widget.logger.warning(
         'YouTube-Trailer konnte nicht abgespielt werden',
         value.loadError ?? value.error,
       );
     }
+    _reportStatus(status);
+  }
+
+  void _reportStatus(TrailerPlaybackStatus status) {
+    if (status == _reportedStatus) return;
+    _reportedStatus = status;
     widget.onStatusChanged(status);
   }
 
   @override
   void didUpdateWidget(_YoutubeTrailer oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.playing == oldWidget.playing) return;
+    if (!_ready || widget.playing == oldWidget.playing) return;
     if (widget.playing) {
       _controller.playVideo();
     } else {
@@ -311,9 +378,58 @@ class _YoutubeTrailerState extends State<_YoutubeTrailer> {
   @override
   Widget build(BuildContext context) {
     if (!_hasHost) return const SizedBox.shrink();
-    return YoutubePlayer(
-      controller: _controller,
-      backgroundColor: Theme.of(context).colorScheme.scrim,
+    final l10n = AppLocalizations.of(context);
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        ClipRect(
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final viewport = constraints.biggest;
+              var playerSize = viewport;
+              if (widget.playing &&
+                  _reportedStatus == TrailerPlaybackStatus.started) {
+                // Fit a scope picture embedded in a 16:9 player to the screen.
+                final width = math.max(
+                  viewport.width,
+                  viewport.height * _cinemaAspectRatio,
+                );
+                playerSize = Size(width, width / _playerAspectRatio);
+              }
+              return OverflowBox(
+                minWidth: playerSize.width,
+                maxWidth: playerSize.width,
+                minHeight: playerSize.height,
+                maxHeight: playerSize.height,
+                child: YoutubePlayer(
+                  controller: _controller,
+                  aspectRatio: _playerAspectRatio,
+                  backgroundColor: Theme.of(context).colorScheme.scrim,
+                ),
+              );
+            },
+          ),
+        ),
+        YoutubeValueBuilder(
+          controller: _controller,
+          builder: (context, value) {
+            if (!widget.playing || !_triedMutedAutoplay || !value.isMuted) {
+              return const SizedBox.shrink();
+            }
+            return SafeArea(
+              minimum: const EdgeInsets.all(12),
+              child: Align(
+                alignment: Alignment.bottomRight,
+                child: IconButton.filledTonal(
+                  tooltip: l10n.titleTrailerUnmute,
+                  onPressed: _controller.unMute,
+                  icon: const Icon(Icons.volume_off),
+                ),
+              ),
+            );
+          },
+        ),
+      ],
     );
   }
 }

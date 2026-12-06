@@ -2,8 +2,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/domain/media_ref.dart';
+import '../../../core/domain/title.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/image_gallery_viewer.dart';
+import '../../../shared/widgets/paper_poster.dart';
 import '../application/title_actions.dart';
 import '../application/title_providers.dart';
 import 'title_labels.dart';
@@ -27,6 +29,21 @@ class TitleGalleryScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final details = ref.watch(titleDetailsProvider(mediaRef));
+    final posterTheme = Theme.of(context);
+
+    Widget paperPoster(TitleSummary summary, String label) => Center(
+      child: AspectRatio(
+        aspectRatio: 16 / 9,
+        child: Theme(
+          data: posterTheme,
+          child: PaperPoster.title(
+            name: summary.title,
+            year: summary.year,
+            label: label,
+          ),
+        ),
+      ),
+    );
 
     return ImageGalleryTheme(
       child: switch (details) {
@@ -34,6 +51,7 @@ class TitleGalleryScreen extends ConsumerWidget {
           ImageGalleryViewer(
             paths: value.galleryPaths,
             initialIndex: initialIndex,
+            fallback: paperPoster(value.summary, l10n.discoverNoImageLabel),
             loadingPlaceholder: Center(
               child: AspectRatio(
                 aspectRatio: 16 / 9,
@@ -44,7 +62,9 @@ class TitleGalleryScreen extends ConsumerWidget {
               ),
             ),
           ),
-        AsyncData() => ImageGalleryMessage(message: l10n.titleGalleryEmpty),
+        AsyncData(:final value) => ImageGalleryMessage(
+          emptyPlaceholder: paperPoster(value.summary, l10n.titleGalleryEmpty),
+        ),
         AsyncError(:final error) => ImageGalleryMessage(
           message: titleErrorMessage(l10n, error),
           onRetry: () =>

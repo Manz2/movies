@@ -296,6 +296,8 @@
   "titleTrailerRotateDevice": "Gerät drehen, um den Trailer im Vollbild abzuspielen.",
   "titleTrailerOpenYoutube": "Trailer auf YouTube öffnen",
   "titleTrailerLoading": "Trailer wird geladen …",
+  "titleTrailerReplay": "Trailer erneut abspielen",
+  "titleTrailerUnmute": "Ton einschalten",
   "titleTrailerPlaybackError": "Der Trailer konnte hier nicht gestartet werden.",
   "titleTrailerTapToPlay": "Tippe auf Wiedergabe, um den Trailer zu starten.",
   "titleDirectorLabel": "Regie",

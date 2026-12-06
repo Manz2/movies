@@ -1,5 +1,7 @@
 // Übersetzt TMDB-Personen-DTOs (`/person/{id}?append_to_response=combined_credits,images`)
 // in Domain-Modelle. Reine Funktionen, ohne I/O.
+import 'dart:math' as math;
+
 import '../../domain/media_ref.dart';
 import '../../domain/person.dart';
 import 'tmdb_dtos.dart';
@@ -19,6 +21,7 @@ PersonDetails mapPersonDetails(TmdbPersonDetailsDto dto) {
       posterPath: _blankToNull(credit.posterPath),
       year: _yearOf(credit.releaseDate ?? credit.firstAirDate),
       voteAverage: credit.voteAverage,
+      voteCount: credit.voteCount,
     );
     acc.addCharacter(_blankToNull(credit.character));
   }
@@ -34,12 +37,12 @@ PersonDetails mapPersonDetails(TmdbPersonDetailsDto dto) {
       posterPath: _blankToNull(credit.posterPath),
       year: _yearOf(credit.releaseDate ?? credit.firstAirDate),
       voteAverage: credit.voteAverage,
+      voteCount: credit.voteCount,
     );
     acc.isDirector = true;
   }
 
-  final filmography = [for (final acc in merged.values) acc.toEntry()]
-    ..sort(_compareCredits);
+  final sortedCredits = merged.values.toList()..sort(_compareCredits);
 
   return PersonDetails(
     personId: dto.id,
@@ -50,7 +53,7 @@ PersonDetails mapPersonDetails(TmdbPersonDetailsDto dto) {
     birthday: _parseDate(dto.birthday),
     deathday: _parseDate(dto.deathday),
     knownForDepartment: _blankToNull(dto.knownForDepartment),
-    filmography: filmography,
+    filmography: [for (final credit in sortedCredits) credit.toEntry()],
   );
 }
 
@@ -68,6 +71,7 @@ class _CreditAccumulator {
   String? posterPath;
   int? year;
   double voteAverage = 0;
+  int voteCount = 0;
   final List<String> characters = [];
   bool isDirector = false;
 
@@ -76,12 +80,14 @@ class _CreditAccumulator {
     required String? posterPath,
     required int? year,
     required double? voteAverage,
+    required int? voteCount,
   }) {
     if (this.title.isEmpty && title != null) {
       this.title = title;
     }
     this.posterPath ??= posterPath;
     this.year ??= year;
+    this.voteCount = math.max(this.voteCount, voteCount ?? 0);
     if (this.voteAverage <= 0 && voteAverage != null && voteAverage > 0) {
       this.voteAverage = voteAverage;
     }
@@ -105,7 +111,10 @@ class _CreditAccumulator {
   );
 }
 
-int _compareCredits(PersonFilmographyEntry a, PersonFilmographyEntry b) {
+int _compareCredits(_CreditAccumulator a, _CreditAccumulator b) {
+  final voteCountCompare = b.voteCount.compareTo(a.voteCount);
+  if (voteCountCompare != 0) return voteCountCompare;
+
   final yearA = a.year;
   final yearB = b.year;
   if (yearA != yearB) {

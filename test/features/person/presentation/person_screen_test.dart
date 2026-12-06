@@ -134,6 +134,19 @@ void main() {
     expect(find.text('Tim Burton'), findsWidgets);
   });
 
+  testWidgets('zeigt ohne Profilbild ein fertiges Papierplakat', (
+    tester,
+  ) async {
+    when(() => client.fetchPersonDetails(510))
+        .thenAnswer((_) async => _person.copyWith(profilePath: null));
+
+    await pumpApp(tester);
+    await tester.pumpAndSettle();
+
+    expect(find.text('TB'), findsOneWidget);
+    expect(find.bySemanticsLabel('Kein Profilbild verfügbar'), findsOneWidget);
+  });
+
   testWidgets('zeigt Fehlerzustand und lädt bei Retry neu', (tester) async {
     var fail = true;
     when(() => client.fetchPersonDetails(510)).thenAnswer((_) async {

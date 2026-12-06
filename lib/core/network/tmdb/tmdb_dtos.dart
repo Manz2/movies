@@ -551,6 +551,7 @@ class TmdbPersonCastCreditDto {
     this.releaseDate,
     this.firstAirDate,
     this.voteAverage,
+    this.voteCount,
     this.character,
   });
 
@@ -568,6 +569,7 @@ class TmdbPersonCastCreditDto {
   final String? releaseDate;
   final String? firstAirDate;
   final double? voteAverage;
+  final int? voteCount;
   final String? character;
 }
 
@@ -583,6 +585,7 @@ class TmdbPersonCrewCreditDto {
     this.releaseDate,
     this.firstAirDate,
     this.voteAverage,
+    this.voteCount,
     this.job,
   });
 
@@ -600,5 +603,6 @@ class TmdbPersonCrewCreditDto {
   final String? releaseDate;
   final String? firstAirDate;
   final double? voteAverage;
+  final int? voteCount;
   final String? job;
 }

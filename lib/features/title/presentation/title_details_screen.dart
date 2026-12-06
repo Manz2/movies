@@ -12,6 +12,7 @@ import '../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/hero_header.dart';
 import '../../../shared/widgets/home_app_bar_button.dart';
 import '../../../shared/widgets/inline_notice.dart';
+import '../../../shared/widgets/paper_poster.dart';
 import '../../auth/application/auth_providers.dart';
 import '../../library/application/library_providers.dart';
 import '../../library/domain/library_entry.dart';
@@ -233,12 +234,10 @@ class _TitleDetailsScreenState extends ConsumerState<TitleDetailsScreen> {
 
     final height = portraitHeroHeight(MediaQuery.sizeOf(context));
     final titleTop = height - portraitHeroOverlap;
-    // Ohne Auszug ist noch offen, ob es ein Poster gibt.
-    final posterPending = summary == null && detailsAsync.isLoading;
-    final noPoster = TitlePlaceholder(
-      type: widget.mediaRef.type,
-      animate: posterPending,
-    );
+    // Ein Bibliotheksauszug ohne Poster kann durch TMDB ergänzt werden.
+    final posterPending =
+        (summary?.posterPath?.isEmpty ?? true) && detailsAsync.isLoading;
+    final loadingPoster = TitlePlaceholder(type: widget.mediaRef.type);
 
     final detailPage = HeroScaffold(
       title: summary?.title ?? '',
@@ -257,14 +256,13 @@ class _TitleDetailsScreenState extends ConsumerState<TitleDetailsScreen> {
                 height: height,
                 placeholderLabel: l10n.libraryNoPosterLabel,
                 fadeStops: portraitHeroFadeStops,
-                loadingPlaceholder: TitlePlaceholder(
-                  type: widget.mediaRef.type,
-                ),
+                loadingPlaceholder: loadingPoster,
                 fallback: posterPending
-                    ? noPoster
-                    : Semantics(
+                    ? loadingPoster
+                    : PaperPoster.title(
+                        name: summary?.title ?? '',
+                        year: summary?.year,
                         label: l10n.libraryNoPosterLabel,
-                        child: noPoster,
                       ),
               ),
               if (summary != null)

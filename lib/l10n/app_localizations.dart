@@ -1111,6 +1111,18 @@ abstract class AppLocalizations {
   /// **'Trailer wird geladen …'**
   String get titleTrailerLoading;
 
+  /// No description provided for @titleTrailerReplay.
+  ///
+  /// In de, this message translates to:
+  /// **'Trailer erneut abspielen'**
+  String get titleTrailerReplay;
+
+  /// No description provided for @titleTrailerUnmute.
+  ///
+  /// In de, this message translates to:
+  /// **'Ton einschalten'**
+  String get titleTrailerUnmute;
+
   /// No description provided for @titleTrailerPlaybackError.
   ///
   /// In de, this message translates to:

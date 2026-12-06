@@ -172,6 +172,7 @@ void main() {
   testWidgets('viewer without photos says so', (tester) async {
     await pumpRoutes(tester, location: Routes.personImages(510), photoCount: 0);
 
+    expect(find.text('TB'), findsOneWidget);
     expect(find.text('Keine Fotos vorhanden.'), findsOneWidget);
   });
 }

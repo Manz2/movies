@@ -21,26 +21,26 @@ void main() {
       expect(details.birthday, DateTime.utc(1958, 8, 25));
       expect(details.deathday, isNull);
 
-      // Wednesday (2022), Edward (1990), Batman (1989) — Producer & unknown gefiltert.
+      // Batman hat die meisten Stimmen. Bei Gleichstand steht Wednesday vor Edward.
       expect(details.filmography, hasLength(3));
       expect(details.filmography.map((entry) => entry.ref).toList(), [
+        const MediaRef(type: MediaType.movie, tmdbId: 268),
         const MediaRef(type: MediaType.tv, tmdbId: 1399),
         const MediaRef(type: MediaType.movie, tmdbId: 162),
-        const MediaRef(type: MediaType.movie, tmdbId: 268),
       ]);
 
-      final batman = details.filmography[2];
+      final batman = details.filmography[0];
       expect(batman.title, 'Batman');
       expect(batman.year, 1989);
       expect(batman.posterPath, '/cij4dd21v2Rk2YtUQbV5kW69WB2.jpg');
       expect(batman.isDirector, isTrue);
       expect(batman.characters, ['Cameo', 'Reporter']);
 
-      final edward = details.filmography[1];
+      final edward = details.filmography[2];
       expect(edward.isDirector, isTrue);
       expect(edward.characters, isEmpty);
 
-      final wednesday = details.filmography[0];
+      final wednesday = details.filmography[1];
       expect(wednesday.isDirector, isFalse);
       expect(wednesday.characters, ['Gastrolle']);
     });
