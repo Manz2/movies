@@ -181,3 +181,63 @@ final class AiSearchFamily extends $Family
   @override
   String toString() => r'aiSearchProvider';
 }
+
+/// Ob die KI für die aktuelle Suche zuständig ist.
+///
+/// Das gilt, wenn der Begriff mindestens [aiSearchMinQueryLength] Zeichen
+/// hat, „Nur nach Titel suchen“ nicht gewählt ist und die Titelsuche weder
+/// Titel noch Personen fand. Bis die Titelsuche geantwortet hat oder wenn sie
+/// scheitert, bleibt die KI aus.
+
+@ProviderFor(aiSearchActive)
+final aiSearchActiveProvider = AiSearchActiveProvider._();
+
+/// Ob die KI für die aktuelle Suche zuständig ist.
+///
+/// Das gilt, wenn der Begriff mindestens [aiSearchMinQueryLength] Zeichen
+/// hat, „Nur nach Titel suchen“ nicht gewählt ist und die Titelsuche weder
+/// Titel noch Personen fand. Bis die Titelsuche geantwortet hat oder wenn sie
+/// scheitert, bleibt die KI aus.
+
+final class AiSearchActiveProvider extends $FunctionalProvider<bool, bool, bool>
+    with $Provider<bool> {
+  /// Ob die KI für die aktuelle Suche zuständig ist.
+  ///
+  /// Das gilt, wenn der Begriff mindestens [aiSearchMinQueryLength] Zeichen
+  /// hat, „Nur nach Titel suchen“ nicht gewählt ist und die Titelsuche weder
+  /// Titel noch Personen fand. Bis die Titelsuche geantwortet hat oder wenn sie
+  /// scheitert, bleibt die KI aus.
+  AiSearchActiveProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'aiSearchActiveProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$aiSearchActiveHash();
+
+  @$internal
+  @override
+  $ProviderElement<bool> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  bool create(Ref ref) {
+    return aiSearchActive(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(bool value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<bool>(value),
+    );
+  }
+}
+
+String _$aiSearchActiveHash() => r'16be3eab00379f60b8862c0cdfb9994d443bf47b';

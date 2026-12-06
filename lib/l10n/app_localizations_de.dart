@@ -872,6 +872,43 @@ class AppLocalizationsDe extends AppLocalizations {
   String get discoverNoImageLabel => 'Kein Bild verfügbar';
 
   @override
+  String get aiSearchBarLabel => 'KI-Suche';
+
+  @override
+  String get aiSearchHintTitle => 'Das klingt nach einer Beschreibung';
+
+  @override
+  String get aiSearchHintBody => 'Die KI sucht passende Filme.';
+
+  @override
+  String get aiSearchTitleOnly => 'Nur nach Titel suchen';
+
+  @override
+  String get aiSearchLoading => 'KI sucht passende Titel …';
+
+  @override
+  String get aiSearchResultsHeading => 'Vorschläge der KI';
+
+  @override
+  String get aiSearchInterpretationLabel => 'Verstanden als';
+
+  @override
+  String get aiSearchEmptyTitle => 'Keine Vorschläge';
+
+  @override
+  String aiSearchEmptyBody(String query) {
+    return 'Auch die KI hat zu „$query“ keinen passenden Titel gefunden.';
+  }
+
+  @override
+  String get aiSearchErrorQuota =>
+      'Das Tageslimit der KI-Suche ist erreicht. Die Titelsuche funktioniert weiter.';
+
+  @override
+  String get aiSearchErrorUnavailable =>
+      'Die KI-Suche ist gerade nicht erreichbar.';
+
+  @override
   String get personTitle => 'Person';
 
   @override

@@ -116,3 +116,19 @@ Future<_Attempt> _tryLookup(TmdbClient client, AiSuggestion suggestion) async {
     return (title: null, failure: failure);
   }
 }
+
+/// Ob die KI für die aktuelle Suche zuständig ist.
+///
+/// Das gilt, wenn der Begriff mindestens [aiSearchMinQueryLength] Zeichen
+/// hat, „Nur nach Titel suchen“ nicht gewählt ist und die Titelsuche weder
+/// Titel noch Personen fand. Bis die Titelsuche geantwortet hat oder wenn sie
+/// scheitert, bleibt die KI aus.
+@riverpod
+bool aiSearchActive(Ref ref) {
+  final query = ref.watch(discoverQueryProvider).trim();
+  if (query.length < aiSearchMinQueryLength || ref.watch(aiTitleOnlyProvider)) {
+    return false;
+  }
+  final results = ref.watch(discoverResultsProvider);
+  return results is AsyncData<List<DiscoverResult>> && results.value.isEmpty;
+}

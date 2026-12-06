@@ -72,14 +72,14 @@ Im Repository umgesetzt (Prod-Deploy erfolgt nach Abnahme gemeinsam mit dem App-
 4. Bei Flatrate-Verfügbarkeit in DE: Batch-Versand über `Messaging.sendEach` (max. 500 Nachrichten pro Batch) an alle eindeutigen Tokens des Alerts; Text nennt die Anbieter und endet mit „(Daten: JustWatch)“; Daten-Payload `{ type, id }` (Strings) für den Deep-Link `/title/:type/:id`.
 5. Token- & Alert-Hygiene: Ungültige Tokens (`messaging/registration-token-not-registered`, `messaging/invalid-registration-token`) werden per `FieldValue.arrayRemove` aus `tokens` entfernt. Erfolgreich zugestellte Alerts (mindestens ein erfolgreicher Push) werden gelöscht; schlägt der Versand für alle gültigen Tokens vorübergehend fehl, bleibt der Alert für den nächsten Lauf erhalten.
 
-### `aiSearch` (Callable, geplant)
+### `aiSearch` (Callable, umgesetzt, noch nicht deployt)
 Übersetzt Suchtexte, die die Titelsuche nicht findet, über Gemini in Titelvorschläge. Die App löst sie bei TMDB auf. Konzept: [11 – KI-Suche](11-ai-search.md), Entscheidung: [ADR-0025](../adr/0025-ki-suche-ueber-cloud-function-und-gemini.md).
 
 ### `onUserDeleted` (Auth-Trigger)
 Löscht `users/{uid}` rekursiv (`firestore.recursiveDelete`), während der Übergangszeit auch die RTDB-Altdaten. Details: [Sicherheit](06-security-and-multi-tenancy.md#account-löschung).
 
 ### Technik
-TypeScript `strict`, Node 22, `firebase-admin` 14, `firebase-functions` 7, natives `fetch`, ESLint, Region `europe-west3` (`setGlobalOptions` in `src/lib/options.ts`), Struktur `functions/src/{alerts,users,lib}/`, Tests mit `firebase-functions-test`, Vitest und Emulator ([ADR-0010](../adr/0010-functions-toolchain.md)).
+TypeScript `strict`, Node 22, `firebase-admin` 14, `firebase-functions` 7, natives `fetch`, ESLint, Region `europe-west3` (`setGlobalOptions` in `src/lib/options.ts`), Struktur `functions/src/{ai,alerts,users,lib}/`, Tests mit `firebase-functions-test`, Vitest und Emulator ([ADR-0010](../adr/0010-functions-toolchain.md)).
 
 ### App-Seite
 `FirebasePushNotifications` (`features/alerts/data/`) liefert die Payloads angetippter Benachrichtigungen. Im Vordergrund zeigt iOS die Nachricht selbst an (`setForegroundNotificationPresentationOptions`), Android nutzt `flutter_local_notifications` im Kanal `default_channel`. Tap auf eine Benachrichtigung – egal ob App kalt gestartet, im Hintergrund oder im Vordergrund – navigiert über den Router zu `/title/:type/:id`. Payloads ohne gültiges `{ type, id }` werden ignoriert. Die Berechtigung fragt die App erst beim Aktivieren eines Alerts an. Alerts arbeiten mit FCM-Tokens (`getToken()`); ein Token-Wechsel aktualisiert bestehende Alerts nicht.

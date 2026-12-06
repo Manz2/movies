@@ -1,6 +1,6 @@
 # 11 – KI-Suche
 
-> **Status:** in Umsetzung – Konzept vom 2026-12-06. Function `aiSearch` (`functions/src/ai/`) mit Tests und Rules-Test umgesetzt (noch nicht deployt, Modell-ID offen); App-Teil (Repository, Provider, Oberfläche) in Arbeit. Entscheidung: [ADR-0025](../adr/0025-ki-suche-ueber-cloud-function-und-gemini.md). Gestaltungsentwurf: [`docs/mockups/ki-suche.html`](../mockups/ki-suche.html), Variante B. Beim Umsetzen den Status auf `in Umsetzung` und `umgesetzt` setzen.
+> **Status:** umgesetzt – App (Domain, Repository, Provider, Oberfläche) und Cloud Function `aiSearch` sind gebaut und getestet. **Nicht deployt**, Modell-ID (`AI_MODEL`) und EU-Region sind noch festzulegen, ein Qualitätstest mit echtem Modell steht aus (siehe [Offene Punkte](#offene-punkte)). Entscheidung: [ADR-0025](../adr/0025-ki-suche-ueber-cloud-function-und-gemini.md). Gestaltungsentwurf: [`docs/mockups/ki-suche.html`](../mockups/ki-suche.html), Variante B.
 
 ## Ziel
 Wer in „Entdecken“ nach etwas sucht, das die Titelsuche nicht kennt, bekommt trotzdem Treffer: bei Tippfehlern („weihanchstfilm mit tom hanx“) und bei Beschreibungen („Film, in dem einer auf dem Mars Kartoffeln anbaut“). Die KI antwortet **nicht mit Text, sondern mit Filmkacheln**, die wie normale Suchtreffer aussehen und sich genauso öffnen lassen.
@@ -47,23 +47,23 @@ Neues Feature nach der [Schichtenregel](02-structure-and-layers.md):
 
 | Schicht | Inhalt |
 |---|---|
-| `domain` | `AiSuggestion` (`title`, `year`, `MediaType`, `reason`), `AiInterpretation` (`kind`, `label`), `AiSearchResult`, Interface `AiSearchRepository`. Kein Flutter, kein Firebase. |
+| `domain` | `AiSuggestion` (`title`, `year`, `MediaType`, `reason`), `AiInterpretation` (`kind`, `label`), `AiSearchResult` (Antwort der Function), `AiSearchOutcome`/`AiSearchHit` (nach der TMDB-Auflösung), Interface `AiSearchRepository`. Kein Flutter, kein Firebase. |
 | `data` | `FirebaseAiSearchRepository` ruft die Callable über `cloud_functions` auf. Das Antwort-DTO verlässt `data/` nicht. Fehler werden zu `Failure`. |
 | `application` | `aiSearchProvider(query)` hängt von `currentUidProvider` und dem leeren Ergebnis von `discoverResultsProvider` ab, ruft das Repository auf und löst die Vorschläge über den `TmdbClient` zu `DiscoverTitle` auf (Reihenfolge der KI, Duplikate raus, Jahr als Entscheidungshilfe). |
 | `presentation` | `AiSearchSection` im Entdecken-Screen: Hinweisstreifen, Platzhalter, Kachelraster mit demselben Poster-Widget und `LibraryGlow` wie die Suche. Die Suchleiste bekommt den KI-Zustand. Alle Texte aus den ARB-Dateien. |
 
 ## Oberfläche
 Umgesetzt in `lib/features/ai_search/presentation/` und im Suchfeld von `DiscoverScreen`:
-- **Zuständigkeit:** `DiscoverScreen` fragt `aiSearchActiveProvider`. Ist die KI zuständig und die Titelsuche leer, ersetzt `AiSearchSection` die Leere-Ansicht „Keine Treffer“; der Trefferzähler im Kopf entfällt dann.
-- **Zustände der Section:** Wartend zeigt sie den Hinweis „Das klingt nach einer Beschreibung“ (mit „Nur nach Titel suchen“), die Zeile „KI sucht passende Titel …“ und ein Gerüst aus vier Kacheln. Mit Ergebnis steht der Streifen „Vorschläge der KI“ mit demselben Schalter, darunter die Lesart als Chips und die Titel über `DiscoverResultSlivers`, also dasselbe Poster-Widget (`PosterTitleTile`) und dasselbe `LibraryGlow` wie die normale Suche. Ein Tipp öffnet wie dort die Detailseite. Löst die KI nichts auf, erscheint eine eigene Leere-Ansicht.
+- **Zuständigkeit:** `DiscoverScreen` fragt `aiSearchActiveProvider` (`application/ai_search_providers.dart`: Begriff ab 3 Zeichen, Schalter aus, Titelsuche ohne Titel und Personen). Ist die KI zuständig und die Titelsuche leer, ersetzt `AiSearchSection` die Leere-Ansicht „Keine Treffer“; der Trefferzähler im Kopf entfällt dann.
+- **Zustände der Section:** Wartend zeigt sie den Hinweis „Das klingt nach einer Beschreibung“ (mit „Nur nach Titel suchen“), die Zeile „KI sucht passende Titel …“ und ein Gerüst aus vier Kacheln. Mit Ergebnis steht der Streifen „Vorschläge der KI“ mit demselben Schalter, darunter die Lesart als Chips und die Titel über `DiscoverResultSlivers`, also dasselbe Poster-Widget (`PosterTitleTile`) und dasselbe `LibraryGlow` wie die normale Suche. Ein Tipp öffnet wie dort die Detailseite. Löst die KI nichts auf, erscheint eine eigene Leere-Ansicht. Springt die KI doch nicht an (`aiSearchProvider` liefert `null`), bleibt die normale Leere-Ansicht.
 - **Fehler:** Eine `InlineNotice` über der normalen Leere-Ansicht ([ADR-0024](../adr/0024-rueckmeldungen-ohne-snackbar.md)), keine Snackbar. „Erneut versuchen“ gibt es außer beim Tageslimit.
 - **Suchleiste:** Ist die KI zuständig, steht das KI-Zeichen statt der Lupe, und ein Verlaufsrand (`AiGradientFrame`) ersetzt den Fokusrand. Während der Suche läuft der Verlauf im Kreis. Bei abgeschalteten Animationen stehen Rand und Gerüst still.
 - **Farbe:** Lila gehört nur der KI. Es kommt aus `AppColors` (`ai`, `aiAccent`, `onAi`), in jedem der vier Designs gesetzt, nicht hart kodiert.
-- **Schnittstelle zur App-Logik:** Die Oberfläche braucht `aiSearchProvider(query)` (Ergebnis mit `interpretation` und aufgelösten `DiscoverTitle`), `aiSearchActiveProvider`, `aiTitleOnlyProvider` (Schalter, beim Leeren zurückgesetzt) und für Fehler die Abbildung `AiFailure`/`NetworkFailure`. Bis dahin liegen dünne Platzhalter in `ai_search_placeholders.dart`; sie fallen beim Zusammenführen weg. `aiSearchProvider` muss wie die übrigen Such-Provider ohne automatisches Neuversuchen laufen (`retry` aus), sonst bleibt ein Fehler im Ladezustand.
+- **Schnittstelle zur App-Logik:** Die Oberfläche nutzt `aiSearchProvider(query)` (`AiSearchOutcome?` mit `interpretation` und `hits`), `aiSearchActiveProvider`, `aiTitleOnlyProvider` (Schalter, beim Leeren zurückgesetzt) und für Fehler `AiFailure`/`NetworkFailure`. `aiSearchProvider` läuft wie die übrigen Such-Provider ohne automatisches Neuversuchen (`retry` aus), sonst bliebe ein Fehler im Ladezustand.
 
-Kein `BuildContext` unterhalb der Presentation, Zustand und DI nur über `@riverpod`. Das Modell `AiSearchResult` ist `freezed`.
+Kein `BuildContext` unterhalb der Presentation, Zustand und DI nur über `@riverpod`. Die Modelle sind `freezed`.
 
-**Umgesetzt in der App-Logik:**
+**App-Logik:**
 - `aiSearchProvider(query)` liefert `AiSearchOutcome?` (`interpretation`, `hits` mit `DiscoverTitle` und `reason`); `null` heißt „KI springt nicht an“. Er läuft nur ohne Nutzer-Schalter, ab 3 Zeichen und wenn die Titelsuche weder Titel noch Personen liefert. Für den aktuellen Suchbegriff liest er `discoverResultsProvider`, sonst `TmdbClient.searchMulti` (HTTP-Cache). Das Ergebnis bleibt je Begriff erhalten (`ref.keepAlive()` erst nach den Auslöse-Prüfungen); Nutzerwechsel und Schalter bauen es neu auf.
 - `aiTitleOnlyProvider` hält „Nur nach Titel suchen“ und springt zurück, wenn `discoverQueryProvider` leer wird; die UI ruft `enable()`.
 - Auflösung: je Vorschlag `searchMulti(title)` parallel, nur Treffer gleichen Typs, bei gleichem Jahr bevorzugt, sonst der erste. Reihenfolge der KI, Duplikate (`MediaRef`) raus, nicht gefundene verworfen. Scheitern alle Anfragen, wird der erste Fehler weitergereicht.
@@ -92,18 +92,21 @@ Fehlercodes der Function: `unauthenticated` (nicht angemeldet), `invalid-argumen
 ## Datenschutz
 - Der Suchtext geht an Google (Vertex AI, Dienstkonto, kein Training mit Kundendaten nach den Vertex-Bedingungen). Die UID erreicht das Modell nicht. Die App speichert keine Suchtexte und keinen KI-Verlauf.
 - Die Datenschutzerklärung nennt die KI-Suche und diese Weitergabe.
-- Region: Function in `europe-west3`. Ob das gewählte Modell in einer EU-Region läuft, ist vor der Umsetzung zu prüfen (siehe offene Punkte).
+- Region: Function in `europe-west3`. Ob das gewählte Modell in einer EU-Region läuft, ist vor dem Deploy zu prüfen (siehe offene Punkte).
 
 ## Tests
 Keine Live-Aufrufe ([Teststrategie](09-testing.md)).
 - **Function (Vitest):** Schema-Prüfung und Kürzung, Eingabegrenzen, Anmeldepflicht, Tageslimit, Fehlerabbildung. Das Modell wird durch einen Fake ersetzt.
 - **Rules:** Clients dürfen `users/{uid}/aiUsage` weder lesen noch schreiben.
 - **Repository:** Abbildung der Callable-Fehler auf `AiFailure`/`NetworkFailure`.
+- **Vertrag Function ↔ App:** Die Fixture `test/fixtures/ai_search_response.json` prüft der Dart-Test des Repositories (DTO) und `functions/test/ai/contract.test.ts` (Schema der Function, Region `europe-west3`). Der Callable-Name `aiSearch` steht in beiden Tests.
 - **Provider:** Auslöser nur bei leerer Titelsuche, Auflösung über Fake-TMDB, UID-Wechsel, Schalter „Nur nach Titel suchen“.
 - **Widget:** Hinweis, Platzhalter, Kacheln, Fehlerzustand, Tipp öffnet die Detailseite.
-- **Nicht abgedeckt:** Integrationstest mit echtem Modell. Der Emulator kann Gemini nicht ersetzen und ein Live-Aufruf wäre langsam, kostenpflichtig und nicht deterministisch. Die Lücke beim Umsetzen in [09-testing.md](09-testing.md) unter „Nicht abgedeckt“ vermerken.
+- **Nicht abgedeckt:** Integrationstest mit echtem Modell. Der Emulator kann Gemini nicht ersetzen und ein Live-Aufruf wäre langsam, kostenpflichtig und nicht deterministisch. Die Lücke steht in [09-testing.md](09-testing.md) unter „Nicht abgedeckt“.
 
 ## Offene Punkte
+- **Deploy:** Function `aiSearch` noch nicht in Prod ([Deploy-Regeln](08-environments-config-ci.md#cloud-functions)): Vertex AI API aktivieren, Rolle `roles/aiplatform.user` vergeben, `AI_MODEL` setzen, Firestore-Rules sind bereits ausreichend.
+- Der Integrationstest (`integration_test/`) deckt die KI-Suche nicht ab.
 - Modell-ID und Region festlegen: aktuelle Flash/Flash-Lite-Version, in `europe-west3` oder einer anderen EU-Region verfügbar? Preise und Kontingente prüfen.
 - Qualitätstest mit 30 bis 50 echten Suchen (Tippfehler, Schauspieler, vage Beschreibungen) vor dem Release; danach über Flash oder Flash-Lite entscheiden.
 - Greift die Titelsuche mit schlechten Treffern statt gar keinen (z. B. „tom hanx“ liefert irgendeinen Titel), springt die KI nicht an. Falls das stört: am Ende der Trefferliste „Nicht gefunden? Mit KI suchen“.

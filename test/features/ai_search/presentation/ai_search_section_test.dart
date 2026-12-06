@@ -10,9 +10,12 @@ import 'package:movies/app/theme.dart';
 import 'package:movies/core/domain/discover_result.dart';
 import 'package:movies/core/domain/media_ref.dart';
 import 'package:movies/core/domain/title.dart';
+import 'package:movies/core/error/failure.dart';
 import 'package:movies/core/network/tmdb_client.dart';
+import 'package:movies/features/ai_search/application/ai_search_providers.dart';
+import 'package:movies/features/ai_search/domain/ai_search_outcome.dart';
+import 'package:movies/features/ai_search/domain/ai_search_result.dart';
 import 'package:movies/features/ai_search/presentation/ai_gradient_frame.dart';
-import 'package:movies/features/ai_search/presentation/ai_search_placeholders.dart';
 import 'package:movies/features/discover/presentation/discover_screen.dart';
 import 'package:movies/features/library/application/library_providers.dart';
 import 'package:movies/features/library/domain/library_entry.dart';
@@ -38,12 +41,15 @@ const _cast = DiscoverTitle(
 
 const _query = 'weihanchstfilm mit tom hanx';
 
-const _aiResult = AiSearchResult(
+const _aiResult = AiSearchOutcome(
   interpretation: [
     AiInterpretation(kind: AiInterpretationKind.occasion, label: 'Weihnachten'),
     AiInterpretation(kind: AiInterpretationKind.person, label: 'Tom Hanks'),
   ],
-  titles: [_polar, _cast],
+  hits: [
+    AiSearchHit(title: _polar),
+    AiSearchHit(title: _cast),
+  ],
 );
 
 LibraryEntry _libraryEntry(MediaRef ref, String title) => LibraryEntry(
@@ -68,7 +74,7 @@ void main() {
 
   Future<void> pumpSearch(
     WidgetTester tester, {
-    required Future<AiSearchResult> Function(String query) ai,
+    required Future<AiSearchOutcome?> Function(String query) ai,
     List<LibraryEntry> libraryEntries = const [],
     List<String>? navigated,
   }) async {
@@ -119,7 +125,7 @@ void main() {
   testWidgets('zeigt Hinweis, Platzhalter und KI-Leiste während der Suche', (
     tester,
   ) async {
-    final pending = Completer<AiSearchResult>();
+    final pending = Completer<AiSearchOutcome?>();
     await pumpSearch(tester, ai: (_) => pending.future);
     await tester.pump();
     await tester.pump();
@@ -182,8 +188,7 @@ void main() {
     (tester) async {
       await pumpSearch(
         tester,
-        ai: (_) async =>
-            throw const AiSearchFailure(AiFailureReason.quotaExceeded),
+        ai: (_) async => throw const Failure.ai(AiFailureReason.quotaExceeded),
       );
       await tester.pumpAndSettle();
 
@@ -210,7 +215,7 @@ void main() {
       ai: (_) async {
         calls++;
         if (calls == 1) {
-          throw const AiSearchFailure(AiFailureReason.unavailable);
+          throw const Failure.ai(AiFailureReason.unavailable);
         }
         return _aiResult;
       },
@@ -230,7 +235,7 @@ void main() {
   testWidgets('Schalter „Nur nach Titel suchen“ schaltet die KI ab', (
     tester,
   ) async {
-    final pending = Completer<AiSearchResult>();
+    final pending = Completer<AiSearchOutcome?>();
     await pumpSearch(tester, ai: (_) => pending.future);
     await tester.pump();
     await tester.pump();
@@ -280,10 +285,7 @@ void main() {
   testWidgets('leere KI-Antwort zeigt eine eigene Leere-Ansicht', (
     tester,
   ) async {
-    await pumpSearch(
-      tester,
-      ai: (_) async => const AiSearchResult(interpretation: [], titles: []),
-    );
+    await pumpSearch(tester, ai: (_) async => const AiSearchOutcome());
     await tester.pumpAndSettle();
 
     expect(find.text('Keine Vorschläge'), findsOneWidget);

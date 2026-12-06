@@ -12,6 +12,7 @@ import 'package:movies/core/error/failure.dart';
 import 'package:movies/core/network/tmdb/tmdb_discover_mapper.dart';
 import 'package:movies/core/network/tmdb/tmdb_dtos.dart';
 import 'package:movies/core/network/tmdb_client.dart';
+import 'package:movies/features/ai_search/application/ai_search_providers.dart';
 import 'package:movies/features/discover/presentation/discover_screen.dart';
 import 'package:movies/features/library/application/library_providers.dart';
 import 'package:movies/features/library/domain/library_entry.dart';
@@ -96,6 +97,8 @@ void main() {
         overrides: [
           tmdbClientProvider.overrideWith((_) async => client),
           libraryProvider.overrideWithValue(AsyncData(libraryEntries)),
+          // Die KI-Suche hat eigene Tests; hier springt sie nicht an.
+          aiSearchProvider.overrideWith((ref, query) async => null),
         ],
         child: MaterialApp.router(
           theme: theme,

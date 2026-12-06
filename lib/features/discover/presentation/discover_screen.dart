@@ -18,8 +18,8 @@ import '../../../shared/widgets/hero_header.dart';
 import '../../../shared/widgets/library_glow.dart';
 import '../../../shared/widgets/library_membership_badge.dart';
 import '../../../shared/widgets/poster_image.dart';
+import '../../ai_search/application/ai_search_providers.dart';
 import '../../ai_search/presentation/ai_gradient_frame.dart';
-import '../../ai_search/presentation/ai_search_placeholders.dart';
 import '../../ai_search/presentation/ai_search_section.dart';
 import '../application/discover_providers.dart';
 

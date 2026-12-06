@@ -62,7 +62,7 @@
   - Login → suchen → hinzufügen → bewerten → in Bibliothek sichtbar → löschen → Undo, am Ende Prüfung des Serverstands.
   - Titel → Watchlist-Dialog → neue Watchlist anlegen und Titel hinzufügen; Prüfung von Liste und Eintrag auf dem Server.
   - Registrieren → Bestätigung der E-Mail-Adresse wird verlangt (kein „Später“) → Abmelden.
-  - Nicht abgedeckt: Alerts (brauchen ein Messaging-Token), Filter und Sortierung, Einstellungen, Personenseite, Offline-Verhalten.
+  - Nicht abgedeckt: Alerts (brauchen ein Messaging-Token), Filter und Sortierung, Einstellungen, Personenseite, Offline-Verhalten, KI-Suche. Bei der KI-Suche fehlt ein Integrationstest mit echtem Modell: Der Emulator ersetzt Gemini nicht, ein Live-Aufruf wäre langsam, kostenpflichtig und nicht deterministisch. Abgedeckt sind Function (Fake-Modell), Rules, Repository, Provider, Widgets und der Vertrag per gemeinsamer Fixture ([11](11-ai-search.md#tests)).
 
 ## Ausführen
 ```powershell

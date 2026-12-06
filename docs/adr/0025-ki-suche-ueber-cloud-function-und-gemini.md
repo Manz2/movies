@@ -1,6 +1,6 @@
 # ADR-0025: KI-Suche über eine Cloud Function mit Gemini
 
-- **Status:** vorgeschlagen
+- **Status:** angenommen
 - **Datum:** 2026-12-06
 
 ## Kontext

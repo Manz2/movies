@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:cloud_functions/cloud_functions.dart';
@@ -6,6 +7,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:movies/core/domain/media_ref.dart';
 import 'package:movies/core/error/failure.dart';
 import 'package:movies/features/ai_search/data/firebase_ai_search_repository.dart';
+import 'package:movies/features/ai_search/domain/ai_search_result.dart';
 
 class _MockFunctions extends Mock implements FirebaseFunctions {}
 
@@ -65,6 +67,34 @@ void main() {
     ]);
     expect(value.suggestions.first.year, 2004);
     expect(value.suggestions.last.type, MediaType.tv);
+  });
+
+  test('Callable-Name und Region passen zur Function', () {
+    expect(aiSearchCallable, 'aiSearch');
+    expect(aiSearchRegion, 'europe-west3');
+  });
+
+  test('liest die Antwort der Function unverändert (Vertrags-Fixture)', () async {
+    // Dieselbe Datei prüft functions/test/ai/contract.test.ts gegen das Schema.
+    final data = jsonDecode(
+      File('test/fixtures/ai_search_response.json').readAsStringSync(),
+    );
+    final result = _MockResult();
+    when(() => result.data).thenReturn(data);
+    when(() => callable.call<Object?>(any<dynamic>()))
+        .thenAnswer((_) async => result);
+
+    final value = await repository.search('weihnachtsfilm mit tom hanks');
+
+    expect(value.interpretation.map((e) => e.kind), [
+      AiInterpretationKind.occasion,
+      AiInterpretationKind.person,
+    ]);
+    expect(value.suggestions, hasLength(2));
+    expect(value.suggestions.first.title, 'Der Polarexpress');
+    expect(value.suggestions.first.year, 2004);
+    expect(value.suggestions.first.type, MediaType.movie);
+    expect(value.suggestions.first.reason, isNotEmpty);
   });
 
   test('resource-exhausted wird quotaExceeded', () async {

@@ -1,0 +1,20 @@
+{
+  "interpretation": [
+    { "kind": "occasion", "label": "Weihnachten" },
+    { "kind": "person", "label": "Tom Hanks" }
+  ],
+  "suggestions": [
+    {
+      "title": "Der Polarexpress",
+      "year": 2004,
+      "type": "movie",
+      "reason": "Hanks spielt mehrere Rollen in einer Weihnachtsgeschichte."
+    },
+    {
+      "title": "Ein Mann namens Otto",
+      "year": 2022,
+      "type": "movie",
+      "reason": "Herzerwärmend, spielt zum Teil an Weihnachten."
+    }
+  ]
+}

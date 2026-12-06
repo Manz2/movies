@@ -7,8 +7,9 @@ import '../../../l10n/app_localizations.dart';
 import '../../../shared/app_colors.dart';
 import '../../../shared/widgets/discover_result_slivers.dart';
 import '../../../shared/widgets/inline_notice.dart';
+import '../application/ai_search_providers.dart';
+import '../domain/ai_search_result.dart';
 import 'ai_gradient_frame.dart';
-import 'ai_search_placeholders.dart';
 
 /// KI-Zeichen, überall dort, wo die KI spricht.
 const aiSearchIcon = Icons.auto_awesome;
@@ -42,7 +43,7 @@ class AiSearchSection extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final result = ref.watch(aiSearchProvider(query));
 
-    void titleOnly() => ref.read(aiTitleOnlyProvider.notifier).set(value: true);
+    void titleOnly() => ref.read(aiTitleOnlyProvider.notifier).enable();
 
     return switch (result) {
       AsyncError(:final error) => Column(
@@ -61,7 +62,7 @@ class AiSearchSection extends ConsumerWidget {
           Expanded(child: noResultsFallback),
         ],
       ),
-      AsyncData(:final value) when value.titles.isEmpty => Column(
+      AsyncData(:final value?) when value.hits.isEmpty => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           _Header(
@@ -78,7 +79,7 @@ class AiSearchSection extends ConsumerWidget {
           ),
         ],
       ),
-      AsyncData(:final value) => CustomScrollView(
+      AsyncData(:final value?) => CustomScrollView(
         keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
         slivers: [
           SliverToBoxAdapter(
@@ -89,7 +90,7 @@ class AiSearchSection extends ConsumerWidget {
             ),
           ),
           DiscoverResultSlivers(
-            results: value.titles,
+            results: [for (final hit in value.hits) hit.title],
             libraryRefs: libraryRefs,
             onSelectTitle: onSelectTitle,
             onSelectPerson: (_) {},
@@ -97,17 +98,19 @@ class AiSearchSection extends ConsumerWidget {
           ),
         ],
       ),
+      // Die KI springt doch nicht an (z. B. weil die Titelsuche inzwischen
+      // Treffer hat): zurück zur normalen Leere-Ansicht.
+      AsyncData() => noResultsFallback,
       _ => _LoadingState(onTitleOnly: titleOnly, bottomPadding: bottomPadding),
     };
   }
 }
 
 bool _canRetry(Object error) =>
-    error is! AiSearchFailure || error.reason != AiFailureReason.quotaExceeded;
+    error is! AiFailure || error.reason != AiFailureReason.quotaExceeded;
 
 String _aiErrorMessage(AppLocalizations l10n, Object error) => switch (error) {
-  AiSearchFailure(reason: AiFailureReason.quotaExceeded) =>
-    l10n.aiSearchErrorQuota,
+  AiFailure(reason: AiFailureReason.quotaExceeded) => l10n.aiSearchErrorQuota,
   NetworkFailure() => l10n.errorNetwork,
   _ => l10n.aiSearchErrorUnavailable,
 };
