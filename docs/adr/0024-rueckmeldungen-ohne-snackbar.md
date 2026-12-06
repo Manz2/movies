@@ -32,4 +32,5 @@ Die Bausteine liegen in `lib/shared/widgets/`: `CountdownLine`, `UndoPosterTile`
 ## Konsequenzen
 - Positiv: Rückmeldung und Aktion liegen beieinander, Undo ist ohne Suchen erreichbar, Zustände (Watchlist, Standardsortierung, Alert) bleiben nach der Quittung sichtbar. Hinweise sind als `liveRegion` für Screenreader ausgezeichnet.
 - Negativ / Risiken: Die ablaufenden Elemente laufen mit Animationscontrollern. Widget-Tests dürfen nach der Aktion nicht mit `pumpAndSettle` bis zum Ende warten, sonst läuft das Angebot ab.
+- `CountdownLine` nutzt `AnimationBehavior.preserve`: Mit abgeschalteten Animationen (Bedienungshilfe, CI-Emulator) würde sonst die Frist auf einen Bruchteil schrumpfen und das Rückgängig-Angebot fast sofort verschwinden. Ein Test sichert das ab.
 - Folgearbeiten: Bei verweigerter Benachrichtigungs-Berechtigung fehlt ein Knopf „Einstellungen“, weil kein Paket für das Öffnen der System-Einstellungen eingebunden ist. Ein solches Paket wäre eine eigene Entscheidung. Die Prüfung der Animationen auf einem Gerät steht aus.

@@ -27,8 +27,15 @@ class CountdownLine extends StatefulWidget {
 
 class _CountdownLineState extends State<CountdownLine>
     with SingleTickerProviderStateMixin {
+  // `preserve`: Die Linie ist eine Uhr, keine Dekoration. Mit abgeschalteten
+  // Animationen (Bedienungshilfe, Emulator) würde `normal` die Frist auf einen
+  // Bruchteil kürzen und das Rückgängig-Angebot fast sofort beenden.
   late final AnimationController _controller =
-      AnimationController(vsync: this, duration: widget.duration)
+      AnimationController(
+          vsync: this,
+          duration: widget.duration,
+          animationBehavior: AnimationBehavior.preserve,
+        )
         ..addStatusListener((status) {
           if (status == AnimationStatus.completed) widget.onElapsed();
         })

@@ -34,6 +34,29 @@ void main() {
       expect(elapsed, 1);
     });
 
+    testWidgets('keeps its full duration when animations are disabled', (
+      tester,
+    ) async {
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          const FakeAccessibilityFeatures(disableAnimations: true);
+      addTearDown(
+        tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+      );
+      var elapsed = 0;
+      await _pump(
+        tester,
+        CountdownLine(
+          duration: const Duration(seconds: 6),
+          onElapsed: () => elapsed++,
+        ),
+      );
+
+      await tester.pump(const Duration(seconds: 3));
+      expect(elapsed, 0);
+      await tester.pump(const Duration(seconds: 4));
+      expect(elapsed, 1);
+    });
+
     testWidgets('stays silent when it is removed before the end', (
       tester,
     ) async {
