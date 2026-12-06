@@ -45,13 +45,13 @@ flowchart TB
   alertRepo --> alertActions[alertActionsProvider<br/>alle löschen]
   alerts --> alertActions
   libRepo --> library[libraryProvider<br/>AsyncValue&lt;List&lt;LibraryEntry&gt;&gt;]
-  libRepo --> entry[libraryEntryProvider&#40;MediaRef&#41;]
+  libRepo --> entry["libraryEntryProvider(MediaRef)"]
   libRepo --> libActions
   library --> totalCount[libraryTotalCountProvider]
   library --> filtered[filteredLibraryProvider<br/>Filter · Sort · Suche]
   filter --> filtered
   device[deviceSettingsProvider] --> filtered
-  tmdb[tmdbClientProvider] --> details[titleDetailsProvider&#40;MediaRef&#41;]
+  tmdb[tmdbClientProvider] --> details["titleDetailsProvider(MediaRef)"]
   details --> refresher[staleSummaryRefresher]
   library --> refresher
 ```
