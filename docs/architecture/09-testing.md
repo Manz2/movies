@@ -38,6 +38,7 @@
 - Watchlists (Provider & Widgets): Ableitung der aktiven Liste, Anlegen und Umbenennen, Nachrücken und Wiederherstellen von `currentWatchlistId` bei Listen-Löschung und Undo, Erhalt der Alt-Sortierfelder, zweite Löschung ersetzt das erste Undo. Die Einträge stehen als Cover-Raster mit zwei Spalten da, der Plus-Button öffnet die Suche, Umbenennen und Löschen liegen im „⋯“-Menü. Langes Drücken öffnet eine Rückfrage. Abbruch und Kontowechsel lassen den Eintrag stehen. Listen- und Item-Undo funktionieren bei offenen Schreib-Futures. Ein UID-Wechsel verwirft Undo und blockiert fremde Schreibvorgänge und Fehlermeldungen. Tests decken auch Rollback beim Entfernen eines Eintrags, leere Zustände, Ladefehler mit Retry und Navigation ab.
 - Watchlists (Repository): Undo stellt Listen-ID, Name, Erstellungszeit und die gelöschten Einträge wieder her. Der Rules-Test deckt zusätzlich den Fall ab, dass der Löschbatch einen Eintrag außerhalb des lokalen Snapshots auslässt.
 - Mapper: Movie und TV inkl. FSK-Ermittlung (DE), Regie aus `credits` bzw. `aggregate_credits`, Trailer-Auswahl, fehlende Felder; Multi-Search (inkl. Filterung unbekannter `media_type`), Popular und Person (`combined_credits` mit zusammengeführten Darsteller-/Regie-Duplikaten).
+- Bibliothekssuche: Bei null Treffern erscheinen Katalogtreffer samt Hinweis, mit Treffer wird TMDB nicht gefragt, „Zurück“ zeigt den Leerzustand der Bibliothek, eine neue Eingabe schwenkt erneut um, und ein leerer Katalog zeigt „Keine Treffer“ (`library_screen_test.dart`).
 - Discover & Person: 300-ms-Debounce inkl. Abbruch veralteter Suchantworten, reaktive Filmografie-Sortierung mit `libraryProvider` über UID-Wechsel A → B, Personenseite mit Kopfbild, Eckdaten (auch Verstorbene), Leuchten samt Screenreader-Hinweis und Filter nach Filmen/Serien, zufälliger großer Titel (wechselt je Aufruf), `DiscoverScreen`- und `PersonScreen`-Widgets (Popular, Debounce-Suche, keine Treffer, Skeleton, Fehler + Retry, Navigation, ungültige `/person/:id`).
 - UI-Abgleich Person + Entdecken: Das Profilfoto füllt die Seitenbreite, Name und Lebensdaten stehen an seinem unteren Rand. Der Home-Knopf öffnet die Bibliothek. Das Filmografie-Raster zeigt Bibliothekstitel zuerst, mit Leuchten, und führt Regie- und Darstellerrollen weiter auf. Die Suche prüft die gerundete 0–100-Bewertung sowie Leuchten und Screenreader-Hinweis bei gespeicherten Titeln in Hell- und Dunkelmodus.
 - `TmdbClient`: 429 → Retry → Erfolg; 3× 429 → `TmdbFailure`.
@@ -66,7 +67,7 @@ flutter test
 firebase emulators:exec --only auth,firestore --project demo-movies "flutter test integration_test -d emulator-5554"
 ```
 
-Der Integrationstest braucht einen laufenden Android-Emulator oder iOS-Simulator (ID aus `flutter devices`). Er installiert die App und deinstalliert sie danach, ein vorhandener Stand auf dem Gerät geht dabei verloren.
+Der Integrationstest braucht einen laufenden Android-Emulator oder iOS-Simulator (ID aus `flutter devices`). Er installiert die App und deinstalliert sie danach, ein vorhandener Stand auf dem Gerät geht dabei verloren. In der CI läuft er auf einem Android-Emulator ([`integration.yml`](../../.github/workflows/integration.yml), [ADR-0023](../adr/0023-ci-auf-github-actions-ios-release-bei-codemagic.md)).
 ```powershell
 npm --prefix functions test
 ```
@@ -74,4 +75,4 @@ npm --prefix functions test
 npm --prefix functions run test:rules
 ```
 
-`test:rules` startet RTDB und Firestore für `demo-movies` und führt beide Rules-Suites sowie die Backend-Integration aus. Codemagic nutzt denselben Befehl für `checks` und `ios-testflight`.
+`test:rules` startet RTDB und Firestore für `demo-movies` und führt beide Rules-Suites sowie die Backend-Integration aus. GitHub Actions (`ci.yml`, Job `functions`) und Codemagic (`ios-testflight`) nutzen denselben Befehl.

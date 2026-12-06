@@ -6,10 +6,15 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/router.dart';
+import '../../../core/domain/discover_result.dart';
+import '../../../core/domain/media_ref.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/confirm_dialog.dart';
+import '../../../shared/widgets/discover_result_slivers.dart';
 import '../../auth/application/auth_providers.dart';
+import '../../discover/application/discover_providers.dart';
 import '../application/library_actions.dart';
+import '../application/library_catalog_providers.dart';
 import '../application/library_filter_providers.dart';
 import '../application/library_providers.dart';
 import '../domain/library_entry.dart';
@@ -18,13 +23,16 @@ import 'library_error_message.dart';
 import 'library_filter_sheet.dart';
 
 /// Startseite der App: Cover-Raster mit lokaler Suche, Filter und Sortierung.
-/// Langes Drücken löscht nach Rückfrage, mit UID-gebundenem Undo.
+/// Langes Drücken löscht nach Rückfrage, mit UID-gebundenem Undo. Findet die
+/// Suche in der Bibliothek nichts, schwenkt sie in den Katalog um.
 class LibraryScreen extends ConsumerStatefulWidget {
   const LibraryScreen({
     this.onSelectEntry,
     this.onOpenDiscover,
     this.onOpenWatchlists,
     this.onOpenSettings,
+    this.onSelectCatalogTitle,
+    this.onSelectCatalogPerson,
     super.key,
   });
 
@@ -32,6 +40,8 @@ class LibraryScreen extends ConsumerStatefulWidget {
   final VoidCallback? onOpenDiscover;
   final VoidCallback? onOpenWatchlists;
   final VoidCallback? onOpenSettings;
+  final void Function(MediaRef ref)? onSelectCatalogTitle;
+  final void Function(int personId)? onSelectCatalogPerson;
 
   @override
   ConsumerState<LibraryScreen> createState() => _LibraryScreenState();
@@ -79,6 +89,24 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
     _headerHeight.dispose();
     _headerOffset.dispose();
     super.dispose();
+  }
+
+  void _openCatalogTitle(MediaRef mediaRef) {
+    if (widget.onSelectCatalogTitle case final callback?) {
+      callback(mediaRef);
+      return;
+    }
+    final router = GoRouter.maybeOf(context);
+    if (router != null) unawaited(router.push<void>(Routes.title(mediaRef)));
+  }
+
+  void _openCatalogPerson(int personId) {
+    if (widget.onSelectCatalogPerson case final callback?) {
+      callback(personId);
+      return;
+    }
+    final router = GoRouter.maybeOf(context);
+    if (router != null) unawaited(router.push<void>(Routes.person(personId)));
   }
 
   Future<void> _confirmDelete(LibraryEntry entry) async {
@@ -146,6 +174,15 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
         );
       }
     });
+    // Der geteilte Entdecken-Suchbegriff entprellt die Katalogsuche.
+    ref.listen(libraryCatalogQueryProvider, (_, next) {
+      final discoverQuery = ref.read(discoverQueryProvider.notifier);
+      if (next == null) {
+        discoverQuery.clear();
+      } else {
+        discoverQuery.setQuery(next);
+      }
+    });
     ref.listen(libraryActionsProvider.select((state) => state.pendingUndo), (
       previous,
       next,
@@ -182,6 +219,8 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
     );
 
     final emptyLibrary = filtered is AsyncData && totalCount == 0;
+    final catalogQuery = ref.watch(libraryCatalogQueryProvider);
+    final catalogResults = ref.watch(libraryCatalogResultsProvider);
 
     return Scaffold(
       body: Stack(
@@ -198,62 +237,71 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                     builder: (_, height, _) => SizedBox(height: height),
                   ),
                 ),
-                switch (filtered) {
-                  AsyncLoading() => SliverFillRemaining(
-                    hasScrollBody: false,
-                    child: Center(
-                      child: Semantics(
-                        label: l10n.loading,
-                        child: const CircularProgressIndicator(),
+                if (catalogResults != null && catalogQuery != null)
+                  _CatalogSearchSlivers(
+                    query: catalogQuery,
+                    results: catalogResults,
+                    onSelectTitle: _openCatalogTitle,
+                    onSelectPerson: _openCatalogPerson,
+                  )
+                else
+                  switch (filtered) {
+                    AsyncLoading() => SliverFillRemaining(
+                      hasScrollBody: false,
+                      child: Center(
+                        child: Semantics(
+                          label: l10n.loading,
+                          child: const CircularProgressIndicator(),
+                        ),
                       ),
                     ),
-                  ),
-                  AsyncError(:final error) => SliverFillRemaining(
-                    hasScrollBody: false,
-                    child: _LibraryMessageState(
-                      icon: Icons.error_outline,
-                      title: l10n.libraryLoadErrorTitle,
-                      body: libraryErrorMessage(l10n, error),
-                      actionLabel: l10n.retry,
-                      onAction: () =>
-                          ref.read(libraryActionsProvider.notifier).retry(),
-                    ),
-                  ),
-                  AsyncData() when emptyLibrary => SliverFillRemaining(
-                    hasScrollBody: false,
-                    child: _LibraryMessageState(
-                      icon: Icons.movie_outlined,
-                      title: l10n.libraryEmptyTitle,
-                      body: l10n.libraryEmptyBody,
-                    ),
-                  ),
-                  AsyncData(:final value) when value.isEmpty =>
-                    SliverFillRemaining(
+                    AsyncError(:final error) => SliverFillRemaining(
                       hasScrollBody: false,
                       child: _LibraryMessageState(
-                        icon: Icons.search_off,
-                        title: l10n.libraryNoMatchesTitle,
-                        body: l10n.libraryNoMatchesBody,
-                        actionLabel: l10n.libraryResetFilters,
+                        icon: Icons.error_outline,
+                        title: l10n.libraryLoadErrorTitle,
+                        body: libraryErrorMessage(l10n, error),
+                        actionLabel: l10n.retry,
                         onAction: () =>
-                            ref.read(libraryFilterProvider.notifier).resetAll(),
+                            ref.read(libraryActionsProvider.notifier).retry(),
                       ),
                     ),
-                  AsyncData(:final value) => SliverSafeArea(
-                    top: false,
-                    minimum: const EdgeInsets.symmetric(horizontal: 16),
-                    sliver: SliverPadding(
-                      // Unten Platz, damit der FAB die letzte Reihe nicht verdeckt.
-                      padding: const EdgeInsets.only(top: 4, bottom: 96),
-                      sliver: LibraryCoverGrid(
-                        entries: value,
-                        onSelectEntry: widget.onSelectEntry,
-                        onDeleteEntry: (entry) =>
-                            unawaited(_confirmDelete(entry)),
+                    AsyncData() when emptyLibrary => SliverFillRemaining(
+                      hasScrollBody: false,
+                      child: _LibraryMessageState(
+                        icon: Icons.movie_outlined,
+                        title: l10n.libraryEmptyTitle,
+                        body: l10n.libraryEmptyBody,
                       ),
                     ),
-                  ),
-                },
+                    AsyncData(:final value) when value.isEmpty =>
+                      SliverFillRemaining(
+                        hasScrollBody: false,
+                        child: _LibraryMessageState(
+                          icon: Icons.search_off,
+                          title: l10n.libraryNoMatchesTitle,
+                          body: l10n.libraryNoMatchesBody,
+                          actionLabel: l10n.libraryResetFilters,
+                          onAction: () => ref
+                              .read(libraryFilterProvider.notifier)
+                              .resetAll(),
+                        ),
+                      ),
+                    AsyncData(:final value) => SliverSafeArea(
+                      top: false,
+                      minimum: const EdgeInsets.symmetric(horizontal: 16),
+                      sliver: SliverPadding(
+                        // Unten Platz, damit der FAB die letzte Reihe nicht verdeckt.
+                        padding: const EdgeInsets.only(top: 4, bottom: 96),
+                        sliver: LibraryCoverGrid(
+                          entries: value,
+                          onSelectEntry: widget.onSelectEntry,
+                          onDeleteEntry: (entry) =>
+                              unawaited(_confirmDelete(entry)),
+                        ),
+                      ),
+                    ),
+                  },
               ],
             ),
           ),
@@ -312,6 +360,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                               controller: _searchController,
                               focusNode: _searchFocus,
                               hasQuery: hasSearchQuery,
+                              catalogMode: catalogQuery != null,
                             ),
                           ),
                         ),
@@ -443,17 +492,20 @@ class _LibraryHeader extends StatelessWidget {
   }
 }
 
-/// Suchfeld als gefüllte Pille ohne Rahmen; „×“ leert die Suche.
+/// Suchfeld als gefüllte Pille ohne Rahmen; „×“ leert die Suche. Im
+/// Katalogmodus zeigt sie eine Weltkugel und eine Kontur in der Akzentfarbe.
 class _SearchPill extends ConsumerWidget {
   const _SearchPill({
     required this.controller,
     required this.focusNode,
     required this.hasQuery,
+    required this.catalogMode,
   });
 
   final TextEditingController controller;
   final FocusNode focusNode;
   final bool hasQuery;
+  final bool catalogMode;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -463,15 +515,20 @@ class _SearchPill extends ConsumerWidget {
       borderRadius: BorderRadius.all(Radius.circular(999)),
       borderSide: BorderSide.none,
     );
+    final accentBorder = shape.copyWith(
+      borderSide: BorderSide(color: colorScheme.primary, width: 1.5),
+    );
     return TextField(
       controller: controller,
       focusNode: focusNode,
       textInputAction: TextInputAction.search,
       decoration: InputDecoration(
         hintText: l10n.librarySearchHint,
-        prefixIcon: const Padding(
-          padding: EdgeInsetsDirectional.only(start: 16, end: 8),
-          child: Icon(Icons.search),
+        prefixIcon: Padding(
+          padding: const EdgeInsetsDirectional.only(start: 16, end: 8),
+          child: catalogMode
+              ? Icon(Icons.public, color: colorScheme.primary)
+              : const Icon(Icons.search),
         ),
         suffixIcon: hasQuery
             ? IconButton(
@@ -484,14 +541,141 @@ class _SearchPill extends ConsumerWidget {
         filled: true,
         fillColor: colorScheme.surfaceContainerHigh,
         border: shape,
-        enabledBorder: shape,
-        focusedBorder: shape.copyWith(
-          borderSide: BorderSide(color: colorScheme.primary, width: 1.5),
-        ),
+        enabledBorder: catalogMode ? accentBorder : shape,
+        focusedBorder: accentBorder,
         contentPadding: const EdgeInsets.symmetric(vertical: 10),
       ),
       onChanged: (query) =>
           ref.read(libraryFilterProvider.notifier).setSearchQuery(query),
+    );
+  }
+}
+
+/// Katalogtreffer unter der Bibliothekssuche, mit Hinweis und Weg zurück.
+class _CatalogSearchSlivers extends ConsumerWidget {
+  const _CatalogSearchSlivers({
+    required this.query,
+    required this.results,
+    required this.onSelectTitle,
+    required this.onSelectPerson,
+  });
+
+  /// Platz unter dem Raster, damit der FAB die letzte Reihe nicht verdeckt.
+  static const _bottomPadding = 96.0;
+
+  final String query;
+  final AsyncValue<List<DiscoverResult>> results;
+  final void Function(MediaRef ref) onSelectTitle;
+  final void Function(int personId) onSelectPerson;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final libraryRefs = ref.watch(discoverLibraryRefsProvider);
+    return SliverMainAxisGroup(
+      slivers: [
+        SliverToBoxAdapter(
+          child: SafeArea(
+            top: false,
+            bottom: false,
+            child: _CatalogBanner(
+              onBack: () => ref
+                  .read(libraryCatalogDismissalProvider.notifier)
+                  .dismiss(query),
+            ),
+          ),
+        ),
+        switch (results) {
+          AsyncData(:final value) when value.isNotEmpty => SliverSafeArea(
+            top: false,
+            minimum: EdgeInsets.zero,
+            sliver: DiscoverResultSlivers(
+              results: value,
+              libraryRefs: libraryRefs,
+              onSelectTitle: onSelectTitle,
+              onSelectPerson: onSelectPerson,
+              bottomPadding: _bottomPadding,
+            ),
+          ),
+          AsyncData() => SliverFillRemaining(
+            hasScrollBody: false,
+            child: _LibraryMessageState(
+              icon: Icons.search_off,
+              title: l10n.discoverNoResultsTitle,
+              body: l10n.discoverNoResultsBody(query),
+            ),
+          ),
+          AsyncError(:final error) => SliverFillRemaining(
+            hasScrollBody: false,
+            child: _LibraryMessageState(
+              icon: Icons.error_outline,
+              title: l10n.discoverLoadErrorTitle,
+              body: libraryErrorMessage(l10n, error),
+              actionLabel: l10n.retry,
+              onAction: () => ref.invalidate(discoverResultsProvider),
+            ),
+          ),
+          _ => SliverFillRemaining(
+            hasScrollBody: false,
+            child: Center(
+              child: Semantics(
+                label: l10n.loading,
+                child: const CircularProgressIndicator(),
+              ),
+            ),
+          ),
+        },
+      ],
+    );
+  }
+}
+
+class _CatalogBanner extends StatelessWidget {
+  const _CatalogBanner({required this.onBack});
+
+  final VoidCallback onBack;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
+      child: Material(
+        color: colorScheme.surfaceContainer,
+        borderRadius: const BorderRadius.all(Radius.circular(12)),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(12, 8, 4, 8),
+          child: Row(
+            children: [
+              Icon(Icons.info_outline, color: colorScheme.onSurfaceVariant),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l10n.libraryCatalogBannerTitle,
+                      style: theme.textTheme.titleSmall,
+                    ),
+                    Text(
+                      l10n.libraryCatalogBannerBody,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              TextButton(
+                onPressed: onBack,
+                child: Text(l10n.libraryCatalogBack),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

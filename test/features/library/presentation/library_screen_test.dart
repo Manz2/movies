@@ -4,11 +4,14 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:movies/core/domain/discover_result.dart';
 import 'package:movies/core/domain/media_ref.dart';
 import 'package:movies/core/domain/sort_option.dart';
 import 'package:movies/core/domain/title.dart';
 import 'package:movies/core/error/app_logger.dart';
 import 'package:movies/core/error/failure.dart';
+import 'package:movies/core/network/tmdb_client.dart';
 import 'package:movies/core/settings/device_settings.dart';
 import 'package:movies/features/auth/application/auth_providers.dart';
 import 'package:movies/features/auth/domain/auth_user.dart';
@@ -21,6 +24,15 @@ import 'package:movies/l10n/app_localizations_de.dart';
 import 'package:movies/shared/widgets/fsk_logo.dart';
 
 import '../../../helpers/fake_prefs.dart';
+
+class _MockTmdbClient extends Mock implements TmdbClient {}
+
+/// Katalog ohne Treffer: Die Bibliothekssuche schwenkt bei null Treffern um.
+TmdbClient _emptyCatalog() {
+  final client = _MockTmdbClient();
+  when(() => client.searchMulti(any())).thenAnswer((_) async => const []);
+  return client;
+}
 
 class _SilentLogger implements AppLogger {
   @override
@@ -166,6 +178,8 @@ void main() {
     // Handyformat: Im Standardfenster (800×600) liegt der Text der Kacheln
     // außerhalb des Bildschirms.
     Size size = const Size(400, 900),
+    TmdbClient? tmdb,
+    void Function(MediaRef ref)? onSelectCatalogTitle,
   }) {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
@@ -180,12 +194,13 @@ void main() {
           libraryRepositoryProvider.overrideWith(
             (ref) => repositories[ref.watch(currentUidProvider)],
           ),
+          if (tmdb != null) tmdbClientProvider.overrideWith((_) async => tmdb),
         ],
-        child: const MaterialApp(
-          locale: Locale('de'),
+        child: MaterialApp(
+          locale: const Locale('de'),
           supportedLocales: AppLocalizations.supportedLocales,
           localizationsDelegates: AppLocalizations.localizationsDelegates,
-          home: LibraryScreen(),
+          home: LibraryScreen(onSelectCatalogTitle: onSelectCatalogTitle),
         ),
       ),
     );
@@ -414,6 +429,7 @@ void main() {
         tester,
         authStream: auth.stream,
         repositories: {'empty': emptyRepo},
+        tmdb: _emptyCatalog(),
       );
       auth.add(const AuthUser(uid: 'empty', emailVerified: true));
       await tester.pumpAndSettle();
@@ -428,6 +444,11 @@ void main() {
       expect(find.text(l10n.libraryTotalCount(1)), findsOneWidget);
 
       await tester.enterText(find.byType(TextField), 'Matrix');
+      await tester.pump(const Duration(milliseconds: 350));
+      await tester.pumpAndSettle();
+      // Ohne Treffer schwenkt die Suche in den Katalog; „Zurück“ zeigt den
+      // Leerzustand der Bibliothek.
+      await tester.tap(find.text(l10n.libraryCatalogBack));
       await tester.pumpAndSettle();
       expect(find.text(l10n.libraryNoMatchesTitle), findsOneWidget);
       expect(find.text(l10n.libraryTotalCount(1)), findsOneWidget);
@@ -547,6 +568,111 @@ void main() {
     },
   );
 
+  group('Umschwenken in den Katalog', () {
+    const andor = DiscoverTitle(
+      ref: MediaRef(type: MediaType.tv, tmdbId: 83867),
+      summary: TitleSummary(title: 'Andor', year: 2022, voteAverage: 8.1),
+    );
+    late _MockTmdbClient tmdb;
+    late StreamController<AuthUser?> auth;
+    late _PendingWriteLibraryRepository repo;
+
+    setUp(() {
+      tmdb = _MockTmdbClient();
+      when(() => tmdb.searchMulti(any()))
+          .thenAnswer((_) async => const [andor]);
+      auth = StreamController<AuthUser?>.broadcast();
+      repo = _PendingWriteLibraryRepository([
+        _entry(id: 268, title: 'Batman', year: 1989),
+      ]);
+    });
+
+    tearDown(() async {
+      await auth.close();
+      await repo.dispose();
+    });
+
+    Future<void> search(WidgetTester tester, String query) async {
+      await tester.enterText(find.byType(TextField), query);
+      // 300 ms Debounce der Katalogsuche.
+      await tester.pump(const Duration(milliseconds: 350));
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> openLibrary(
+      WidgetTester tester, {
+      void Function(MediaRef ref)? onSelect,
+    }) async {
+      await pumpApp(
+        tester,
+        authStream: auth.stream,
+        repositories: {'a': repo},
+        tmdb: tmdb,
+        onSelectCatalogTitle: onSelect,
+      );
+      auth.add(const AuthUser(uid: 'a', emailVerified: true));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('zeigt Katalogtreffer, wenn die Bibliothek nichts findet', (
+      tester,
+    ) async {
+      final selected = <MediaRef>[];
+      await openLibrary(tester, onSelect: selected.add);
+
+      await search(tester, 'Andor');
+
+      verify(() => tmdb.searchMulti('Andor')).called(1);
+      expect(find.text(l10n.libraryCatalogBannerTitle), findsOneWidget);
+      expect(find.text('Batman'), findsNothing);
+      expect(find.text('Andor', skipOffstage: false), findsWidgets);
+      expect(find.byIcon(Icons.public), findsOneWidget);
+
+      await tester.tap(find.byKey(const ValueKey('tv_83867')));
+      expect(selected, [andor.ref]);
+    });
+
+    testWidgets('fragt den Katalog nicht, solange die Bibliothek trifft', (
+      tester,
+    ) async {
+      await openLibrary(tester);
+
+      await search(tester, 'Batman');
+
+      verifyNever(() => tmdb.searchMulti(any()));
+      expect(find.text(l10n.libraryCatalogBannerTitle), findsNothing);
+      expect(find.byKey(const ValueKey('movie_268')), findsOneWidget);
+    });
+
+    testWidgets(
+      'Zurück zeigt wieder die Bibliothek, neue Eingabe schwenkt neu',
+      (tester) async {
+        await openLibrary(tester);
+        await search(tester, 'Andor');
+
+        await tester.tap(find.text(l10n.libraryCatalogBack));
+        await tester.pumpAndSettle();
+
+        expect(find.text(l10n.libraryCatalogBannerTitle), findsNothing);
+        expect(find.text(l10n.libraryNoMatchesTitle), findsOneWidget);
+
+        await search(tester, 'Andors');
+        expect(find.text(l10n.libraryCatalogBannerTitle), findsOneWidget);
+      },
+    );
+
+    testWidgets('zeigt einen Hinweis, wenn auch der Katalog nichts findet', (
+      tester,
+    ) async {
+      when(() => tmdb.searchMulti(any())).thenAnswer((_) async => const []);
+      await openLibrary(tester);
+
+      await search(tester, 'Zzzz');
+
+      expect(find.text(l10n.discoverNoResultsTitle), findsOneWidget);
+    });
+  });
+
   testWidgets(
     'UID switch with an open undo hides undo and never writes to the newly active account',
     (tester) async {
@@ -623,7 +749,12 @@ void main() {
         await repo.dispose();
       });
 
-      await pumpApp(tester, authStream: auth.stream, repositories: {'a': repo});
+      await pumpApp(
+        tester,
+        authStream: auth.stream,
+        repositories: {'a': repo},
+        tmdb: _emptyCatalog(),
+      );
       auth.add(const AuthUser(uid: 'a', emailVerified: true));
       await tester.pumpAndSettle();
 

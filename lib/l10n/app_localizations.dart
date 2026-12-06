@@ -385,6 +385,24 @@ abstract class AppLocalizations {
   /// **'Filter zurücksetzen'**
   String get libraryResetFilters;
 
+  /// No description provided for @libraryCatalogBannerTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Nicht in deiner Bibliothek'**
+  String get libraryCatalogBannerTitle;
+
+  /// No description provided for @libraryCatalogBannerBody.
+  ///
+  /// In de, this message translates to:
+  /// **'Du siehst jetzt Treffer aus dem Katalog.'**
+  String get libraryCatalogBannerBody;
+
+  /// No description provided for @libraryCatalogBack.
+  ///
+  /// In de, this message translates to:
+  /// **'Zurück'**
+  String get libraryCatalogBack;
+
   /// No description provided for @libraryLoadErrorTitle.
   ///
   /// In de, this message translates to:

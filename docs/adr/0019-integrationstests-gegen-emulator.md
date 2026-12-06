@@ -1,6 +1,6 @@
 # ADR-0019: Integrationstests gegen den Emulator mit eigener Firebase-App
 
-- **Status:** angenommen
+- **Status:** angenommen; der Codemagic-Workflow `integration` ist durch [ADR-0023](0023-ci-auf-github-actions-ios-release-bei-codemagic.md) abgelöst
 - **Datum:** 2026-12-05
 
 ## Kontext

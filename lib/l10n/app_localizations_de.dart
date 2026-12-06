@@ -179,6 +179,16 @@ class AppLocalizationsDe extends AppLocalizations {
   String get libraryResetFilters => 'Filter zurücksetzen';
 
   @override
+  String get libraryCatalogBannerTitle => 'Nicht in deiner Bibliothek';
+
+  @override
+  String get libraryCatalogBannerBody =>
+      'Du siehst jetzt Treffer aus dem Katalog.';
+
+  @override
+  String get libraryCatalogBack => 'Zurück';
+
+  @override
   String get libraryLoadErrorTitle => 'Bibliothek konnte nicht geladen werden';
 
   @override

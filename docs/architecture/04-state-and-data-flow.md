@@ -80,6 +80,16 @@ flowchart TB
 - `activeWatchlistProvider` priorisiert lokale Auswahl → Deep-Link-ID (`/watchlists/:id`) → `userSettingsProvider.currentWatchlistId` → erste vorhandene Watchlist.
 - `updatedAt` wird immer mit `FieldValue.serverTimestamp()` gesetzt.
 
+## Bibliothekssuche schwenkt in den Katalog um
+
+Findet die Suche der Startseite nichts, zeigt sie die Treffer der Katalogsuche, statt nur „Keine Treffer“ zu melden.
+
+1. `libraryCatalogQueryProvider` liefert den getrimmten Suchbegriff, solange die gefilterte Bibliothek leer ist, die Bibliothek nicht leer ist, kein Filter aktiv ist (sonst liegt der leere Treffer an den Filtern) und der Nutzer nicht „Zurück“ gewählt hat. Sonst ist er `null`.
+2. `LibraryScreen` übergibt den Begriff per `ref.listen` an `discoverQueryProvider` (`setQuery`, bei `null` `clear`). Der Debounce von 300 ms und das Verwerfen veralteter Antworten bleiben damit an einer Stelle.
+3. `libraryCatalogResultsProvider` ist `null` ohne Umschwenken, gilt als ladend, bis `discoverQueryProvider` den Begriff übernommen hat (kein aufblitzendes „Keine Treffer“), und liefert danach `discoverResultsProvider`.
+4. `LibraryCatalogDismissal` merkt sich den Begriff, bei dem „Zurück“ gewählt wurde. Ein anderer Begriff schwenkt wieder um; der Provider hängt an `currentUidProvider`.
+5. Die Darstellung kommt aus `DiscoverResultSlivers` (`shared/widgets`); die Bibliothek nutzt dafür keinen Code aus `discover/presentation`.
+
 ## Detailseite, Discover & Person
 1. Navigation erfolgt **sofort** mit der `MediaRef` (`/title/movie/268`) bzw. Personen-ID (`/person/510`); vorhandene Daten aus `libraryEntryProvider(ref)` (Titel, Poster, Meta, Rating) werden sofort angezeigt.
 2. `titleDetailsProvider(ref)` und `personDetailsProvider(personId)` laden mit **einem** TMDB-Request alle Abschnitte (siehe [Externe Dienste](05-external-services.md#tmdb)) und deaktivieren automatische Riverpod-Retries (`retry: _noRetry`), weil `TmdbClient` Retries bereits behandelt. Die Posterfläche hat ab dem ersten Frame ihre endgültige Höhe. Solange Auszug oder Poster laden, zeigt sie mittig den `TitlePlaceholder` (derselbe Punkteschwarm: Filmklappe bei Filmen, Röhrenfernseher bei Serien); ohne Poster oder bei Fehlern steht die Figur still. Nachladende Abschnitte zeigen Skeletons, bei Fehlern erscheint ein lokalisierter Fehlerzustand mit Retry; es gibt keinen blockierenden Lade-Dialog.

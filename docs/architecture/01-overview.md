@@ -79,7 +79,7 @@ flowchart TB
 | Betrieb | `firebase_crashlytics`, `firebase_app_check` |
 | i18n | `gen-l10n` (ARB, `de`, später `en`) |
 | Backend | Cloud Functions (TypeScript, Node 22, Region `europe-west3`) |
-| CI | Codemagic |
+| CI | GitHub Actions (Prüfungen, Integrationstest), Codemagic (iOS-Release) |
 
 ## Glossar
 | Begriff | Bedeutung |

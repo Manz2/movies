@@ -28,7 +28,8 @@ Architecture Decision Records halten fest, **warum** eine Entscheidung getroffen
 | [0016](0016-offline-schreibpfade.md) | Watchlist-Items und Settings offline schreiben | angenommen |
 | [0017](0017-geraetelokale-email-verifizierung.md) | E-Mail-Verifizierung pro Konto und Installation | angenommen |
 | [0018](0018-abmelden-nur-nach-serverabgleich.md) | Abmelden erst nach Serverabgleich, sonst nur auf Bestätigung | angenommen |
-| [0019](0019-integrationstests-gegen-emulator.md) | Integrationstests gegen den Emulator mit eigener Firebase-App | angenommen |
+| [0019](0019-integrationstests-gegen-emulator.md) | Integrationstests gegen den Emulator mit eigener Firebase-App | angenommen, Workflow abgelöst durch 0023 |
 | [0020](0020-standardsortierung-pro-geraet.md) | Standardsortierung pro Gerät speichern | angenommen |
 | [0021](0021-youtube-trailer-player.md) | YouTube-Trailer im Querformat einbetten | angenommen |
 | [0022](0022-waehlbare-designs.md) | Wählbare Designs statt Hell/Dunkel-Schalter | angenommen |
+| [0023](0023-ci-auf-github-actions-ios-release-bei-codemagic.md) | Prüfungen in GitHub Actions, iOS-Release bei Codemagic | angenommen |

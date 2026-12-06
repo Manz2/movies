@@ -14,7 +14,7 @@ Gliederung angelehnt an [arc42](https://arc42.org/) in schlanker Form, Diagramme
 | 05 | [Externe Dienste](05-external-services.md) | TMDB, JustWatch, Oscar-Daten, Push/Cloud Functions, Nutzungsbedingungen |
 | 06 | [Sicherheit & Multi-Tenancy](06-security-and-multi-tenancy.md) | Security Rules, Nutzertrennung, App Check, Account-Löschung |
 | 07 | [Fehlerbehandlung & Observability](07-error-handling-and-observability.md) | `Failure`, Logging, Crashlytics |
-| 08 | [Umgebung, Konfiguration & CI](08-environments-config-ci.md) | Nur Prod und wie man dort sicher arbeitet, Emulator für Tests, Secrets, Codemagic |
+| 08 | [Umgebung, Konfiguration & CI](08-environments-config-ci.md) | Nur Prod und wie man dort sicher arbeitet, Emulator für Tests, Secrets, CI (GitHub Actions, Codemagic) |
 | 09 | [Teststrategie](09-testing.md) | Testpyramide, Werkzeuge, Konventionen |
 | 10 | [Performance](10-performance.md) | Budgets, Maßnahmen, Messung |
 
