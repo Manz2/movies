@@ -1,6 +1,6 @@
 # 11 – KI-Suche
 
-> **Status:** geplant – Konzept vom 2026-12-06, noch kein Code. Entscheidung: [ADR-0025](../adr/0025-ki-suche-ueber-cloud-function-und-gemini.md). Gestaltungsentwurf: [`docs/mockups/ki-suche.html`](../mockups/ki-suche.html), Variante B. Beim Umsetzen den Status auf `in Umsetzung` und `umgesetzt` setzen.
+> **Status:** in Umsetzung – Konzept vom 2026-12-06. Function `aiSearch` (`functions/src/ai/`) mit Tests und Rules-Test umgesetzt (noch nicht deployt, Modell-ID offen); App-Teil (Repository, Provider, Oberfläche) in Arbeit. Entscheidung: [ADR-0025](../adr/0025-ki-suche-ueber-cloud-function-und-gemini.md). Gestaltungsentwurf: [`docs/mockups/ki-suche.html`](../mockups/ki-suche.html), Variante B. Beim Umsetzen den Status auf `in Umsetzung` und `umgesetzt` setzen.
 
 ## Ziel
 Wer in „Entdecken“ nach etwas sucht, das die Titelsuche nicht kennt, bekommt trotzdem Treffer: bei Tippfehlern („weihanchstfilm mit tom hanx“) und bei Beschreibungen („Film, in dem einer auf dem Mars Kartoffeln anbaut“). Die KI antwortet **nicht mit Text, sondern mit Filmkacheln**, die wie normale Suchtreffer aussehen und sich genauso öffnen lassen.
@@ -57,7 +57,7 @@ Kein `BuildContext` unterhalb der Presentation, Zustand und DI nur über `@river
 ## Cloud Function `aiSearch`
 - **Art:** Callable (`onCall`), Region `europe-west3`, Node 22 wie die übrigen Functions ([ADR-0010](../adr/0010-functions-toolchain.md)), Ordner `functions/src/ai/`.
 - **Aufruf:** nur mit angemeldetem Nutzer (`request.auth`) und mit App-Check-Token im Monitoring-Modus wie der Rest ([Sicherheit](06-security-and-multi-tenancy.md#app-check)). Eingabe: `query`, höchstens 200 Zeichen, sonst `invalid-argument`.
-- **Modell:** Gemini der Flash-Klasse über Vertex AI. Die Function nutzt ihr Dienstkonto, es gibt keinen API-Key. Die Modell-ID steht in einer Umgebungsvariable (`AI_MODEL`), damit ein Wechsel kein Code-Change ist.
+- **Modell:** Gemini der Flash-Klasse über Vertex AI (`@google/genai`). Die Function nutzt ihr Dienstkonto, es gibt keinen API-Key. Die Modell-ID steht in der Umgebungsvariable `AI_MODEL` (kein Standardwert, fehlt sie, antwortet die Function mit `internal`), optional `AI_LOCATION` (Standard `europe-west3`), siehe [08](08-environments-config-ci.md#cloud-functions). Das Modell steckt hinter dem Interface `AiModel`, Tests nutzen einen Fake.
 - **Antwortformat:** festes JSON-Schema (Structured Output), niedrige Temperatur, Zeitlimit 15 s:
   ```json
   {
@@ -65,12 +65,14 @@ Kein `BuildContext` unterhalb der Presentation, Zustand und DI nur über `@river
     "suggestions": [{ "title": "Der Polarexpress", "year": 2004, "type": "movie", "reason": "Hanks spielt Schaffner und Weihnachtsmann." }]
   }
   ```
-  Die Function prüft die Antwort erneut, kürzt `reason` auf 100 Zeichen, begrenzt auf 8 Vorschläge und verwirft alles, was nicht zum Schema passt. Der Suchtext steht im Prompt klar abgegrenzt als Daten, nicht als Anweisung.
+  `year` und `reason` sind Pflicht, `year` eine ganze Zahl (1850–2100); Einträge ohne gültige Felder und Duplikate fallen weg. Die Function prüft die Antwort erneut, kürzt `reason` auf 100 Zeichen, begrenzt auf 8 Vorschläge und verwirft alles, was nicht zum Schema passt. Der Suchtext steht im Prompt klar abgegrenzt als Daten, nicht als Anweisung.
 - **Tageslimit:** 30 Aufrufe je Nutzer und Tag, gezählt in `users/{uid}/aiUsage/{JJJJ-MM-TT}`. Das Dokument schreibt nur die Function. Die [Rules](06-security-and-multi-tenancy.md#security-rules-firestore) sperren unbekannte Pfade für Clients bereits, ein Rules-Test hält das fest. Bei Überschreitung antwortet die Function mit `resource-exhausted`. Die Löschung des Accounts entfernt die Zähler mit `users/{uid}`.
 - **Kosten:** Eine Anfrage hat wenige hundert Token. Das Tageslimit begrenzt das Risiko in der Prod-Umgebung ([ADR-0009](../adr/0009-nur-prod-umgebung.md)). Zusätzlich ein Budget-Alarm im Google-Cloud-Projekt.
 
 ## Fehlerbehandlung
 Neue Variante `AiFailure(reason)` in `Failure` (`quotaExceeded`, `unavailable`). Abbildung der Callable-Codes: `resource-exhausted` → `quotaExceeded`, `unavailable`/`deadline-exceeded`/`internal` → `unavailable`, fehlende Verbindung → `NetworkFailure`. Die UI zeigt im KI-Bereich eine Meldung mit Text aus den ARB-Dateien und fällt auf die normale Leere-Ansicht zurück, ohne Snackbar ([ADR-0024](../adr/0024-rueckmeldungen-ohne-snackbar.md)). Die Function loggt nur Fehlerart und Dauer, **nie den Suchtext oder die UID**.
+
+Fehlercodes der Function: `unauthenticated` (nicht angemeldet), `invalid-argument` (`query` fehlt, leer oder über 200 Zeichen), `resource-exhausted` (Tageslimit), `unavailable` (Modellfehler), `deadline-exceeded` (Modell antwortet nicht binnen 15 s), `internal` (Antwort verletzt das Schema oder `AI_MODEL` fehlt). Das Limit zählt einen Aufruf, bevor das Modell gefragt wird; fehlgeschlagene Modellaufrufe werden nicht erstattet.
 
 ## Datenschutz
 - Der Suchtext geht an Google (Vertex AI, Dienstkonto, kein Training mit Kundendaten nach den Vertex-Bedingungen). Die UID erreicht das Modell nicht. Die App speichert keine Suchtexte und keinen KI-Verlauf.

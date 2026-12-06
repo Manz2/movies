@@ -6,5 +6,6 @@ import { initializeApp } from "firebase-admin/app";
 
 initializeApp();
 
+export * from "./ai";
 export * from "./alerts";
 export * from "./users";

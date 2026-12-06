@@ -127,7 +127,9 @@ Die Firestore-Datenbank `(default)` liegt in `europe-west3` (Native-Modus, angel
 Die Function liest `TMDB_API_KEY` aus `functions/.env` (gitignored, wird beim Deploy mit übertragen):
 ```
 TMDB_API_KEY=<key>
+AI_MODEL=<Gemini-Modell-ID>
 ```
+`AI_MODEL` ist die Modell-ID der KI-Suche ([11](11-ai-search.md)); sie hat keinen Standardwert, ohne sie antwortet `aiSearch` mit `internal`. Optional `AI_LOCATION` (Vertex-AI-Region, Standard `europe-west3`); das Modell muss dort verfügbar sein. Die Function braucht keinen API-Key: Sie ruft Vertex AI mit ihrem Dienstkonto auf. Voraussetzung vor dem ersten Deploy: die Vertex AI API (`aiplatform.googleapis.com`) im Projekt aktivieren und dem Laufzeit-Dienstkonto der Functions die Rolle `roles/aiplatform.user` (Vertex AI User) geben.
 Befehle (Node 22):
 ```powershell
 npm --prefix functions ci

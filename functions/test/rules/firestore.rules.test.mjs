@@ -196,3 +196,17 @@ test('settings, watchlists, items and alerts validate their own fields', async (
   }
   await assertSucceeds(setDoc(alertRef, { ...alert, tokens: [] }));
 });
+
+test('aiUsage counters are neither readable nor writable for clients, only the Function writes them', async () => {
+  const path = `${userPath}/aiUsage/2026-12-06`;
+  await env.withSecurityRulesDisabled(async (context) => {
+    await setDoc(doc(context.firestore(), path), { count: 1 });
+  });
+  for (const client of [owner, stranger, anonymous]) {
+    await assertFails(getDoc(doc(client, path)));
+    await assertFails(setDoc(doc(client, path), { count: 0 }));
+    await assertFails(updateDoc(doc(client, path), { count: 0 }));
+    await assertFails(deleteDoc(doc(client, path)));
+    await assertFails(getDocs(collection(client, userPath, 'aiUsage')));
+  }
+});
