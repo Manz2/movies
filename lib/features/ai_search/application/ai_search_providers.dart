@@ -17,6 +17,12 @@ part 'ai_search_providers.g.dart';
 /// Kürzester Suchbegriff, für den die KI einspringt.
 const aiSearchMinQueryLength = 3;
 
+/// Pause nach der letzten Änderung des Suchbegriffs, bevor die KI fragt.
+///
+/// Sie kommt zur Wartezeit der Titelsuche hinzu. So startet die KI nicht bei
+/// jeder kurzen Tippunterbrechung, und der Nutzer muss nichts bestätigen.
+const aiSearchPause = Duration(milliseconds: 1000);
+
 Duration? _noRetry(int retryCount, Object error) => null;
 
 /// „Nur nach Titel suchen“: schaltet die KI für die aktuelle Suche ab.
@@ -49,6 +55,10 @@ Future<AiSearchOutcome?> aiSearch(Ref ref, String query) async {
   if (uid == null || titleOnly || term.length < aiSearchMinQueryLength) {
     return null;
   }
+  // Erst nach einer Tipppause fragen. Ändert sich der Begriff vorher, verliert
+  // dieses Provider-Exemplar seinen Zuhörer und die Wartezeit endet ohne Aufruf.
+  if (!await _waitForPause(ref)) return null;
+
   // Je Begriff halten (kein zweiter KI-Aufruf); Nutzerwechsel und Schalter
   // bauen das Ergebnis über die Watches oben neu auf.
   ref.keepAlive();
@@ -60,14 +70,38 @@ Future<AiSearchOutcome?> aiSearch(Ref ref, String query) async {
   if (titleResults.isNotEmpty) return null;
 
   final result = await ref.watch(aiSearchRepositoryProvider).search(term);
-  final hits = await _resolve(client, result.suggestions);
-  return AiSearchOutcome(interpretation: result.interpretation, hits: hits);
+  final (titles, people) = await (
+    _resolve(client, result.suggestions),
+    _resolvePeople(client, result.people),
+  ).wait;
+  // Scheitern alle TMDB-Anfragen, kommt der Fehler an; sonst zählen die Treffer.
+  final failure = titles.failure ?? people.failure;
+  if (failure != null && titles.hits.isEmpty && people.people.isEmpty) {
+    throw failure;
+  }
+  return AiSearchOutcome(
+    interpretation: result.interpretation,
+    hits: titles.hits,
+    people: people.people,
+  );
+}
+
+/// Wartet [aiSearchPause]; `false`, wenn der Provider vorher verworfen wird.
+Future<bool> _waitForPause(Ref ref) {
+  final done = Completer<bool>();
+  final timer = ref.read(discoverTimerFactoryProvider)(aiSearchPause, () {
+    if (!done.isCompleted) done.complete(true);
+  });
+  ref.onDispose(() {
+    timer.cancel();
+    if (!done.isCompleted) done.complete(false);
+  });
+  return done.future;
 }
 
 /// Löst die Vorschläge parallel über TMDB auf. Reihenfolge der KI, Duplikate
-/// und unbekannte Titel entfallen. Scheitern alle Anfragen, wird der erste
-/// Fehler weitergereicht.
-Future<List<AiSearchHit>> _resolve(
+/// und unbekannte Titel entfallen. Ein Fehler wird mitgegeben, nicht geworfen.
+Future<({List<AiSearchHit> hits, Failure? failure})> _resolve(
   TmdbClient client,
   List<AiSuggestion> suggestions,
 ) async {
@@ -76,16 +110,52 @@ Future<List<AiSearchHit>> _resolve(
   ]);
   final matches = [for (final attempt in attempts) attempt.title];
   final failure = attempts.map((a) => a.failure).nonNulls.firstOrNull;
-  if (failure != null && matches.every((match) => match == null)) {
-    throw failure;
-  }
 
   final seen = <MediaRef>{};
-  return [
+  final hits = [
     for (var i = 0; i < matches.length; i++)
       if (matches[i] case final title? when seen.add(title.ref))
         AiSearchHit(title: title, reason: suggestions[i].reason),
   ];
+  return (hits: hits, failure: failure);
+}
+
+/// Löst die genannten Personen über TMDB auf: je Name der passendste
+/// Personentreffer (gleicher Name vor dem ersten), ohne Duplikate.
+Future<({List<DiscoverPerson> people, Failure? failure})> _resolvePeople(
+  TmdbClient client,
+  List<AiPersonSuggestion> suggestions,
+) async {
+  final attempts = await Future.wait([
+    for (final suggestion in suggestions) _tryPerson(client, suggestion),
+  ]);
+  final failure = attempts.map((a) => a.failure).nonNulls.firstOrNull;
+  final seen = <int>{};
+  final people = [
+    for (final attempt in attempts)
+      if (attempt.person case final person? when seen.add(person.personId))
+        person,
+  ];
+  return (people: people, failure: failure);
+}
+
+typedef _PersonAttempt = ({DiscoverPerson? person, Failure? failure});
+
+Future<_PersonAttempt> _tryPerson(
+  TmdbClient client,
+  AiPersonSuggestion suggestion,
+) async {
+  try {
+    final results = await client.searchMulti(suggestion.name);
+    final people = results.whereType<DiscoverPerson>().toList();
+    final wanted = suggestion.name.toLowerCase();
+    final match =
+        people.where((p) => p.name.toLowerCase() == wanted).firstOrNull ??
+        people.firstOrNull;
+    return (person: match, failure: null);
+  } on Failure catch (failure) {
+    return (person: null, failure: failure);
+  }
 }
 
 Future<DiscoverTitle?> _lookup(

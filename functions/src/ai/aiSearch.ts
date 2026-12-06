@@ -7,7 +7,7 @@ import { parseModelResponse, type AiSearchResponse } from "./schema";
 import { consumeDailyQuota } from "./usage";
 
 export const MAX_QUERY_LENGTH = 200;
-export const MODEL_TIMEOUT_MS = 15_000;
+export const MODEL_TIMEOUT_MS = 25_000;
 
 export interface AiSearchDeps {
   createModel: () => AiModel;

@@ -16,5 +16,6 @@
       "type": "movie",
       "reason": "Herzerwärmend, spielt zum Teil an Weihnachten."
     }
-  ]
+  ],
+  "people": [{ "name": "Tom Hanks" }]
 }

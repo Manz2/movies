@@ -9,13 +9,37 @@ describe("parseModelResponse", () => {
       interpretation: [{ kind: "occasion", label: "Weihnachten" }],
       suggestions: [valid],
     });
-    expect(result).toEqual({ interpretation: [{ kind: "occasion", label: "Weihnachten" }], suggestions: [valid] });
+    expect(result).toEqual({ interpretation: [{ kind: "occasion", label: "Weihnachten" }], suggestions: [valid], people: [] });
   });
 
   it.each([null, "text", [], 3, {}, { suggestions: [] }, { interpretation: [] }, { interpretation: {}, suggestions: [] }])(
     "rejects non-conforming top level %j", (raw) => {
       expect(parseModelResponse(raw)).toBeNull();
     });
+
+  it("liest Personen, verwirft ungültige und doppelte und begrenzt auf 4", () => {
+    const result = parseModelResponse({
+      interpretation: [],
+      suggestions: [],
+      people: [
+        { name: "Tom Hanks" },
+        { name: "tom hanks" },
+        { name: "" },
+        { name: 7 },
+        "Text",
+        { name: "Meg Ryan" },
+        { name: "Rita Wilson" },
+        { name: "Tim Allen" },
+        { name: "Zu viel" },
+      ],
+    });
+    expect(result?.people).toEqual([{ name: "Tom Hanks" }, { name: "Meg Ryan" }, { name: "Rita Wilson" }, { name: "Tim Allen" }]);
+  });
+
+  it("behandelt fehlende oder falsch getypte Personenliste als leer", () => {
+    expect(parseModelResponse({ interpretation: [], suggestions: [] })?.people).toEqual([]);
+    expect(parseModelResponse({ interpretation: [], suggestions: [], people: "Tom" })?.people).toEqual([]);
+  });
 
   it("truncates reason to 100 characters", () => {
     const result = parseModelResponse({ interpretation: [], suggestions: [{ ...valid, reason: "x".repeat(300) }] });

@@ -284,7 +284,8 @@ as String,
 /// @nodoc
 mixin _$AiSearchOutcome {
 
- List<AiInterpretation> get interpretation; List<AiSearchHit> get hits;
+ List<AiInterpretation> get interpretation; List<AiSearchHit> get hits;/// Von der KI genannte Personen, von TMDB bestätigt.
+ List<DiscoverPerson> get people;
 /// Create a copy of AiSearchOutcome
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -296,20 +297,20 @@ $AiSearchOutcomeCopyWith<AiSearchOutcome> get copyWith => _$AiSearchOutcomeCopyW
 @override
 bool operator ==(Object other) {
   final _this = this as AiSearchOutcome;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AiSearchOutcome&&const DeepCollectionEquality().equals(other.interpretation, _this.interpretation)&&const DeepCollectionEquality().equals(other.hits, _this.hits));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AiSearchOutcome&&const DeepCollectionEquality().equals(other.interpretation, _this.interpretation)&&const DeepCollectionEquality().equals(other.hits, _this.hits)&&const DeepCollectionEquality().equals(other.people, _this.people));
 }
 
 
 @override
 int get hashCode {
   final _this = this as AiSearchOutcome;
-  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.interpretation),const DeepCollectionEquality().hash(_this.hits));
+  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.interpretation),const DeepCollectionEquality().hash(_this.hits),const DeepCollectionEquality().hash(_this.people));
 }
 
 @override
 String toString() {
   final _this = this as AiSearchOutcome;
-  return 'AiSearchOutcome(interpretation: ${_this.interpretation}, hits: ${_this.hits})';
+  return 'AiSearchOutcome(interpretation: ${_this.interpretation}, hits: ${_this.hits}, people: ${_this.people})';
 }
 
 
@@ -320,7 +321,7 @@ abstract mixin class $AiSearchOutcomeCopyWith<$Res>  {
   factory $AiSearchOutcomeCopyWith(AiSearchOutcome value, $Res Function(AiSearchOutcome) _then) = _$AiSearchOutcomeCopyWithImpl;
 @useResult
 $Res call({
- List<AiInterpretation> interpretation, List<AiSearchHit> hits
+ List<AiInterpretation> interpretation, List<AiSearchHit> hits, List<DiscoverPerson> people
 });
 
 
@@ -337,11 +338,12 @@ class _$AiSearchOutcomeCopyWithImpl<$Res>
 
 /// Create a copy of AiSearchOutcome
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? interpretation = null,Object? hits = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? interpretation = null,Object? hits = null,Object? people = null,}) {
   return _then(AiSearchOutcome(
 interpretation: null == interpretation ? _self.interpretation : interpretation // ignore: cast_nullable_to_non_nullable
 as List<AiInterpretation>,hits: null == hits ? _self.hits : hits // ignore: cast_nullable_to_non_nullable
-as List<AiSearchHit>,
+as List<AiSearchHit>,people: null == people ? _self.people : people // ignore: cast_nullable_to_non_nullable
+as List<DiscoverPerson>,
   ));
 }
 
@@ -426,10 +428,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( List<AiInterpretation> interpretation,  List<AiSearchHit> hits)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( List<AiInterpretation> interpretation,  List<AiSearchHit> hits,  List<DiscoverPerson> people)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _AiSearchOutcome() when $default != null:
-return $default(_that.interpretation,_that.hits);case _:
+return $default(_that.interpretation,_that.hits,_that.people);case _:
   return orElse();
 
 }
@@ -447,10 +449,10 @@ return $default(_that.interpretation,_that.hits);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( List<AiInterpretation> interpretation,  List<AiSearchHit> hits)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( List<AiInterpretation> interpretation,  List<AiSearchHit> hits,  List<DiscoverPerson> people)  $default,) {final _that = this;
 switch (_that) {
 case _AiSearchOutcome():
-return $default(_that.interpretation,_that.hits);case _:
+return $default(_that.interpretation,_that.hits,_that.people);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -467,10 +469,10 @@ return $default(_that.interpretation,_that.hits);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( List<AiInterpretation> interpretation,  List<AiSearchHit> hits)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( List<AiInterpretation> interpretation,  List<AiSearchHit> hits,  List<DiscoverPerson> people)?  $default,) {final _that = this;
 switch (_that) {
 case _AiSearchOutcome() when $default != null:
-return $default(_that.interpretation,_that.hits);case _:
+return $default(_that.interpretation,_that.hits,_that.people);case _:
   return null;
 
 }
@@ -482,7 +484,7 @@ return $default(_that.interpretation,_that.hits);case _:
 
 
 class _AiSearchOutcome implements AiSearchOutcome {
-  const _AiSearchOutcome({ List<AiInterpretation> interpretation = const <AiInterpretation>[],  List<AiSearchHit> hits = const <AiSearchHit>[]}): _interpretation = interpretation,_hits = hits;
+  const _AiSearchOutcome({ List<AiInterpretation> interpretation = const <AiInterpretation>[],  List<AiSearchHit> hits = const <AiSearchHit>[],  List<DiscoverPerson> people = const <DiscoverPerson>[]}): _interpretation = interpretation,_hits = hits,_people = people;
   
 
  final  List<AiInterpretation> _interpretation;
@@ -499,6 +501,15 @@ class _AiSearchOutcome implements AiSearchOutcome {
   return EqualUnmodifiableListView(_hits);
 }
 
+/// Von der KI genannte Personen, von TMDB bestätigt.
+ final  List<DiscoverPerson> _people;
+/// Von der KI genannte Personen, von TMDB bestätigt.
+@override@JsonKey() List<DiscoverPerson> get people {
+  if (_people is EqualUnmodifiableListView) return _people;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_people);
+}
+
 
 /// Create a copy of AiSearchOutcome
 /// with the given fields replaced by the non-null parameter values.
@@ -510,18 +521,18 @@ _$AiSearchOutcomeCopyWith<_AiSearchOutcome> get copyWith => __$AiSearchOutcomeCo
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AiSearchOutcome&&const DeepCollectionEquality().equals(other.interpretation, _interpretation)&&const DeepCollectionEquality().equals(other.hits, _hits));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AiSearchOutcome&&const DeepCollectionEquality().equals(other.interpretation, _interpretation)&&const DeepCollectionEquality().equals(other.hits, _hits)&&const DeepCollectionEquality().equals(other.people, _people));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_interpretation),const DeepCollectionEquality().hash(_hits));
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_interpretation),const DeepCollectionEquality().hash(_hits),const DeepCollectionEquality().hash(_people));
 }
 
 @override
 String toString() {
-    return 'AiSearchOutcome(interpretation: $interpretation, hits: $hits)';
+    return 'AiSearchOutcome(interpretation: $interpretation, hits: $hits, people: $people)';
 }
 
 
@@ -532,7 +543,7 @@ abstract mixin class _$AiSearchOutcomeCopyWith<$Res> implements $AiSearchOutcome
   factory _$AiSearchOutcomeCopyWith(_AiSearchOutcome value, $Res Function(_AiSearchOutcome) _then) = __$AiSearchOutcomeCopyWithImpl;
 @override @useResult
 $Res call({
- List<AiInterpretation> interpretation, List<AiSearchHit> hits
+ List<AiInterpretation> interpretation, List<AiSearchHit> hits, List<DiscoverPerson> people
 });
 
 
@@ -549,11 +560,12 @@ class __$AiSearchOutcomeCopyWithImpl<$Res>
 
 /// Create a copy of AiSearchOutcome
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? interpretation = null,Object? hits = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? interpretation = null,Object? hits = null,Object? people = null,}) {
   return _then(_AiSearchOutcome(
 interpretation: null == interpretation ? _self._interpretation : interpretation // ignore: cast_nullable_to_non_nullable
 as List<AiInterpretation>,hits: null == hits ? _self._hits : hits // ignore: cast_nullable_to_non_nullable
-as List<AiSearchHit>,
+as List<AiSearchHit>,people: null == people ? _self._people : people // ignore: cast_nullable_to_non_nullable
+as List<DiscoverPerson>,
   ));
 }
 

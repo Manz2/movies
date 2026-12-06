@@ -286,6 +286,270 @@ as String,
 }
 
 /// @nodoc
+mixin _$AiPersonSuggestion {
+
+ String get name;
+/// Create a copy of AiPersonSuggestion
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$AiPersonSuggestionCopyWith<AiPersonSuggestion> get copyWith => _$AiPersonSuggestionCopyWithImpl<AiPersonSuggestion>(this as AiPersonSuggestion, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+  final _this = this as AiPersonSuggestion;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AiPersonSuggestion&&(identical(other.name, _this.name) || other.name == _this.name));
+}
+
+
+@override
+int get hashCode {
+  final _this = this as AiPersonSuggestion;
+  return Object.hash(runtimeType,_this.name);
+}
+
+@override
+String toString() {
+  final _this = this as AiPersonSuggestion;
+  return 'AiPersonSuggestion(name: ${_this.name})';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $AiPersonSuggestionCopyWith<$Res>  {
+  factory $AiPersonSuggestionCopyWith(AiPersonSuggestion value, $Res Function(AiPersonSuggestion) _then) = _$AiPersonSuggestionCopyWithImpl;
+@useResult
+$Res call({
+ String name
+});
+
+
+
+
+}
+/// @nodoc
+class _$AiPersonSuggestionCopyWithImpl<$Res>
+    implements $AiPersonSuggestionCopyWith<$Res> {
+  _$AiPersonSuggestionCopyWithImpl(this._self, this._then);
+
+  final AiPersonSuggestion _self;
+  final $Res Function(AiPersonSuggestion) _then;
+
+/// Create a copy of AiPersonSuggestion
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') @override $Res call({Object? name = null,}) {
+  return _then(AiPersonSuggestion(
+name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+}
+
+
+/// Adds pattern-matching-related methods to [AiPersonSuggestion].
+extension AiPersonSuggestionPatterns on AiPersonSuggestion {
+/// A variant of `map` that fallback to returning `orElse`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>(TResult Function( _AiPersonSuggestion value)?  $default,{required TResult orElse(),}){
+final _that = this;
+switch (_that) {
+case _AiPersonSuggestion() when $default != null:
+return $default(_that);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// Callbacks receives the raw object, upcasted.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case final Subclass2 value:
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult map<TResult extends Object?>(TResult Function( _AiPersonSuggestion value)  $default,){
+final _that = this;
+switch (_that) {
+case _AiPersonSuggestion():
+return $default(_that);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `map` that fallback to returning `null`.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case final Subclass value:
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>(TResult? Function( _AiPersonSuggestion value)?  $default,){
+final _that = this;
+switch (_that) {
+case _AiPersonSuggestion() when $default != null:
+return $default(_that);case _:
+  return null;
+
+}
+}
+/// A variant of `when` that fallback to an `orElse` callback.
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return orElse();
+/// }
+/// ```
+
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String name)?  $default,{required TResult orElse(),}) {final _that = this;
+switch (_that) {
+case _AiPersonSuggestion() when $default != null:
+return $default(_that.name);case _:
+  return orElse();
+
+}
+}
+/// A `switch`-like method, using callbacks.
+///
+/// As opposed to `map`, this offers destructuring.
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case Subclass2(:final field2):
+///     return ...;
+/// }
+/// ```
+
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String name)  $default,) {final _that = this;
+switch (_that) {
+case _AiPersonSuggestion():
+return $default(_that.name);case _:
+  throw StateError('Unexpected subclass');
+
+}
+}
+/// A variant of `when` that fallback to returning `null`
+///
+/// It is equivalent to doing:
+/// ```dart
+/// switch (sealedClass) {
+///   case Subclass(:final field):
+///     return ...;
+///   case _:
+///     return null;
+/// }
+/// ```
+
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String name)?  $default,) {final _that = this;
+switch (_that) {
+case _AiPersonSuggestion() when $default != null:
+return $default(_that.name);case _:
+  return null;
+
+}
+}
+
+}
+
+/// @nodoc
+
+
+class _AiPersonSuggestion implements AiPersonSuggestion {
+  const _AiPersonSuggestion({required this.name});
+  
+
+@override final  String name;
+
+/// Create a copy of AiPersonSuggestion
+/// with the given fields replaced by the non-null parameter values.
+@override @JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+_$AiPersonSuggestionCopyWith<_AiPersonSuggestion> get copyWith => __$AiPersonSuggestionCopyWithImpl<_AiPersonSuggestion>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AiPersonSuggestion&&(identical(other.name, name) || other.name == name));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,name);
+}
+
+@override
+String toString() {
+    return 'AiPersonSuggestion(name: $name)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class _$AiPersonSuggestionCopyWith<$Res> implements $AiPersonSuggestionCopyWith<$Res> {
+  factory _$AiPersonSuggestionCopyWith(_AiPersonSuggestion value, $Res Function(_AiPersonSuggestion) _then) = __$AiPersonSuggestionCopyWithImpl;
+@override @useResult
+$Res call({
+ String name
+});
+
+
+
+
+}
+/// @nodoc
+class __$AiPersonSuggestionCopyWithImpl<$Res>
+    implements _$AiPersonSuggestionCopyWith<$Res> {
+  __$AiPersonSuggestionCopyWithImpl(this._self, this._then);
+
+  final _AiPersonSuggestion _self;
+  final $Res Function(_AiPersonSuggestion) _then;
+
+/// Create a copy of AiPersonSuggestion
+/// with the given fields replaced by the non-null parameter values.
+@override @pragma('vm:prefer-inline') $Res call({Object? name = null,}) {
+  return _then(_AiPersonSuggestion(
+name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
+as String,
+  ));
+}
+
+
+}
+
+/// @nodoc
 mixin _$AiInterpretation {
 
  AiInterpretationKind get kind; String get label;
@@ -555,7 +819,7 @@ as String,
 /// @nodoc
 mixin _$AiSearchResult {
 
- List<AiInterpretation> get interpretation; List<AiSuggestion> get suggestions;
+ List<AiInterpretation> get interpretation; List<AiSuggestion> get suggestions; List<AiPersonSuggestion> get people;
 /// Create a copy of AiSearchResult
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -567,20 +831,20 @@ $AiSearchResultCopyWith<AiSearchResult> get copyWith => _$AiSearchResultCopyWith
 @override
 bool operator ==(Object other) {
   final _this = this as AiSearchResult;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AiSearchResult&&const DeepCollectionEquality().equals(other.interpretation, _this.interpretation)&&const DeepCollectionEquality().equals(other.suggestions, _this.suggestions));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AiSearchResult&&const DeepCollectionEquality().equals(other.interpretation, _this.interpretation)&&const DeepCollectionEquality().equals(other.suggestions, _this.suggestions)&&const DeepCollectionEquality().equals(other.people, _this.people));
 }
 
 
 @override
 int get hashCode {
   final _this = this as AiSearchResult;
-  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.interpretation),const DeepCollectionEquality().hash(_this.suggestions));
+  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.interpretation),const DeepCollectionEquality().hash(_this.suggestions),const DeepCollectionEquality().hash(_this.people));
 }
 
 @override
 String toString() {
   final _this = this as AiSearchResult;
-  return 'AiSearchResult(interpretation: ${_this.interpretation}, suggestions: ${_this.suggestions})';
+  return 'AiSearchResult(interpretation: ${_this.interpretation}, suggestions: ${_this.suggestions}, people: ${_this.people})';
 }
 
 
@@ -591,7 +855,7 @@ abstract mixin class $AiSearchResultCopyWith<$Res>  {
   factory $AiSearchResultCopyWith(AiSearchResult value, $Res Function(AiSearchResult) _then) = _$AiSearchResultCopyWithImpl;
 @useResult
 $Res call({
- List<AiInterpretation> interpretation, List<AiSuggestion> suggestions
+ List<AiInterpretation> interpretation, List<AiSuggestion> suggestions, List<AiPersonSuggestion> people
 });
 
 
@@ -608,11 +872,12 @@ class _$AiSearchResultCopyWithImpl<$Res>
 
 /// Create a copy of AiSearchResult
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? interpretation = null,Object? suggestions = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? interpretation = null,Object? suggestions = null,Object? people = null,}) {
   return _then(AiSearchResult(
 interpretation: null == interpretation ? _self.interpretation : interpretation // ignore: cast_nullable_to_non_nullable
 as List<AiInterpretation>,suggestions: null == suggestions ? _self.suggestions : suggestions // ignore: cast_nullable_to_non_nullable
-as List<AiSuggestion>,
+as List<AiSuggestion>,people: null == people ? _self.people : people // ignore: cast_nullable_to_non_nullable
+as List<AiPersonSuggestion>,
   ));
 }
 
@@ -697,10 +962,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( List<AiInterpretation> interpretation,  List<AiSuggestion> suggestions)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( List<AiInterpretation> interpretation,  List<AiSuggestion> suggestions,  List<AiPersonSuggestion> people)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _AiSearchResult() when $default != null:
-return $default(_that.interpretation,_that.suggestions);case _:
+return $default(_that.interpretation,_that.suggestions,_that.people);case _:
   return orElse();
 
 }
@@ -718,10 +983,10 @@ return $default(_that.interpretation,_that.suggestions);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( List<AiInterpretation> interpretation,  List<AiSuggestion> suggestions)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( List<AiInterpretation> interpretation,  List<AiSuggestion> suggestions,  List<AiPersonSuggestion> people)  $default,) {final _that = this;
 switch (_that) {
 case _AiSearchResult():
-return $default(_that.interpretation,_that.suggestions);case _:
+return $default(_that.interpretation,_that.suggestions,_that.people);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -738,10 +1003,10 @@ return $default(_that.interpretation,_that.suggestions);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( List<AiInterpretation> interpretation,  List<AiSuggestion> suggestions)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( List<AiInterpretation> interpretation,  List<AiSuggestion> suggestions,  List<AiPersonSuggestion> people)?  $default,) {final _that = this;
 switch (_that) {
 case _AiSearchResult() when $default != null:
-return $default(_that.interpretation,_that.suggestions);case _:
+return $default(_that.interpretation,_that.suggestions,_that.people);case _:
   return null;
 
 }
@@ -753,7 +1018,7 @@ return $default(_that.interpretation,_that.suggestions);case _:
 
 
 class _AiSearchResult implements AiSearchResult {
-  const _AiSearchResult({ List<AiInterpretation> interpretation = const <AiInterpretation>[],  List<AiSuggestion> suggestions = const <AiSuggestion>[]}): _interpretation = interpretation,_suggestions = suggestions;
+  const _AiSearchResult({ List<AiInterpretation> interpretation = const <AiInterpretation>[],  List<AiSuggestion> suggestions = const <AiSuggestion>[],  List<AiPersonSuggestion> people = const <AiPersonSuggestion>[]}): _interpretation = interpretation,_suggestions = suggestions,_people = people;
   
 
  final  List<AiInterpretation> _interpretation;
@@ -770,6 +1035,13 @@ class _AiSearchResult implements AiSearchResult {
   return EqualUnmodifiableListView(_suggestions);
 }
 
+ final  List<AiPersonSuggestion> _people;
+@override@JsonKey() List<AiPersonSuggestion> get people {
+  if (_people is EqualUnmodifiableListView) return _people;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_people);
+}
+
 
 /// Create a copy of AiSearchResult
 /// with the given fields replaced by the non-null parameter values.
@@ -781,18 +1053,18 @@ _$AiSearchResultCopyWith<_AiSearchResult> get copyWith => __$AiSearchResultCopyW
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AiSearchResult&&const DeepCollectionEquality().equals(other.interpretation, _interpretation)&&const DeepCollectionEquality().equals(other.suggestions, _suggestions));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AiSearchResult&&const DeepCollectionEquality().equals(other.interpretation, _interpretation)&&const DeepCollectionEquality().equals(other.suggestions, _suggestions)&&const DeepCollectionEquality().equals(other.people, _people));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_interpretation),const DeepCollectionEquality().hash(_suggestions));
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_interpretation),const DeepCollectionEquality().hash(_suggestions),const DeepCollectionEquality().hash(_people));
 }
 
 @override
 String toString() {
-    return 'AiSearchResult(interpretation: $interpretation, suggestions: $suggestions)';
+    return 'AiSearchResult(interpretation: $interpretation, suggestions: $suggestions, people: $people)';
 }
 
 
@@ -803,7 +1075,7 @@ abstract mixin class _$AiSearchResultCopyWith<$Res> implements $AiSearchResultCo
   factory _$AiSearchResultCopyWith(_AiSearchResult value, $Res Function(_AiSearchResult) _then) = __$AiSearchResultCopyWithImpl;
 @override @useResult
 $Res call({
- List<AiInterpretation> interpretation, List<AiSuggestion> suggestions
+ List<AiInterpretation> interpretation, List<AiSuggestion> suggestions, List<AiPersonSuggestion> people
 });
 
 
@@ -820,11 +1092,12 @@ class __$AiSearchResultCopyWithImpl<$Res>
 
 /// Create a copy of AiSearchResult
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? interpretation = null,Object? suggestions = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? interpretation = null,Object? suggestions = null,Object? people = null,}) {
   return _then(_AiSearchResult(
 interpretation: null == interpretation ? _self._interpretation : interpretation // ignore: cast_nullable_to_non_nullable
 as List<AiInterpretation>,suggestions: null == suggestions ? _self._suggestions : suggestions // ignore: cast_nullable_to_non_nullable
-as List<AiSuggestion>,
+as List<AiSuggestion>,people: null == people ? _self._people : people // ignore: cast_nullable_to_non_nullable
+as List<AiPersonSuggestion>,
   ));
 }
 

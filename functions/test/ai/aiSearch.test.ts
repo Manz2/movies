@@ -75,7 +75,7 @@ describe("aiSearch input", () => {
   });
 
   it("returns the validated response", async () => {
-    expect(await call({ query: "Film mit Kartoffeln auf dem Mars" })).toEqual(modelAnswer);
+    expect(await call({ query: "Film mit Kartoffeln auf dem Mars" })).toEqual({ ...modelAnswer, people: [] });
   });
 
   it("passes the trimmed query to the model", async () => {

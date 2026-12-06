@@ -95,6 +95,20 @@ void main() {
     expect(value.suggestions.first.year, 2004);
     expect(value.suggestions.first.type, MediaType.movie);
     expect(value.suggestions.first.reason, isNotEmpty);
+    expect(value.people.map((p) => p.name), ['Tom Hanks']);
+  });
+
+  test('Antwort ohne Personenliste ergibt keine Personen', () async {
+    final result = _MockResult();
+    when(
+      () => result.data,
+    ).thenReturn({'interpretation': <Object?>[], 'suggestions': <Object?>[]});
+    when(() => callable.call<Object?>(any<dynamic>()))
+        .thenAnswer((_) async => result);
+
+    final value = await repository.search('x');
+
+    expect(value.people, isEmpty);
   });
 
   test('resource-exhausted wird quotaExceeded', () async {

@@ -124,7 +124,7 @@ Details: [11 – KI-Suche](11-ai-search.md). Alle Provider in `lib/features/ai_s
 | Art | Beispiele | Speicherort | Provider |
 |---|---|---|---|
 | Nutzerbezogen | aktuelle Watchlist | `users/{uid}.settings` | `userSettingsProvider` |
-| Gerätebezogen | Design (`AppDesign`), Schriftgröße, Standardsortierung und Richtung | `SharedPreferencesWithCache` (Schlüssel `device.*`, Allowlist) | `deviceSettingsProvider` |
+| Gerätebezogen | Design (`AppDesign`), Schriftgröße, Standardsortierung und Richtung, Einführungshinweis zur KI-Suche gesehen | `SharedPreferencesWithCache` (Schlüssel `device.*`, Allowlist) | `deviceSettingsProvider` |
 | Gerätebezogen pro UID | Registrierte Konten und bereits angezeigte Bestätigungshinweise | `SharedPreferencesWithCache` (Auth-Schlüssel in der Geräte-Allowlist) | `verificationHistoryProvider` |
 
 Die Schriftgröße skaliert den Text app-weit zusätzlich zur Systemeinstellung (`MaterialApp.builder`, Basis 16).

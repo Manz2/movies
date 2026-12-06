@@ -12,6 +12,7 @@ import 'package:movies/core/domain/media_ref.dart';
 import 'package:movies/core/domain/title.dart';
 import 'package:movies/core/error/failure.dart';
 import 'package:movies/core/network/tmdb_client.dart';
+import 'package:movies/core/settings/device_settings.dart';
 import 'package:movies/features/ai_search/application/ai_search_providers.dart';
 import 'package:movies/features/ai_search/domain/ai_search_outcome.dart';
 import 'package:movies/features/ai_search/domain/ai_search_result.dart';
@@ -22,8 +23,10 @@ import 'package:movies/features/library/domain/library_entry.dart';
 import 'package:movies/l10n/app_localizations.dart';
 import 'package:movies/shared/app_colors.dart';
 import 'package:movies/shared/widgets/library_glow.dart';
+import 'package:movies/shared/widgets/poster_title_tile.dart';
 
 import '../../../helpers/animations.dart';
+import '../../../helpers/fake_prefs.dart';
 
 class _MockTmdbClient extends Mock implements TmdbClient {}
 
@@ -77,6 +80,7 @@ void main() {
     required Future<AiSearchOutcome?> Function(String query) ai,
     List<LibraryEntry> libraryEntries = const [],
     List<String>? navigated,
+    FakePrefs? prefs,
   }) async {
     disableAnimations();
     tester.view.physicalSize = const Size(390, 1400);
@@ -91,6 +95,16 @@ void main() {
           builder: (_, _) => const DiscoverScreen(),
         ),
         GoRoute(
+          path: '/person/:id',
+          builder: (_, state) {
+            navigated?.add(state.uri.toString());
+            return Scaffold(
+              appBar: AppBar(),
+              body: Text('Person ${state.uri}'),
+            );
+          },
+        ),
+        GoRoute(
           path: '/title/:type/:id',
           builder: (_, state) {
             navigated?.add(state.uri.toString());
@@ -103,6 +117,12 @@ void main() {
       ProviderScope(
         overrides: [
           tmdbClientProvider.overrideWith((_) async => client),
+          // Ohne Angabe gilt der Einführungshinweis als schon gesehen.
+          sharedPreferencesProvider.overrideWithValue(
+            prefs ??
+                (FakePrefs()
+                  ..values[DeviceSettingsKeys.aiSearchIntroSeen] = true),
+          ),
           libraryProvider.overrideWithValue(AsyncData(libraryEntries)),
           aiSearchProvider.overrideWith((ref, query) => ai(query)),
         ],
@@ -131,8 +151,11 @@ void main() {
     await tester.pump();
 
     expect(find.text('Das klingt nach einer Beschreibung'), findsOneWidget);
-    expect(find.text('Die KI sucht passende Filme.'), findsOneWidget);
-    expect(find.text('KI sucht passende Titel …'), findsOneWidget);
+    expect(
+      find.text('Die KI sucht passende Filme, Serien und Personen.'),
+      findsOneWidget,
+    );
+    expect(find.text('KI sucht passende Treffer …'), findsOneWidget);
     expect(find.byKey(const ValueKey('ai-search-skeleton')), findsOneWidget);
     expect(aiIcon, findsOneWidget);
     expect(find.byIcon(Icons.search), findsNothing);
@@ -171,6 +194,65 @@ void main() {
       expect(aiIcon, findsOneWidget);
     },
   );
+
+  testWidgets('zeigt genannte Personen und öffnet das Profil', (tester) async {
+    final navigated = <String>[];
+    await pumpSearch(
+      tester,
+      ai: (_) async => const AiSearchOutcome(
+        people: [DiscoverPerson(personId: 31, name: 'Tom Hanks')],
+        hits: [AiSearchHit(title: _polar)],
+      ),
+      navigated: navigated,
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Tom Hanks'), findsOneWidget);
+    expect(find.text('Der Polarexpress'), findsOneWidget);
+
+    await tester.tap(find.text('Tom Hanks'));
+    await tester.pumpAndSettle();
+
+    expect(navigated, ['/person/31']);
+  });
+
+  testWidgets('Personenreihe lässt keinen großen Leerraum vor den Postern', (
+    tester,
+  ) async {
+    await pumpSearch(
+      tester,
+      ai: (_) async => const AiSearchOutcome(
+        people: [DiscoverPerson(personId: 31, name: 'Tom Hanks')],
+        hits: [AiSearchHit(title: _polar)],
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final nameBottom = tester.getBottomLeft(find.text('Tom Hanks')).dy;
+    final posterTop = tester.getTopLeft(find.byType(PosterTitleTile).first).dy;
+    expect(posterTop - nameBottom, inInclusiveRange(12, 20));
+  });
+
+  testWidgets('nur Personen ohne Titel zeigen keine Leere-Ansicht', (
+    tester,
+  ) async {
+    await pumpSearch(
+      tester,
+      ai: (_) async => const AiSearchOutcome(
+        people: [DiscoverPerson(personId: 31, name: 'Tom Hanks')],
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Tom Hanks'), findsOneWidget);
+    expect(
+      find.text(
+        AppLocalizations.of(tester.element(find.byType(Scaffold).first))
+            .aiSearchEmptyTitle,
+      ),
+      findsNothing,
+    );
+  });
 
   testWidgets('Tipp auf eine Kachel öffnet die Detailseite', (tester) async {
     final navigated = <String>[];

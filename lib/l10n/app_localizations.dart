@@ -1591,6 +1591,36 @@ abstract class AppLocalizations {
   /// **'KI-Suche'**
   String get aiSearchBarLabel;
 
+  /// No description provided for @aiSearchIntroTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Die Suche versteht dich jetzt'**
+  String get aiSearchIntroTitle;
+
+  /// No description provided for @aiSearchIntroBody.
+  ///
+  /// In de, this message translates to:
+  /// **'Beschreib einfach, was du sehen willst. Tippfehler sind kein Problem.'**
+  String get aiSearchIntroBody;
+
+  /// No description provided for @aiSearchIntroExampleLabel.
+  ///
+  /// In de, this message translates to:
+  /// **'Probier es aus'**
+  String get aiSearchIntroExampleLabel;
+
+  /// No description provided for @aiSearchIntroExample.
+  ///
+  /// In de, this message translates to:
+  /// **'Weihnachtsfilm mit Tom Hanks'**
+  String get aiSearchIntroExample;
+
+  /// No description provided for @aiSearchIntroDismiss.
+  ///
+  /// In de, this message translates to:
+  /// **'Verstanden'**
+  String get aiSearchIntroDismiss;
+
   /// No description provided for @aiSearchHintTitle.
   ///
   /// In de, this message translates to:
@@ -1600,7 +1630,7 @@ abstract class AppLocalizations {
   /// No description provided for @aiSearchHintBody.
   ///
   /// In de, this message translates to:
-  /// **'Die KI sucht passende Filme.'**
+  /// **'Die KI sucht passende Filme, Serien und Personen.'**
   String get aiSearchHintBody;
 
   /// No description provided for @aiSearchTitleOnly.
@@ -1612,7 +1642,7 @@ abstract class AppLocalizations {
   /// No description provided for @aiSearchLoading.
   ///
   /// In de, this message translates to:
-  /// **'KI sucht passende Titel …'**
+  /// **'KI sucht passende Treffer …'**
   String get aiSearchLoading;
 
   /// No description provided for @aiSearchResultsHeading.
@@ -1636,7 +1666,7 @@ abstract class AppLocalizations {
   /// No description provided for @aiSearchEmptyBody.
   ///
   /// In de, this message translates to:
-  /// **'Auch die KI hat zu „{query}“ keinen passenden Titel gefunden.'**
+  /// **'Auch die KI hat zu „{query}“ keinen passenden Treffer gefunden.'**
   String aiSearchEmptyBody(String query);
 
   /// No description provided for @aiSearchErrorQuota.

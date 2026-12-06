@@ -20,6 +20,7 @@ import '../../../shared/widgets/library_membership_badge.dart';
 import '../../../shared/widgets/poster_image.dart';
 import '../../ai_search/application/ai_search_providers.dart';
 import '../../ai_search/presentation/ai_gradient_frame.dart';
+import '../../ai_search/presentation/ai_search_intro.dart';
 import '../../ai_search/presentation/ai_search_section.dart';
 import '../application/discover_providers.dart';
 
@@ -59,6 +60,15 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
   void _onSearchChanged(String value) {
     setState(() {});
     ref.read(discoverQueryProvider.notifier).setQuery(value);
+  }
+
+  /// Übernimmt das Beispiel aus dem Einführungshinweis in die Suche.
+  void _tryExample(String text) {
+    _searchController.value = TextEditingValue(
+      text: text,
+      selection: TextSelection.collapsed(offset: text.length),
+    );
+    _onSearchChanged(text);
   }
 
   void _clearSearch() {
@@ -114,12 +124,22 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
             child: SafeArea(
               top: false,
               minimum: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-              child: _SearchPill(
-                controller: _searchController,
-                onChanged: _onSearchChanged,
-                onClear: _clearSearch,
-                aiActive: aiActive,
-                aiSearching: aiSearching,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  AiSearchIntro(
+                    active: _searchController.text.isEmpty,
+                    onTryExample: _tryExample,
+                  ),
+                  _SearchPill(
+                    controller: _searchController,
+                    onChanged: _onSearchChanged,
+                    onClear: _clearSearch,
+                    aiActive: aiActive,
+                    aiSearching: aiSearching,
+                  ),
+                ],
               ),
             ),
           ),
@@ -519,6 +539,7 @@ class _DiscoverSearch extends ConsumerWidget {
                   query: query,
                   libraryRefs: libraryRefs,
                   onSelectTitle: onSelectTitle,
+                  onSelectPerson: onSelectPerson,
                   bottomPadding:
                       _searchPillClearance +
                       MediaQuery.paddingOf(context).bottom,

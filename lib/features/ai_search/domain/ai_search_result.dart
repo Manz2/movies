@@ -15,6 +15,13 @@ abstract class AiSuggestion with _$AiSuggestion {
   }) = _AiSuggestion;
 }
 
+/// Person, die der Suchtext nennt oder meint, mit korrigiertem Namen.
+@freezed
+abstract class AiPersonSuggestion with _$AiPersonSuggestion {
+  const factory AiPersonSuggestion({required String name}) =
+      _AiPersonSuggestion;
+}
+
 /// Art eines von der KI erkannten Suchmerkmals.
 enum AiInterpretationKind { occasion, person, genre, other }
 
@@ -33,5 +40,6 @@ abstract class AiSearchResult with _$AiSearchResult {
   const factory AiSearchResult({
     @Default(<AiInterpretation>[]) List<AiInterpretation> interpretation,
     @Default(<AiSuggestion>[]) List<AiSuggestion> suggestions,
+    @Default(<AiPersonSuggestion>[]) List<AiPersonSuggestion> people,
   }) = _AiSearchResult;
 }

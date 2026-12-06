@@ -111,6 +111,94 @@ void main() {
     },
   );
 
+  test(
+    'fragt die KI erst nach der Tipppause und nur für den letzten Begriff',
+    () async {
+      final timers = <_FakeTimer>[];
+      final container = ProviderContainer(
+        overrides: [
+          tmdbClientProvider.overrideWith((_) async => tmdb),
+          aiSearchRepositoryProvider.overrideWithValue(repo),
+          currentUidProvider.overrideWith((ref) => ref.watch(uid)),
+          discoverTimerFactoryProvider.overrideWithValue((duration, callback) {
+            final timer = _FakeTimer(duration, callback);
+            timers.add(timer);
+            return timer;
+          }),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      // Erster Begriff wird abgelöst, bevor die Pause vorbei ist.
+      final first = container.listen(aiSearchProvider('weihnach'), (_, _) {});
+      await Future<void>.delayed(Duration.zero);
+      expect(timers.single.duration, aiSearchPause);
+      first.close();
+      await Future<void>.delayed(Duration.zero);
+      expect(timers.single.cancelled, isTrue);
+
+      final second = container.listen(
+        aiSearchProvider('weihnachtsfilm'),
+        (_, _) {},
+      );
+      await Future<void>.delayed(Duration.zero);
+      verifyNever(() => repo.search(any()));
+      timers.last.fire();
+      await container.read(aiSearchProvider('weihnachtsfilm').future);
+      second.close();
+
+      verify(() => repo.search('weihnachtsfilm')).called(1);
+      verifyNever(() => repo.search('weihnach'));
+    },
+  );
+
+  test('löst genannte Personen über TMDB auf, Namensgleiche zuerst', () async {
+    when(() => repo.search(any())).thenAnswer(
+      (_) async => const AiSearchResult(
+        suggestions: [
+          AiSuggestion(title: 'Elf', year: 2003, type: MediaType.movie),
+        ],
+        people: [
+          AiPersonSuggestion(name: 'Tom Hanks'),
+          AiPersonSuggestion(name: 'tom hanks'),
+          AiPersonSuggestion(name: 'Unbekannt'),
+        ],
+      ),
+    );
+    when(() => tmdb.searchMulti('Tom Hanks')).thenAnswer(
+      (_) async => [
+        _title(9, 'Tom Hanks Film', 2001),
+        const DiscoverPerson(personId: 7, name: 'Tom Hanks Jr.'),
+        const DiscoverPerson(personId: 31, name: 'Tom Hanks'),
+      ],
+    );
+    when(() => tmdb.searchMulti('tom hanks')).thenAnswer(
+      (_) async => [const DiscoverPerson(personId: 31, name: 'Tom Hanks')],
+    );
+    final container = make();
+
+    final outcome = await container.read(aiSearchProvider('tom hanx').future);
+
+    expect(outcome!.people.map((p) => p.personId), [31]);
+    expect(outcome.hits.map((h) => h.title.ref.tmdbId), [4]);
+  });
+
+  test('nur Personen ohne Titel genügen als Ergebnis', () async {
+    when(() => repo.search(any())).thenAnswer(
+      (_) async =>
+          const AiSearchResult(people: [AiPersonSuggestion(name: 'Meg Ryan')]),
+    );
+    when(() => tmdb.searchMulti('Meg Ryan')).thenAnswer(
+      (_) async => [const DiscoverPerson(personId: 5, name: 'Meg Ryan')],
+    );
+    final container = make();
+
+    final outcome = await container.read(aiSearchProvider('meg rayn').future);
+
+    expect(outcome!.hits, isEmpty);
+    expect(outcome.people.single.name, 'Meg Ryan');
+  });
+
   test('läuft nicht bei weniger als 3 Zeichen', () async {
     final container = make();
     expect(await container.read(aiSearchProvider('ab').future), isNull);
@@ -209,4 +297,25 @@ void main() {
       throwsA(isA<NetworkFailure>()),
     );
   });
+}
+
+class _FakeTimer implements Timer {
+  _FakeTimer(this.duration, this._callback);
+
+  final Duration duration;
+  final void Function() _callback;
+  bool cancelled = false;
+
+  void fire() {
+    if (!cancelled) _callback();
+  }
+
+  @override
+  void cancel() => cancelled = true;
+
+  @override
+  bool get isActive => !cancelled;
+
+  @override
+  int get tick => 0;
 }

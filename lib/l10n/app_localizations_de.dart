@@ -875,16 +875,33 @@ class AppLocalizationsDe extends AppLocalizations {
   String get aiSearchBarLabel => 'KI-Suche';
 
   @override
+  String get aiSearchIntroTitle => 'Die Suche versteht dich jetzt';
+
+  @override
+  String get aiSearchIntroBody =>
+      'Beschreib einfach, was du sehen willst. Tippfehler sind kein Problem.';
+
+  @override
+  String get aiSearchIntroExampleLabel => 'Probier es aus';
+
+  @override
+  String get aiSearchIntroExample => 'Weihnachtsfilm mit Tom Hanks';
+
+  @override
+  String get aiSearchIntroDismiss => 'Verstanden';
+
+  @override
   String get aiSearchHintTitle => 'Das klingt nach einer Beschreibung';
 
   @override
-  String get aiSearchHintBody => 'Die KI sucht passende Filme.';
+  String get aiSearchHintBody =>
+      'Die KI sucht passende Filme, Serien und Personen.';
 
   @override
   String get aiSearchTitleOnly => 'Nur nach Titel suchen';
 
   @override
-  String get aiSearchLoading => 'KI sucht passende Titel …';
+  String get aiSearchLoading => 'KI sucht passende Treffer …';
 
   @override
   String get aiSearchResultsHeading => 'Vorschläge der KI';
@@ -897,7 +914,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String aiSearchEmptyBody(String query) {
-    return 'Auch die KI hat zu „$query“ keinen passenden Titel gefunden.';
+    return 'Auch die KI hat zu „$query“ keinen passenden Treffer gefunden.';
   }
 
   @override

@@ -16,6 +16,9 @@ abstract class DeviceSettings with _$DeviceSettings {
     @Default(DeviceSettings.defaultFontSize) double fontSize,
     @Default(SortOption.added) SortOption defaultSort,
     @Default(false) bool sortAscending,
+
+    /// Ob der Hinweis auf die KI-Suche auf diesem Gerät schon erschien.
+    @Default(false) bool aiSearchIntroSeen,
   }) = _DeviceSettings;
 
   static const double defaultFontSize = 16;
@@ -32,6 +35,7 @@ abstract final class DeviceSettingsKeys {
   static const sortAscending = 'device.sort_ascending';
   static const authRegisteredUids = 'device.auth_registered_uids';
   static const authPromptedUids = 'device.auth_prompted_uids';
+  static const aiSearchIntroSeen = 'device.ai_search_intro_seen';
 
   static const all = {
     design,
@@ -41,6 +45,7 @@ abstract final class DeviceSettingsKeys {
     sortAscending,
     authRegisteredUids,
     authPromptedUids,
+    aiSearchIntroSeen,
   };
 }
 
@@ -129,6 +134,8 @@ class DeviceSettingsNotifier extends _$DeviceSettingsNotifier {
         SortOption.added,
       ),
       sortAscending: prefs.getBool(DeviceSettingsKeys.sortAscending) ?? false,
+      aiSearchIntroSeen:
+          prefs.getBool(DeviceSettingsKeys.aiSearchIntroSeen) ?? false,
     );
   }
 
@@ -142,6 +149,12 @@ class DeviceSettingsNotifier extends _$DeviceSettingsNotifier {
   Future<void> setFontSize(double size) async {
     state = state.copyWith(fontSize: size);
     await _prefs.setDouble(DeviceSettingsKeys.fontSize, size);
+  }
+
+  /// Merkt sich, dass der Hinweis auf die KI-Suche erschienen ist.
+  Future<void> markAiSearchIntroSeen() async {
+    state = state.copyWith(aiSearchIntroSeen: true);
+    await _prefs.setBool(DeviceSettingsKeys.aiSearchIntroSeen, true);
   }
 
   Future<void> setDefaultSort(

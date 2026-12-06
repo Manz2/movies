@@ -23,6 +23,7 @@ class AiSearchSection extends ConsumerWidget {
     required this.query,
     required this.libraryRefs,
     required this.onSelectTitle,
+    required this.onSelectPerson,
     required this.bottomPadding,
     required this.noResultsFallback,
     super.key,
@@ -31,6 +32,7 @@ class AiSearchSection extends ConsumerWidget {
   final String query;
   final Set<MediaRef> libraryRefs;
   final void Function(MediaRef ref) onSelectTitle;
+  final void Function(int personId) onSelectPerson;
 
   /// Platz unter dem Inhalt für die schwebende Suchleiste.
   final double bottomPadding;
@@ -62,23 +64,25 @@ class AiSearchSection extends ConsumerWidget {
           Expanded(child: noResultsFallback),
         ],
       ),
-      AsyncData(:final value?) when value.hits.isEmpty => Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          _Header(
-            label: l10n.aiSearchResultsHeading,
-            interpretation: value.interpretation,
-            onTitleOnly: titleOnly,
-          ),
-          Expanded(
-            child: _EmptyState(
-              title: l10n.aiSearchEmptyTitle,
-              body: l10n.aiSearchEmptyBody(query),
-              bottomPadding: bottomPadding,
+      AsyncData(:final value?)
+          when value.hits.isEmpty && value.people.isEmpty =>
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _Header(
+              label: l10n.aiSearchResultsHeading,
+              interpretation: value.interpretation,
+              onTitleOnly: titleOnly,
             ),
-          ),
-        ],
-      ),
+            Expanded(
+              child: _EmptyState(
+                title: l10n.aiSearchEmptyTitle,
+                body: l10n.aiSearchEmptyBody(query),
+                bottomPadding: bottomPadding,
+              ),
+            ),
+          ],
+        ),
       AsyncData(:final value?) => CustomScrollView(
         keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
         slivers: [
@@ -89,11 +93,13 @@ class AiSearchSection extends ConsumerWidget {
               onTitleOnly: titleOnly,
             ),
           ),
+          // Luft zwischen Lesart und erster Reihe.
+          const SliverToBoxAdapter(child: SizedBox(height: 14)),
           DiscoverResultSlivers(
-            results: [for (final hit in value.hits) hit.title],
+            results: [...value.people, for (final hit in value.hits) hit.title],
             libraryRefs: libraryRefs,
             onSelectTitle: onSelectTitle,
-            onSelectPerson: (_) {},
+            onSelectPerson: onSelectPerson,
             bottomPadding: bottomPadding,
           ),
         ],

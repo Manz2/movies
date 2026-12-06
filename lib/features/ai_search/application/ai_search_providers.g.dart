@@ -148,7 +148,7 @@ final class AiSearchProvider
   }
 }
 
-String _$aiSearchHash() => r'0b411564fd997873cbe8f49e8d07c99037e6f445';
+String _$aiSearchHash() => r'1ccd3fbb4bf228d8b20dae3237271219ec9fe626';
 
 /// KI-Suche für [query]; `null`, wenn sie nicht anspringt.
 ///

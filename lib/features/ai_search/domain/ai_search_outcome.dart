@@ -22,5 +22,8 @@ abstract class AiSearchOutcome with _$AiSearchOutcome {
   const factory AiSearchOutcome({
     @Default(<AiInterpretation>[]) List<AiInterpretation> interpretation,
     @Default(<AiSearchHit>[]) List<AiSearchHit> hits,
+
+    /// Von der KI genannte Personen, von TMDB bestätigt.
+    @Default(<DiscoverPerson>[]) List<DiscoverPerson> people,
   }) = _AiSearchOutcome;
 }

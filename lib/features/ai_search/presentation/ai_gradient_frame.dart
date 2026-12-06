@@ -9,6 +9,9 @@ import '../../../shared/app_colors.dart';
 /// Mit [rotating] läuft der Verlauf im Kreis, solange die KI sucht. Sind
 /// Animationen abgeschaltet (Bedienungshilfe, Tests), steht der Rand still.
 /// Ohne [visible] bleibt der Platz des Rands erhalten, damit nichts springt.
+/// Der Widget-Baum ist in beiden Zuständen gleich. Würde sich der Elternknoten
+/// des Kindes ändern, baute Flutter ein Textfeld darin neu auf und es verlöre
+/// beim Tippen den Fokus.
 class AiGradientFrame extends StatefulWidget {
   const AiGradientFrame({
     required this.child,
@@ -75,19 +78,18 @@ class _AiGradientFrameState extends State<AiGradientFrame>
       ),
     );
     final child = ClipRRect(borderRadius: inner, child: widget.child);
-    if (!widget.visible) {
-      return Padding(padding: EdgeInsets.all(widget.width), child: child);
-    }
     return AnimatedBuilder(
       animation: _controller,
       child: child,
       builder: (context, child) => DecoratedBox(
         decoration: BoxDecoration(
           borderRadius: widget.borderRadius,
-          gradient: SweepGradient(
-            colors: [colors.ai, colors.aiAccent, colors.ai],
-            transform: GradientRotation(_controller.value * 2 * math.pi),
-          ),
+          gradient: widget.visible
+              ? SweepGradient(
+                  colors: [colors.ai, colors.aiAccent, colors.ai],
+                  transform: GradientRotation(_controller.value * 2 * math.pi),
+                )
+              : null,
         ),
         child: Padding(padding: EdgeInsets.all(widget.width), child: child),
       ),

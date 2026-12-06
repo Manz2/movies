@@ -73,13 +73,24 @@ final class FirebaseAiSearchRepository implements AiSearchRepository {
         for (final raw in (map['suggestions'] as List? ?? const []))
           ?_suggestion(Map<String, Object?>.from(raw as Map)),
       ];
+      final people = <AiPersonSuggestion>[
+        for (final raw in (map['people'] as List? ?? const []))
+          ?_person(Map<String, Object?>.from(raw as Map)),
+      ];
       return AiSearchResult(
         interpretation: interpretation,
         suggestions: suggestions,
+        people: people,
       );
     } on Object catch (error, stack) {
       throw Failure.unexpected(error, stack);
     }
+  }
+
+  AiPersonSuggestion? _person(Map<String, Object?> json) {
+    final name = json['name'];
+    if (name is! String || name.trim().isEmpty) return null;
+    return AiPersonSuggestion(name: name.trim());
   }
 
   AiInterpretation? _interpretation(Map<String, Object?> json) {

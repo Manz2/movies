@@ -1,5 +1,7 @@
 export const MAX_SUGGESTIONS = 8;
 export const MAX_REASON_LENGTH = 100;
+export const MAX_PEOPLE = 4;
+const MAX_NAME_LENGTH = 100;
 const MAX_TITLE_LENGTH = 200;
 const MAX_LABEL_LENGTH = 50;
 const MAX_INTERPRETATIONS = 6;
@@ -19,9 +21,15 @@ export interface AiSuggestion {
   reason: string;
 }
 
+/** Person, die der Suchtext nennt oder meint (Name ohne Tippfehler). */
+export interface AiPerson {
+  name: string;
+}
+
 export interface AiSearchResponse {
   interpretation: AiInterpretation[];
   suggestions: AiSuggestion[];
+  people: AiPerson[];
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -50,6 +58,12 @@ function parseInterpretation(raw: unknown): AiInterpretation | null {
   return { kind, label };
 }
 
+function parsePerson(raw: unknown): AiPerson | null {
+  if (!isRecord(raw)) return null;
+  const name = cleanText(raw.name, MAX_NAME_LENGTH);
+  return name === null ? null : { name };
+}
+
 function parseSuggestion(raw: unknown): AiSuggestion | null {
   if (!isRecord(raw)) return null;
   const title = cleanText(raw.title, MAX_TITLE_LENGTH);
@@ -71,8 +85,10 @@ function parseSuggestion(raw: unknown): AiSuggestion | null {
 
 /**
  * Prüft die Modellantwort gegen das Schema, verwirft ungültige Einträge und
- * Duplikate, kürzt `reason` und begrenzt auf {@link MAX_SUGGESTIONS}.
- * Liefert `null`, wenn die Antwort kein Objekt mit den beiden Listen ist.
+ * Duplikate, kürzt `reason` und begrenzt auf {@link MAX_SUGGESTIONS} und
+ * {@link MAX_PEOPLE}. `people` ist optional und fehlt dann als leere Liste.
+ * Liefert `null`, wenn die Antwort kein Objekt mit `interpretation` und
+ * `suggestions` ist.
  */
 export function parseModelResponse(raw: unknown): AiSearchResponse | null {
   if (!isRecord(raw)) return null;
@@ -94,5 +110,15 @@ export function parseModelResponse(raw: unknown): AiSearchResponse | null {
     suggestions.push(suggestion);
     if (suggestions.length === MAX_SUGGESTIONS) break;
   }
-  return { interpretation, suggestions };
+
+  const names = new Set<string>();
+  const people: AiPerson[] = [];
+  for (const entry of Array.isArray(raw.people) ? (raw.people as unknown[]) : []) {
+    const person = parsePerson(entry);
+    if (person === null || names.has(person.name.toLowerCase())) continue;
+    names.add(person.name.toLowerCase());
+    people.push(person);
+    if (people.length === MAX_PEOPLE) break;
+  }
+  return { interpretation, suggestions, people };
 }
