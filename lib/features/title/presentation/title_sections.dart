@@ -8,7 +8,9 @@ import '../../../core/domain/title.dart';
 import '../../../core/domain/tmdb_genres.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/tmdb_rating_format.dart';
+import '../../../shared/widgets/countdown_line.dart';
 import '../../../shared/widgets/fsk_logo.dart';
+import '../../../shared/widgets/inline_notice.dart';
 import '../../../shared/widgets/meta_chip.dart';
 import '../../../shared/widgets/poster_image.dart';
 import '../../../shared/widgets/star_rating_input.dart';
@@ -183,71 +185,227 @@ class _TmdbScore extends StatelessWidget {
 /// ist; entfernt wird ausschließlich per langem Drücken in der Bibliothek.
 /// Watchlist und Benachrichtigung bleiben beschriftet (D7). Den Trailer gibt
 /// es nur per Drehen ins Querformat (D11).
-class TitleActionsSection extends StatelessWidget {
+///
+/// Rückmeldungen stehen an der Stelle, die der Nutzer gerade bedient: Der
+/// Hauptknopf wird kurz zur Quittung mit „Rückgängig“, die Watchlist-Kachel
+/// zeigt ihren Zustand, und ein verweigerter Alert färbt seine Kachel.
+class TitleActionsSection extends StatefulWidget {
   const TitleActionsSection({
     required this.inLibrary,
+    required this.isOnWatchlist,
     required this.isAlertActive,
+    required this.isAlertDenied,
     required this.isTogglingAlert,
     required this.onAddToLibrary,
+    required this.onUndoAddToLibrary,
     required this.onOpenWatchlists,
     required this.onToggleAlert,
+    required this.onDismissAlertDenied,
     super.key,
   });
 
+  /// Dauer, in der „Rückgängig“ nach dem Hinzufügen zur Bibliothek gilt.
+  static const undoDuration = Duration(seconds: 4);
+
   final bool inLibrary;
+  final bool isOnWatchlist;
   final bool isAlertActive;
+
+  /// Das Gerät erlaubt keine Benachrichtigungen.
+  final bool isAlertDenied;
   final bool isTogglingAlert;
   final VoidCallback onAddToLibrary;
+  final VoidCallback onUndoAddToLibrary;
   final VoidCallback onOpenWatchlists;
   final VoidCallback onToggleAlert;
+  final VoidCallback onDismissAlertDenied;
+
+  @override
+  State<TitleActionsSection> createState() => _TitleActionsSectionState();
+}
+
+class _TitleActionsSectionState extends State<TitleActionsSection> {
+  /// Der Titel wurde eben hinzugefügt, „Rückgängig“ gilt noch.
+  var _confirming = false;
+
+  void _add() {
+    setState(() => _confirming = true);
+    widget.onAddToLibrary();
+  }
+
+  void _undo() {
+    setState(() => _confirming = false);
+    widget.onUndoAddToLibrary();
+  }
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final denied = widget.isAlertDenied;
+
+    final Widget library = _confirming
+        ? Padding(
+            key: const ValueKey('confirm'),
+            padding: const EdgeInsets.only(bottom: 10),
+            child: _LibraryAddedBar(
+              label: l10n.titleInLibrary,
+              undoLabel: l10n.titleUndo,
+              duration: TitleActionsSection.undoDuration,
+              onUndo: _undo,
+              onElapsed: () {
+                if (mounted) setState(() => _confirming = false);
+              },
+            ),
+          )
+        : widget.inLibrary
+        ? const SizedBox(key: ValueKey('none'), width: double.infinity)
+        : Padding(
+            key: const ValueKey('add'),
+            padding: const EdgeInsets.only(bottom: 10),
+            child: FilledButton.icon(
+              style: FilledButton.styleFrom(
+                minimumSize: const Size.fromHeight(52),
+                shape: const RoundedRectangleBorder(
+                  borderRadius: BorderRadius.all(Radius.circular(14)),
+                ),
+              ),
+              onPressed: _add,
+              icon: const Icon(Icons.bookmark_add_outlined),
+              label: Text(l10n.titleAddToLibrary),
+            ),
+          );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (!inLibrary) ...[
-          FilledButton.icon(
-            style: FilledButton.styleFrom(
-              minimumSize: const Size.fromHeight(52),
-              shape: const RoundedRectangleBorder(
-                borderRadius: BorderRadius.all(Radius.circular(14)),
-              ),
-            ),
-            onPressed: onAddToLibrary,
-            icon: const Icon(Icons.bookmark_add_outlined),
-            label: Text(l10n.titleAddToLibrary),
+        AnimatedSize(
+          duration: const Duration(milliseconds: 250),
+          alignment: Alignment.topCenter,
+          child: AnimatedSwitcher(
+            duration: const Duration(milliseconds: 200),
+            child: library,
           ),
-          const SizedBox(height: 10),
-        ],
+        ),
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Expanded(
               child: _ActionTile(
-                icon: Icons.playlist_add,
-                label: l10n.titleWatchlistButton,
-                onTap: onOpenWatchlists,
+                icon: widget.isOnWatchlist
+                    ? Icons.playlist_add_check
+                    : Icons.playlist_add,
+                label: widget.isOnWatchlist
+                    ? l10n.titleWatchlistOnList
+                    : l10n.titleWatchlistButton,
+                selected: widget.isOnWatchlist,
+                onTap: widget.onOpenWatchlists,
               ),
             ),
             const SizedBox(width: 10),
             Expanded(
               child: _ActionTile(
-                icon: isAlertActive
+                icon: denied
+                    ? Icons.notifications_off_outlined
+                    : widget.isAlertActive
                     ? Icons.notifications_active
                     : Icons.notifications_none,
-                label: isAlertActive
+                label: denied
+                    ? l10n.titleAlertDenied
+                    : widget.isAlertActive
                     ? l10n.titleAlertDisable
                     : l10n.titleAlertEnable,
-                selected: isAlertActive,
-                onTap: isTogglingAlert ? null : onToggleAlert,
+                selected: widget.isAlertActive && !denied,
+                error: denied,
+                onTap: widget.isTogglingAlert ? null : widget.onToggleAlert,
               ),
             ),
           ],
         ),
+        if (denied) ...[
+          const SizedBox(height: 10),
+          InlineNotice(
+            message: l10n.titleAlertPermissionDenied,
+            dismissLabel: l10n.noticeDismiss,
+            onDismiss: widget.onDismissAlertDenied,
+          ),
+        ],
       ],
+    );
+  }
+}
+
+/// Quittung anstelle von „Zur Bibliothek hinzufügen“: bestätigt das Hinzufügen
+/// und bietet für [duration] „Rückgängig“ an.
+class _LibraryAddedBar extends StatelessWidget {
+  const _LibraryAddedBar({
+    required this.label,
+    required this.undoLabel,
+    required this.duration,
+    required this.onUndo,
+    required this.onElapsed,
+  });
+
+  final String label;
+  final String undoLabel;
+  final Duration duration;
+  final VoidCallback onUndo;
+  final VoidCallback onElapsed;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    final textTheme = Theme.of(context).textTheme;
+    return Semantics(
+      container: true,
+      liveRegion: true,
+      child: ClipRRect(
+        borderRadius: const BorderRadius.all(Radius.circular(14)),
+        child: ColoredBox(
+          color: colors.secondaryContainer,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              SizedBox(
+                height: 49,
+                child: Row(
+                  children: [
+                    const SizedBox(width: 16),
+                    Icon(
+                      Icons.check,
+                      size: 20,
+                      color: colors.onSecondaryContainer,
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        label,
+                        style: textTheme.titleSmall?.copyWith(
+                          color: colors.onSecondaryContainer,
+                        ),
+                      ),
+                    ),
+                    TextButton(
+                      style: TextButton.styleFrom(
+                        foregroundColor: colors.onSecondaryContainer,
+                        minimumSize: const Size(0, 44),
+                        padding: const EdgeInsets.symmetric(horizontal: 14),
+                      ),
+                      onPressed: onUndo,
+                      child: Text(undoLabel),
+                    ),
+                    const SizedBox(width: 6),
+                  ],
+                ),
+              ),
+              CountdownLine(
+                duration: duration,
+                onElapsed: onElapsed,
+                color: colors.primary,
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
@@ -258,11 +416,15 @@ class _ActionTile extends StatelessWidget {
     required this.label,
     required this.onTap,
     this.selected = false,
+    this.error = false,
   });
 
   final IconData icon;
   final String label;
   final bool selected;
+
+  /// Die Aktion ist gescheitert; die Kachel trägt die Fehlerfarbe.
+  final bool error;
   final VoidCallback? onTap;
 
   @override
@@ -270,7 +432,9 @@ class _ActionTile extends StatelessWidget {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final enabled = onTap != null;
-    final foreground = selected
+    final foreground = error
+        ? colorScheme.error
+        : selected
         ? colorScheme.onSecondaryContainer
         : colorScheme.onSurface;
 
@@ -280,7 +444,9 @@ class _ActionTile extends StatelessWidget {
         borderRadius: const BorderRadius.all(Radius.circular(14)),
         side: selected
             ? BorderSide.none
-            : BorderSide(color: colorScheme.outlineVariant),
+            : BorderSide(
+                color: error ? colorScheme.error : colorScheme.outlineVariant,
+              ),
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(

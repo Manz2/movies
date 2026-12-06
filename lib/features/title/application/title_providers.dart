@@ -7,6 +7,7 @@ import '../../../core/firebase/messaging_token_service.dart';
 import '../../../core/network/tmdb_client.dart';
 import '../../alerts/application/alert_providers.dart';
 import '../../alerts/domain/alert.dart';
+import '../../watchlists/application/watchlist_providers.dart';
 
 part 'title_providers.g.dart';
 
@@ -72,4 +73,16 @@ bool isTitleAlertActive(Ref ref, MediaRef media) {
   final token = ref.watch(currentMessagingTokenProvider).value;
   if (token == null) return false;
   return alert.tokens.contains(token);
+}
+
+/// Ob [media] auf mindestens einer Watchlist des Kontos steht.
+@riverpod
+bool isTitleOnWatchlist(Ref ref, MediaRef media) {
+  final lists = ref.watch(watchlistsProvider).value;
+  if (lists == null) return false;
+  for (final list in lists) {
+    final items = ref.watch(watchlistItemsProvider(list.id)).value;
+    if (items != null && items.any((item) => item.ref == media)) return true;
+  }
+  return false;
 }

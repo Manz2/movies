@@ -99,6 +99,14 @@ class TitleActions extends _$TitleActions {
     unawaited(_trackWrite(uid, () => repository.put(entry)));
   }
 
+  /// Nimmt [addToLibrary] zurück, solange das Rückgängig-Angebot gilt.
+  void undoAddToLibrary(MediaRef media) {
+    final uid = ref.read(currentUidProvider);
+    final repository = ref.read(libraryRepositoryProvider);
+    if (uid == null || repository == null) return;
+    unawaited(_trackWrite(uid, () => repository.delete(media)));
+  }
+
   /// Speichert das private Rating (`0.0..5.0`) für [media] (offline-fähig).
   void setPrivateRating(MediaRef media, double rating) {
     final uid = ref.read(currentUidProvider);
@@ -166,6 +174,16 @@ class TitleActions extends _$TitleActions {
     );
     _emitFeedback(TitleActionFeedbackKind.addedToWatchlist);
     unawaited(_trackWrite(uid, () => repository.putItem(watchlistId, item)));
+  }
+
+  /// Nimmt [addToWatchlist] zurück, solange das Rückgängig-Angebot gilt.
+  void removeFromWatchlist(String watchlistId, MediaRef media) {
+    final uid = ref.read(currentUidProvider);
+    final repository = ref.read(watchlistRepositoryProvider);
+    if (uid == null || repository == null) return;
+    unawaited(
+      _trackWrite(uid, () => repository.removeItem(watchlistId, media)),
+    );
   }
 
   /// Legt eine Watchlist mit [media] an, auch bei ausstehender Serverantwort.

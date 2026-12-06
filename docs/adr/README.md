@@ -33,3 +33,4 @@ Architecture Decision Records halten fest, **warum** eine Entscheidung getroffen
 | [0021](0021-youtube-trailer-player.md) | YouTube-Trailer im Querformat einbetten | angenommen |
 | [0022](0022-waehlbare-designs.md) | Wählbare Designs statt Hell/Dunkel-Schalter | angenommen |
 | [0023](0023-ci-auf-github-actions-ios-release-bei-codemagic.md) | Prüfungen in GitHub Actions, iOS-Release bei Codemagic | angenommen |
+| [0024](0024-rueckmeldungen-ohne-snackbar.md) | Rückmeldungen dort anzeigen, wo gehandelt wurde, statt als Snackbar | angenommen |

@@ -22,6 +22,8 @@ import 'package:movies/features/library/presentation/library_screen.dart';
 import 'package:movies/l10n/app_localizations.dart';
 import 'package:movies/l10n/app_localizations_de.dart';
 import 'package:movies/shared/widgets/fsk_logo.dart';
+import 'package:movies/shared/widgets/poster_title_tile.dart';
+import 'package:movies/shared/widgets/undo_poster_tile.dart';
 
 import '../../../helpers/fake_prefs.dart';
 
@@ -168,7 +170,9 @@ void main() {
     await tester.tap(
       find.widgetWithText(FilledButton, l10n.libraryDeleteAction),
     );
-    await tester.pumpAndSettle();
+    // Kein pumpAndSettle: Die Rückgängig-Kachel läuft sonst vollständig ab.
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
   }
 
   Future<void> pumpApp(
@@ -549,8 +553,8 @@ void main() {
 
       expect(repo.deletedRefs, [batman.ref]);
       expect(repo.deleteCompleters.single.isCompleted, isFalse);
-      expect(find.text('Batman'), findsNothing);
-      expect(find.text(l10n.libraryDeletedMessage('Batman')), findsOneWidget);
+      // The deleted cover turns into an undo tile at the same place.
+      expect(find.text(l10n.libraryDeletedTileLabel), findsOneWidget);
       expect(find.text(l10n.libraryUndo), findsOneWidget);
 
       // Tap Undo while delete write Future is STILL open!
@@ -700,10 +704,10 @@ void main() {
       expect(repoA.deleteCompleters.single.isCompleted, isFalse);
       expect(find.text(l10n.libraryUndo), findsOneWidget);
 
-      // Capture the SnackBarAction callback before switching UIDs to simulate
+      // Capture the undo button callback before switching UIDs to simulate
       // a late tap racing with account switch.
-      final undoAction = tester.widget<SnackBarAction>(
-        find.byType(SnackBarAction),
+      final undoAction = tester.widget<FilledButton>(
+        find.widgetWithText(FilledButton, l10n.libraryUndo),
       );
 
       // Switch to account B while Undo is open.
@@ -715,7 +719,7 @@ void main() {
       expect(find.text(l10n.libraryUndo), findsNothing);
 
       // Even invoking the captured Undo callback must not write to B (or A).
-      undoAction.onPressed();
+      undoAction.onPressed!();
       await tester.pumpAndSettle();
       expect(repoB.restoredEntries, isEmpty);
       expect(repoA.restoredEntries, isEmpty);
@@ -723,12 +727,14 @@ void main() {
       // Sign-out with an open Undo in account B also cancels Undo safely.
       await deleteViaLongPress(tester, 'User B Knight');
       expect(find.text(l10n.libraryUndo), findsOneWidget);
-      final undoB = tester.widget<SnackBarAction>(find.byType(SnackBarAction));
+      final undoB = tester.widget<FilledButton>(
+        find.widgetWithText(FilledButton, l10n.libraryUndo),
+      );
 
       auth.add(null);
       await tester.pumpAndSettle();
       expect(find.text(l10n.libraryUndo), findsNothing);
-      undoB.onPressed();
+      undoB.onPressed!();
       await tester.pumpAndSettle();
       expect(repoB.restoredEntries, isEmpty);
     },
@@ -762,20 +768,19 @@ void main() {
       await deleteViaLongPress(tester, 'Batman');
       expect(repo.deletedRefs, [batman.ref]);
       expect(repo.deleteCompleters.single.isCompleted, isFalse);
-      expect(find.text('Batman'), findsNothing);
+      expect(find.text(l10n.libraryDeletedTileLabel), findsOneWidget);
       expect(find.text('Inception'), findsOneWidget);
 
       // Trigger rebuilds via search before any local snapshot arrives.
       await tester.enterText(find.byType(TextField), 'Inc');
-      await tester.pumpAndSettle();
+      await tester.pump(const Duration(milliseconds: 400));
       expect(tester.takeException(), isNull);
-      expect(find.text('Batman'), findsNothing);
       expect(find.text('Inception'), findsOneWidget);
 
       await tester.enterText(find.byType(TextField), '');
-      await tester.pumpAndSettle();
+      await tester.pump(const Duration(milliseconds: 400));
       expect(tester.takeException(), isNull);
-      expect(find.text('Batman'), findsNothing);
+      expect(find.text(l10n.libraryDeletedTileLabel), findsOneWidget);
 
       // Undo while both the snapshot and delete future are still pending.
       await tester.tap(find.text(l10n.libraryUndo));
@@ -785,12 +790,11 @@ void main() {
 
       // Delete again and fail the delayed delete future -> entry reappears with error.
       await deleteViaLongPress(tester, 'Batman');
-      expect(find.text('Batman'), findsNothing);
+      expect(find.text(l10n.libraryDeletedTileLabel), findsOneWidget);
 
       await tester.enterText(find.byType(TextField), 'Bat');
-      await tester.pumpAndSettle();
+      await tester.pump(const Duration(milliseconds: 400));
       expect(tester.takeException(), isNull);
-      expect(find.text('Batman'), findsNothing);
 
       repo.deleteCompleters.last.completeError(const Failure.permission());
       await tester.pumpAndSettle();
@@ -798,6 +802,71 @@ void main() {
       expect(find.text(l10n.errorPermission), findsOneWidget);
     },
   );
+
+  testWidgets(
+    'the undo tile takes the place of the deleted cover and expires',
+    (tester) async {
+      final auth = StreamController<AuthUser?>.broadcast();
+      // Standardsortierung: zuletzt hinzugefügt zuerst, also Three, Two, One.
+      final repo = _PendingWriteLibraryRepository([
+        _entry(id: 1, title: 'One'),
+        _entry(id: 2, title: 'Two'),
+        _entry(id: 3, title: 'Three'),
+      ]);
+      addTearDown(() async {
+        await auth.close();
+        await repo.dispose();
+      });
+      await pumpApp(tester, authStream: auth.stream, repositories: {'a': repo});
+      auth.add(const AuthUser(uid: 'a', emailVerified: true));
+      await tester.pumpAndSettle();
+
+      final cover = find.ancestor(
+        of: find.text('Two'),
+        matching: find.byType(PosterTitleTile),
+      );
+      final slot = tester.getRect(cover);
+
+      await deleteViaLongPress(tester, 'Two');
+
+      expect(find.byType(UndoPosterTile), findsOneWidget);
+      expect(tester.getRect(find.byType(UndoPosterTile)), slot);
+      expect(find.text('Three'), findsOneWidget);
+      expect(find.text('One'), findsOneWidget);
+
+      await tester.pump(const Duration(seconds: 7));
+      expect(find.byType(UndoPosterTile), findsNothing);
+      expect(repo.restoredEntries, isEmpty);
+    },
+  );
+
+  testWidgets('a failed delete shows a dismissible notice in the content', (
+    tester,
+  ) async {
+    final auth = StreamController<AuthUser?>.broadcast();
+    final repo = _PendingWriteLibraryRepository([
+      _entry(id: 268, title: 'Batman'),
+    ]);
+    addTearDown(() async {
+      await auth.close();
+      await repo.dispose();
+    });
+    await pumpApp(tester, authStream: auth.stream, repositories: {'a': repo});
+    auth.add(const AuthUser(uid: 'a', emailVerified: true));
+    await tester.pumpAndSettle();
+
+    await deleteViaLongPress(tester, 'Batman');
+    repo.deleteCompleters.single.completeError(const Failure.permission());
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+
+    expect(find.text(l10n.errorPermission), findsOneWidget);
+    expect(find.byType(SnackBar), findsNothing);
+
+    await tester.tap(find.byTooltip(l10n.noticeDismiss));
+    await tester.pump();
+    expect(find.text(l10n.errorPermission), findsNothing);
+  });
 
   Future<void> openFilterSheet(
     WidgetTester tester, {
@@ -927,10 +996,32 @@ void main() {
 
     // Standard ist „Hinzugefügt“ absteigend; erneutes Antippen dreht um.
     await tapText(tester, l10n.sortOptionAdded);
-    await tapText(tester, l10n.librarySortSaveDefault);
+    await tester.tap(find.text(l10n.librarySortSaveDefault));
+    // Kein pumpAndSettle: Die Quittung läuft sonst vollständig ab.
+    await tester.pump();
 
     expect(prefs.values[DeviceSettingsKeys.defaultSort], SortOption.added.name);
     expect(prefs.values[DeviceSettingsKeys.sortAscending], isTrue);
-    expect(find.text(l10n.librarySortDefaultSaved), findsOneWidget);
+    // The button confirms itself and offers to undo.
+    expect(find.text(l10n.librarySortSaved), findsOneWidget);
+    expect(find.text(l10n.librarySortUndo), findsOneWidget);
+  });
+
+  testWidgets('undoing the saved default sort restores the previous one', (
+    tester,
+  ) async {
+    await openFilterSheet(tester);
+    await tapText(tester, l10n.libraryFilterSort);
+    await tapText(tester, l10n.sortOptionAdded);
+    await tester.tap(find.text(l10n.librarySortSaveDefault));
+    // Kein pumpAndSettle: Die Quittung läuft sonst vollständig ab.
+    await tester.pump();
+    expect(prefs.values[DeviceSettingsKeys.sortAscending], isTrue);
+
+    await tester.tap(find.text(l10n.librarySortUndo));
+    await tester.pump();
+
+    expect(prefs.values[DeviceSettingsKeys.sortAscending], isFalse);
+    expect(find.text(l10n.librarySortSaved), findsNothing);
   });
 }

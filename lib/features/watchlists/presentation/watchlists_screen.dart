@@ -6,6 +6,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/router.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../../shared/widgets/inline_notice.dart';
+import '../../../shared/widgets/undo_poster_tile.dart';
 import '../../auth/application/auth_providers.dart';
 import '../application/watchlist_actions.dart';
 import '../domain/watchlist.dart';
@@ -36,6 +38,12 @@ class WatchlistsScreen extends ConsumerStatefulWidget {
 }
 
 class _WatchlistsScreenState extends ConsumerState<WatchlistsScreen> {
+  /// Platz im Raster, an dem der zuletzt entfernte Eintrag stand.
+  var _undoIndex = 0;
+
+  /// Fehlermeldung, die der Nutzer schon weggeklickt hat.
+  int? _dismissedErrorId;
+
   @override
   void didUpdateWidget(covariant WatchlistsScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
@@ -84,6 +92,7 @@ class _WatchlistsScreenState extends ConsumerState<WatchlistsScreen> {
     String watchlistId,
     WatchlistItem item,
     String? uid,
+    List<WatchlistItem> shown,
   ) async {
     if (uid == null || ref.read(currentUidProvider) != uid) return;
     final confirmed = await showRemoveWatchlistItemDialog(
@@ -91,6 +100,7 @@ class _WatchlistsScreenState extends ConsumerState<WatchlistsScreen> {
       itemTitle: item.title,
     );
     if (!mounted || !confirmed || ref.read(currentUidProvider) != uid) return;
+    _undoIndex = shown.indexOf(item).clamp(0, shown.length);
     ref.read(watchlistActionsProvider.notifier).removeItem(watchlistId, item);
   }
 
@@ -115,86 +125,21 @@ class _WatchlistsScreenState extends ConsumerState<WatchlistsScreen> {
     );
   }
 
-  void _showUndoSnackBar(int undoId, String message, VoidCallback onUndo) {
-    final l10n = AppLocalizations.of(context);
-    final messenger = ScaffoldMessenger.of(context);
-    messenger.removeCurrentSnackBar();
-    final controller = messenger.showSnackBar(
-      SnackBar(
-        content: Text(message),
-        action: SnackBarAction(
-          label: l10n.watchlistsUndo,
-          onPressed: () {
-            if (mounted) onUndo();
-          },
-        ),
-      ),
-    );
-    unawaited(
-      controller.closed.then((reason) {
-        if (!mounted || reason == SnackBarClosedReason.action) return;
-        ref.read(watchlistActionsProvider.notifier).clearUndo(undoId);
-      }),
-    );
-  }
-
-  void _showErrorSnackBar(WatchlistCommandError commandError) {
-    final l10n = AppLocalizations.of(context);
-    final messenger = ScaffoldMessenger.of(context);
-    messenger
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(watchlistErrorMessage(l10n, commandError.failure)),
-        ),
-      );
-  }
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final uid = ref.watch(currentUidProvider);
 
-    ref.listen(currentUidProvider, (_, _) {
-      ScaffoldMessenger.maybeOf(context)?.removeCurrentSnackBar();
-    });
-    ref.listen(
-      watchlistActionsProvider.select(
-        (state) => (state.pendingUndo, state.pendingDeleteUndo),
-      ),
-      (previous, next) {
-        switch (next) {
-          case (final item?, _):
-            _showUndoSnackBar(
-              item.id,
-              l10n.watchlistsItemRemovedMessage(item.item.title),
-              () => ref
-                  .read(watchlistActionsProvider.notifier)
-                  .undoRemoveItem(item),
-            );
-          case (_, final list?):
-            _showUndoSnackBar(
-              list.id,
-              l10n.watchlistsDeletedMessage(list.watchlist.name),
-              () => ref
-                  .read(watchlistActionsProvider.notifier)
-                  .undoDeleteWatchlist(list),
-            );
-          case (null, null) when previous != (null, null):
-            ScaffoldMessenger.maybeOf(context)?.hideCurrentSnackBar();
-          case (null, null):
-            break;
-        }
-      },
+    final itemUndo = ref.watch(
+      watchlistActionsProvider.select((state) => state.pendingUndo),
     );
-    ref.listen(watchlistActionsProvider.select((state) => state.lastError), (
-      previous,
-      next,
-    ) {
-      if (next != null && next.id != previous?.id) {
-        _showErrorSnackBar(next);
-      }
-    });
+    final listUndo = ref.watch(
+      watchlistActionsProvider.select((state) => state.pendingDeleteUndo),
+    );
+    final lastError = ref.watch(
+      watchlistActionsProvider.select((state) => state.lastError),
+    );
+    final actions = ref.read(watchlistActionsProvider.notifier);
 
     final listsAsync = ref.watch(visibleWatchlistsProvider);
     final activeAsync = ref.watch(
@@ -207,6 +152,9 @@ class _WatchlistsScreenState extends ConsumerState<WatchlistsScreen> {
     final itemCount = itemsAsync?.value?.length;
 
     final lists = listsAsync.value ?? const <Watchlist>[];
+    // Der Undo-Platzhalter gehört nur in die Liste, aus der er stammt.
+    final hasItemUndo =
+        itemUndo != null && active != null && itemUndo.watchlistId == active.id;
 
     return Scaffold(
       body: CustomScrollView(
@@ -244,6 +192,35 @@ class _WatchlistsScreenState extends ConsumerState<WatchlistsScreen> {
               ),
             ),
           ),
+          if (lastError != null && lastError.id != _dismissedErrorId)
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+              sliver: SliverToBoxAdapter(
+                child: InlineNotice(
+                  message: watchlistErrorMessage(l10n, lastError.failure),
+                  dismissLabel: l10n.noticeDismiss,
+                  onDismiss: () =>
+                      setState(() => _dismissedErrorId = lastError.id),
+                ),
+              ),
+            ),
+          if (listUndo != null)
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+              sliver: SliverToBoxAdapter(
+                child: InlineNotice(
+                  key: ValueKey(listUndo.id),
+                  tone: InlineNoticeTone.info,
+                  message: l10n.watchlistsDeletedMessage(
+                    listUndo.watchlist.name,
+                  ),
+                  actionLabel: l10n.watchlistsUndo,
+                  onAction: () => actions.undoDeleteWatchlist(listUndo),
+                  countdown: UndoPosterTile.defaultDuration,
+                  onElapsed: () => actions.clearUndo(listUndo.id),
+                ),
+              ),
+            ),
           switch (listsAsync) {
             AsyncLoading() => const _LoadingSliver(),
             AsyncError(:final error) => _WatchlistsMessageState(
@@ -273,7 +250,7 @@ class _WatchlistsScreenState extends ConsumerState<WatchlistsScreen> {
                     .read(watchlistActionsProvider.notifier)
                     .retryItems(active!.id),
               ),
-              AsyncData(:final value) when value.isEmpty =>
+              AsyncData(:final value) when value.isEmpty && !hasItemUndo =>
                 _WatchlistsMessageState(
                   icon: Icons.movie_outlined,
                   title: l10n.watchlistsEmptyListTitle,
@@ -288,8 +265,16 @@ class _WatchlistsScreenState extends ConsumerState<WatchlistsScreen> {
                   sliver: WatchlistCoverGrid(
                     key: ValueKey((uid, active!.id)),
                     items: value,
+                    undoItem: hasItemUndo ? itemUndo.item : null,
+                    undoIndex: _undoIndex,
+                    onUndo: hasItemUndo
+                        ? () => actions.undoRemoveItem(itemUndo)
+                        : null,
+                    onUndoElapsed: hasItemUndo
+                        ? () => actions.clearUndo(itemUndo.id)
+                        : null,
                     onRemoveItem: (item) =>
-                        unawaited(_onRemoveItem(active.id, item, uid)),
+                        unawaited(_onRemoveItem(active.id, item, uid, value)),
                     onSelectItem: _onSelectItem,
                   ),
                 ),

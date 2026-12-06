@@ -9,6 +9,7 @@
     "description": "Hinweis, während Daten geladen werden."
   },
   "retry": "Erneut versuchen",
+  "noticeDismiss": "Hinweis schließen",
   "@retry": {
     "description": "Button zum Wiederholen nach einem Ladefehler."
   },
@@ -129,14 +130,7 @@
     }
   },
   "libraryDeleteAction": "Löschen",
-  "libraryDeletedMessage": "„{title}“ wurde gelöscht.",
-  "@libraryDeletedMessage": {
-    "placeholders": {
-      "title": {
-        "type": "String"
-      }
-    }
-  },
+  "libraryDeletedTileLabel": "Gelöscht",
   "libraryDeleteConfirmTitle": "Titel löschen?",
   "libraryDeleteConfirmMessage": "Möchtest du „{title}“ wirklich löschen?",
   "@libraryDeleteConfirmMessage": {
@@ -198,7 +192,16 @@
   "librarySortAscending": "Aufsteigend",
   "librarySortDescending": "Absteigend",
   "librarySortSaveDefault": "Als Standard speichern",
-  "librarySortDefaultSaved": "Standard-Sortierung gespeichert.",
+  "librarySortSaved": "Gespeichert",
+  "librarySortUndo": "Rückgängig",
+  "librarySortIsDefault": "Das ist dein Standard",
+  "librarySortDefaultLine": "Dein Standard: {sort} · {direction}",
+  "@librarySortDefaultLine": {
+    "placeholders": {
+      "sort": { "type": "String" },
+      "direction": { "type": "String" }
+    }
+  },
   "ratingStarsValue": "{rating} von 5 Sternen",
   "@ratingStarsValue": {
     "placeholders": {
@@ -246,7 +249,7 @@
   "titleLoadErrorTitle": "Details konnten nicht geladen werden",
   "titleAddToLibrary": "Zur Bibliothek hinzufügen",
   "titleInLibrary": "In der Bibliothek",
-  "titleAddedToLibrary": "Zur Bibliothek hinzugefügt.",
+  "titleUndo": "Rückgängig",
   "titlePrivateRatingLabel": "Eigene Bewertung",
   "titlePrivateRatingValue": "{rating} / 5",
   "@titlePrivateRatingValue": {
@@ -272,7 +275,9 @@
     }
   },
   "titleWatchlistButton": "Watchlist",
-  "titleWatchlistAdded": "Zur Watchlist hinzugefügt.",
+  "titleWatchlistOnList": "Auf Watchlist",
+  "titleWatchlistItemAdded": "Hinzugefügt",
+  "titleWatchlistUndo": "Rückgängig",
   "titleWatchlistAlreadyAdded": "Bereits hinzugefügt",
   "titleWatchlistDialogTitle": "Zur Watchlist hinzufügen",
   "titleWatchlistEmpty": "Noch keine Watchlists vorhanden.",
@@ -283,8 +288,7 @@
   "titleDialogClose": "Schließen",
   "titleAlertEnable": "Benachrichtigen",
   "titleAlertDisable": "Benachrichtigung aktiv",
-  "titleAlertEnabledMessage": "Verfügbarkeits-Benachrichtigung aktiviert.",
-  "titleAlertDisabledMessage": "Verfügbarkeits-Benachrichtigung deaktiviert.",
+  "titleAlertDenied": "Nicht erlaubt",
   "titleAlertPermissionDenied": "Benachrichtigungen sind auf diesem Gerät nicht erlaubt.",
   "titleOverviewEmpty": "Keine Beschreibung verfügbar.",
   "titleOverviewShowMore": "Mehr anzeigen",
@@ -385,15 +389,8 @@
       "name": { "type": "String" }
     }
   },
-  "watchlistsItemRemovedMessage": "„{title}“ wurde entfernt.",
-  "@watchlistsItemRemovedMessage": {
-    "placeholders": {
-      "title": {
-        "type": "String"
-      }
-    }
-  },
   "watchlistsUndo": "Rückgängig",
+  "watchlistsRemovedTileLabel": "Entfernt",
   "watchlistsNoPosterLabel": "Kein Poster verfügbar",
   "watchlistsMediaTypeMovie": "Film",
   "watchlistsMediaTypeTv": "Serie",
@@ -519,6 +516,8 @@
   "settingsPasswordLabel": "Passwort zur Bestätigung",
   "settingsDeleteConfirm": "Endgültig löschen",
   "settingsCancel": "Abbrechen",
+  "settingsErrorTitle": "Das hat nicht geklappt",
+  "settingsOk": "OK",
   "settingsWrongPassword": "Das Passwort ist falsch.",
   "settingsTooManyRequests": "Zu viele Versuche. Bitte warte kurz.",
   "settingsNetworkError": "Keine Verbindung. Bitte versuche es erneut.",
@@ -538,7 +537,6 @@
   "settingsDeleteAlertsTitle": "Alle Benachrichtigungen löschen?",
   "settingsDeleteAlertsBody": "Du wirst für keinen vorgemerkten Titel mehr benachrichtigt, auch nicht auf deinen anderen Geräten.",
   "settingsDeleteAlertsConfirm": "Löschen",
-  "settingsAlertsDeleted": "Alle Benachrichtigungen wurden gelöscht.",
   "settingsAboutSection": "Über",
   "aboutTmdbLogoLabel": "TMDB-Logo",
   "aboutTmdbNotice": "This product uses the TMDB API but is not endorsed or certified by TMDB.",

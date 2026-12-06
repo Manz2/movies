@@ -88,12 +88,9 @@ class SettingsScreen extends ConsumerWidget {
         ref.read(currentUidProvider) != uid) {
       return;
     }
-    final queued = ref
-        .read(alertActionsProvider.notifier)
-        .deleteAll(expectedUid: uid);
-    if (queued) {
-      _showMessage(context, AppLocalizations.of(context).settingsAlertsDeleted);
-    }
+    // Die Zeile darüber zeigt danach „Keine Benachrichtigungen“; eine
+    // zusätzliche Meldung ist nicht nötig.
+    ref.read(alertActionsProvider.notifier).deleteAll(expectedUid: uid);
   }
 
   Future<void> _signOut(BuildContext context, WidgetRef ref) async {
@@ -149,13 +146,22 @@ void _showError(BuildContext context, Failure failure) {
     AuthFailure(code: 'too-many-requests') => l10n.settingsTooManyRequests,
     _ => l10n.settingsGenericError,
   };
-  _showMessage(context, message);
-}
-
-void _showMessage(BuildContext context, String message) {
-  ScaffoldMessenger.of(context)
-    ..hideCurrentSnackBar()
-    ..showSnackBar(SnackBar(content: Text(message)));
+  unawaited(
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        scrollable: true,
+        title: Text(l10n.settingsErrorTitle),
+        content: Text(message),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: Text(l10n.settingsOk),
+          ),
+        ],
+      ),
+    ),
+  );
 }
 
 class _AlertsTile extends ConsumerWidget {
