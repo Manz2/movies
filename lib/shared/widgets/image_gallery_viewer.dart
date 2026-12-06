@@ -35,11 +35,17 @@ class ImageGalleryTheme extends StatelessWidget {
 
 /// Leerer, ladender oder fehlerhafter Zustand.
 class ImageGalleryMessage extends StatelessWidget {
-  const ImageGalleryMessage({this.message, this.onRetry, super.key});
+  const ImageGalleryMessage({
+    this.message,
+    this.onRetry,
+    this.emptyPlaceholder,
+    super.key,
+  });
 
   /// Ohne Text wird der Ladeindikator gezeigt.
   final String? message;
   final VoidCallback? onRetry;
+  final Widget? emptyPlaceholder;
 
   @override
   Widget build(BuildContext context) {
@@ -50,21 +56,23 @@ class ImageGalleryMessage extends StatelessWidget {
       body: Center(
         child: Padding(
           padding: const EdgeInsets.all(24),
-          child: message == null
-              ? CircularProgressIndicator(semanticsLabel: l10n.loading)
-              : Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(message!, textAlign: TextAlign.center),
-                    if (onRetry != null) ...[
-                      const SizedBox(height: 16),
-                      FilledButton.tonal(
-                        onPressed: onRetry,
-                        child: Text(l10n.retry),
-                      ),
-                    ],
-                  ],
-                ),
+          child:
+              emptyPlaceholder ??
+              (message == null
+                  ? CircularProgressIndicator(semanticsLabel: l10n.loading)
+                  : Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(message!, textAlign: TextAlign.center),
+                        if (onRetry != null) ...[
+                          const SizedBox(height: 16),
+                          FilledButton.tonal(
+                            onPressed: onRetry,
+                            child: Text(l10n.retry),
+                          ),
+                        ],
+                      ],
+                    )),
         ),
       ),
     );
@@ -78,11 +86,15 @@ class ImageGalleryViewer extends StatefulWidget {
     required this.initialIndex,
     this.thumbnailSize = const Size(72, 44),
     this.loadingPlaceholder,
+    this.fallback,
     super.key,
   });
 
   /// Steht in der Großansicht, solange ein Bild lädt.
   final Widget? loadingPlaceholder;
+
+  /// Erscheint in der Großansicht, wenn das Bild nicht geladen werden kann.
+  final Widget? fallback;
 
   /// Mindestens ein TMDB-Bildpfad.
   final List<String> paths;
@@ -171,6 +183,7 @@ class _ImageGalleryViewerState extends State<ImageGalleryViewer> {
                   path: widget.paths[index],
                   label: l10n.galleryImage(index + 1, count),
                   loadingPlaceholder: widget.loadingPlaceholder,
+                  fallback: widget.fallback,
                   onZoomChanged: (zoomed) {
                     if (zoomed != _zoomed) setState(() => _zoomed = zoomed);
                   },
@@ -213,11 +226,13 @@ class _ZoomableImage extends StatefulWidget {
     required this.label,
     required this.onZoomChanged,
     this.loadingPlaceholder,
+    this.fallback,
   });
 
   final String path;
   final String label;
   final Widget? loadingPlaceholder;
+  final Widget? fallback;
   final ValueChanged<bool> onZoomChanged;
 
   @override
@@ -267,6 +282,7 @@ class _ZoomableImageState extends State<_ZoomableImage> {
             borderRadius: BorderRadius.zero,
             fit: BoxFit.contain,
             loadingPlaceholder: widget.loadingPlaceholder,
+            fallback: widget.fallback,
           ),
         ),
       ),

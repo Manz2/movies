@@ -447,10 +447,16 @@ void main() {
       tester.view.padding = const FakeViewPadding(left: 30, top: 24);
       tester.view.physicalSize = const Size(1200, 540);
       await tester.pump();
-      expect(find.text('Trailer wird geladen …'), findsOneWidget);
+      final player = find.byKey(const ValueKey('fake-trailer'));
+      final loading = find.bySemanticsLabel('Trailer wird geladen …');
+      expect(loading, findsOneWidget);
+      expect(tester.getRect(player), const Rect.fromLTWH(0, 0, 1200, 540));
+      updatePlaybackStatus(TrailerPlaybackStatus.ready);
+      await tester.pump();
+      expect(loading, findsNothing);
       updatePlaybackStatus(TrailerPlaybackStatus.started);
       await tester.pumpAndSettle();
-      final player = find.byKey(const ValueKey('fake-trailer'));
+      expect(loading, findsNothing);
       expect(tester.getRect(player), const Rect.fromLTWH(0, 0, 1200, 540));
       expect(find.byType(AppBar), findsNothing);
       expect(playback.last, ('dgC9Q0uhX70', true));
@@ -488,16 +494,21 @@ void main() {
       launchedUrls: launchedUrls,
       playerBuilder: (_, _, onStatusChanged) {
         updatePlaybackStatus = onStatusChanged;
-        return const SizedBox.expand();
+        return const SizedBox.expand(key: ValueKey('fake-trailer'));
       },
     );
     await tester.pumpAndSettle();
 
     tester.view.physicalSize = const Size(900, 600);
     await tester.pump();
-    expect(find.text('Trailer wird geladen …'), findsOneWidget);
+    final loading = find.bySemanticsLabel('Trailer wird geladen …');
+    expect(loading, findsOneWidget);
     final staleCallback = updatePlaybackStatus;
-    await tester.pump(const Duration(seconds: 15));
+    await tester.pump(const Duration(seconds: 5));
+    updatePlaybackStatus(TrailerPlaybackStatus.ready);
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 10));
+    expect(loading, findsNothing);
     expect(
       find.text('Der Trailer konnte hier nicht gestartet werden.'),
       findsOneWidget,
@@ -507,10 +518,11 @@ void main() {
     await tester.pump();
     staleCallback(TrailerPlaybackStatus.failed);
     await tester.pump();
-    expect(find.text('Trailer wird geladen …'), findsOneWidget);
+    expect(loading, findsOneWidget);
 
     updatePlaybackStatus(TrailerPlaybackStatus.autoplayBlocked);
     await tester.pump();
+    expect(loading, findsNothing);
     expect(
       find.text('Tippe auf Wiedergabe, um den Trailer zu starten.'),
       findsOneWidget,
@@ -522,6 +534,15 @@ void main() {
     expect(launchedUrls, [
       Uri.parse('https://www.youtube.com/watch?v=dgC9Q0uhX70'),
     ]);
+
+    updatePlaybackStatus(TrailerPlaybackStatus.started);
+    await tester.pump();
+    updatePlaybackStatus(TrailerPlaybackStatus.ended);
+    await tester.pump();
+    expect(find.byKey(const ValueKey('fake-trailer')), findsNothing);
+    await tester.tap(find.text('Trailer erneut abspielen'));
+    await tester.pump();
+    expect(loading, findsOneWidget);
   });
 
   testWidgets('poster keeps its geometry while TV details load', (

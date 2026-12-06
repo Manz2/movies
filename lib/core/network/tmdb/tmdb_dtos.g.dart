@@ -442,6 +442,7 @@ TmdbPersonCastCreditDto _$TmdbPersonCastCreditDtoFromJson(
   releaseDate: json['release_date'] as String?,
   firstAirDate: json['first_air_date'] as String?,
   voteAverage: (json['vote_average'] as num?)?.toDouble(),
+  voteCount: (json['vote_count'] as num?)?.toInt(),
   character: json['character'] as String?,
 );
 
@@ -457,5 +458,6 @@ TmdbPersonCrewCreditDto _$TmdbPersonCrewCreditDtoFromJson(
   releaseDate: json['release_date'] as String?,
   firstAirDate: json['first_air_date'] as String?,
   voteAverage: (json['vote_average'] as num?)?.toDouble(),
+  voteCount: (json['vote_count'] as num?)?.toInt(),
   job: json['job'] as String?,
 );

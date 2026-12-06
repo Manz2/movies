@@ -578,6 +578,12 @@ class AppLocalizationsDe extends AppLocalizations {
   String get titleTrailerLoading => 'Trailer wird geladen …';
 
   @override
+  String get titleTrailerReplay => 'Trailer erneut abspielen';
+
+  @override
+  String get titleTrailerUnmute => 'Ton einschalten';
+
+  @override
   String get titleTrailerPlaybackError =>
       'Der Trailer konnte hier nicht gestartet werden.';
 

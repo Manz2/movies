@@ -13,6 +13,7 @@ import '../../../shared/widgets/hero_header.dart';
 import '../../../shared/widgets/home_app_bar_button.dart';
 import '../../../shared/widgets/library_glow.dart';
 import '../../../shared/widgets/meta_chip.dart';
+import '../../../shared/widgets/paper_poster.dart';
 import '../../../shared/widgets/poster_title_tile.dart';
 import '../application/person_providers.dart';
 import '../domain/person_filmography.dart';
@@ -171,11 +172,9 @@ class _PersonContentState extends State<_PersonContent> {
                 alignment: Alignment.topCenter,
                 fadeStops: portraitHeroFadeStops,
                 loadingPlaceholder: const PortraitPlaceholder(),
-                // Ohne Foto steht die Figur still, sonst sähe es nach
-                // endlosem Laden aus.
-                fallback: Semantics(
+                fallback: PaperPoster.person(
+                  name: person.name,
                   label: l10n.personNoPhotoLabel,
-                  child: const PortraitPlaceholder(animate: false),
                 ),
               ),
               Padding(

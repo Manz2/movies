@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:movies/app/router.dart';
+import 'package:movies/app/theme.dart';
 import 'package:movies/core/domain/media_ref.dart';
 import 'package:movies/core/domain/title.dart';
 import 'package:movies/core/network/tmdb_client.dart';
@@ -21,7 +22,8 @@ void main() {
     for (var i = 0; i < count; i++) '/image$i.jpg',
   ];
 
-  Widget app(Widget home) => MaterialApp(
+  Widget app(Widget home, {ThemeData? theme}) => MaterialApp(
+    theme: theme,
     locale: const Locale('de'),
     localizationsDelegates: AppLocalizations.localizationsDelegates,
     supportedLocales: AppLocalizations.supportedLocales,
@@ -108,6 +110,36 @@ void main() {
     await pumpSection(tester, 0);
 
     expect(find.text('Bilder'), findsNothing);
+  });
+
+  testWidgets('empty viewer shows a paper poster and settles', (tester) async {
+    await pumpGallery(
+      tester,
+      app(const TitleGalleryScreen(mediaRef: media)),
+      0,
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('B'), findsOneWidget);
+    expect(find.text('Keine Bilder vorhanden.'), findsOneWidget);
+    expect(find.byType(TitlePlaceholder), findsNothing);
+  });
+
+  testWidgets('paper poster keeps Matinee colors in the dark viewer', (
+    tester,
+  ) async {
+    final theme = AppTheme.matinee();
+    await pumpGallery(
+      tester,
+      app(const TitleGalleryScreen(mediaRef: media), theme: theme),
+      0,
+    );
+    await tester.pumpAndSettle();
+
+    final label = tester.widget<Text>(find.text('Keine Bilder vorhanden.'));
+    expect(label.style?.color, theme.colorScheme.onSurface);
+    final toolbar = tester.element(find.byType(AppBar));
+    expect(Theme.of(toolbar).brightness, Brightness.dark);
   });
 
   for (final type in MediaType.values) {
