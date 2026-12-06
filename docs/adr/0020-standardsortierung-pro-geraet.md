@@ -26,4 +26,4 @@ Die neue App hat die Standardsortierung der Bibliothek (`defaultSort`, `ascendin
 - Positiv: Die Sortierung ist sofort beim Start verfügbar; „Als Standard speichern“ hängt nicht mehr vom geladenen Konto-Snapshot ab.
 - Die Sortierung gilt für alle Konten eines Geräts und wird nicht zwischen Geräten abgeglichen.
 - Auf Geräten, die bisher nur die neue App aus Entwicklungs-Builds nutzten, steht die Sortierung wieder auf „Hinzugefügt, absteigend“.
-- **Folgearbeit:** Die neuen Rules müssen vor dem nächsten Release nach Prod ([Deploy](../architecture/08-environments-config-ci.md#deploy-der-firestore-rules)). Die bisherigen Prod-Rules verlangen `defaultSort` und `ascending` und lehnen für ein Konto ohne diese Felder das Speichern von `currentWatchlistId` ab.
+- **Erledigt am 2026-12-06:** Die neuen Rules sind in Prod deployt. Ursprünglich galt: Die neuen Rules müssen vor dem nächsten Release nach Prod ([Deploy](../architecture/08-environments-config-ci.md#deploy-der-firestore-rules)). Die bisherigen Prod-Rules verlangen `defaultSort` und `ascending` und lehnen für ein Konto ohne diese Felder das Speichern von `currentWatchlistId` ab.
