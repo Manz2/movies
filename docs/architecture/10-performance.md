@@ -1,6 +1,6 @@
 # 10 – Performance
 
-> **Status:** in Umsetzung – Offline-first-Lesepfad, schlanke Dokumente, `TmdbClient`-HTTP-Cache, Oscar-JSON-Map, lazy Cover-Grid, `PosterImage` mit `ImageSize`/`memCacheWidth`, abgeleiteter Filter-/Sort-Provider (Phase 3.2) sowie 300-ms-Such-Debounce, nicht-blockierendes Person-Skeleton und lazy Filmografie (seit dem UI-Abgleich horizontal mit `ListView.separated`) umgesetzt. Ausgangswerte und Profile-Build-Messung auf einem Testgerät (`docs/perf-baseline.md`) stehen aus. Die Bibliothek hat seit dem UI-Abgleich nur noch das Cover-Grid.
+> **Status:** umgesetzt – Offline-first-Lesepfad, schlanke Dokumente, `TmdbClient`-HTTP-Cache, Oscar-JSON-Map, lazy Cover-Grid, `PosterImage` mit `ImageSize`/`memCacheWidth`, abgeleiteter Filter-/Sort-Provider (Phase 3.2) sowie 300-ms-Such-Debounce, nicht-blockierendes Person-Skeleton und lazy Filmografie (seit dem UI-Abgleich horizontal mit `ListView.separated`) umgesetzt. Die Baseline der Alt-App und eine Profile-Build-Messung entfallen (Entscheidung vom 2026-12-06); die Budgets sind nicht gemessen. Die Bibliothek hat seit dem UI-Abgleich nur noch das Cover-Grid.
 
 ## Budgets
 Gemessen im Profile-Build auf einem realen Gerät.
@@ -27,5 +27,5 @@ Gemessen im Profile-Build auf einem realen Gerät.
 | Suche mit 300 ms Debounce | weniger Requests | |
 
 ## Messung
-- DevTools Timeline (Profile-Build) für Start und Navigation; Ergebnisse mit Datum in `docs/perf-baseline.md` ergänzen.
+- Optional: DevTools Timeline (Profile-Build) für Start und Navigation; Ergebnisse mit Datum in `docs/perf-baseline.md` ergänzen. Eine Baseline der Alt-App wird nicht mehr erhoben.
 - Optional: Firebase Performance Monitoring für Messwerte aus dem Feld.

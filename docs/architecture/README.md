@@ -1,7 +1,7 @@
 # Architektur
 
-> **Status:** in Umsetzung. Beschreibt die **Zielarchitektur** des Refactorings (siehe [Refactoring-Plan](../refactoring-plan.md)).
-> Die Alt-App (`lib/src/`) ist seit Phase 4 gelöscht; ihr letzter Stand liegt im Tag `legacy-1.2.0`. Sobald ein Teil umgesetzt ist, wird der Status im jeweiligen Dokument angepasst.
+> **Status:** umgesetzt (Stand 2026-12-06). Beschreibt die Architektur der neuen App (siehe [Refactoring-Plan](../refactoring-plan.md)).
+> Die Alt-App (`lib/src/`) ist seit Phase 4 gelöscht; ihr letzter Stand liegt im Tag `legacy-1.2.0`. Geplant, aber noch nicht umgesetzt: Abschaltung der RTDB samt Entfernen der RTDB-Teile in Migration, `onUserDeleted` und Rules-Tests. Ändert sich der Code, wird der Status im jeweiligen Dokument wieder angepasst.
 
 Gliederung angelehnt an [arc42](https://arc42.org/) in schlanker Form, Diagramme nach dem [C4-Modell](https://c4model.com/).
 
