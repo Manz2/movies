@@ -3,6 +3,30 @@ import { HttpsError } from "firebase-functions/v2/https";
 
 export const DAILY_LIMIT = 30;
 
+function positiveInt(raw: string | undefined): number | undefined {
+  const text = raw?.trim();
+  if (!text || !/^\d+$/.test(text)) return undefined;
+  const value = Number(text);
+  return Number.isSafeInteger(value) && value > 0 ? value : undefined;
+}
+
+/**
+ * Tageslimit eines Nutzers: `AI_LIMIT_OVERRIDES` (`uid=500,uid2=100`) vor
+ * `AI_DAILY_LIMIT` vor {@link DAILY_LIMIT}. Ungültige Einträge werden
+ * übergangen, ein Tippfehler in der Konfiguration sperrt also niemanden aus
+ * und hebt kein Limit unbemerkt auf.
+ */
+export function resolveDailyLimit(uid: string, env: NodeJS.ProcessEnv = process.env): number {
+  for (const entry of (env.AI_LIMIT_OVERRIDES ?? "").split(",")) {
+    const [key, value] = entry.split("=").map((part) => part.trim());
+    if (key === uid) {
+      const override = positiveInt(value);
+      if (override !== undefined) return override;
+    }
+  }
+  return positiveInt(env.AI_DAILY_LIMIT) ?? DAILY_LIMIT;
+}
+
 /** Tagesschlüssel `JJJJ-MM-TT` in der Zeitzone der Nutzer. */
 export function usageDayKey(now: Date): string {
   return new Intl.DateTimeFormat("en-CA", {

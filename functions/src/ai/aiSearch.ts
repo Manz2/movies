@@ -4,7 +4,7 @@ import { HttpsError, onCall, type CallableRequest } from "firebase-functions/v2/
 
 import { AiConfigError, createVertexModel, type AiModel } from "./model";
 import { parseModelResponse, type AiSearchResponse } from "./schema";
-import { consumeDailyQuota } from "./usage";
+import { consumeDailyQuota, resolveDailyLimit } from "./usage";
 
 export const MAX_QUERY_LENGTH = 200;
 export const MODEL_TIMEOUT_MS = 25_000;
@@ -14,6 +14,8 @@ export interface AiSearchDeps {
   firestore: () => Firestore;
   now: () => Date;
   timeoutMs: number;
+  /** Tageslimit des Nutzers (Standard, Umgebungsvariablen). */
+  dailyLimit: (uid: string) => number;
 }
 
 const defaultDeps: AiSearchDeps = {
@@ -21,6 +23,7 @@ const defaultDeps: AiSearchDeps = {
   firestore: () => getFirestore(),
   now: () => new Date(),
   timeoutMs: MODEL_TIMEOUT_MS,
+  dailyLimit: (uid) => resolveDailyLimit(uid),
 };
 
 function readQuery(data: unknown): string {
@@ -78,7 +81,7 @@ export async function handleAiSearch(
     throw error;
   }
 
-  await consumeDailyQuota(deps.firestore(), uid, deps.now());
+  await consumeDailyQuota(deps.firestore(), uid, deps.now(), deps.dailyLimit(uid));
 
   let raw: unknown;
   try {

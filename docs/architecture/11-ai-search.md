@@ -32,7 +32,7 @@ sequenceDiagram
     end
 ```
 
-- **Auslöser:** automatisch, wenn die Titelsuche für einen Begriff mit mindestens 3 Zeichen weder Titel noch Personen liefert. Die KI fragt erst, wenn der Begriff 1 Sekunde unverändert blieb (`aiSearchPause`, zusätzlich zu den 300 ms der Titelsuche). Sie startet also nicht bei jeder Tippunterbrechung, und der Nutzer muss nichts bestätigen. Ändert sich der Begriff in der Pause, entfällt der Aufruf. Ein Hinweis nennt, dass jetzt die KI sucht, und bietet „Nur nach Titel suchen“ an. Dieser Schalter gilt für die aktuelle Suche und wird beim Leeren der Leiste zurückgesetzt.
+- **Auslöser:** automatisch, wenn die Titelsuche für einen Begriff mit mindestens 3 Zeichen weder Titel noch Personen liefert. Die KI fragt erst, wenn der Begriff 1,5 Sekunden unverändert blieb (`aiSearchPause`, zusätzlich zu den 300 ms der Titelsuche). Sie startet also nicht bei jeder Tippunterbrechung, und der Nutzer muss nichts bestätigen. Ändert sich der Begriff in der Pause, entfällt der Aufruf. Ein Hinweis nennt, dass jetzt die KI sucht, und bietet „Nur nach Titel suchen“ an. Dieser Schalter gilt für die aktuelle Suche und wird beim Leeren der Leiste zurückgesetzt.
 - **Offline** und bei Fehlern ruft die App die KI nicht auf bzw. zeigt die normale Leere-Ansicht mit Fehlertext.
 - **Je Begriff ein Aufruf:** Das Ergebnis bleibt, solange der Screen lebt, im Provider. Erneutes Tippen desselben Begriffs kostet nichts.
 
@@ -90,7 +90,7 @@ Kein `BuildContext` unterhalb der Presentation, Zustand und DI nur über `@river
   ```
   `year` und `reason` sind Pflicht, `year` eine ganze Zahl (1850–2100); Einträge ohne gültige Felder und Duplikate fallen weg. Die Function prüft die Antwort erneut, kürzt `reason` auf 100 Zeichen, begrenzt auf 8 Vorschläge und 4 Personen und verwirft alles, was nicht zum Schema passt. Der Suchtext steht im Prompt klar abgegrenzt als Daten, nicht als Anweisung.
   `people` ist optional (fehlt es, gilt eine leere Liste). Die KI nennt Personen, wenn der Suchtext eine Person nennt oder meint, auch mit Tippfehlern („tom hanx“ → Tom Hanks), und korrigiert den Namen. Nennt der Suchtext nur eine Person, steht sie zuerst in `people`, und `suggestions` enthält ihre bekanntesten Titel. Die Oberfläche zeigt Personen als runde Reihe über den Kacheln, ein Tipp öffnet das Profil.
-- **Tageslimit:** 30 Aufrufe je Nutzer und Tag, gezählt in `users/{uid}/aiUsage/{JJJJ-MM-TT}`. Das Dokument schreibt nur die Function. Die [Rules](06-security-and-multi-tenancy.md#security-rules-firestore) sperren unbekannte Pfade für Clients bereits, ein Rules-Test hält das fest. Bei Überschreitung antwortet die Function mit `resource-exhausted`. Die Löschung des Accounts entfernt die Zähler mit `users/{uid}`.
+- **Tageslimit:** Standard 30 Aufrufe je Nutzer und Tag (über `AI_DAILY_LIMIT` und `AI_LIMIT_OVERRIDES` anpassbar, siehe [08](08-environments-config-ci.md#cloud-functions)), gezählt in `users/{uid}/aiUsage/{JJJJ-MM-TT}`. Das Dokument schreibt nur die Function. Die [Rules](06-security-and-multi-tenancy.md#security-rules-firestore) sperren unbekannte Pfade für Clients bereits, ein Rules-Test hält das fest. Bei Überschreitung antwortet die Function mit `resource-exhausted`. Die Löschung des Accounts entfernt die Zähler mit `users/{uid}`.
 - **Kosten:** Eine Anfrage hat wenige hundert Token. Das Tageslimit begrenzt das Risiko in der Prod-Umgebung ([ADR-0009](../adr/0009-nur-prod-umgebung.md)). Zusätzlich ein Budget-Alarm im Google-Cloud-Projekt.
 
 ## Fehlerbehandlung

@@ -21,7 +21,7 @@ const aiSearchMinQueryLength = 3;
 ///
 /// Sie kommt zur Wartezeit der Titelsuche hinzu. So startet die KI nicht bei
 /// jeder kurzen Tippunterbrechung, und der Nutzer muss nichts bestätigen.
-const aiSearchPause = Duration(milliseconds: 1000);
+const aiSearchPause = Duration(milliseconds: 1500);
 
 Duration? _noRetry(int retryCount, Object error) => null;
 

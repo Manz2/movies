@@ -38,6 +38,7 @@ function deps(overrides: Partial<AiSearchDeps> = {}, model?: AiModel, counts?: M
     firestore: () => fakeFirestore(counts),
     now: () => new Date("2026-12-06T10:00:00Z"),
     timeoutMs: 50,
+    dailyLimit: () => DAILY_LIMIT,
     ...overrides,
   };
 }
@@ -108,6 +109,18 @@ describe("aiSearch daily limit", () => {
     expect(await codeOf(call({ query: "mars" }, tomorrow))).toBe("ok");
     const other = { uid: "user-2", token: {} };
     expect(await codeOf(call({ query: "mars" }, deps({}, undefined, counts), other))).toBe("ok");
+  });
+
+  it("honors a per-user limit without affecting other users", async () => {
+    const counts = new Map<string, number>([["users/user-1/aiUsage/2026-12-06", DAILY_LIMIT]]);
+    const d = deps({ dailyLimit: (uid) => (uid === "user-1" ? 100 : DAILY_LIMIT) }, undefined, counts);
+    expect(await codeOf(call({ query: "mars" }, d))).toBe("ok");
+    expect(counts.get("users/user-1/aiUsage/2026-12-06")).toBe(DAILY_LIMIT + 1);
+
+    const other = { uid: "user-2", token: {} };
+    const full = new Map([["users/user-2/aiUsage/2026-12-06", DAILY_LIMIT]]);
+    const d2 = deps({ dailyLimit: (uid) => (uid === "user-1" ? 100 : DAILY_LIMIT) }, undefined, full);
+    expect(await codeOf(call({ query: "mars" }, d2, other))).toBe("resource-exhausted");
   });
 
   it("uses Berlin time for the day key", () => {

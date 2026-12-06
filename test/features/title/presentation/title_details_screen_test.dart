@@ -510,26 +510,23 @@ void main() {
     await tester.pump(const Duration(seconds: 10));
     expect(loading, findsNothing);
     expect(
-      find.text('Der Trailer konnte hier nicht gestartet werden.'),
+      find.bySemanticsLabel('Der Trailer konnte hier nicht gestartet werden.'),
       findsOneWidget,
     );
 
-    await tester.tap(find.text('Erneut versuchen'));
+    await tester.tap(find.byTooltip('Erneut versuchen'));
     await tester.pump();
     staleCallback(TrailerPlaybackStatus.failed);
     await tester.pump();
     expect(loading, findsOneWidget);
 
-    updatePlaybackStatus(TrailerPlaybackStatus.autoplayBlocked);
+    updatePlaybackStatus(TrailerPlaybackStatus.attached);
     await tester.pump();
     expect(loading, findsNothing);
-    expect(
-      find.text('Tippe auf Wiedergabe, um den Trailer zu starten.'),
-      findsOneWidget,
-    );
+    expect(find.byTooltip('Trailer auf YouTube öffnen'), findsNothing);
     updatePlaybackStatus(TrailerPlaybackStatus.failed);
     await tester.pump();
-    await tester.tap(find.text('Trailer auf YouTube öffnen'));
+    await tester.tap(find.byTooltip('Trailer auf YouTube öffnen'));
     await tester.pump();
     expect(launchedUrls, [
       Uri.parse('https://www.youtube.com/watch?v=dgC9Q0uhX70'),
@@ -537,6 +534,7 @@ void main() {
 
     updatePlaybackStatus(TrailerPlaybackStatus.started);
     await tester.pump();
+    expect(find.byTooltip('Trailer auf YouTube öffnen'), findsNothing);
     updatePlaybackStatus(TrailerPlaybackStatus.ended);
     await tester.pump();
     expect(find.byKey(const ValueKey('fake-trailer')), findsNothing);
