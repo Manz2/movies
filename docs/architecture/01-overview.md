@@ -76,6 +76,7 @@ flowchart TB
 | Persistenz | Cloud Firestore mit Offline-Cache ([ADR-0002](../adr/0002-firestore-statt-realtime-database.md), [ADR-0003](../adr/0003-keine-eigene-lokale-datenbank.md)); `SharedPreferencesWithCache` für Geräte-Settings |
 | HTTP | `dio` + `dio_cache_interceptor` (Datei-Store `http_cache_file_store`) |
 | Auth / Push | `firebase_auth`, `firebase_messaging`, `flutter_local_notifications` |
+| KI-Suche | `cloud_functions` (Callable `aiSearch`, [ADR-0025](../adr/0025-ki-suche-ueber-cloud-function-und-gemini.md)) |
 | Trailer | `youtube_player` ([ADR-0021](../adr/0021-youtube-trailer-player.md)), `url_launcher` als Rückfall |
 | Betrieb | `firebase_crashlytics`, `firebase_app_check` |
 | i18n | `gen-l10n` (ARB, `de`, später `en`) |

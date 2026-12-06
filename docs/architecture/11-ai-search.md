@@ -54,6 +54,12 @@ Neues Feature nach der [Schichtenregel](02-structure-and-layers.md):
 
 Kein `BuildContext` unterhalb der Presentation, Zustand und DI nur über `@riverpod`. Das Modell `AiSearchResult` ist `freezed`.
 
+**Umgesetzt in der App-Logik:**
+- `aiSearchProvider(query)` liefert `AiSearchOutcome?` (`interpretation`, `hits` mit `DiscoverTitle` und `reason`); `null` heißt „KI springt nicht an“. Er läuft nur ohne Nutzer-Schalter, ab 3 Zeichen und wenn die Titelsuche weder Titel noch Personen liefert. Für den aktuellen Suchbegriff liest er `discoverResultsProvider`, sonst `TmdbClient.searchMulti` (HTTP-Cache). Das Ergebnis bleibt je Begriff erhalten (`ref.keepAlive()` erst nach den Auslöse-Prüfungen); Nutzerwechsel und Schalter bauen es neu auf.
+- `aiTitleOnlyProvider` hält „Nur nach Titel suchen“ und springt zurück, wenn `discoverQueryProvider` leer wird; die UI ruft `enable()`.
+- Auflösung: je Vorschlag `searchMulti(title)` parallel, nur Treffer gleichen Typs, bei gleichem Jahr bevorzugt, sonst der erste. Reihenfolge der KI, Duplikate (`MediaRef`) raus, nicht gefundene verworfen. Scheitern alle Anfragen, wird der erste Fehler weitergereicht.
+- „Fehlende Verbindung“ erkennt das Repository an `SocketException` und an `unavailable` mit Netzwerkmeldung des Plugins.
+
 ## Cloud Function `aiSearch`
 - **Art:** Callable (`onCall`), Region `europe-west3`, Node 22 wie die übrigen Functions ([ADR-0010](../adr/0010-functions-toolchain.md)), Ordner `functions/src/ai/`.
 - **Aufruf:** nur mit angemeldetem Nutzer (`request.auth`) und mit App-Check-Token im Monitoring-Modus wie der Rest ([Sicherheit](06-security-and-multi-tenancy.md#app-check)). Eingabe: `query`, höchstens 200 Zeichen, sonst `invalid-argument`.
