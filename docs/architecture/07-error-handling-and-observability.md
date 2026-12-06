@@ -1,6 +1,6 @@
 # 07 – Fehlerbehandlung & Observability
 
-> **Status:** in Umsetzung – `Failure`, `AppLogger`, Crashlytics-Handler und Crashlytics-User-ID (Phase 1), Firestore- und Alt-Prefs-Fehler (Phase 2b), lokalisierte Auth-Fehler (Phase 3.1) sowie strukturierte Zusammenfassung und Fehlerisolation in `checkAvailability` (Phase 3) umgesetzt. Der erste Release prüft den dSYM-Upload.
+> **Status:** umgesetzt – `Failure`, `AppLogger`, Crashlytics-Handler und Crashlytics-User-ID (Phase 1), Firestore- und Alt-Prefs-Fehler (Phase 2b), lokalisierte Auth-Fehler (Phase 3.1) sowie strukturierte Zusammenfassung und Fehlerisolation in `checkAvailability` (Phase 3) umgesetzt. Die Symbolisierung eines Test-Crashs aus dem Release-Build (dSYM-Upload) ist noch nicht geprüft.
 
 ## Fehlertypen
 `Failure` ist eine `sealed class` in `core/error/`:

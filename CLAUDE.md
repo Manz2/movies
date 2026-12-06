@@ -3,18 +3,18 @@
 Flutter-App (iOS, perspektivisch Android) zum Verwalten gesehener Filme/Serien mit privaten Bewertungen, Watchlists und Verfügbarkeits-Benachrichtigungen. Daten von TMDB (Streaming-Verfügbarkeit: JustWatch via TMDB), Backend Firebase.
 
 ## Aktueller Stand
-Ein kompletter Neuaufbau läuft in Phasen. **Vor jeder Arbeit lesen:**
-1. [`docs/refactoring-plan.md`](docs/refactoring-plan.md) – Fortschritt, nächste Schritte, Entscheidungen & Abweichungen
-2. [`docs/architecture/`](docs/architecture/README.md) – Zielarchitektur (verbindlich für neuen Code)
-3. [`docs/adr/`](docs/adr/README.md) – Begründungen der Kernentscheidungen
+Der Neuaufbau der App ist **abgeschlossen** (2026-12-06). **Vor jeder Arbeit lesen:**
+1. [`docs/architecture/`](docs/architecture/README.md) – Architektur (verbindlich für neuen Code)
+2. [`docs/adr/`](docs/adr/README.md) – Begründungen der Kernentscheidungen
+
+[`docs/refactoring-plan.md`](docs/refactoring-plan.md) ist Archiv: Verlauf, Entscheidungen und Abweichungen des Neuaufbaus. Dort steht auch, was noch aussteht (geplante RTDB-Abschaltung, nicht geprüfte Crashlytics-Symbolisierung). Er wird nicht mehr fortgeschrieben, außer für diese Punkte.
 
 Seit Phase 1 startet `main` nur noch die **neue App** ([ADR-0011](docs/adr/0011-neue-app-ersetzt-alt-app-ab-phase-1.md)). Die Alt-App (`lib/src/`) ist seit Phase 4 gelöscht; zum Nachschlagen dient der Tag `legacy-1.2.0`. Neuer Code entsteht ausschließlich nach der Zielstruktur (`lib/app`, `lib/core`, `lib/features`, `lib/shared`).
 - **Release-Sperre für `main` ist aufgehoben** (2026-12-05); `ios-testflight` läuft manuell auch von `main`. Notfall-Hotfixes der App-Store-Version nur auf einem Branch vom Tag `legacy-1.2.0`. Release-Ablauf: [`docs/release.md`](docs/release.md).
 
-## Arbeitsweise im Refactoring
-- Eine Session bearbeitet **eine Phase** (in Phase 3: ein Feature) auf einem eigenen Branch `refactor/phase-<n>-<kurzname>`.
-- Erledigte Punkte im Plan abhaken (`- [x]`). Abweichungen und neue Entscheidungen in die Tabelle „Entscheidungen & Abweichungen“ im Plan eintragen.
-- Die Phasen bauen aufeinander auf; nicht vorgreifen, ohne es im Plan zu vermerken.
+## Arbeitsweise
+- Neue Entscheidungen und Abweichungen von der Architektur als ADR festhalten, nicht im Refactoring-Plan.
+- Geplante, aber nicht umgesetzte Arbeit (z. B. RTDB-Abschaltung) bleibt im Plan unter Phase 4 vermerkt, bis sie erledigt ist.
 - Commits und Pushes nur nach Aufforderung.
 
 ## Dokumentationspflicht (immer)
