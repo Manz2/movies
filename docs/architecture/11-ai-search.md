@@ -52,6 +52,15 @@ Neues Feature nach der [Schichtenregel](02-structure-and-layers.md):
 | `application` | `aiSearchProvider(query)` hängt von `currentUidProvider` und dem leeren Ergebnis von `discoverResultsProvider` ab, ruft das Repository auf und löst die Vorschläge über den `TmdbClient` zu `DiscoverTitle` auf (Reihenfolge der KI, Duplikate raus, Jahr als Entscheidungshilfe). |
 | `presentation` | `AiSearchSection` im Entdecken-Screen: Hinweisstreifen, Platzhalter, Kachelraster mit demselben Poster-Widget und `LibraryGlow` wie die Suche. Die Suchleiste bekommt den KI-Zustand. Alle Texte aus den ARB-Dateien. |
 
+## Oberfläche
+Umgesetzt in `lib/features/ai_search/presentation/` und im Suchfeld von `DiscoverScreen`:
+- **Zuständigkeit:** `DiscoverScreen` fragt `aiSearchActiveProvider`. Ist die KI zuständig und die Titelsuche leer, ersetzt `AiSearchSection` die Leere-Ansicht „Keine Treffer“; der Trefferzähler im Kopf entfällt dann.
+- **Zustände der Section:** Wartend zeigt sie den Hinweis „Das klingt nach einer Beschreibung“ (mit „Nur nach Titel suchen“), die Zeile „KI sucht passende Titel …“ und ein Gerüst aus vier Kacheln. Mit Ergebnis steht der Streifen „Vorschläge der KI“ mit demselben Schalter, darunter die Lesart als Chips und die Titel über `DiscoverResultSlivers`, also dasselbe Poster-Widget (`PosterTitleTile`) und dasselbe `LibraryGlow` wie die normale Suche. Ein Tipp öffnet wie dort die Detailseite. Löst die KI nichts auf, erscheint eine eigene Leere-Ansicht.
+- **Fehler:** Eine `InlineNotice` über der normalen Leere-Ansicht ([ADR-0024](../adr/0024-rueckmeldungen-ohne-snackbar.md)), keine Snackbar. „Erneut versuchen“ gibt es außer beim Tageslimit.
+- **Suchleiste:** Ist die KI zuständig, steht das KI-Zeichen statt der Lupe, und ein Verlaufsrand (`AiGradientFrame`) ersetzt den Fokusrand. Während der Suche läuft der Verlauf im Kreis. Bei abgeschalteten Animationen stehen Rand und Gerüst still.
+- **Farbe:** Lila gehört nur der KI. Es kommt aus `AppColors` (`ai`, `aiAccent`, `onAi`), in jedem der vier Designs gesetzt, nicht hart kodiert.
+- **Schnittstelle zur App-Logik:** Die Oberfläche braucht `aiSearchProvider(query)` (Ergebnis mit `interpretation` und aufgelösten `DiscoverTitle`), `aiSearchActiveProvider`, `aiTitleOnlyProvider` (Schalter, beim Leeren zurückgesetzt) und für Fehler die Abbildung `AiFailure`/`NetworkFailure`. Bis dahin liegen dünne Platzhalter in `ai_search_placeholders.dart`; sie fallen beim Zusammenführen weg. `aiSearchProvider` muss wie die übrigen Such-Provider ohne automatisches Neuversuchen laufen (`retry` aus), sonst bleibt ein Fehler im Ladezustand.
+
 Kein `BuildContext` unterhalb der Presentation, Zustand und DI nur über `@riverpod`. Das Modell `AiSearchResult` ist `freezed`.
 
 **Umgesetzt in der App-Logik:**

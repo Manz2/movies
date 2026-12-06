@@ -11,12 +11,16 @@ import '../../../core/domain/image_size.dart';
 import '../../../core/domain/media_ref.dart';
 import '../../../core/error/failure.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../../shared/app_colors.dart';
 import '../../../shared/tmdb_rating_format.dart';
 import '../../../shared/widgets/discover_result_slivers.dart';
 import '../../../shared/widgets/hero_header.dart';
 import '../../../shared/widgets/library_glow.dart';
 import '../../../shared/widgets/library_membership_badge.dart';
 import '../../../shared/widgets/poster_image.dart';
+import '../../ai_search/presentation/ai_gradient_frame.dart';
+import '../../ai_search/presentation/ai_search_placeholders.dart';
+import '../../ai_search/presentation/ai_search_section.dart';
 import '../application/discover_providers.dart';
 
 /// Platz unter dem Inhalt, damit die schwebende Suche nichts verdeckt.
@@ -87,6 +91,9 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
     // Auch während der Suche beobachten, damit der große Titel derselbe
     // bleibt, bis der Screen verlassen wird.
     final featured = ref.watch(discoverFeaturedProvider);
+    final aiActive = ref.watch(aiSearchActiveProvider);
+    final aiSearching =
+        aiActive && ref.watch(aiSearchProvider(query)).isLoading;
 
     return Scaffold(
       body: Stack(
@@ -111,6 +118,8 @@ class _DiscoverScreenState extends ConsumerState<DiscoverScreen> {
                 controller: _searchController,
                 onChanged: _onSearchChanged,
                 onClear: _clearSearch,
+                aiActive: aiActive,
+                aiSearching: aiSearching,
               ),
             ),
           ),
@@ -445,7 +454,8 @@ class _DiscoverSearch extends ConsumerWidget {
     final theme = Theme.of(context);
     final results = ref.watch(discoverResultsProvider);
     final libraryRefs = ref.watch(discoverLibraryRefsProvider);
-    final count = results is AsyncData<List<DiscoverResult>>
+    final aiActive = ref.watch(aiSearchActiveProvider);
+    final count = results is AsyncData<List<DiscoverResult>> && !aiActive
         ? results.value.length
         : null;
     final canPop = ModalRoute.of(context)?.canPop ?? false;
@@ -504,6 +514,20 @@ class _DiscoverSearch extends ConsumerWidget {
                 actionLabel: l10n.retry,
                 onAction: () => ref.invalidate(discoverResultsProvider),
               ),
+              AsyncData(:final value) when value.isEmpty && aiActive =>
+                AiSearchSection(
+                  query: query,
+                  libraryRefs: libraryRefs,
+                  onSelectTitle: onSelectTitle,
+                  bottomPadding:
+                      _searchPillClearance +
+                      MediaQuery.paddingOf(context).bottom,
+                  noResultsFallback: _DiscoverMessageState(
+                    icon: Icons.search_off,
+                    title: l10n.discoverNoResultsTitle,
+                    body: l10n.discoverNoResultsBody(query),
+                  ),
+                ),
               AsyncData(:final value) when value.isEmpty =>
                 _DiscoverMessageState(
                   icon: Icons.search_off,
@@ -533,22 +557,29 @@ class _DiscoverSearch extends ConsumerWidget {
   }
 }
 
-/// Schwebendes Suchfeld als gefüllte Pille; „×“ leert die Suche.
+/// Schwebendes Suchfeld als gefüllte Pille; „×“ leert die Suche. Ist die KI
+/// zuständig ([aiActive]), trägt sie das KI-Zeichen statt der Lupe und einen
+/// lila Rand, der während der Suche ([aiSearching]) läuft.
 class _SearchPill extends StatelessWidget {
   const _SearchPill({
     required this.controller,
     required this.onChanged,
     required this.onClear,
+    required this.aiActive,
+    required this.aiSearching,
   });
 
   final TextEditingController controller;
   final ValueChanged<String> onChanged;
   final VoidCallback onClear;
+  final bool aiActive;
+  final bool aiSearching;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final colorScheme = Theme.of(context).colorScheme;
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
     const radius = BorderRadius.all(Radius.circular(999));
     const shape = OutlineInputBorder(
       borderRadius: radius,
@@ -558,32 +589,50 @@ class _SearchPill extends StatelessWidget {
       color: Colors.transparent,
       elevation: 8,
       borderRadius: radius,
-      child: TextField(
-        controller: controller,
-        textInputAction: TextInputAction.search,
-        decoration: InputDecoration(
-          hintText: l10n.discoverSearchHint,
-          prefixIcon: const Padding(
-            padding: EdgeInsetsDirectional.only(start: 16, end: 8),
-            child: Icon(Icons.search),
+      child: AiGradientFrame(
+        borderRadius: radius,
+        visible: aiActive,
+        rotating: aiSearching,
+        child: TextField(
+          controller: controller,
+          textInputAction: TextInputAction.search,
+          decoration: InputDecoration(
+            hintText: l10n.discoverSearchHint,
+            prefixIcon: Padding(
+              padding: const EdgeInsetsDirectional.only(start: 16, end: 8),
+              child: aiActive
+                  ? Icon(
+                      aiSearchIcon,
+                      key: const ValueKey('search-pill-ai-icon'),
+                      color: AppColors.of(theme).ai,
+                      semanticLabel: l10n.aiSearchBarLabel,
+                    )
+                  : const Icon(Icons.search),
+            ),
+            suffixIcon: controller.text.isNotEmpty
+                ? IconButton(
+                    tooltip: l10n.discoverClearSearch,
+                    icon: const Icon(Icons.clear),
+                    onPressed: onClear,
+                  )
+                : null,
+            filled: true,
+            fillColor: colorScheme.surfaceContainerHighest,
+            border: shape,
+            enabledBorder: shape,
+            // Mit KI-Rand trägt der Verlauf den Rahmen.
+            focusedBorder: aiActive
+                ? shape
+                : shape.copyWith(
+                    borderSide: BorderSide(
+                      color: colorScheme.primary,
+                      width: 1.5,
+                    ),
+                  ),
+            contentPadding: const EdgeInsets.symmetric(vertical: 16),
           ),
-          suffixIcon: controller.text.isNotEmpty
-              ? IconButton(
-                  tooltip: l10n.discoverClearSearch,
-                  icon: const Icon(Icons.clear),
-                  onPressed: onClear,
-                )
-              : null,
-          filled: true,
-          fillColor: colorScheme.surfaceContainerHighest,
-          border: shape,
-          enabledBorder: shape,
-          focusedBorder: shape.copyWith(
-            borderSide: BorderSide(color: colorScheme.primary, width: 1.5),
-          ),
-          contentPadding: const EdgeInsets.symmetric(vertical: 16),
+          onChanged: onChanged,
         ),
-        onChanged: onChanged,
       ),
     );
   }

@@ -68,6 +68,9 @@ abstract final class AppTheme {
     selection: Color(0xFFFFDBD1),
     onSelection: Color(0xFF3B0A00),
     libraryGlow: Color(0xFF4D7C0F),
+    ai: Color(0xFF6B4FD8),
+    aiAccent: Color(0xFF0E7C93),
+    onAi: Color(0xFFFFFFFF),
   );
 
   static const _lateShow = _Palette(
@@ -86,6 +89,9 @@ abstract final class AppTheme {
     selection: Color(0xFF1F4A50),
     onSelection: Color(0xFFC4EEF0),
     libraryGlow: Color(0xFFC3EE5B),
+    ai: Color(0xFFB9A7FF),
+    aiAccent: Color(0xFF7FD6E8),
+    onAi: Color(0xFF1C1340),
   );
 
   static const _velvet = _Palette(
@@ -104,6 +110,9 @@ abstract final class AppTheme {
     selection: Color(0xFF5A2A3D),
     onSelection: Color(0xFFFFD9E4),
     libraryGlow: Color(0xFF6EE796),
+    ai: Color(0xFFB9A7FF),
+    aiAccent: Color(0xFF7FD6E8),
+    onAi: Color(0xFF1C1340),
   );
 
   static const _credits = _Palette(
@@ -122,6 +131,9 @@ abstract final class AppTheme {
     selection: Color(0xFF333338),
     onSelection: Color(0xFFFFFFFF),
     libraryGlow: Color(0xFF6EE796),
+    ai: Color(0xFFB9A7FF),
+    aiAccent: Color(0xFF7FD6E8),
+    onAi: Color(0xFF1C1340),
     // Ohne Farbstich auch in den Rollen, die nicht gesetzt werden.
     variant: DynamicSchemeVariant.monochrome,
   );
@@ -162,7 +174,14 @@ abstract final class AppTheme {
         backgroundColor: colorScheme.surface,
         foregroundColor: colorScheme.onSurface,
       ),
-      extensions: [AppColors(libraryGlow: palette.libraryGlow)],
+      extensions: [
+        AppColors(
+          libraryGlow: palette.libraryGlow,
+          ai: palette.ai,
+          aiAccent: palette.aiAccent,
+          onAi: palette.onAi,
+        ),
+      ],
     );
   }
 }
@@ -184,6 +203,9 @@ class _Palette {
     required this.selection,
     required this.onSelection,
     required this.libraryGlow,
+    required this.ai,
+    required this.aiAccent,
+    required this.onAi,
     this.variant = DynamicSchemeVariant.tonalSpot,
   });
 
@@ -204,5 +226,10 @@ class _Palette {
   final Color selection;
   final Color onSelection;
   final Color libraryGlow;
+
+  /// Lila der KI-Suche samt zweiter Randfarbe und Schrift darauf.
+  final Color ai;
+  final Color aiAccent;
+  final Color onAi;
   final DynamicSchemeVariant variant;
 }
