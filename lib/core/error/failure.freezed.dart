@@ -56,7 +56,7 @@ extension FailurePatterns on Failure {
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( NetworkFailure value)?  network,TResult Function( TmdbFailure value)?  tmdb,TResult Function( NotFoundFailure value)?  notFound,TResult Function( PermissionFailure value)?  permission,TResult Function( AuthFailure value)?  auth,TResult Function( UnexpectedFailure value)?  unexpected,required TResult orElse(),}){
+@optionalTypeArgs TResult maybeMap<TResult extends Object?>({TResult Function( NetworkFailure value)?  network,TResult Function( TmdbFailure value)?  tmdb,TResult Function( NotFoundFailure value)?  notFound,TResult Function( PermissionFailure value)?  permission,TResult Function( AuthFailure value)?  auth,TResult Function( AiFailure value)?  ai,TResult Function( UnexpectedFailure value)?  unexpected,required TResult orElse(),}){
 final _that = this;
 switch (_that) {
 case NetworkFailure() when network != null:
@@ -64,7 +64,8 @@ return network(_that);case TmdbFailure() when tmdb != null:
 return tmdb(_that);case NotFoundFailure() when notFound != null:
 return notFound(_that);case PermissionFailure() when permission != null:
 return permission(_that);case AuthFailure() when auth != null:
-return auth(_that);case UnexpectedFailure() when unexpected != null:
+return auth(_that);case AiFailure() when ai != null:
+return ai(_that);case UnexpectedFailure() when unexpected != null:
 return unexpected(_that);case _:
   return orElse();
 
@@ -83,7 +84,7 @@ return unexpected(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( NetworkFailure value)  network,required TResult Function( TmdbFailure value)  tmdb,required TResult Function( NotFoundFailure value)  notFound,required TResult Function( PermissionFailure value)  permission,required TResult Function( AuthFailure value)  auth,required TResult Function( UnexpectedFailure value)  unexpected,}){
+@optionalTypeArgs TResult map<TResult extends Object?>({required TResult Function( NetworkFailure value)  network,required TResult Function( TmdbFailure value)  tmdb,required TResult Function( NotFoundFailure value)  notFound,required TResult Function( PermissionFailure value)  permission,required TResult Function( AuthFailure value)  auth,required TResult Function( AiFailure value)  ai,required TResult Function( UnexpectedFailure value)  unexpected,}){
 final _that = this;
 switch (_that) {
 case NetworkFailure():
@@ -91,7 +92,8 @@ return network(_that);case TmdbFailure():
 return tmdb(_that);case NotFoundFailure():
 return notFound(_that);case PermissionFailure():
 return permission(_that);case AuthFailure():
-return auth(_that);case UnexpectedFailure():
+return auth(_that);case AiFailure():
+return ai(_that);case UnexpectedFailure():
 return unexpected(_that);}
 }
 /// A variant of `map` that fallback to returning `null`.
@@ -106,7 +108,7 @@ return unexpected(_that);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( NetworkFailure value)?  network,TResult? Function( TmdbFailure value)?  tmdb,TResult? Function( NotFoundFailure value)?  notFound,TResult? Function( PermissionFailure value)?  permission,TResult? Function( AuthFailure value)?  auth,TResult? Function( UnexpectedFailure value)?  unexpected,}){
+@optionalTypeArgs TResult? mapOrNull<TResult extends Object?>({TResult? Function( NetworkFailure value)?  network,TResult? Function( TmdbFailure value)?  tmdb,TResult? Function( NotFoundFailure value)?  notFound,TResult? Function( PermissionFailure value)?  permission,TResult? Function( AuthFailure value)?  auth,TResult? Function( AiFailure value)?  ai,TResult? Function( UnexpectedFailure value)?  unexpected,}){
 final _that = this;
 switch (_that) {
 case NetworkFailure() when network != null:
@@ -114,7 +116,8 @@ return network(_that);case TmdbFailure() when tmdb != null:
 return tmdb(_that);case NotFoundFailure() when notFound != null:
 return notFound(_that);case PermissionFailure() when permission != null:
 return permission(_that);case AuthFailure() when auth != null:
-return auth(_that);case UnexpectedFailure() when unexpected != null:
+return auth(_that);case AiFailure() when ai != null:
+return ai(_that);case UnexpectedFailure() when unexpected != null:
 return unexpected(_that);case _:
   return null;
 
@@ -132,14 +135,15 @@ return unexpected(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  network,TResult Function( int? statusCode)?  tmdb,TResult Function()?  notFound,TResult Function()?  permission,TResult Function( String code)?  auth,TResult Function( Object error,  StackTrace stackTrace)?  unexpected,required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>({TResult Function()?  network,TResult Function( int? statusCode)?  tmdb,TResult Function()?  notFound,TResult Function()?  permission,TResult Function( String code)?  auth,TResult Function( AiFailureReason reason)?  ai,TResult Function( Object error,  StackTrace stackTrace)?  unexpected,required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case NetworkFailure() when network != null:
 return network();case TmdbFailure() when tmdb != null:
 return tmdb(_that.statusCode);case NotFoundFailure() when notFound != null:
 return notFound();case PermissionFailure() when permission != null:
 return permission();case AuthFailure() when auth != null:
-return auth(_that.code);case UnexpectedFailure() when unexpected != null:
+return auth(_that.code);case AiFailure() when ai != null:
+return ai(_that.reason);case UnexpectedFailure() when unexpected != null:
 return unexpected(_that.error,_that.stackTrace);case _:
   return orElse();
 
@@ -158,14 +162,15 @@ return unexpected(_that.error,_that.stackTrace);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  network,required TResult Function( int? statusCode)  tmdb,required TResult Function()  notFound,required TResult Function()  permission,required TResult Function( String code)  auth,required TResult Function( Object error,  StackTrace stackTrace)  unexpected,}) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>({required TResult Function()  network,required TResult Function( int? statusCode)  tmdb,required TResult Function()  notFound,required TResult Function()  permission,required TResult Function( String code)  auth,required TResult Function( AiFailureReason reason)  ai,required TResult Function( Object error,  StackTrace stackTrace)  unexpected,}) {final _that = this;
 switch (_that) {
 case NetworkFailure():
 return network();case TmdbFailure():
 return tmdb(_that.statusCode);case NotFoundFailure():
 return notFound();case PermissionFailure():
 return permission();case AuthFailure():
-return auth(_that.code);case UnexpectedFailure():
+return auth(_that.code);case AiFailure():
+return ai(_that.reason);case UnexpectedFailure():
 return unexpected(_that.error,_that.stackTrace);}
 }
 /// A variant of `when` that fallback to returning `null`
@@ -180,14 +185,15 @@ return unexpected(_that.error,_that.stackTrace);}
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  network,TResult? Function( int? statusCode)?  tmdb,TResult? Function()?  notFound,TResult? Function()?  permission,TResult? Function( String code)?  auth,TResult? Function( Object error,  StackTrace stackTrace)?  unexpected,}) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>({TResult? Function()?  network,TResult? Function( int? statusCode)?  tmdb,TResult? Function()?  notFound,TResult? Function()?  permission,TResult? Function( String code)?  auth,TResult? Function( AiFailureReason reason)?  ai,TResult? Function( Object error,  StackTrace stackTrace)?  unexpected,}) {final _that = this;
 switch (_that) {
 case NetworkFailure() when network != null:
 return network();case TmdbFailure() when tmdb != null:
 return tmdb(_that.statusCode);case NotFoundFailure() when notFound != null:
 return notFound();case PermissionFailure() when permission != null:
 return permission();case AuthFailure() when auth != null:
-return auth(_that.code);case UnexpectedFailure() when unexpected != null:
+return auth(_that.code);case AiFailure() when ai != null:
+return ai(_that.reason);case UnexpectedFailure() when unexpected != null:
 return unexpected(_that.error,_that.stackTrace);case _:
   return null;
 
@@ -422,6 +428,74 @@ class _$AuthFailureCopyWithImpl<$Res>
   return _then(AuthFailure(
 null == code ? _self.code : code // ignore: cast_nullable_to_non_nullable
 as String,
+  ));
+}
+
+
+}
+
+/// @nodoc
+
+
+class AiFailure implements Failure {
+  const AiFailure(this.reason);
+  
+
+ final  AiFailureReason reason;
+
+/// Create a copy of Failure
+/// with the given fields replaced by the non-null parameter values.
+@JsonKey(includeFromJson: false, includeToJson: false)
+@pragma('vm:prefer-inline')
+$AiFailureCopyWith<AiFailure> get copyWith => _$AiFailureCopyWithImpl<AiFailure>(this, _$identity);
+
+
+
+@override
+bool operator ==(Object other) {
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is AiFailure&&(identical(other.reason, reason) || other.reason == reason));
+}
+
+
+@override
+int get hashCode {
+    return Object.hash(runtimeType,reason);
+}
+
+@override
+String toString() {
+    return 'Failure.ai(reason: $reason)';
+}
+
+
+}
+
+/// @nodoc
+abstract mixin class $AiFailureCopyWith<$Res> implements $FailureCopyWith<$Res> {
+  factory $AiFailureCopyWith(AiFailure value, $Res Function(AiFailure) _then) = _$AiFailureCopyWithImpl;
+@useResult
+$Res call({
+ AiFailureReason reason
+});
+
+
+
+
+}
+/// @nodoc
+class _$AiFailureCopyWithImpl<$Res>
+    implements $AiFailureCopyWith<$Res> {
+  _$AiFailureCopyWithImpl(this._self, this._then);
+
+  final AiFailure _self;
+  final $Res Function(AiFailure) _then;
+
+/// Create a copy of Failure
+/// with the given fields replaced by the non-null parameter values.
+@pragma('vm:prefer-inline') $Res call({Object? reason = null,}) {
+  return _then(AiFailure(
+null == reason ? _self.reason : reason // ignore: cast_nullable_to_non_nullable
+as AiFailureReason,
   ));
 }
 

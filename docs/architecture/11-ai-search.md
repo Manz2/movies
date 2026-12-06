@@ -1,6 +1,6 @@
 # 11 – KI-Suche
 
-> **Status:** geplant – Konzept vom 2026-12-06, noch kein Code. Entscheidung: [ADR-0025](../adr/0025-ki-suche-ueber-cloud-function-und-gemini.md). Gestaltungsentwurf: [`docs/mockups/ki-suche.html`](../mockups/ki-suche.html), Variante B. Beim Umsetzen den Status auf `in Umsetzung` und `umgesetzt` setzen.
+> **Status:** in Umsetzung – Konzept vom 2026-12-06. Umgesetzt: Logik der App (`domain`, `data`, `application`, `AiFailure`). Offen: Cloud Function, Oberfläche (`presentation`). Entscheidung: [ADR-0025](../adr/0025-ki-suche-ueber-cloud-function-und-gemini.md). Gestaltungsentwurf: [`docs/mockups/ki-suche.html`](../mockups/ki-suche.html), Variante B. Beim Umsetzen den Status auf `in Umsetzung` und `umgesetzt` setzen.
 
 ## Ziel
 Wer in „Entdecken“ nach etwas sucht, das die Titelsuche nicht kennt, bekommt trotzdem Treffer: bei Tippfehlern („weihanchstfilm mit tom hanx“) und bei Beschreibungen („Film, in dem einer auf dem Mars Kartoffeln anbaut“). Die KI antwortet **nicht mit Text, sondern mit Filmkacheln**, die wie normale Suchtreffer aussehen und sich genauso öffnen lassen.
@@ -53,6 +53,12 @@ Neues Feature nach der [Schichtenregel](02-structure-and-layers.md):
 | `presentation` | `AiSearchSection` im Entdecken-Screen: Hinweisstreifen, Platzhalter, Kachelraster mit demselben Poster-Widget und `LibraryGlow` wie die Suche. Die Suchleiste bekommt den KI-Zustand. Alle Texte aus den ARB-Dateien. |
 
 Kein `BuildContext` unterhalb der Presentation, Zustand und DI nur über `@riverpod`. Das Modell `AiSearchResult` ist `freezed`.
+
+**Umgesetzt in der App-Logik:**
+- `aiSearchProvider(query)` liefert `AiSearchOutcome?` (`interpretation`, `hits` mit `DiscoverTitle` und `reason`); `null` heißt „KI springt nicht an“. Er läuft nur ohne Nutzer-Schalter, ab 3 Zeichen und wenn die Titelsuche weder Titel noch Personen liefert. Für den aktuellen Suchbegriff liest er `discoverResultsProvider`, sonst `TmdbClient.searchMulti` (HTTP-Cache). Das Ergebnis bleibt je Begriff erhalten (`ref.keepAlive()` erst nach den Auslöse-Prüfungen); Nutzerwechsel und Schalter bauen es neu auf.
+- `aiTitleOnlyProvider` hält „Nur nach Titel suchen“ und springt zurück, wenn `discoverQueryProvider` leer wird; die UI ruft `enable()`.
+- Auflösung: je Vorschlag `searchMulti(title)` parallel, nur Treffer gleichen Typs, bei gleichem Jahr bevorzugt, sonst der erste. Reihenfolge der KI, Duplikate (`MediaRef`) raus, nicht gefundene verworfen. Scheitern alle Anfragen, wird der erste Fehler weitergereicht.
+- „Fehlende Verbindung“ erkennt das Repository an `SocketException` und an `unavailable` mit Netzwerkmeldung des Plugins.
 
 ## Cloud Function `aiSearch`
 - **Art:** Callable (`onCall`), Region `europe-west3`, Node 22 wie die übrigen Functions ([ADR-0010](../adr/0010-functions-toolchain.md)), Ordner `functions/src/ai/`.
