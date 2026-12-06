@@ -57,7 +57,11 @@
 - Migration: Der [anonymisierte Beispiel-Export](../../functions/test/fixtures/rtdb-anonymized.json) wird im Demo-Projekt in die RTDB geladen. Der Test führt das Script im Dry-Run und wiederholt im Schreibmodus aus und prüft Duplikate, neuere Änderungen, Löschungen und den unveränderten RTDB-Stand. Danach ruft er den Löschhandler direkt mit beiden Emulatordatenbanken auf und prüft die rekursive Löschung einschließlich verwaister Subcollections.
 - Functions (`checkAvailability` & `fetchFlatrateAvailability`): Deduplizierung über mehrere Nutzer (`collectionGroup('alerts')`), Promise-Pool-Parallelitätslimit, 429-Retry mit `Retry-After` (Sekunden) sowie exponentieller Backoff mit Jitter und Abbruch ohne API-Key in Fehlermeldungen/Logs, JustWatch-Text + `{ type, id }`-Payload, Bereinigen leerer `tokens`-Arrays, Entfernen ungültiger Tokens (`registration-token-not-registered`, `invalid-registration-token`), Löschen erledigter Alerts bzw. Erhalt bei vorübergehendem FCM-Fehler sowie Fehlerisolation pro Titel.
 - Attribution: Provider-Abschnitt zeigt JustWatch, „Über“ zeigt TMDB-Hinweis.
-- Integration ([`app_flow_test.dart`](../../integration_test/app_flow_test.dart)): Login → suchen → hinzufügen → bewerten → in Bibliothek sichtbar → löschen → Undo, am Ende Prüfung des Serverstands. Eigene Firebase-App im Demo-Projekt, TMDB/Push/Crashlytics per Override ([ADR-0019](../adr/0019-integrationstests-gegen-emulator.md)).
+- Integration ([`app_flow_test.dart`](../../integration_test/app_flow_test.dart)), drei Flows in einer Datei, damit die App nur einmal installiert wird (~25 s gesamt). Eigene Firebase-App im Demo-Projekt, TMDB/Push/Crashlytics per Override ([ADR-0019](../adr/0019-integrationstests-gegen-emulator.md)); jeder Test legt ein eigenes Konto an und löscht es am Ende:
+  - Login → suchen → hinzufügen → bewerten → in Bibliothek sichtbar → löschen → Undo, am Ende Prüfung des Serverstands.
+  - Titel → Watchlist-Dialog → neue Watchlist anlegen und Titel hinzufügen; Prüfung von Liste und Eintrag auf dem Server.
+  - Registrieren → Bestätigung der E-Mail-Adresse wird verlangt (kein „Später“) → Abmelden.
+  - Nicht abgedeckt: Alerts (brauchen ein Messaging-Token), Filter und Sortierung, Einstellungen, Personenseite, Offline-Verhalten.
 
 ## Ausführen
 ```powershell
