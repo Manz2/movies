@@ -8,6 +8,7 @@ Einstiegspunkt für die Projektdokumentation von „movies“.
 | [Architekturentscheidungen (ADRs)](adr/README.md) | Warum etwas so gebaut ist – eine Datei pro Entscheidung |
 | [Release](release.md) | CI/CD-Anleitung: iOS-Release über Codemagic, Notfall-Hotfix der App-Store-Version |
 | [Refactoring-Plan](refactoring-plan.md) | Archiv des abgeschlossenen Neuaufbaus; führt nur noch offene Punkte (RTDB-Abschaltung, Crashlytics-Symbolisierung) fort |
+| [UI-Feedback Dezember 2026](ui-feedback-2026-12.md) | Offene Rückmeldungen aus eigenen Tests der App, je Punkt ein Satz |
 | [UI-Abgleich Alt-App](ui-abgleich-legacy.md) | Archiv: Entscheidungen zum Vergleich der Alt-App (1.2.0) mit der neuen App |
 | [Performance-Baseline](perf-baseline.md) | Archiv: Messvorgehen und Vergleichswerte der Alt-App (Messung entfällt) |
 
