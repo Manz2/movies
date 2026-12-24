@@ -65,6 +65,8 @@ void main() {
     final repository = _Repository();
     when(repository.userChanges).thenAnswer((_) => auth.stream);
     final prefs = _Prefs();
+    // Der Einführungshinweis der KI-Suche gilt als gesehen.
+    when(() => prefs.getBool(any())).thenReturn(true);
     final tmdb = _Tmdb();
     when(() => tmdb.fetchTitleDetails(media)).thenAnswer(
       (_) async => const TitleDetails(

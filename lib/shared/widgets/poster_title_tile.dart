@@ -3,6 +3,7 @@ import 'dart:ui' show ImageFilter;
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/domain/image_size.dart';
+import '../tmdb_rating_format.dart';
 import 'poster_image.dart';
 
 /// Poster-Kachel mit Titel und Zusatzzeile auf dem Bild, das nur dahinter
@@ -14,6 +15,7 @@ class PosterTitleTile extends StatelessWidget {
     required this.placeholderLabel,
     this.subtitle,
     this.detail,
+    this.rating,
     this.placeholderIcon = Icons.movie_outlined,
     this.dense = false,
     this.onTap,
@@ -38,6 +40,10 @@ class PosterTitleTile extends StatelessWidget {
 
   /// Weitere Zeile zwischen Titel und [subtitle], bei Bedarf gekürzt.
   final String? detail;
+
+  /// TMDB-Bewertung (0 bis 10) als Plakette oben links; ohne Wert oder bei 0
+  /// bleibt sie weg. Die Bibliothek zeigt sie nicht, dort zählt die eigene.
+  final double? rating;
 
   /// Kleinere Schrift und Abstände für Raster mit schmalen Kacheln.
   final bool dense;
@@ -73,6 +79,12 @@ class PosterTitleTile extends StatelessWidget {
             fit: StackFit.expand,
             children: [
               poster,
+              if (rating case final rating? when rating > 0)
+                Positioned(
+                  top: inset - 2,
+                  left: inset - 2,
+                  child: _RatingBadge(rating: rating, dense: dense),
+                ),
               Align(
                 alignment: Alignment.bottomCenter,
                 // So hoch wie der Text samt Übergang.
@@ -151,6 +163,35 @@ class PosterTitleTile extends StatelessWidget {
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Plakette „★ 72“ auf dunklem Grund, auf jedem Poster lesbar.
+class _RatingBadge extends StatelessWidget {
+  const _RatingBadge({required this.rating, required this.dense});
+
+  final double rating;
+  final bool dense;
+
+  @override
+  Widget build(BuildContext context) {
+    final style =
+        (dense
+                ? Theme.of(context).textTheme.labelSmall
+                : Theme.of(context).textTheme.labelMedium)
+            ?.copyWith(color: Colors.white, fontWeight: FontWeight.w700);
+    return ExcludeSemantics(
+      child: DecoratedBox(
+        decoration: const BoxDecoration(
+          color: Color(0xB3000000),
+          borderRadius: BorderRadius.all(Radius.circular(8)),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+          child: Text('★ ${formatTmdbRating(rating)}', style: style),
         ),
       ),
     );

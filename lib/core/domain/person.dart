@@ -13,8 +13,15 @@ abstract class PersonDetails with _$PersonDetails {
     required String name,
     String? profilePath,
 
+    /// IMDb-ID der Person (`nm…`) für die Oscar-Daten.
+    String? imdbId,
+
     /// Porträts in der Reihenfolge von TMDB, höchstens 30.
     @Default(<String>[]) List<String> photoPaths,
+
+    /// Hintergrundbilder der bekanntesten Titel aus der Filmografie, ohne
+    /// zusätzlichen Request, nach Beliebtheit sortiert.
+    @Default(<String>[]) List<String> backdropPaths,
     @Default('') String biography,
     DateTime? birthday,
     DateTime? deathday,

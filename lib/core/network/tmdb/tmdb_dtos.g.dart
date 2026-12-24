@@ -400,7 +400,16 @@ TmdbPersonDetailsDto _$TmdbPersonDetailsDtoFromJson(
   images: json['images'] == null
       ? null
       : TmdbPersonImagesDto.fromJson(json['images'] as Map<String, dynamic>),
+  externalIds: json['external_ids'] == null
+      ? null
+      : TmdbPersonExternalIdsDto.fromJson(
+          json['external_ids'] as Map<String, dynamic>,
+        ),
 );
+
+TmdbPersonExternalIdsDto _$TmdbPersonExternalIdsDtoFromJson(
+  Map<String, dynamic> json,
+) => TmdbPersonExternalIdsDto(imdbId: json['imdb_id'] as String?);
 
 TmdbPersonImagesDto _$TmdbPersonImagesDtoFromJson(Map<String, dynamic> json) =>
     TmdbPersonImagesDto(
@@ -439,6 +448,7 @@ TmdbPersonCastCreditDto _$TmdbPersonCastCreditDtoFromJson(
   title: json['title'] as String?,
   name: json['name'] as String?,
   posterPath: json['poster_path'] as String?,
+  backdropPath: json['backdrop_path'] as String?,
   releaseDate: json['release_date'] as String?,
   firstAirDate: json['first_air_date'] as String?,
   voteAverage: (json['vote_average'] as num?)?.toDouble(),
@@ -455,6 +465,7 @@ TmdbPersonCrewCreditDto _$TmdbPersonCrewCreditDtoFromJson(
   title: json['title'] as String?,
   name: json['name'] as String?,
   posterPath: json['poster_path'] as String?,
+  backdropPath: json['backdrop_path'] as String?,
   releaseDate: json['release_date'] as String?,
   firstAirDate: json['first_air_date'] as String?,
   voteAverage: (json['vote_average'] as num?)?.toDouble(),

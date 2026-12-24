@@ -162,7 +162,11 @@ void main() {
   final l10n = AppLocalizationsDe();
   late FakePrefs prefs;
 
-  setUp(() => prefs = FakePrefs());
+  setUp(
+    () => prefs = FakePrefs()
+      // Der Einführungshinweis der KI-Suche gilt als gesehen.
+      ..values[DeviceSettingsKeys.aiSearchIntroSeen] = true,
+  );
 
   Future<void> deleteViaLongPress(WidgetTester tester, String title) async {
     await tester.longPress(find.text(title));
@@ -314,7 +318,8 @@ void main() {
     expect(searchBounds.height, lessThanOrEqualTo(48));
     expect(
       searchBounds.top - tester.getRect(settings).bottom,
-      lessThanOrEqualTo(12),
+      // 12 dp Abstand plus 1,5 dp Rahmen des KI-Rands.
+      lessThanOrEqualTo(13.5),
     );
 
     final grid = find.byType(CustomScrollView);
@@ -455,7 +460,7 @@ void main() {
       await tester.tap(find.text(l10n.libraryCatalogBack));
       await tester.pumpAndSettle();
       expect(find.text(l10n.libraryNoMatchesTitle), findsOneWidget);
-      expect(find.text(l10n.libraryTotalCount(1)), findsOneWidget);
+      expect(find.text(l10n.libraryFilteredCount(0, 1)), findsOneWidget);
 
       await tester.tap(find.text(l10n.libraryResetFilters));
       await tester.pumpAndSettle();
@@ -519,8 +524,8 @@ void main() {
 
       expect(find.text('Game of Thrones'), findsOneWidget);
       expect(find.text('Batman'), findsNothing);
-      // Total count still reflects the full unmodified library.
-      expect(find.text(l10n.libraryTotalCount(2)), findsOneWidget);
+      // Die Kopfzeile nennt die Treffer im Verhältnis zur ganzen Bibliothek.
+      expect(find.text(l10n.libraryFilteredCount(1, 2)), findsOneWidget);
     },
   );
 
@@ -635,6 +640,47 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('tv_83867')));
       expect(selected, [andor.ref]);
     });
+
+    testWidgets('hat keinen Plus-Button mehr, die Suche ersetzt ihn', (
+      tester,
+    ) async {
+      await openLibrary(tester);
+
+      expect(find.byType(FloatingActionButton), findsNothing);
+      expect(find.text(l10n.librarySearchHint), findsOneWidget);
+    });
+
+    testWidgets('leere Bibliothek: Suche zeigt sofort Katalogtreffer ohne '
+        '„Zurück“', (tester) async {
+      repo = _PendingWriteLibraryRepository(const []);
+      await openLibrary(tester);
+      expect(find.byType(TextField), findsOneWidget);
+
+      await search(tester, 'Andor');
+
+      verify(() => tmdb.searchMulti('Andor')).called(1);
+      expect(find.byKey(const ValueKey('tv_83867')), findsOneWidget);
+      expect(find.text(l10n.libraryCatalogBack), findsNothing);
+    });
+
+    testWidgets(
+      'Absenden blendet die Tastatur aus, der Knopf holt sie zurück',
+      (tester) async {
+        await openLibrary(tester);
+        await search(tester, 'Batman');
+        final field = find.byType(TextField);
+        expect(tester.widget<TextField>(field).focusNode!.hasFocus, isTrue);
+        expect(find.byTooltip(l10n.librarySearchShowKeyboard), findsNothing);
+
+        await tester.testTextInput.receiveAction(TextInputAction.search);
+        await tester.pumpAndSettle();
+        expect(tester.widget<TextField>(field).focusNode!.hasFocus, isFalse);
+
+        await tester.tap(find.byTooltip(l10n.librarySearchShowKeyboard));
+        await tester.pumpAndSettle();
+        expect(tester.widget<TextField>(field).focusNode!.hasFocus, isTrue);
+      },
+    );
 
     testWidgets('fragt den Katalog nicht, solange die Bibliothek trifft', (
       tester,

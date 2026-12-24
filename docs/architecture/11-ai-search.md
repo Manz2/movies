@@ -3,13 +3,13 @@
 > **Status:** umgesetzt – App (Domain, Repository, Provider, Oberfläche) und Cloud Function `aiSearch` sind gebaut und getestet. Seit 2026-12-06 in Prod deployt mit `gemini-3.8-flash` in der Region `global` ([ADR-0026](../adr/0026-ki-modell-gemini-3-8-flash-in-region-global.md)); ein Qualitätstest mit echten Suchen steht aus (siehe [Offene Punkte](#offene-punkte)). Entscheidung: [ADR-0025](../adr/0025-ki-suche-ueber-cloud-function-und-gemini.md). Gestaltungsentwurf: [`docs/mockups/ki-suche.html`](../mockups/ki-suche.html), Variante B.
 
 ## Ziel
-Wer in „Entdecken“ nach etwas sucht, das die Titelsuche nicht kennt, bekommt trotzdem Treffer: bei Tippfehlern („weihanchstfilm mit tom hanx“) und bei Beschreibungen („Film, in dem einer auf dem Mars Kartoffeln anbaut“). Die KI antwortet **nicht mit Text, sondern mit Filmkacheln**, die wie normale Suchtreffer aussehen und sich genauso öffnen lassen.
+Wer in der Bibliothek nach etwas sucht, das weder dort noch bei der TMDB-Titelsuche vorkommt, bekommt trotzdem Treffer: bei Tippfehlern („weihanchstfilm mit tom hanx“) und bei Beschreibungen („Film, in dem einer auf dem Mars Kartoffeln anbaut“). Die KI antwortet **nicht mit Text, sondern mit Filmkacheln**, die wie normale Suchtreffer aussehen und sich genauso öffnen lassen.
 
 ## Ablauf
 ```mermaid
 sequenceDiagram
     actor U as Nutzer
-    participant D as DiscoverScreen
+    participant D as LibraryScreen
     participant T as TMDB-Suche
     participant F as Function aiSearch
     participant G as Gemini
@@ -37,7 +37,7 @@ sequenceDiagram
 - **Je Begriff ein Aufruf:** Das Ergebnis bleibt, solange der Screen lebt, im Provider. Erneutes Tippen desselben Begriffs kostet nichts.
 
 ## Einführungshinweis
-Beim ersten Besuch von „Entdecken“ nach dem Update weist eine kleine Sprechblase über der Suchleiste auf die KI-Suche hin: „Die Suche versteht dich jetzt. Beschreib einfach, was du sehen willst. Tippfehler sind kein Problem.“ Ihre Spitze zeigt auf das KI-Zeichen der Suchleiste, der Rand trägt den KI-Verlauf.
+Beim ersten Besuch der Bibliothek nach dem Update weist eine kleine Sprechblase über der Suchleiste auf die KI-Suche hin: „Die Suche versteht dich jetzt. Beschreib einfach, was du sehen willst. Tippfehler sind kein Problem.“ Ihre Spitze zeigt auf das KI-Zeichen der Suchleiste, der Rand trägt den KI-Verlauf.
 - **Einmal pro Gerät:** `AiSearchIntro` (`features/ai_search/presentation/`) erscheint 0,9 s nach dem Öffnen und setzt sofort `device.ai_search_intro_seen` ([Datenmodell](03-data-model.md)). Sie kommt auch nach einem Neustart nicht wieder, selbst wenn der Nutzer sie nicht bedient hat. Die Einstellung gilt pro Gerät und nicht pro Konto, wie Design und Sortierung.
 - **Bedienung:** Das Beispiel „Weihnachtsfilm mit Tom Hanks“ ist antippbar, es landet im Suchfeld und startet die Suche. „Verstanden“ schließt die Blase. Sie verschwindet auch, sobald der Nutzer selbst tippt, und erscheint dann nicht wieder.
 - **Bewegung:** Die Blase wächst in 0,4 s aus der Suchleiste heraus (Skalierung und Überblendung, keine Kurve mit Überschwingen). Bei abgeschalteten Animationen erscheint sie sofort.
@@ -57,11 +57,11 @@ Neues Feature nach der [Schichtenregel](02-structure-and-layers.md):
 | `domain` | `AiSuggestion` (`title`, `year`, `MediaType`, `reason`), `AiInterpretation` (`kind`, `label`), `AiSearchResult` (Antwort der Function), `AiSearchOutcome`/`AiSearchHit` (nach der TMDB-Auflösung), Interface `AiSearchRepository`. Kein Flutter, kein Firebase. |
 | `data` | `FirebaseAiSearchRepository` ruft die Callable über `cloud_functions` auf. Das Antwort-DTO verlässt `data/` nicht. Fehler werden zu `Failure`. |
 | `application` | `aiSearchProvider(query)` hängt von `currentUidProvider` und dem leeren Ergebnis von `discoverResultsProvider` ab, ruft das Repository auf und löst die Vorschläge über den `TmdbClient` zu `DiscoverTitle` auf (Reihenfolge der KI, Duplikate raus, Jahr als Entscheidungshilfe). |
-| `presentation` | `AiSearchSection` im Entdecken-Screen: Hinweisstreifen, Platzhalter, Kachelraster mit demselben Poster-Widget und `LibraryGlow` wie die Suche. Die Suchleiste bekommt den KI-Zustand. Alle Texte aus den ARB-Dateien. |
+| `presentation` | `AiSearchSection` unter der Suchleiste der Bibliothek: Hinweisstreifen, Platzhalter, Kachelraster mit demselben Poster-Widget und `LibraryGlow` wie die Suche. Die Suchleiste bekommt den KI-Zustand. Alle Texte aus den ARB-Dateien. |
 
 ## Oberfläche
-Umgesetzt in `lib/features/ai_search/presentation/` und im Suchfeld von `DiscoverScreen`:
-- **Zuständigkeit:** `DiscoverScreen` fragt `aiSearchActiveProvider` (`application/ai_search_providers.dart`: Begriff ab 3 Zeichen, Schalter aus, Titelsuche ohne Titel und Personen). Ist die KI zuständig und die Titelsuche leer, ersetzt `AiSearchSection` die Leere-Ansicht „Keine Treffer“; der Trefferzähler im Kopf entfällt dann.
+Umgesetzt in `lib/features/ai_search/presentation/` und im Suchfeld von `LibraryScreen`:
+- **Zuständigkeit:** `LibraryScreen` fragt `aiSearchActiveProvider` (`application/ai_search_providers.dart`: Begriff ab 3 Zeichen, Schalter aus, Titelsuche ohne Titel und Personen). Ist die KI zuständig und die Titelsuche leer, ersetzt `AiSearchSection` die Leere-Ansicht „Keine Treffer“; der Trefferzähler im Kopf entfällt dann.
 - **Zustände der Section:** Wartend zeigt sie den Hinweis „Das klingt nach einer Beschreibung“ (mit „Nur nach Titel suchen“), die Zeile „KI sucht passende Treffer …“ und ein Gerüst aus vier Kacheln. Mit Ergebnis steht der Streifen „Vorschläge der KI“ mit demselben Schalter, darunter die Lesart als Chips und die Titel über `DiscoverResultSlivers`, also dasselbe Poster-Widget (`PosterTitleTile`) und dasselbe `LibraryGlow` wie die normale Suche. Ein Tipp öffnet wie dort die Detailseite. Löst die KI nichts auf, erscheint eine eigene Leere-Ansicht. Springt die KI doch nicht an (`aiSearchProvider` liefert `null`), bleibt die normale Leere-Ansicht.
 - **Fehler:** Eine `InlineNotice` über der normalen Leere-Ansicht ([ADR-0024](../adr/0024-rueckmeldungen-ohne-snackbar.md)), keine Snackbar. „Erneut versuchen“ gibt es außer beim Tageslimit.
 - **Suchleiste:** Ist die KI zuständig, steht das KI-Zeichen statt der Lupe, und ein Verlaufsrand (`AiGradientFrame`) ersetzt den Fokusrand. Während der Suche läuft der Verlauf im Kreis. Bei abgeschalteten Animationen stehen Rand und Gerüst still.

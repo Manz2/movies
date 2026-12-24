@@ -51,6 +51,57 @@ final class TmdbCacheStoreProvider
 
 String _$tmdbCacheStoreHash() => r'b190ea034a6a6cda90f485c969b77a98ce0bcfb6';
 
+/// Zähler der echten TMDB-Anfragen, nur für die Beobachtung des Verbrauchs.
+
+@ProviderFor(tmdbRequestStats)
+final tmdbRequestStatsProvider = TmdbRequestStatsProvider._();
+
+/// Zähler der echten TMDB-Anfragen, nur für die Beobachtung des Verbrauchs.
+
+final class TmdbRequestStatsProvider
+    extends
+        $FunctionalProvider<
+          TmdbRequestStats,
+          TmdbRequestStats,
+          TmdbRequestStats
+        >
+    with $Provider<TmdbRequestStats> {
+  /// Zähler der echten TMDB-Anfragen, nur für die Beobachtung des Verbrauchs.
+  TmdbRequestStatsProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'tmdbRequestStatsProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$tmdbRequestStatsHash();
+
+  @$internal
+  @override
+  $ProviderElement<TmdbRequestStats> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  TmdbRequestStats create(Ref ref) {
+    return tmdbRequestStats(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(TmdbRequestStats value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<TmdbRequestStats>(value),
+    );
+  }
+}
+
+String _$tmdbRequestStatsHash() => r'041251fd3a351a30a90c3a256d4129f041952eb4';
+
 @ProviderFor(tmdbClient)
 final tmdbClientProvider = TmdbClientProvider._();
 
@@ -87,4 +138,4 @@ final class TmdbClientProvider
   }
 }
 
-String _$tmdbClientHash() => r'2914fe1c9b002caaf29df3456320086fa5621391';
+String _$tmdbClientHash() => r'96c958a4d2217179f6e8013179f1d3453c295fcd';

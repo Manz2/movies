@@ -311,8 +311,16 @@ class _WatchlistTile extends ConsumerWidget {
             : uid != null && itemsAsync.hasValue
             ? Icon(Icons.add, size: 18, color: colors.onSurfaceVariant)
             : null,
-        onTap: uid == null || !itemsAsync.hasValue || containsTitle || blocked
+        // Ein Tipp schaltet um: Hinzufügen und Entfernen im selben Dialog.
+        onTap: uid == null || !itemsAsync.hasValue || blocked
             ? null
+            : containsTitle
+            ? () {
+                if (ref.read(currentUidProvider) != uid) return;
+                ref
+                    .read(titleActionsProvider.notifier)
+                    .removeFromWatchlist(watchlist.id, media);
+              }
             : () {
                 if (ref.read(currentUidProvider) != uid) return;
                 ref

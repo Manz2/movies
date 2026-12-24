@@ -117,6 +117,112 @@ final class TitleDetailsFamily extends $Family
   String toString() => r'titleDetailsProvider';
 }
 
+/// TMDB-Bewertung (0 bis 10) für Cover ohne eigenen Auszug, etwa in der
+/// Watchlist. Titel der Bibliothek liefern sie aus ihrem Auszug; sonst kommt
+/// sie aus [titleDetailsProvider] (ein TMDB-Request, nur für sichtbare Kacheln,
+/// vom Cache der Detailseite mitgenutzt). Gespeichert wird sie nicht.
+/// `null`, solange sie lädt, fehlt oder der Abruf scheitert.
+
+@ProviderFor(tmdbRating)
+final tmdbRatingProvider = TmdbRatingFamily._();
+
+/// TMDB-Bewertung (0 bis 10) für Cover ohne eigenen Auszug, etwa in der
+/// Watchlist. Titel der Bibliothek liefern sie aus ihrem Auszug; sonst kommt
+/// sie aus [titleDetailsProvider] (ein TMDB-Request, nur für sichtbare Kacheln,
+/// vom Cache der Detailseite mitgenutzt). Gespeichert wird sie nicht.
+/// `null`, solange sie lädt, fehlt oder der Abruf scheitert.
+
+final class TmdbRatingProvider
+    extends $FunctionalProvider<double?, double?, double?>
+    with $Provider<double?> {
+  /// TMDB-Bewertung (0 bis 10) für Cover ohne eigenen Auszug, etwa in der
+  /// Watchlist. Titel der Bibliothek liefern sie aus ihrem Auszug; sonst kommt
+  /// sie aus [titleDetailsProvider] (ein TMDB-Request, nur für sichtbare Kacheln,
+  /// vom Cache der Detailseite mitgenutzt). Gespeichert wird sie nicht.
+  /// `null`, solange sie lädt, fehlt oder der Abruf scheitert.
+  TmdbRatingProvider._({
+    required TmdbRatingFamily super.from,
+    required MediaRef super.argument,
+  }) : super(
+         retry: null,
+         name: r'tmdbRatingProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$tmdbRatingHash();
+
+  @override
+  String toString() {
+    return r'tmdbRatingProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $ProviderElement<double?> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  double? create(Ref ref) {
+    final argument = this.argument as MediaRef;
+    return tmdbRating(ref, argument);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(double? value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<double?>(value),
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is TmdbRatingProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$tmdbRatingHash() => r'494b348ba5f5784237f3da2695f92ffe24703b7a';
+
+/// TMDB-Bewertung (0 bis 10) für Cover ohne eigenen Auszug, etwa in der
+/// Watchlist. Titel der Bibliothek liefern sie aus ihrem Auszug; sonst kommt
+/// sie aus [titleDetailsProvider] (ein TMDB-Request, nur für sichtbare Kacheln,
+/// vom Cache der Detailseite mitgenutzt). Gespeichert wird sie nicht.
+/// `null`, solange sie lädt, fehlt oder der Abruf scheitert.
+
+final class TmdbRatingFamily extends $Family
+    with $FunctionalFamilyOverride<double?, MediaRef> {
+  TmdbRatingFamily._()
+    : super(
+        retry: null,
+        name: r'tmdbRatingProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// TMDB-Bewertung (0 bis 10) für Cover ohne eigenen Auszug, etwa in der
+  /// Watchlist. Titel der Bibliothek liefern sie aus ihrem Auszug; sonst kommt
+  /// sie aus [titleDetailsProvider] (ein TMDB-Request, nur für sichtbare Kacheln,
+  /// vom Cache der Detailseite mitgenutzt). Gespeichert wird sie nicht.
+  /// `null`, solange sie lädt, fehlt oder der Abruf scheitert.
+
+  TmdbRatingProvider call(MediaRef media) =>
+      TmdbRatingProvider._(argument: media, from: this);
+
+  @override
+  String toString() => r'tmdbRatingProvider';
+}
+
 /// Liest das aktuelle Geräte-FCM-Token ohne Berechtigungsdialog.
 ///
 /// Fehler werden geloggt und als `null` zurückgegeben, damit die Detailseite

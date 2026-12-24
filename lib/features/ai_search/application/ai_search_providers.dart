@@ -41,6 +41,27 @@ class AiTitleOnly extends _$AiTitleOnly {
   void enable() => state = true;
 }
 
+/// Zuletzt gelieferte KI-Treffer, solange die Suche nicht geleert wird.
+///
+/// Wer den Suchbegriff ändert, sieht so weiter die alten Treffer (abgedunkelt),
+/// bis die neue Antwort da ist, statt dass das Ergebnis komplett neu lädt.
+/// Hängt an [currentUidProvider], damit nach einem Kontowechsel nichts bleibt.
+@riverpod
+class AiLastOutcome extends _$AiLastOutcome {
+  @override
+  AiSearchOutcome? build() {
+    ref
+      ..watch(currentUidProvider)
+      ..listen(discoverQueryProvider, (_, query) {
+        if (query.isEmpty && state != null) state = null;
+      });
+    return null;
+  }
+
+  // ignore: use_setters_to_change_properties
+  void remember(AiSearchOutcome outcome) => state = outcome;
+}
+
 /// KI-Suche für [query]; `null`, wenn sie nicht anspringt.
 ///
 /// Sie läuft nur, wenn der Begriff mindestens [aiSearchMinQueryLength]

@@ -13,27 +13,30 @@ void main() {
   const creditC = PersonFilmographyEntry(ref: refC, title: 'C', year: 2018);
 
   group('buildPersonFilmography', () {
-    test('sortiert Bibliothekstitel stabil voran ohne Eingabeliste zu mutieren', () {
-      final source = List<PersonFilmographyEntry>.unmodifiable([
-        creditA,
-        creditB,
-        creditC,
-      ]);
+    test(
+      'sortiert Bibliothekstitel stabil voran ohne Eingabeliste zu mutieren',
+      () {
+        final source = List<PersonFilmographyEntry>.unmodifiable([
+          creditA,
+          creditB,
+          creditC,
+        ]);
 
-      final result = buildPersonFilmography(source, {refC, refB});
+        final result = buildPersonFilmography(source, {refC, refB});
 
-      expect(result.map((item) => item.credit.ref).toList(), [
-        refB,
-        refC,
-        refA,
-      ]);
-      expect(result.map((item) => item.inLibrary).toList(), [
-        true,
-        true,
-        false,
-      ]);
-      expect(source.map((entry) => entry.ref).toList(), [refA, refB, refC]);
-    });
+        expect(result.map((item) => item.credit.ref).toList(), [
+          refB,
+          refC,
+          refA,
+        ]);
+        expect(result.map((item) => item.inLibrary).toList(), [
+          true,
+          true,
+          false,
+        ]);
+        expect(source.map((entry) => entry.ref).toList(), [refA, refB, refC]);
+      },
+    );
   });
 
   group('calculateAge', () {

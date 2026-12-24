@@ -91,4 +91,41 @@ void main() {
 
     expect(details.filmography.map((entry) => entry.ref.tmdbId), [3]);
   });
+
+  test('Titelbilder der bekanntesten Titel kommen ohne Duplikate dazu', () {
+    final details = mapPersonDetails(
+      TmdbPersonDetailsDto.fromJson(const {
+        'id': 1,
+        'name': 'X',
+        'combined_credits': {
+          'cast': [
+            {
+              'id': 1,
+              'media_type': 'movie',
+              'title': 'A',
+              'vote_count': 10,
+              'backdrop_path': '/a.jpg',
+            },
+            {
+              'id': 2,
+              'media_type': 'movie',
+              'title': 'B',
+              'vote_count': 900,
+              'backdrop_path': '/b.jpg',
+            },
+            {
+              'id': 3,
+              'media_type': 'movie',
+              'title': 'C',
+              'vote_count': 500,
+              'backdrop_path': '/b.jpg',
+            },
+            {'id': 4, 'media_type': 'movie', 'title': 'D', 'vote_count': 1},
+          ],
+        },
+      }),
+    );
+
+    expect(details.backdropPaths, ['/b.jpg', '/a.jpg']);
+  });
 }

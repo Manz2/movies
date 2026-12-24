@@ -5,13 +5,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:movies/app/router.dart';
 import 'package:movies/app/theme.dart';
-import 'package:movies/core/domain/media_ref.dart';
 import 'package:movies/core/network/tmdb_client.dart';
 import 'package:movies/core/settings/device_settings.dart';
 import 'package:movies/features/ai_search/application/ai_search_providers.dart';
 import 'package:movies/features/ai_search/presentation/ai_search_intro.dart';
-import 'package:movies/features/discover/presentation/discover_screen.dart';
 import 'package:movies/features/library/application/library_providers.dart';
+import 'package:movies/features/library/presentation/library_screen.dart';
 import 'package:movies/l10n/app_localizations.dart';
 
 import '../../../helpers/animations.dart';
@@ -26,10 +25,6 @@ void main() {
   setUp(() {
     client = _MockTmdbClient();
     prefs = FakePrefs();
-    when(() => client.fetchPopular(MediaType.movie))
-        .thenAnswer((_) async => const []);
-    when(() => client.fetchPopular(MediaType.tv))
-        .thenAnswer((_) async => const []);
     when(() => client.searchMulti(any())).thenAnswer((_) async => const []);
   });
 
@@ -57,11 +52,11 @@ void main() {
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
           routerConfig: GoRouter(
-            initialLocation: Routes.discover,
+            initialLocation: Routes.home,
             routes: [
               GoRoute(
-                path: Routes.discover,
-                builder: (_, _) => const DiscoverScreen(),
+                path: Routes.home,
+                builder: (_, _) => const LibraryScreen(),
               ),
             ],
           ),

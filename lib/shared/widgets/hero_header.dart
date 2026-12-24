@@ -36,6 +36,7 @@ class HeroImage extends StatelessWidget {
     this.fadeStops = const [0.4, 0.72, 1],
     this.loadingPlaceholder,
     this.fallback,
+    this.loadingGrace,
     super.key,
   });
 
@@ -54,6 +55,9 @@ class HeroImage extends StatelessWidget {
   /// Siehe [PosterImage.loadingPlaceholder] und [PosterImage.fallback].
   final Widget? loadingPlaceholder;
   final Widget? fallback;
+
+  /// Siehe [PosterImage.loadingGrace].
+  final Duration? loadingGrace;
 
   /// Dunkelt oben ab, damit Statusleiste und AppBar-Symbole lesbar bleiben.
   static const _topScrim = BoxDecoration(
@@ -88,6 +92,7 @@ class HeroImage extends StatelessWidget {
             alignment: alignment,
             loadingPlaceholder: loadingPlaceholder,
             fallback: fallback,
+            loadingGrace: loadingGrace,
             imageForeground: dark ? _topScrim : null,
           ),
           if (!dark) const DecoratedBox(decoration: _topScrim),

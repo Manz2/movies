@@ -50,9 +50,13 @@ void main() {
     await tester.tapAt(bounds.centerLeft + Offset(bounds.width * 0.75, 0));
     await _waitFor(tester, find.text(l10n.titlePrivateRatingValue('4')));
 
-    // Zurück zur Bibliothek.
+    // Zurück zur Bibliothek. Die Suche bleibt stehen; ohne Treffer in der
+    // eigenen Bibliothek würde sie nach dem Löschen in den Katalog wechseln
+    // und die Rückgängig-Leiste mitnehmen.
     await _tap(tester, find.byType(BackButton));
-    await _tap(tester, find.byType(BackButton));
+    await _waitFor(tester, find.byType(TextField));
+    await tester.enterText(find.byType(TextField), '');
+    await tester.pump(const Duration(milliseconds: 500));
     final row = find.byKey(const ValueKey('movie_268'));
     await _waitFor(tester, row);
     // Die Rückwärts-Animation muss durch sein, sonst gibt es den Titel doppelt.
@@ -229,7 +233,6 @@ Future<void> _login(
 
 /// Sucht den Titel und öffnet seine Detailseite.
 Future<void> _openTitle(WidgetTester tester, AppLocalizations l10n) async {
-  await _tap(tester, find.byTooltip(l10n.discoverOpenTooltip));
   await _waitFor(tester, find.byType(TextField));
   await tester.enterText(find.byType(TextField), _title);
   await _tap(tester, find.widgetWithText(InkWell, _title));

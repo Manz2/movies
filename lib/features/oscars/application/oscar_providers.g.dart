@@ -183,3 +183,269 @@ final class OscarWinsForImdbFamily extends $Family
   @override
   String toString() => r'oscarWinsForImdbProvider';
 }
+
+/// Rohdaten der Gewinn-Details. In Tests gezielt überschreibbar.
+
+@ProviderFor(oscarAwardsJson)
+final oscarAwardsJsonProvider = OscarAwardsJsonProvider._();
+
+/// Rohdaten der Gewinn-Details. In Tests gezielt überschreibbar.
+
+final class OscarAwardsJsonProvider
+    extends $FunctionalProvider<AsyncValue<String>, String, FutureOr<String>>
+    with $FutureModifier<String>, $FutureProvider<String> {
+  /// Rohdaten der Gewinn-Details. In Tests gezielt überschreibbar.
+  OscarAwardsJsonProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'oscarAwardsJsonProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$oscarAwardsJsonHash();
+
+  @$internal
+  @override
+  $FutureProviderElement<String> $createElement($ProviderPointer pointer) =>
+      $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<String> create(Ref ref) {
+    return oscarAwardsJson(ref);
+  }
+}
+
+String _$oscarAwardsJsonHash() => r'2f1ddbbed7bdc420ec1744286ef9389bfa8f9d52';
+
+/// Lädt `assets/data/oscar_awards.json` einmalig lazy.
+
+@ProviderFor(oscarAwards)
+final oscarAwardsProvider = OscarAwardsProvider._();
+
+/// Lädt `assets/data/oscar_awards.json` einmalig lazy.
+
+final class OscarAwardsProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<OscarAwards>,
+          OscarAwards,
+          FutureOr<OscarAwards>
+        >
+    with $FutureModifier<OscarAwards>, $FutureProvider<OscarAwards> {
+  /// Lädt `assets/data/oscar_awards.json` einmalig lazy.
+  OscarAwardsProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'oscarAwardsProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$oscarAwardsHash();
+
+  @$internal
+  @override
+  $FutureProviderElement<OscarAwards> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<OscarAwards> create(Ref ref) {
+    return oscarAwards(ref);
+  }
+}
+
+String _$oscarAwardsHash() => r'38c29f3184c2501e968d943979141f7d819add05';
+
+/// Gewonnene Oscars eines Titels, leer ohne Daten oder IMDb-ID.
+
+@ProviderFor(filmOscarAwards)
+final filmOscarAwardsProvider = FilmOscarAwardsFamily._();
+
+/// Gewonnene Oscars eines Titels, leer ohne Daten oder IMDb-ID.
+
+final class FilmOscarAwardsProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<List<OscarAward>>,
+          AsyncValue<List<OscarAward>>,
+          AsyncValue<List<OscarAward>>
+        >
+    with $Provider<AsyncValue<List<OscarAward>>> {
+  /// Gewonnene Oscars eines Titels, leer ohne Daten oder IMDb-ID.
+  FilmOscarAwardsProvider._({
+    required FilmOscarAwardsFamily super.from,
+    required String? super.argument,
+  }) : super(
+         retry: null,
+         name: r'filmOscarAwardsProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$filmOscarAwardsHash();
+
+  @override
+  String toString() {
+    return r'filmOscarAwardsProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $ProviderElement<AsyncValue<List<OscarAward>>> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  AsyncValue<List<OscarAward>> create(Ref ref) {
+    final argument = this.argument as String?;
+    return filmOscarAwards(ref, argument);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(AsyncValue<List<OscarAward>> value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<AsyncValue<List<OscarAward>>>(value),
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is FilmOscarAwardsProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$filmOscarAwardsHash() => r'75ef49f7fc140634e85467f294cd1e521c05ecef';
+
+/// Gewonnene Oscars eines Titels, leer ohne Daten oder IMDb-ID.
+
+final class FilmOscarAwardsFamily extends $Family
+    with $FunctionalFamilyOverride<AsyncValue<List<OscarAward>>, String?> {
+  FilmOscarAwardsFamily._()
+    : super(
+        retry: null,
+        name: r'filmOscarAwardsProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// Gewonnene Oscars eines Titels, leer ohne Daten oder IMDb-ID.
+
+  FilmOscarAwardsProvider call(String? imdbId) =>
+      FilmOscarAwardsProvider._(argument: imdbId, from: this);
+
+  @override
+  String toString() => r'filmOscarAwardsProvider';
+}
+
+/// Gewonnene Oscars einer Person, leer ohne Daten oder IMDb-ID.
+
+@ProviderFor(personOscarAwards)
+final personOscarAwardsProvider = PersonOscarAwardsFamily._();
+
+/// Gewonnene Oscars einer Person, leer ohne Daten oder IMDb-ID.
+
+final class PersonOscarAwardsProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<List<OscarAward>>,
+          AsyncValue<List<OscarAward>>,
+          AsyncValue<List<OscarAward>>
+        >
+    with $Provider<AsyncValue<List<OscarAward>>> {
+  /// Gewonnene Oscars einer Person, leer ohne Daten oder IMDb-ID.
+  PersonOscarAwardsProvider._({
+    required PersonOscarAwardsFamily super.from,
+    required String? super.argument,
+  }) : super(
+         retry: null,
+         name: r'personOscarAwardsProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$personOscarAwardsHash();
+
+  @override
+  String toString() {
+    return r'personOscarAwardsProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $ProviderElement<AsyncValue<List<OscarAward>>> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  AsyncValue<List<OscarAward>> create(Ref ref) {
+    final argument = this.argument as String?;
+    return personOscarAwards(ref, argument);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(AsyncValue<List<OscarAward>> value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<AsyncValue<List<OscarAward>>>(value),
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is PersonOscarAwardsProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$personOscarAwardsHash() => r'7f377af6ffa650d3a83ed5e2d812518287ca417d';
+
+/// Gewonnene Oscars einer Person, leer ohne Daten oder IMDb-ID.
+
+final class PersonOscarAwardsFamily extends $Family
+    with $FunctionalFamilyOverride<AsyncValue<List<OscarAward>>, String?> {
+  PersonOscarAwardsFamily._()
+    : super(
+        retry: null,
+        name: r'personOscarAwardsProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// Gewonnene Oscars einer Person, leer ohne Daten oder IMDb-ID.
+
+  PersonOscarAwardsProvider call(String? imdbId) =>
+      PersonOscarAwardsProvider._(argument: imdbId, from: this);
+
+  @override
+  String toString() => r'personOscarAwardsProvider';
+}

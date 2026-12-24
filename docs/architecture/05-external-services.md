@@ -32,9 +32,9 @@ Galerie: aus `images` werden nur die `backdrops` gemappt (`TitleDetails.galleryP
 GET /3/search/multi?query=...&page=1
 GET /3/movie/popular?page=1
 GET /3/tv/popular?page=1
-GET /3/person/{id}?append_to_response=combined_credits,images
+GET /3/person/{id}?append_to_response=combined_credits,images,external_ids
 ```
-`/search/multi` bildet `movie`, `tv` und `person` auf `DiscoverResult` ab und filtert unbekannte Medientypen oder ungültige IDs heraus. `/person/{id}?append_to_response=combined_credits,images` lädt Personen-Details, Porträts und Filmografie in einem Request (7 Tage HTTP-Cache-TTL) und führt doppelte Darsteller- und Regie-Credits (`job == 'Director'`) je `MediaRef` zusammen. Aus `images` werden die `profiles` gemappt (`PersonDetails.photoPaths`): TMDB-Reihenfolge, ohne Duplikate, höchstens 30, nur angezeigt und nie gespeichert. Ein `include_image_language` ist hier nicht nötig (am 2026-12-05 gegen die API geprüft).
+`/search/multi` bildet `movie`, `tv` und `person` auf `DiscoverResult` ab und filtert unbekannte Medientypen oder ungültige IDs heraus. `/person/{id}?append_to_response=combined_credits,images,external_ids` lädt Personen-Details, Porträts, Filmografie und die IMDb-ID der Person (`PersonDetails.imdbId`, für die Oscar-Daten) in einem Request (7 Tage HTTP-Cache-TTL) und führt doppelte Darsteller- und Regie-Credits (`job == 'Director'`) je `MediaRef` zusammen. Aus `images` werden die `profiles` gemappt (`PersonDetails.photoPaths`): TMDB-Reihenfolge, ohne Duplikate, höchstens 30, nur angezeigt und nie gespeichert. Zusätzlich liefert jeder Credit aus `combined_credits` sein `backdrop_path`; die Pfade der bekanntesten Titel (nach Stimmenzahl, ohne Duplikate, höchstens 12) stehen in `PersonDetails.backdropPaths`, ohne weiteren Request. Ein `include_image_language` ist hier nicht nötig (am 2026-12-05 gegen die API geprüft).
 
 **Keine Pornografie:** Die Suche sendet `include_adult=false`. Zusätzlich verwerfen die Mapper jeden Film und jede Serie mit `adult: true`, in Suche, Popular, Filmografie und Empfehlungen. Maßgeblich ist allein dieses TMDB-Kennzeichen; falsch gepflegte Einträge erkennt die App nicht. Personen werden nicht gefiltert.
 
@@ -59,7 +59,7 @@ Der Refresher (`features/title/application/stale_summary_refresher.dart`) wählt
 
 ## Oscar-Daten
 - Quelle: Datensatz unter `oscars/` (Lizenz: `assets/data/LICENSE_OSCAR_DATA`).
-- [`oscars/build_oscar_wins.py`](../../oscars/build_oscar_wins.py) erzeugt aus der nicht eingecheckten `oscars/oscars.csv` die Datei `assets/data/oscar_wins.json` mit `{ "<imdbId>": <Anzahl gewonnener Oscars> }` (nur Gewinner, ~20 KB). Eine Gewinner-Zeile zählt für jeden Film, den sie nennt.
+- [`oscars/build_oscar_wins.py`](../../oscars/build_oscar_wins.py) erzeugt aus der nicht eingecheckten `oscars/oscars.csv` die Datei `assets/data/oscar_wins.json` mit `{ "<imdbId>": <Anzahl gewonnener Oscars> }` (nur Gewinner, ~20 KB). Eine Gewinner-Zeile zählt für jeden Film, den sie nennt. Dasselbe Skript schreibt `assets/data/oscar_awards.json` (~220 KB) mit den Gewinnen je Titel (`tt…`: Kategorie, Gewinner) und je Person (`nm…`: Kategorie, Film), ohne wissenschaftlich-technische Preise und mit deutschen Kategorienamen ([ADR-0029](../adr/0029-oscar-details-fuer-titel-und-personen.md)). `filmOscarAwardsProvider` und `personOscarAwardsProvider` lesen daraus; Antippen des Oscar-Chips öffnet `OscarAwardsSheet`.
 - `oscarWinsProvider` (`lib/features/oscars/application/oscar_providers.dart`) lädt die Map einmal lazy und hält sie (`keepAlive: true`); Lookup ist O(1). Die frühere SQLite-Datei `oscars_data.db` und `sqflite` sind seit Phase 4 entfernt ([ADR-0006](../adr/0006-oscar-daten-als-json-map.md)).
 
 ## Push-Benachrichtigungen & Cloud Functions

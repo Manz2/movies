@@ -26,15 +26,15 @@ class LibraryCatalogDismissal extends _$LibraryCatalogDismissal {
 /// Suchbegriff für die Katalogsuche, solange die Bibliothekssuche ins Leere
 /// läuft; sonst `null`.
 ///
-/// Die Suche schwenkt nur um, wenn die Bibliothek nicht leer ist, kein Filter
-/// aktiv ist (sonst läge der leere Treffer an den Filtern) und der Nutzer
-/// nicht bereits zurückgeschaltet hat.
+/// Die Suche schwenkt nur um, wenn kein Filter aktiv ist (sonst läge der leere
+/// Treffer an den Filtern) und der Nutzer nicht bereits zurückgeschaltet hat.
+/// Eine leere Bibliothek schwenkt sofort um: Über die Suche kommen die ersten
+/// Titel hinein.
 @riverpod
 String? libraryCatalogQuery(Ref ref) {
   final filter = ref.watch(libraryFilterProvider);
   final query = filter.searchQuery.trim();
   if (query.isEmpty || filter.activeFilterCount > 0) return null;
-  if (ref.watch(libraryTotalCountProvider) == 0) return null;
   final filtered = ref.watch(filteredLibraryProvider);
   if (filtered is! AsyncData<List<LibraryEntry>> || filtered.value.isNotEmpty) {
     return null;

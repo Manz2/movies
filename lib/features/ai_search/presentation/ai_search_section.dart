@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -8,6 +10,7 @@ import '../../../shared/app_colors.dart';
 import '../../../shared/widgets/discover_result_slivers.dart';
 import '../../../shared/widgets/inline_notice.dart';
 import '../application/ai_search_providers.dart';
+import '../domain/ai_search_outcome.dart';
 import '../domain/ai_search_result.dart';
 import 'ai_gradient_frame.dart';
 
@@ -44,6 +47,20 @@ class AiSearchSection extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final result = ref.watch(aiSearchProvider(query));
+    final previous = ref.watch(aiLastOutcomeProvider);
+    // Treffer merken, damit sie bei der nächsten Anfrage stehen bleiben. Nicht
+    // im Build ändern: erst nach dem Frame.
+    if (result case AsyncData(value: final outcome?)
+        when (outcome.hits.isNotEmpty || outcome.people.isNotEmpty) &&
+            outcome != previous) {
+      unawaited(
+        Future.microtask(() {
+          if (context.mounted) {
+            ref.read(aiLastOutcomeProvider.notifier).remember(outcome);
+          }
+        }),
+      );
+    }
 
     void titleOnly() => ref.read(aiTitleOnlyProvider.notifier).enable();
 
@@ -107,7 +124,22 @@ class AiSearchSection extends ConsumerWidget {
       // Die KI springt doch nicht an (z. B. weil die Titelsuche inzwischen
       // Treffer hat): zurück zur normalen Leere-Ansicht.
       AsyncData() => noResultsFallback,
-      _ => _LoadingState(onTitleOnly: titleOnly, bottomPadding: bottomPadding),
+      // Neue Anfrage läuft: Mit alten Treffern bleiben sie abgedunkelt stehen,
+      // sonst zeigt das Gerüst die Wartezeit.
+      _ => switch (previous) {
+        final outcome? => _RefreshingState(
+          outcome: outcome,
+          libraryRefs: libraryRefs,
+          onSelectTitle: onSelectTitle,
+          onSelectPerson: onSelectPerson,
+          onTitleOnly: titleOnly,
+          bottomPadding: bottomPadding,
+        ),
+        null => _LoadingState(
+          onTitleOnly: titleOnly,
+          bottomPadding: bottomPadding,
+        ),
+      },
     };
   }
 }
@@ -292,6 +324,84 @@ class _LoadingState extends StatelessWidget {
         ),
         const SizedBox(height: 14),
         const _SkeletonGrid(),
+      ],
+    );
+  }
+}
+
+/// Die Suchanfrage hat sich geändert: Hinweis mit Lauf-Zeile, darunter die
+/// bisherigen Treffer abgedunkelt, bis die neuen da sind.
+class _RefreshingState extends StatelessWidget {
+  const _RefreshingState({
+    required this.outcome,
+    required this.libraryRefs,
+    required this.onSelectTitle,
+    required this.onSelectPerson,
+    required this.onTitleOnly,
+    required this.bottomPadding,
+  });
+
+  final AiSearchOutcome outcome;
+  final Set<MediaRef> libraryRefs;
+  final void Function(MediaRef ref) onSelectTitle;
+  final void Function(int personId) onSelectPerson;
+  final VoidCallback onTitleOnly;
+  final double bottomPadding;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final ai = AppColors.of(theme).ai;
+    return CustomScrollView(
+      key: const ValueKey('ai-search-refreshing'),
+      slivers: [
+        SliverPadding(
+          padding: const EdgeInsets.fromLTRB(16, 0, 16, 0),
+          sliver: SliverToBoxAdapter(
+            child: _HintBanner(onTitleOnly: onTitleOnly),
+          ),
+        ),
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 14),
+            child: Semantics(
+              liveRegion: true,
+              container: true,
+              child: Row(
+                children: [
+                  Icon(aiSearchIcon, size: 18, color: ai),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      l10n.aiSearchLoading,
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        color: ai,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+        const SliverToBoxAdapter(child: LinearProgressIndicator(minHeight: 2)),
+        SliverOpacity(
+          opacity: 0.45,
+          sliver: SliverIgnorePointer(
+            sliver: DiscoverResultSlivers(
+              results: [
+                ...outcome.people,
+                for (final hit in outcome.hits) hit.title,
+              ],
+              libraryRefs: libraryRefs,
+              onSelectTitle: onSelectTitle,
+              onSelectPerson: onSelectPerson,
+              bottomPadding: bottomPadding,
+            ),
+          ),
+        ),
       ],
     );
   }

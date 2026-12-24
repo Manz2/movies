@@ -56,21 +56,24 @@ void main() {
   });
 
   group('reconcileLibraryEntrySummary', () {
-    test('returns null when content is unchanged and tmdbFetchedAt is fresh', () {
-      final stored = makeEntry(
-        makeSummary(tmdbFetchedAt: now.subtract(const Duration(days: 5))),
-      );
-      final fresh = makeSummary(tmdbFetchedAt: now);
+    test(
+      'returns null when content is unchanged and tmdbFetchedAt is fresh',
+      () {
+        final stored = makeEntry(
+          makeSummary(tmdbFetchedAt: now.subtract(const Duration(days: 5))),
+        );
+        final fresh = makeSummary(tmdbFetchedAt: now);
 
-      expect(
-        reconcileLibraryEntrySummary(
-          stored: stored,
-          freshSummary: fresh,
-          now: now,
-        ),
-        isNull,
-      );
-    });
+        expect(
+          reconcileLibraryEntrySummary(
+            stored: stored,
+            freshSummary: fresh,
+            now: now,
+          ),
+          isNull,
+        );
+      },
+    );
 
     test('updates entry and preserves privateRating and addedAt when content differs', () {
       final stored = makeEntry(

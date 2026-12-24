@@ -9,12 +9,15 @@ import '../../../core/domain/media_ref.dart';
 import '../../../core/domain/person.dart';
 import '../../../core/time/clock_provider.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../../shared/tmdb_rating_format.dart';
 import '../../../shared/widgets/hero_header.dart';
 import '../../../shared/widgets/home_app_bar_button.dart';
 import '../../../shared/widgets/library_glow.dart';
 import '../../../shared/widgets/meta_chip.dart';
 import '../../../shared/widgets/paper_poster.dart';
 import '../../../shared/widgets/poster_title_tile.dart';
+import '../../oscars/application/oscar_providers.dart';
+import '../../oscars/presentation/oscar_awards_sheet.dart';
 import '../application/person_providers.dart';
 import '../domain/person_filmography.dart';
 import 'person_error_message.dart';
@@ -172,6 +175,8 @@ class _PersonContentState extends State<_PersonContent> {
                 alignment: Alignment.topCenter,
                 fadeStops: portraitHeroFadeStops,
                 loadingPlaceholder: const PortraitPlaceholder(),
+                // Ohne Netz läuft die Animation weiter, bis das Bild da ist.
+                loadingGrace: _portraitLoadingGrace,
                 fallback: PaperPoster.person(
                   name: person.name,
                   label: l10n.personNoPhotoLabel,
@@ -197,12 +202,13 @@ class _PersonContentState extends State<_PersonContent> {
             ),
           ),
         // Ein einzelnes Foto steht schon als Kopfbild oben.
-        if (person.photoPaths.length > 1)
+        if (person.photoPaths.length > 1 || person.backdropPaths.isNotEmpty)
           SliverToBoxAdapter(
             child: Padding(
               padding: const EdgeInsets.fromLTRB(16, _sectionGap, 16, 0),
               child: PersonGallerySection(
                 paths: person.photoPaths,
+                backdropPaths: person.backdropPaths,
                 onOpenImage: widget.onOpenImage,
               ),
             ),
@@ -298,16 +304,22 @@ int _gridColumns(BuildContext context, double width) {
 }
 
 /// Name und Eckdaten am unteren Rand des Profilbilds.
-class _PersonHeader extends StatelessWidget {
+/// So lange läuft die Ladeanimation des Porträts ohne Netz weiter, bevor ein
+/// ruhiger Platzhalter erscheint.
+const _portraitLoadingGrace = Duration(seconds: 15);
+
+class _PersonHeader extends ConsumerWidget {
   const _PersonHeader({required this.person, required this.now});
 
   final PersonDetails person;
   final DateTime now;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
+    final oscars =
+        ref.watch(personOscarAwardsProvider(person.imdbId)).value ?? const [];
     final department = switch (person.knownForDepartment) {
       'Acting' => l10n.personDepartmentActing,
       'Directing' => l10n.personRoleDirector,
@@ -338,6 +350,21 @@ class _PersonHeader extends StatelessWidget {
           runSpacing: 6,
           children: [
             if (department != null) MetaChip(label: department),
+            if (oscars.isNotEmpty)
+              MetaChip(
+                label: l10n.oscarWinsCount(oscars.length),
+                semanticLabel:
+                    '${l10n.oscarWinsCount(oscars.length)}. ${l10n.oscarChipHint}',
+                icon: Icons.emoji_events_outlined,
+                iconColor: theme.colorScheme.tertiary,
+                onTap: () => unawaited(
+                  showOscarAwardsSheet(
+                    context,
+                    title: person.name,
+                    awards: oscars,
+                  ),
+                ),
+              ),
             if (age != null) MetaChip(label: l10n.personAge(age)),
             if (birthday != null)
               MetaChip(
@@ -448,6 +475,7 @@ class _FilmographyTile extends StatelessWidget {
       title: credit.title,
       detail: roles.isEmpty ? null : roles,
       subtitle: metadata,
+      rating: credit.voteAverage,
       dense: true,
       placeholderLabel: l10n.discoverNoImageLabel,
       onTap: onTap,
@@ -461,6 +489,8 @@ class _FilmographyTile extends StatelessWidget {
         credit.title,
         if (roles.isNotEmpty) roles,
         metadata,
+        if (credit.voteAverage > 0)
+          'TMDB ${formatTmdbRating(credit.voteAverage)}',
         if (item.inLibrary) l10n.libraryMembershipLabel,
       ].join(', '),
       onTap: onTap,

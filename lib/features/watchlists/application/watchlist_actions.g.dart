@@ -69,7 +69,7 @@ String _$visibleWatchlistsHash() => r'c24388acce285cb56d1fd1bb3312835eae4a8dc3';
 /// Leitet die aktive Watchlist ab.
 ///
 /// Priorität: explizite lokale Auswahl → [requestedId] (z. B. Deep-Link
-/// `/watchlists/:id`) → `currentWatchlistId` aus [userSettingsProvider] →
+/// `/watchlists/:id`) → die auf diesem Gerät gemerkte Auswahl ([DeviceSettings.selectedWatchlistId]) →
 /// erste vorhandene Watchlist.
 
 @ProviderFor(activeWatchlist)
@@ -78,7 +78,7 @@ final activeWatchlistProvider = ActiveWatchlistFamily._();
 /// Leitet die aktive Watchlist ab.
 ///
 /// Priorität: explizite lokale Auswahl → [requestedId] (z. B. Deep-Link
-/// `/watchlists/:id`) → `currentWatchlistId` aus [userSettingsProvider] →
+/// `/watchlists/:id`) → die auf diesem Gerät gemerkte Auswahl ([DeviceSettings.selectedWatchlistId]) →
 /// erste vorhandene Watchlist.
 
 final class ActiveWatchlistProvider
@@ -92,7 +92,7 @@ final class ActiveWatchlistProvider
   /// Leitet die aktive Watchlist ab.
   ///
   /// Priorität: explizite lokale Auswahl → [requestedId] (z. B. Deep-Link
-  /// `/watchlists/:id`) → `currentWatchlistId` aus [userSettingsProvider] →
+  /// `/watchlists/:id`) → die auf diesem Gerät gemerkte Auswahl ([DeviceSettings.selectedWatchlistId]) →
   /// erste vorhandene Watchlist.
   ActiveWatchlistProvider._({
     required ActiveWatchlistFamily super.from,
@@ -146,12 +146,12 @@ final class ActiveWatchlistProvider
   }
 }
 
-String _$activeWatchlistHash() => r'9557dda385051ffd9db57c81375ad52bd4348429';
+String _$activeWatchlistHash() => r'7d30e14cb1309dd1d05e91916c56c7e36d4df3b9';
 
 /// Leitet die aktive Watchlist ab.
 ///
 /// Priorität: explizite lokale Auswahl → [requestedId] (z. B. Deep-Link
-/// `/watchlists/:id`) → `currentWatchlistId` aus [userSettingsProvider] →
+/// `/watchlists/:id`) → die auf diesem Gerät gemerkte Auswahl ([DeviceSettings.selectedWatchlistId]) →
 /// erste vorhandene Watchlist.
 
 final class ActiveWatchlistFamily extends $Family
@@ -168,7 +168,7 @@ final class ActiveWatchlistFamily extends $Family
   /// Leitet die aktive Watchlist ab.
   ///
   /// Priorität: explizite lokale Auswahl → [requestedId] (z. B. Deep-Link
-  /// `/watchlists/:id`) → `currentWatchlistId` aus [userSettingsProvider] →
+  /// `/watchlists/:id`) → die auf diesem Gerät gemerkte Auswahl ([DeviceSettings.selectedWatchlistId]) →
   /// erste vorhandene Watchlist.
 
   ActiveWatchlistProvider call({String? requestedId}) =>
@@ -334,7 +334,7 @@ final class WatchlistActionsProvider
   }
 }
 
-String _$watchlistActionsHash() => r'014050590a09b0e9119e35a812aadd7204c59d16';
+String _$watchlistActionsHash() => r'2acfb80a32f8b5baa555915ffc45df6bc265a332';
 
 /// Schreibaktionen für Watchlists (Auswahl, Anlegen, Umbenennen, Löschen,
 /// Item-Entfernen mit UID-gebundenem Undo, Retry).

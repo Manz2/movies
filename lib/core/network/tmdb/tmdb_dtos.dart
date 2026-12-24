@@ -501,6 +501,7 @@ class TmdbPersonDetailsDto {
     this.knownForDepartment,
     this.combinedCredits,
     this.images,
+    this.externalIds,
   });
 
   factory TmdbPersonDetailsDto.fromJson(Map<String, dynamic> json) =>
@@ -515,6 +516,18 @@ class TmdbPersonDetailsDto {
   final String? knownForDepartment;
   final TmdbCombinedCreditsDto? combinedCredits;
   final TmdbPersonImagesDto? images;
+  final TmdbPersonExternalIdsDto? externalIds;
+}
+
+/// `external_ids` einer Person; nur die IMDb-ID wird gebraucht.
+@JsonSerializable(createToJson: false)
+class TmdbPersonExternalIdsDto {
+  const TmdbPersonExternalIdsDto({this.imdbId});
+
+  factory TmdbPersonExternalIdsDto.fromJson(Map<String, dynamic> json) =>
+      _$TmdbPersonExternalIdsDtoFromJson(json);
+
+  final String? imdbId;
 }
 
 /// `images` einer Person enthält nur Porträts.
@@ -548,6 +561,7 @@ class TmdbPersonCastCreditDto {
     this.title,
     this.name,
     this.posterPath,
+    this.backdropPath,
     this.releaseDate,
     this.firstAirDate,
     this.voteAverage,
@@ -566,6 +580,7 @@ class TmdbPersonCastCreditDto {
   final String? title;
   final String? name;
   final String? posterPath;
+  final String? backdropPath;
   final String? releaseDate;
   final String? firstAirDate;
   final double? voteAverage;
@@ -582,6 +597,7 @@ class TmdbPersonCrewCreditDto {
     this.title,
     this.name,
     this.posterPath,
+    this.backdropPath,
     this.releaseDate,
     this.firstAirDate,
     this.voteAverage,
@@ -600,6 +616,7 @@ class TmdbPersonCrewCreditDto {
   final String? title;
   final String? name;
   final String? posterPath;
+  final String? backdropPath;
   final String? releaseDate;
   final String? firstAirDate;
   final double? voteAverage;

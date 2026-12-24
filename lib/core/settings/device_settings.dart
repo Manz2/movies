@@ -19,6 +19,10 @@ abstract class DeviceSettings with _$DeviceSettings {
 
     /// Ob der Hinweis auf die KI-Suche auf diesem Gerät schon erschien.
     @Default(false) bool aiSearchIntroSeen,
+
+    /// Zuletzt gewählte Watchlist auf diesem Gerät (nicht am Konto). Die IDs
+    /// sind je Konto vergeben; passt keine, gilt die erste Liste.
+    String? selectedWatchlistId,
   }) = _DeviceSettings;
 
   static const double defaultFontSize = 16;
@@ -36,6 +40,7 @@ abstract final class DeviceSettingsKeys {
   static const authRegisteredUids = 'device.auth_registered_uids';
   static const authPromptedUids = 'device.auth_prompted_uids';
   static const aiSearchIntroSeen = 'device.ai_search_intro_seen';
+  static const selectedWatchlistId = 'device.selected_watchlist_id';
 
   static const all = {
     design,
@@ -46,6 +51,7 @@ abstract final class DeviceSettingsKeys {
     authRegisteredUids,
     authPromptedUids,
     aiSearchIntroSeen,
+    selectedWatchlistId,
   };
 }
 
@@ -136,6 +142,9 @@ class DeviceSettingsNotifier extends _$DeviceSettingsNotifier {
       sortAscending: prefs.getBool(DeviceSettingsKeys.sortAscending) ?? false,
       aiSearchIntroSeen:
           prefs.getBool(DeviceSettingsKeys.aiSearchIntroSeen) ?? false,
+      selectedWatchlistId: prefs.getString(
+        DeviceSettingsKeys.selectedWatchlistId,
+      ),
     );
   }
 
@@ -155,6 +164,17 @@ class DeviceSettingsNotifier extends _$DeviceSettingsNotifier {
   Future<void> markAiSearchIntroSeen() async {
     state = state.copyWith(aiSearchIntroSeen: true);
     await _prefs.setBool(DeviceSettingsKeys.aiSearchIntroSeen, true);
+  }
+
+  /// Merkt sich die gewählte Watchlist auf diesem Gerät; `null` vergisst sie.
+  Future<void> setSelectedWatchlist(String? id) async {
+    if (state.selectedWatchlistId == id) return;
+    state = state.copyWith(selectedWatchlistId: id);
+    if (id == null) {
+      await _prefs.remove(DeviceSettingsKeys.selectedWatchlistId);
+    } else {
+      await _prefs.setString(DeviceSettingsKeys.selectedWatchlistId, id);
+    }
   }
 
   Future<void> setDefaultSort(

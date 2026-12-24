@@ -35,24 +35,36 @@ void main() {
   Offset at(WidgetTester tester, double stars) =>
       tester.getTopLeft(find.byType(Row)) + Offset(stars * 48, 24);
 
-  testWidgets('tapping a star half selects it, tapping again clears', (
+  testWidgets('a tap sets a full star, tapping the same star again clears', (
     tester,
   ) async {
     await pump(tester);
 
+    // Egal in welcher Hälfte: Der Tipp gibt den ganzen Stern.
     await tester.tapAt(at(tester, 2.25));
     await tester.pump();
-    expect(find.byIcon(Icons.star_half_rounded), findsOneWidget);
-    expect(find.byIcon(Icons.star_rounded), findsNWidgets(2));
+    expect(find.byIcon(Icons.star_half_rounded), findsNothing);
+    expect(find.byIcon(Icons.star_rounded), findsNWidgets(3));
 
     await tester.tapAt(at(tester, 3.75));
     await tester.pump();
-    await tester.tapAt(at(tester, 3.75));
+    await tester.tapAt(at(tester, 3.1));
     await tester.pump();
     await tester.tapAt(at(tester, 0.1));
     await tester.pump();
 
-    expect(changes, [2.5, 4, 0, 0.5]);
+    expect(changes, [3, 4, 0, 1]);
+  });
+
+  testWidgets('long press sets a half star', (tester) async {
+    await pump(tester);
+
+    await tester.longPressAt(at(tester, 2.75));
+    await tester.pump();
+
+    expect(changes, [2.5]);
+    expect(find.byIcon(Icons.star_half_rounded), findsOneWidget);
+    expect(find.byIcon(Icons.star_rounded), findsNWidgets(2));
   });
 
   testWidgets('dragging previews and reports once on release', (tester) async {

@@ -77,11 +77,24 @@
       }
     }
   },
+  "libraryFilteredCount": "{shown} von {total, plural, =1{1 Titel} other{{total} Titeln}}",
+  "@libraryFilteredCount": {
+    "description": "Trefferzahl bei aktiver Suche oder aktiven Filtern im Verhältnis zur Gesamtzahl.",
+    "placeholders": {
+      "shown": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "libraryOpenFilters": "Filter und Sortierung",
-  "librarySearchHint": "In Bibliothek suchen",
+  "librarySearchHint": "Suchen und hinzufügen",
+  "librarySearchShowKeyboard": "Tastatur anzeigen",
   "libraryClearSearch": "Suche leeren",
   "libraryEmptyTitle": "Deine Bibliothek ist noch leer",
-  "libraryEmptyBody": "Gespeicherte Filme und Serien erscheinen hier.",
+  "libraryEmptyBody": "Suche oben nach Filmen, Serien oder Personen, um deine ersten Titel hinzuzufügen.",
   "libraryNoMatchesTitle": "Keine Treffer",
   "libraryNoMatchesBody": "Keine Titel passen zu deiner aktuellen Suche oder den Filtern.",
   "libraryResetFilters": "Filter zurücksetzen",
@@ -278,7 +291,7 @@
   "titleWatchlistOnList": "Auf Watchlist",
   "titleWatchlistItemAdded": "Hinzugefügt",
   "titleWatchlistUndo": "Rückgängig",
-  "titleWatchlistAlreadyAdded": "Bereits hinzugefügt",
+  "titleWatchlistAlreadyAdded": "Auf der Liste, tippen zum Entfernen",
   "titleWatchlistDialogTitle": "Zur Watchlist hinzufügen",
   "titleWatchlistEmpty": "Noch keine Watchlists vorhanden.",
   "titleWatchlistNewButton": "Neue Watchlist",
@@ -288,6 +301,9 @@
   "titleDialogClose": "Schließen",
   "titleAlertEnable": "Benachrichtigen",
   "titleAlertDisable": "Benachrichtigung aktiv",
+  "titleAlertProgressTitle": "Benachrichtigung wird eingerichtet",
+  "titleAlertStepPermission": "Erlaubnis und Gerät bei Apple anfragen",
+  "titleAlertStepStore": "Titel für dieses Gerät merken",
   "titleAlertDenied": "Nicht erlaubt",
   "titleAlertPermissionDenied": "Benachrichtigungen sind auf diesem Gerät nicht erlaubt.",
   "titleOverviewEmpty": "Keine Beschreibung verfügbar.",
@@ -331,6 +347,9 @@
   "titleFskDescription16": "Jetzt wird geflucht, geblutet und schlecht entschieden. Wer in den dunklen Keller geht, kommt nicht wieder hoch. Er geht trotzdem.",
   "titleFskDescription18": "Die gute Nachricht: Am Ende sind alle Probleme gelöst. Die schlechte: weil niemand mehr da ist, der welche haben könnte. Bitte nicht beim Essen schauen – es sei denn, du wolltest ohnehin Vegetarier werden.",
   "titleFskDescriptionUnknown": "Keine FSK-Information verfügbar.",
+  "oscarSheetTitle": "Oscars: {title}",
+  "@oscarSheetTitle": {"placeholders": {"title": {"type": "String"}}},
+  "oscarChipHint": "Zeigt die gewonnenen Oscars",
   "oscarWinsCount": "{count, plural, =1{1 Oscar} other{{count} Oscars}}",
   "@oscarWinsCount": {
     "placeholders": {
@@ -377,6 +396,7 @@
   "watchlistsEmptyListBody": "Füge Filme oder Serien über die Detailseite hinzu.",
   "watchlistsLoadErrorTitle": "Watchlists konnten nicht geladen werden",
   "watchlistsItemsLoadErrorTitle": "Einträge konnten nicht geladen werden",
+  "watchlistsMoveToTopAction": "Nach oben schieben",
   "watchlistsRemoveItemAction": "Entfernen",
   "watchlistsRemoveItemConfirmTitle": "Eintrag entfernen?",
   "watchlistsRemoveItemConfirmMessage": "Möchtest du „{title}“ wirklich von der Watchlist entfernen?",
@@ -396,21 +416,6 @@
   "watchlistsNoPosterLabel": "Kein Poster verfügbar",
   "watchlistsMediaTypeMovie": "Film",
   "watchlistsMediaTypeTv": "Serie",
-  "discoverTitle": "Entdecken",
-  "discoverOpenTooltip": "Filme, Serien und Personen suchen",
-  "discoverSearchHint": "Filme, Serien oder Personen suchen",
-  "discoverClearSearch": "Suche leeren",
-  "discoverPopularMovies": "Beliebte Filme",
-  "discoverPopularTv": "Beliebte Serien",
-  "discoverFeaturedLabel": "Gerade beliebt",
-  "discoverResultCount": "{count, plural, =0{0 Treffer} =1{1 Treffer} other{{count} Treffer}}",
-  "@discoverResultCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "discoverMediaTypeMovie": "Film",
   "discoverMediaTypeTv": "Serie",
   "discoverMediaTypePerson": "Person",
@@ -424,8 +429,6 @@
       }
     }
   },
-  "discoverPopularEmptyTitle": "Keine beliebten Titel",
-  "discoverPopularEmptyBody": "Derzeit sind keine beliebten Titel verfügbar.",
   "discoverLoadErrorTitle": "Inhalte konnten nicht geladen werden",
   "discoverNoImageLabel": "Kein Bild verfügbar",
   "aiSearchBarLabel": "KI-Suche",

@@ -10,11 +10,13 @@ import '../domain/discover_result.dart';
 import '../domain/media_ref.dart';
 import '../domain/person.dart';
 import '../domain/title.dart';
+import '../error/app_logger.dart';
 import '../error/failure.dart';
 import '../time/clock_provider.dart';
 import 'dio_failure.dart';
 import 'interceptors/api_key_interceptor.dart';
 import 'interceptors/cache_ttl_interceptor.dart';
+import 'interceptors/request_count_interceptor.dart';
 import 'interceptors/retry_interceptor.dart';
 import 'tmdb/tmdb_discover_mapper.dart';
 import 'tmdb/tmdb_dtos.dart';
@@ -40,7 +42,7 @@ class TmdbClient {
   static const _tvAppend =
       'aggregate_credits,content_ratings,videos,recommendations,watch/providers,'
       'external_ids,images';
-  static const _personAppend = 'combined_credits,images';
+  static const _personAppend = 'combined_credits,images,external_ids';
   static const _videoLanguages = 'de,en,null';
 
   /// Ohne diesen Filter liefert TMDB bei `language=de-DE` keine Bilder ohne
@@ -139,11 +141,12 @@ class TmdbClient {
 }
 
 /// Baut den Dio-Client für TMDB. Reihenfolge der Interceptors:
-/// API-Key → Cache-TTL → Cache → Retry.
+/// API-Key → Cache-TTL → Cache → Zähler (nur mit [stats]) → Retry.
 Dio createTmdbDio({
   required String apiKey,
   required CacheStore cacheStore,
   Future<void> Function(Duration delay)? sleep,
+  TmdbRequestStats? stats,
 }) {
   final dio = Dio(
     BaseOptions(
@@ -164,6 +167,7 @@ Dio createTmdbDio({
         maxStale: CacheTtlInterceptor.defaultTtl,
       ),
     ),
+    if (stats != null) RequestCountInterceptor(stats),
     RetryInterceptor(dio: dio, sleep: sleep),
   ]);
   return dio;
@@ -176,10 +180,19 @@ Future<CacheStore> tmdbCacheStore(Ref ref) async {
   return FileCacheStore('${directory.path}/tmdb_http_cache');
 }
 
+/// Zähler der echten TMDB-Anfragen, nur für die Beobachtung des Verbrauchs.
+@Riverpod(keepAlive: true)
+TmdbRequestStats tmdbRequestStats(Ref ref) =>
+    TmdbRequestStats(logger: ref.watch(appLoggerProvider));
+
 @Riverpod(keepAlive: true)
 Future<TmdbClient> tmdbClient(Ref ref) async {
   final store = await ref.watch(tmdbCacheStoreProvider.future);
-  final dio = createTmdbDio(apiKey: AppConfig.tmdbApiKey, cacheStore: store);
+  final dio = createTmdbDio(
+    apiKey: AppConfig.tmdbApiKey,
+    cacheStore: store,
+    stats: ref.watch(tmdbRequestStatsProvider),
+  );
   ref.onDispose(dio.close);
   return TmdbClient(dio, clock: ref.watch(clockProvider));
 }

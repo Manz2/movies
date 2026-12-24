@@ -75,62 +75,76 @@ void main() {
       ),
     );
     registerFallbackValue(
-      Alert(ref: media, title: 'Batman', tokens: const ['t'], createdAt: fixedNow),
+      Alert(
+        ref: media,
+        title: 'Batman',
+        tokens: const ['t'],
+        createdAt: fixedNow,
+      ),
     );
   });
 
   group('titleDetailsProvider', () {
-    test('loads details with a single TmdbClient.fetchTitleDetails call', () async {
-      final tmdb = _MockTmdbClient();
-      when(() => tmdb.fetchTitleDetails(media)).thenAnswer((_) async => details);
+    test(
+      'loads details with a single TmdbClient.fetchTitleDetails call',
+      () async {
+        final tmdb = _MockTmdbClient();
+        when(() => tmdb.fetchTitleDetails(media))
+            .thenAnswer((_) async => details);
 
-      final container = ProviderContainer(
-        overrides: [tmdbClientProvider.overrideWith((ref) async => tmdb)],
-      );
-      addTearDown(container.dispose);
+        final container = ProviderContainer(
+          overrides: [tmdbClientProvider.overrideWith((ref) async => tmdb)],
+        );
+        addTearDown(container.dispose);
 
-      final result = await container.read(titleDetailsProvider(media).future);
-      expect(result, details);
-      verify(() => tmdb.fetchTitleDetails(media)).called(1);
-    });
+        final result = await container.read(titleDetailsProvider(media).future);
+        expect(result, details);
+        verify(() => tmdb.fetchTitleDetails(media)).called(1);
+      },
+    );
   });
 
   group('TitleActions library & offline writes', () {
-    test('does not block on open write futures and reports async failure', () async {
-      final repo = _MockLibraryRepository();
-      final pendingWrite = Completer<void>();
-      when(() => repo.put(any())).thenAnswer((_) => pendingWrite.future);
+    test(
+      'does not block on open write futures and reports async failure',
+      () async {
+        final repo = _MockLibraryRepository();
+        final pendingWrite = Completer<void>();
+        when(() => repo.put(any())).thenAnswer((_) => pendingWrite.future);
 
-      final container = ProviderContainer(
-        overrides: [
-          currentUidProvider.overrideWithValue('user-a'),
-          libraryRepositoryProvider.overrideWithValue(repo),
-          clockProvider.overrideWithValue(Clock.fixed(fixedNow)),
-        ],
-      );
-      addTearDown(container.dispose);
+        final container = ProviderContainer(
+          overrides: [
+            currentUidProvider.overrideWithValue('user-a'),
+            libraryRepositoryProvider.overrideWithValue(repo),
+            clockProvider.overrideWithValue(Clock.fixed(fixedNow)),
+          ],
+        );
+        addTearDown(container.dispose);
 
-      final sub = container.listen(titleActionsProvider, (_, _) {});
-      addTearDown(sub.close);
+        final sub = container.listen(titleActionsProvider, (_, _) {});
+        addTearDown(sub.close);
 
-      // Returns synchronously without waiting for server ack.
-      container.read(titleActionsProvider.notifier).addToLibrary(media, summary);
-      expect(
-        container.read(titleActionsProvider).lastFeedback?.kind,
-        TitleActionFeedbackKind.addedToLibrary,
-      );
-      expect(container.read(titleActionsProvider).lastError, isNull);
-      verify(() => repo.put(any())).called(1);
+        // Returns synchronously without waiting for server ack.
+        container
+            .read(titleActionsProvider.notifier)
+            .addToLibrary(media, summary);
+        expect(
+          container.read(titleActionsProvider).lastFeedback?.kind,
+          TitleActionFeedbackKind.addedToLibrary,
+        );
+        expect(container.read(titleActionsProvider).lastError, isNull);
+        verify(() => repo.put(any())).called(1);
 
-      // Simulate later async write failure.
-      pendingWrite.completeError(const Failure.permission());
-      await Future<void>.delayed(Duration.zero);
+        // Simulate later async write failure.
+        pendingWrite.completeError(const Failure.permission());
+        await Future<void>.delayed(Duration.zero);
 
-      expect(
-        container.read(titleActionsProvider).lastError?.failure,
-        const Failure.permission(),
-      );
-    });
+        expect(
+          container.read(titleActionsProvider).lastError?.failure,
+          const Failure.permission(),
+        );
+      },
+    );
 
     test('reconcileSummaryIfNeeded writes via LibraryRepository.put preserving rating and addedAt', () async {
       final firestore = FakeFirebaseFirestore();
@@ -236,8 +250,11 @@ void main() {
       final firestore = FakeFirebaseFirestore();
       final tokenService = _MockMessagingTokenService();
       var deviceToken = 'token-device-1';
-      when(() => tokenService.getToken(requestPermission: any(named: 'requestPermission')))
-          .thenAnswer((_) async => deviceToken);
+      when(
+        () => tokenService.getToken(
+          requestPermission: any(named: 'requestPermission'),
+        ),
+      ).thenAnswer((_) async => deviceToken);
 
       final container = ProviderContainer(
         overrides: [
@@ -275,7 +292,10 @@ void main() {
       await Future<void>.delayed(const Duration(milliseconds: 10));
 
       saved = await AlertRepository(firestore, 'user-a').watchAll().first;
-      expect(saved.single.tokens, containsAll(['token-device-1', 'token-device-2']));
+      expect(
+        saved.single.tokens,
+        containsAll(['token-device-1', 'token-device-2']),
+      );
 
       // 3) Toggle off on device 2 -> removes only token-device-2 (alert remains).
       await container
@@ -304,8 +324,11 @@ void main() {
     test('reports permission denied when token service returns null', () async {
       final alertRepo = _MockAlertRepository();
       final tokenService = _MockMessagingTokenService();
-      when(() => tokenService.getToken(requestPermission: any(named: 'requestPermission')))
-          .thenAnswer((_) async => null);
+      when(
+        () => tokenService.getToken(
+          requestPermission: any(named: 'requestPermission'),
+        ),
+      ).thenAnswer((_) async => null);
 
       final container = ProviderContainer(
         overrides: [
@@ -348,7 +371,8 @@ void main() {
 
       final permissionCompleter = Completer<String?>();
       final tokenService = _MockMessagingTokenService();
-      when(tokenService.getToken).thenAnswer((_) async => 'shared-device-token');
+      when(tokenService.getToken)
+          .thenAnswer((_) async => 'shared-device-token');
       when(() => tokenService.getToken(requestPermission: true))
           .thenAnswer((_) => permissionCompleter.future);
 
@@ -362,7 +386,10 @@ void main() {
       );
       addTearDown(container.dispose);
 
-      final activeSub = container.listen(isTitleAlertActiveProvider(media), (_, _) {});
+      final activeSub = container.listen(
+        isTitleAlertActiveProvider(media),
+        (_, _) {},
+      );
       final actionsSub = container.listen(titleActionsProvider, (_, _) {});
       addTearDown(activeSub.close);
       addTearDown(actionsSub.close);
@@ -389,7 +416,10 @@ void main() {
       await inFlight;
       await Future<void>.delayed(const Duration(milliseconds: 20));
 
-      final bAlerts = await AlertRepository(firestore, 'user-b').watchAll().first;
+      final bAlerts = await AlertRepository(
+        firestore,
+        'user-b',
+      ).watchAll().first;
       expect(bAlerts, isEmpty);
     });
   });

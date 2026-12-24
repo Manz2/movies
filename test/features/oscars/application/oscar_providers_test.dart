@@ -7,16 +7,19 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   group('OscarWins domain', () {
-    test('returns 0 for null, empty, or unknown imdbId and exact count for known', () {
-      final wins = OscarWins.parseJson('{"tt0096895":1,"tt0120338":11}');
+    test(
+      'returns 0 for null, empty, or unknown imdbId and exact count for known',
+      () {
+        final wins = OscarWins.parseJson('{"tt0096895":1,"tt0120338":11}');
 
-      expect(wins.length, 2);
-      expect(wins.winsFor('tt0096895'), 1);
-      expect(wins.winsFor('tt0120338'), 11);
-      expect(wins.winsFor('tt9999999'), 0);
-      expect(wins.winsFor(''), 0);
-      expect(wins.winsFor(null), 0);
-    });
+        expect(wins.length, 2);
+        expect(wins.winsFor('tt0096895'), 1);
+        expect(wins.winsFor('tt0120338'), 11);
+        expect(wins.winsFor('tt9999999'), 0);
+        expect(wins.winsFor(''), 0);
+        expect(wins.winsFor(null), 0);
+      },
+    );
 
     test('throws FormatException on non-object JSON', () {
       expect(() => OscarWins.parseJson('[1,2,3]'), throwsFormatException);
@@ -24,17 +27,20 @@ void main() {
   });
 
   group('oscarWinsProvider', () {
-    test('loads real assets/data/oscar_wins.json lazily and performs O(1) lookup', () async {
-      final container = ProviderContainer();
-      addTearDown(container.dispose);
+    test(
+      'loads real assets/data/oscar_wins.json lazily and performs O(1) lookup',
+      () async {
+        final container = ProviderContainer();
+        addTearDown(container.dispose);
 
-      final wins = await container.read(oscarWinsProvider.future);
-      expect(wins.length, greaterThan(1000));
-      expect(wins.winsFor('tt0096895'), 1);
-      expect(wins.winsFor('tt0120338'), 11);
-      expect(wins.winsFor('tt0000000'), 0);
-      expect(wins.winsFor(null), 0);
-    });
+        final wins = await container.read(oscarWinsProvider.future);
+        expect(wins.length, greaterThan(1000));
+        expect(wins.winsFor('tt0096895'), 1);
+        expect(wins.winsFor('tt0120338'), 11);
+        expect(wins.winsFor('tt0000000'), 0);
+        expect(wins.winsFor(null), 0);
+      },
+    );
 
     test('keeps loaded map alive and parses JSON only once', () async {
       var loadCalls = 0;
