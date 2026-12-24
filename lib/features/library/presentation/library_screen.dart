@@ -627,8 +627,29 @@ class _CatalogSearchSlivers extends ConsumerWidget {
         ),
       ),
     );
+    final catalogHits = results.value?.isNotEmpty ?? false;
+    final showsAi =
+        !catalogHits &&
+        ((results is AsyncData && aiActive) ||
+            (results.isLoading && hasAiOutcome));
     return SliverMainAxisGroup(
       slivers: [
+        if (showsAi || catalogHits)
+          SliverToBoxAdapter(
+            child: SafeArea(
+              top: false,
+              bottom: false,
+              child: _SourceLine(
+                text: showsAi
+                    ? l10n.librarySourceAi
+                    : l10n.librarySourceCatalog,
+                // Dieselbe Farbe wie die Suchleiste im selben Zustand.
+                color: showsAi
+                    ? AppColors.of(Theme.of(context)).ai
+                    : Theme.of(context).colorScheme.primary,
+              ),
+            ),
+          ),
         switch (results) {
           AsyncData(:final value) when value.isNotEmpty => SliverSafeArea(
             top: false,
@@ -674,6 +695,28 @@ class _CatalogSearchSlivers extends ConsumerWidget {
           ),
         },
       ],
+    );
+  }
+}
+
+/// Ein schlichter Satz unter der Suchleiste, woher die Treffer kommen.
+class _SourceLine extends StatelessWidget {
+  const _SourceLine({required this.text, required this.color});
+
+  final String text;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+      child: Text(
+        text,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: theme.textTheme.bodySmall?.copyWith(color: color),
+      ),
     );
   }
 }

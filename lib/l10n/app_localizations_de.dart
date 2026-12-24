@@ -159,6 +159,13 @@ class AppLocalizationsDe extends AppLocalizations {
   String get libraryOpenFilters => 'Filter und Sortierung';
 
   @override
+  String get librarySourceCatalog =>
+      'Nicht in deiner Bibliothek, Treffer aus TMDB';
+
+  @override
+  String get librarySourceAi => 'Vorschläge der KI zu deiner Beschreibung';
+
+  @override
   String get librarySearchHint => 'Suchen und hinzufügen';
 
   @override

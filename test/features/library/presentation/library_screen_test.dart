@@ -629,6 +629,10 @@ void main() {
 
       verify(() => tmdb.searchMulti('Andor')).called(1);
       expect(find.byKey(const ValueKey('tv_83867')), findsOneWidget);
+      expect(
+        find.text('Nicht in deiner Bibliothek, Treffer aus TMDB'),
+        findsOneWidget,
+      );
       expect(find.text('Batman'), findsNothing);
       expect(find.text('Andor', skipOffstage: false), findsWidgets);
       expect(find.byIcon(Icons.public), findsOneWidget);

@@ -177,6 +177,10 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Vorschläge der KI'), findsNothing);
+      expect(
+        find.text('Vorschläge der KI zu deiner Beschreibung'),
+        findsOneWidget,
+      );
       expect(find.text('Weihnachten'), findsOneWidget);
       expect(find.text('Tom Hanks'), findsOneWidget);
       expect(find.text('Der Polarexpress'), findsOneWidget);

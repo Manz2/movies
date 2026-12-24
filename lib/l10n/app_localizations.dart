@@ -349,6 +349,18 @@ abstract class AppLocalizations {
   /// **'Filter und Sortierung'**
   String get libraryOpenFilters;
 
+  /// No description provided for @librarySourceCatalog.
+  ///
+  /// In de, this message translates to:
+  /// **'Nicht in deiner Bibliothek, Treffer aus TMDB'**
+  String get librarySourceCatalog;
+
+  /// No description provided for @librarySourceAi.
+  ///
+  /// In de, this message translates to:
+  /// **'Vorschläge der KI zu deiner Beschreibung'**
+  String get librarySourceAi;
+
   /// No description provided for @librarySearchHint.
   ///
   /// In de, this message translates to:
