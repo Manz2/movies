@@ -61,6 +61,31 @@ void main() {
     return opened;
   }
 
+  testWidgets('title backdrops follow the portraits in the gallery', (
+    tester,
+  ) async {
+    final opened = <int>[];
+    usePhone(tester);
+    await tester.pumpWidget(
+      MaterialApp(
+        locale: const Locale('de'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: PersonGallerySection(
+            paths: paths(2),
+            backdropPaths: const ['/b0.jpg', '/b1.jpg'],
+            onOpenImage: opened.add,
+          ),
+        ),
+      ),
+    );
+    await settle(tester);
+
+    await tester.tap(find.bySemanticsLabel('Bild 4 von 4 öffnen'));
+    expect(opened, [3]);
+  });
+
   Future<GoRouter> pumpRoutes(
     WidgetTester tester, {
     required String location,

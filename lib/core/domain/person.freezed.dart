@@ -16,7 +16,9 @@ T _$identity<T>(T value) => value;
 mixin _$PersonDetails {
 
  int get personId; String get name; String? get profilePath;/// Porträts in der Reihenfolge von TMDB, höchstens 30.
- List<String> get photoPaths; String get biography; DateTime? get birthday; DateTime? get deathday; String? get knownForDepartment; List<PersonFilmographyEntry> get filmography;
+ List<String> get photoPaths;/// Hintergrundbilder der bekanntesten Titel aus der Filmografie, ohne
+/// zusätzlichen Request, nach Beliebtheit sortiert.
+ List<String> get backdropPaths; String get biography; DateTime? get birthday; DateTime? get deathday; String? get knownForDepartment; List<PersonFilmographyEntry> get filmography;
 /// Create a copy of PersonDetails
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -28,20 +30,20 @@ $PersonDetailsCopyWith<PersonDetails> get copyWith => _$PersonDetailsCopyWithImp
 @override
 bool operator ==(Object other) {
   final _this = this as PersonDetails;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is PersonDetails&&(identical(other.personId, _this.personId) || other.personId == _this.personId)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.profilePath, _this.profilePath) || other.profilePath == _this.profilePath)&&const DeepCollectionEquality().equals(other.photoPaths, _this.photoPaths)&&(identical(other.biography, _this.biography) || other.biography == _this.biography)&&(identical(other.birthday, _this.birthday) || other.birthday == _this.birthday)&&(identical(other.deathday, _this.deathday) || other.deathday == _this.deathday)&&(identical(other.knownForDepartment, _this.knownForDepartment) || other.knownForDepartment == _this.knownForDepartment)&&const DeepCollectionEquality().equals(other.filmography, _this.filmography));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is PersonDetails&&(identical(other.personId, _this.personId) || other.personId == _this.personId)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.profilePath, _this.profilePath) || other.profilePath == _this.profilePath)&&const DeepCollectionEquality().equals(other.photoPaths, _this.photoPaths)&&const DeepCollectionEquality().equals(other.backdropPaths, _this.backdropPaths)&&(identical(other.biography, _this.biography) || other.biography == _this.biography)&&(identical(other.birthday, _this.birthday) || other.birthday == _this.birthday)&&(identical(other.deathday, _this.deathday) || other.deathday == _this.deathday)&&(identical(other.knownForDepartment, _this.knownForDepartment) || other.knownForDepartment == _this.knownForDepartment)&&const DeepCollectionEquality().equals(other.filmography, _this.filmography));
 }
 
 
 @override
 int get hashCode {
   final _this = this as PersonDetails;
-  return Object.hash(runtimeType,_this.personId,_this.name,_this.profilePath,const DeepCollectionEquality().hash(_this.photoPaths),_this.biography,_this.birthday,_this.deathday,_this.knownForDepartment,const DeepCollectionEquality().hash(_this.filmography));
+  return Object.hash(runtimeType,_this.personId,_this.name,_this.profilePath,const DeepCollectionEquality().hash(_this.photoPaths),const DeepCollectionEquality().hash(_this.backdropPaths),_this.biography,_this.birthday,_this.deathday,_this.knownForDepartment,const DeepCollectionEquality().hash(_this.filmography));
 }
 
 @override
 String toString() {
   final _this = this as PersonDetails;
-  return 'PersonDetails(personId: ${_this.personId}, name: ${_this.name}, profilePath: ${_this.profilePath}, photoPaths: ${_this.photoPaths}, biography: ${_this.biography}, birthday: ${_this.birthday}, deathday: ${_this.deathday}, knownForDepartment: ${_this.knownForDepartment}, filmography: ${_this.filmography})';
+  return 'PersonDetails(personId: ${_this.personId}, name: ${_this.name}, profilePath: ${_this.profilePath}, photoPaths: ${_this.photoPaths}, backdropPaths: ${_this.backdropPaths}, biography: ${_this.biography}, birthday: ${_this.birthday}, deathday: ${_this.deathday}, knownForDepartment: ${_this.knownForDepartment}, filmography: ${_this.filmography})';
 }
 
 
@@ -52,7 +54,7 @@ abstract mixin class $PersonDetailsCopyWith<$Res>  {
   factory $PersonDetailsCopyWith(PersonDetails value, $Res Function(PersonDetails) _then) = _$PersonDetailsCopyWithImpl;
 @useResult
 $Res call({
- int personId, String name, String? profilePath, List<String> photoPaths, String biography, DateTime? birthday, DateTime? deathday, String? knownForDepartment, List<PersonFilmographyEntry> filmography
+ int personId, String name, String? profilePath, List<String> photoPaths, List<String> backdropPaths, String biography, DateTime? birthday, DateTime? deathday, String? knownForDepartment, List<PersonFilmographyEntry> filmography
 });
 
 
@@ -69,12 +71,13 @@ class _$PersonDetailsCopyWithImpl<$Res>
 
 /// Create a copy of PersonDetails
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? personId = null,Object? name = null,Object? profilePath = freezed,Object? photoPaths = null,Object? biography = null,Object? birthday = freezed,Object? deathday = freezed,Object? knownForDepartment = freezed,Object? filmography = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? personId = null,Object? name = null,Object? profilePath = freezed,Object? photoPaths = null,Object? backdropPaths = null,Object? biography = null,Object? birthday = freezed,Object? deathday = freezed,Object? knownForDepartment = freezed,Object? filmography = null,}) {
   return _then(PersonDetails(
 personId: null == personId ? _self.personId : personId // ignore: cast_nullable_to_non_nullable
 as int,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,profilePath: freezed == profilePath ? _self.profilePath : profilePath // ignore: cast_nullable_to_non_nullable
 as String?,photoPaths: null == photoPaths ? _self.photoPaths : photoPaths // ignore: cast_nullable_to_non_nullable
+as List<String>,backdropPaths: null == backdropPaths ? _self.backdropPaths : backdropPaths // ignore: cast_nullable_to_non_nullable
 as List<String>,biography: null == biography ? _self.biography : biography // ignore: cast_nullable_to_non_nullable
 as String,birthday: freezed == birthday ? _self.birthday : birthday // ignore: cast_nullable_to_non_nullable
 as DateTime?,deathday: freezed == deathday ? _self.deathday : deathday // ignore: cast_nullable_to_non_nullable
@@ -165,10 +168,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int personId,  String name,  String? profilePath,  List<String> photoPaths,  String biography,  DateTime? birthday,  DateTime? deathday,  String? knownForDepartment,  List<PersonFilmographyEntry> filmography)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( int personId,  String name,  String? profilePath,  List<String> photoPaths,  List<String> backdropPaths,  String biography,  DateTime? birthday,  DateTime? deathday,  String? knownForDepartment,  List<PersonFilmographyEntry> filmography)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _PersonDetails() when $default != null:
-return $default(_that.personId,_that.name,_that.profilePath,_that.photoPaths,_that.biography,_that.birthday,_that.deathday,_that.knownForDepartment,_that.filmography);case _:
+return $default(_that.personId,_that.name,_that.profilePath,_that.photoPaths,_that.backdropPaths,_that.biography,_that.birthday,_that.deathday,_that.knownForDepartment,_that.filmography);case _:
   return orElse();
 
 }
@@ -186,10 +189,10 @@ return $default(_that.personId,_that.name,_that.profilePath,_that.photoPaths,_th
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int personId,  String name,  String? profilePath,  List<String> photoPaths,  String biography,  DateTime? birthday,  DateTime? deathday,  String? knownForDepartment,  List<PersonFilmographyEntry> filmography)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( int personId,  String name,  String? profilePath,  List<String> photoPaths,  List<String> backdropPaths,  String biography,  DateTime? birthday,  DateTime? deathday,  String? knownForDepartment,  List<PersonFilmographyEntry> filmography)  $default,) {final _that = this;
 switch (_that) {
 case _PersonDetails():
-return $default(_that.personId,_that.name,_that.profilePath,_that.photoPaths,_that.biography,_that.birthday,_that.deathday,_that.knownForDepartment,_that.filmography);case _:
+return $default(_that.personId,_that.name,_that.profilePath,_that.photoPaths,_that.backdropPaths,_that.biography,_that.birthday,_that.deathday,_that.knownForDepartment,_that.filmography);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -206,10 +209,10 @@ return $default(_that.personId,_that.name,_that.profilePath,_that.photoPaths,_th
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int personId,  String name,  String? profilePath,  List<String> photoPaths,  String biography,  DateTime? birthday,  DateTime? deathday,  String? knownForDepartment,  List<PersonFilmographyEntry> filmography)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( int personId,  String name,  String? profilePath,  List<String> photoPaths,  List<String> backdropPaths,  String biography,  DateTime? birthday,  DateTime? deathday,  String? knownForDepartment,  List<PersonFilmographyEntry> filmography)?  $default,) {final _that = this;
 switch (_that) {
 case _PersonDetails() when $default != null:
-return $default(_that.personId,_that.name,_that.profilePath,_that.photoPaths,_that.biography,_that.birthday,_that.deathday,_that.knownForDepartment,_that.filmography);case _:
+return $default(_that.personId,_that.name,_that.profilePath,_that.photoPaths,_that.backdropPaths,_that.biography,_that.birthday,_that.deathday,_that.knownForDepartment,_that.filmography);case _:
   return null;
 
 }
@@ -221,7 +224,7 @@ return $default(_that.personId,_that.name,_that.profilePath,_that.photoPaths,_th
 
 
 class _PersonDetails implements PersonDetails {
-  const _PersonDetails({required this.personId, required this.name, this.profilePath,  List<String> photoPaths = const <String>[], this.biography = '', this.birthday, this.deathday, this.knownForDepartment,  List<PersonFilmographyEntry> filmography = const <PersonFilmographyEntry>[]}): _photoPaths = photoPaths,_filmography = filmography;
+  const _PersonDetails({required this.personId, required this.name, this.profilePath,  List<String> photoPaths = const <String>[],  List<String> backdropPaths = const <String>[], this.biography = '', this.birthday, this.deathday, this.knownForDepartment,  List<PersonFilmographyEntry> filmography = const <PersonFilmographyEntry>[]}): _photoPaths = photoPaths,_backdropPaths = backdropPaths,_filmography = filmography;
   
 
 @override final  int personId;
@@ -234,6 +237,17 @@ class _PersonDetails implements PersonDetails {
   if (_photoPaths is EqualUnmodifiableListView) return _photoPaths;
   // ignore: implicit_dynamic_type
   return EqualUnmodifiableListView(_photoPaths);
+}
+
+/// Hintergrundbilder der bekanntesten Titel aus der Filmografie, ohne
+/// zusätzlichen Request, nach Beliebtheit sortiert.
+ final  List<String> _backdropPaths;
+/// Hintergrundbilder der bekanntesten Titel aus der Filmografie, ohne
+/// zusätzlichen Request, nach Beliebtheit sortiert.
+@override@JsonKey() List<String> get backdropPaths {
+  if (_backdropPaths is EqualUnmodifiableListView) return _backdropPaths;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_backdropPaths);
 }
 
 @override@JsonKey() final  String biography;
@@ -258,18 +272,18 @@ _$PersonDetailsCopyWith<_PersonDetails> get copyWith => __$PersonDetailsCopyWith
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PersonDetails&&(identical(other.personId, personId) || other.personId == personId)&&(identical(other.name, name) || other.name == name)&&(identical(other.profilePath, profilePath) || other.profilePath == profilePath)&&const DeepCollectionEquality().equals(other.photoPaths, _photoPaths)&&(identical(other.biography, biography) || other.biography == biography)&&(identical(other.birthday, birthday) || other.birthday == birthday)&&(identical(other.deathday, deathday) || other.deathday == deathday)&&(identical(other.knownForDepartment, knownForDepartment) || other.knownForDepartment == knownForDepartment)&&const DeepCollectionEquality().equals(other.filmography, _filmography));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _PersonDetails&&(identical(other.personId, personId) || other.personId == personId)&&(identical(other.name, name) || other.name == name)&&(identical(other.profilePath, profilePath) || other.profilePath == profilePath)&&const DeepCollectionEquality().equals(other.photoPaths, _photoPaths)&&const DeepCollectionEquality().equals(other.backdropPaths, _backdropPaths)&&(identical(other.biography, biography) || other.biography == biography)&&(identical(other.birthday, birthday) || other.birthday == birthday)&&(identical(other.deathday, deathday) || other.deathday == deathday)&&(identical(other.knownForDepartment, knownForDepartment) || other.knownForDepartment == knownForDepartment)&&const DeepCollectionEquality().equals(other.filmography, _filmography));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,personId,name,profilePath,const DeepCollectionEquality().hash(_photoPaths),biography,birthday,deathday,knownForDepartment,const DeepCollectionEquality().hash(_filmography));
+    return Object.hash(runtimeType,personId,name,profilePath,const DeepCollectionEquality().hash(_photoPaths),const DeepCollectionEquality().hash(_backdropPaths),biography,birthday,deathday,knownForDepartment,const DeepCollectionEquality().hash(_filmography));
 }
 
 @override
 String toString() {
-    return 'PersonDetails(personId: $personId, name: $name, profilePath: $profilePath, photoPaths: $photoPaths, biography: $biography, birthday: $birthday, deathday: $deathday, knownForDepartment: $knownForDepartment, filmography: $filmography)';
+    return 'PersonDetails(personId: $personId, name: $name, profilePath: $profilePath, photoPaths: $photoPaths, backdropPaths: $backdropPaths, biography: $biography, birthday: $birthday, deathday: $deathday, knownForDepartment: $knownForDepartment, filmography: $filmography)';
 }
 
 
@@ -280,7 +294,7 @@ abstract mixin class _$PersonDetailsCopyWith<$Res> implements $PersonDetailsCopy
   factory _$PersonDetailsCopyWith(_PersonDetails value, $Res Function(_PersonDetails) _then) = __$PersonDetailsCopyWithImpl;
 @override @useResult
 $Res call({
- int personId, String name, String? profilePath, List<String> photoPaths, String biography, DateTime? birthday, DateTime? deathday, String? knownForDepartment, List<PersonFilmographyEntry> filmography
+ int personId, String name, String? profilePath, List<String> photoPaths, List<String> backdropPaths, String biography, DateTime? birthday, DateTime? deathday, String? knownForDepartment, List<PersonFilmographyEntry> filmography
 });
 
 
@@ -297,12 +311,13 @@ class __$PersonDetailsCopyWithImpl<$Res>
 
 /// Create a copy of PersonDetails
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? personId = null,Object? name = null,Object? profilePath = freezed,Object? photoPaths = null,Object? biography = null,Object? birthday = freezed,Object? deathday = freezed,Object? knownForDepartment = freezed,Object? filmography = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? personId = null,Object? name = null,Object? profilePath = freezed,Object? photoPaths = null,Object? backdropPaths = null,Object? biography = null,Object? birthday = freezed,Object? deathday = freezed,Object? knownForDepartment = freezed,Object? filmography = null,}) {
   return _then(_PersonDetails(
 personId: null == personId ? _self.personId : personId // ignore: cast_nullable_to_non_nullable
 as int,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,profilePath: freezed == profilePath ? _self.profilePath : profilePath // ignore: cast_nullable_to_non_nullable
 as String?,photoPaths: null == photoPaths ? _self._photoPaths : photoPaths // ignore: cast_nullable_to_non_nullable
+as List<String>,backdropPaths: null == backdropPaths ? _self._backdropPaths : backdropPaths // ignore: cast_nullable_to_non_nullable
 as List<String>,biography: null == biography ? _self.biography : biography // ignore: cast_nullable_to_non_nullable
 as String,birthday: freezed == birthday ? _self.birthday : birthday // ignore: cast_nullable_to_non_nullable
 as DateTime?,deathday: freezed == deathday ? _self.deathday : deathday // ignore: cast_nullable_to_non_nullable

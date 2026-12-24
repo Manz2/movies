@@ -19,6 +19,7 @@ PersonDetails mapPersonDetails(TmdbPersonDetailsDto dto) {
     acc.mergeMetadata(
       title: _blankToNull(credit.title) ?? _blankToNull(credit.name),
       posterPath: _blankToNull(credit.posterPath),
+      backdropPath: _blankToNull(credit.backdropPath),
       year: _yearOf(credit.releaseDate ?? credit.firstAirDate),
       voteAverage: credit.voteAverage,
       voteCount: credit.voteCount,
@@ -35,6 +36,7 @@ PersonDetails mapPersonDetails(TmdbPersonDetailsDto dto) {
     acc.mergeMetadata(
       title: _blankToNull(credit.title) ?? _blankToNull(credit.name),
       posterPath: _blankToNull(credit.posterPath),
+      backdropPath: _blankToNull(credit.backdropPath),
       year: _yearOf(credit.releaseDate ?? credit.firstAirDate),
       voteAverage: credit.voteAverage,
       voteCount: credit.voteCount,
@@ -49,6 +51,7 @@ PersonDetails mapPersonDetails(TmdbPersonDetailsDto dto) {
     name: _blankToNull(dto.name) ?? '',
     profilePath: _blankToNull(dto.profilePath),
     photoPaths: _photoPaths(dto.images),
+    backdropPaths: _backdropPaths(sortedCredits),
     biography: _blankToNull(dto.biography) ?? '',
     birthday: _parseDate(dto.birthday),
     deathday: _parseDate(dto.deathday),
@@ -63,12 +66,22 @@ List<String> _photoPaths(TmdbPersonImagesDto? images) => {
     ?_blankToNull(image.filePath),
 }.take(maxGalleryImages).toList();
 
+/// Anzahl der Titelbilder aus der Filmografie in der Galerie.
+const maxPersonBackdrops = 12;
+
+/// Hintergrundbilder der bekanntesten Titel, ohne Duplikate.
+List<String> _backdropPaths(List<_CreditAccumulator> credits) =>
+    {for (final credit in credits) ?credit.backdropPath}
+        .take(maxPersonBackdrops)
+        .toList();
+
 class _CreditAccumulator {
   _CreditAccumulator({required this.ref});
 
   final MediaRef ref;
   String title = '';
   String? posterPath;
+  String? backdropPath;
   int? year;
   double voteAverage = 0;
   int voteCount = 0;
@@ -78,6 +91,7 @@ class _CreditAccumulator {
   void mergeMetadata({
     required String? title,
     required String? posterPath,
+    String? backdropPath,
     required int? year,
     required double? voteAverage,
     required int? voteCount,
@@ -86,6 +100,7 @@ class _CreditAccumulator {
       this.title = title;
     }
     this.posterPath ??= posterPath;
+    this.backdropPath ??= backdropPath;
     this.year ??= year;
     this.voteCount = math.max(this.voteCount, voteCount ?? 0);
     if (this.voteAverage <= 0 && voteAverage != null && voteAverage > 0) {

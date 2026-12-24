@@ -200,12 +200,13 @@ class _PersonContentState extends State<_PersonContent> {
             ),
           ),
         // Ein einzelnes Foto steht schon als Kopfbild oben.
-        if (person.photoPaths.length > 1)
+        if (person.photoPaths.length > 1 || person.backdropPaths.isNotEmpty)
           SliverToBoxAdapter(
             child: Padding(
               padding: const EdgeInsets.fromLTRB(16, _sectionGap, 16, 0),
               child: PersonGallerySection(
                 paths: person.photoPaths,
+                backdropPaths: person.backdropPaths,
                 onOpenImage: widget.onOpenImage,
               ),
             ),

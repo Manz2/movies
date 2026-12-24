@@ -15,6 +15,10 @@ abstract class PersonDetails with _$PersonDetails {
 
     /// Porträts in der Reihenfolge von TMDB, höchstens 30.
     @Default(<String>[]) List<String> photoPaths,
+
+    /// Hintergrundbilder der bekanntesten Titel aus der Filmografie, ohne
+    /// zusätzlichen Request, nach Beliebtheit sortiert.
+    @Default(<String>[]) List<String> backdropPaths,
     @Default('') String biography,
     DateTime? birthday,
     DateTime? deathday,

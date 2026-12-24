@@ -37,9 +37,11 @@ class PersonGalleryScreen extends ConsumerWidget {
 
     return ImageGalleryTheme(
       child: switch (details) {
-        AsyncData(:final value) when value.photoPaths.isNotEmpty =>
+        AsyncData(:final value)
+            when value.photoPaths.isNotEmpty ||
+                value.backdropPaths.isNotEmpty =>
           ImageGalleryViewer(
-            paths: value.photoPaths,
+            paths: [...value.photoPaths, ...value.backdropPaths],
             initialIndex: initialIndex,
             thumbnailSize: const Size(44, 66),
             fallback: paperPoster(value.name, l10n.discoverNoImageLabel),

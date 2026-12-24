@@ -548,6 +548,7 @@ class TmdbPersonCastCreditDto {
     this.title,
     this.name,
     this.posterPath,
+    this.backdropPath,
     this.releaseDate,
     this.firstAirDate,
     this.voteAverage,
@@ -566,6 +567,7 @@ class TmdbPersonCastCreditDto {
   final String? title;
   final String? name;
   final String? posterPath;
+  final String? backdropPath;
   final String? releaseDate;
   final String? firstAirDate;
   final double? voteAverage;
@@ -582,6 +584,7 @@ class TmdbPersonCrewCreditDto {
     this.title,
     this.name,
     this.posterPath,
+    this.backdropPath,
     this.releaseDate,
     this.firstAirDate,
     this.voteAverage,
@@ -600,6 +603,7 @@ class TmdbPersonCrewCreditDto {
   final String? title;
   final String? name;
   final String? posterPath;
+  final String? backdropPath;
   final String? releaseDate;
   final String? firstAirDate;
   final double? voteAverage;
