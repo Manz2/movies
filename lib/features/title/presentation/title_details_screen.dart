@@ -17,6 +17,7 @@ import '../../auth/application/auth_providers.dart';
 import '../../library/application/library_providers.dart';
 import '../../library/domain/library_entry.dart';
 import '../../oscars/application/oscar_providers.dart';
+import '../../oscars/presentation/oscar_awards_sheet.dart';
 import '../application/title_actions.dart';
 import '../application/title_providers.dart';
 import 'title_external_launcher.dart';
@@ -211,6 +212,8 @@ class _TitleDetailsScreenState extends ConsumerState<TitleDetailsScreen> {
     final summary = details?.summary ?? entry?.summary;
     final oscarWins =
         ref.watch(oscarWinsForImdbProvider(summary?.imdbId)).value ?? 0;
+    final oscarAwards =
+        ref.watch(filmOscarAwardsProvider(summary?.imdbId)).value ?? const [];
     final isAlertActive = ref.watch(
       isTitleAlertActiveProvider(widget.mediaRef),
     );
@@ -275,6 +278,15 @@ class _TitleDetailsScreenState extends ConsumerState<TitleDetailsScreen> {
                     mediaRef: widget.mediaRef,
                     summary: summary,
                     oscarWins: oscarWins,
+                    onOpenOscars: oscarAwards.isEmpty
+                        ? null
+                        : () => unawaited(
+                            showOscarAwardsSheet(
+                              context,
+                              title: summary.title,
+                              awards: oscarAwards,
+                            ),
+                          ),
                     numberOfSeasons: details?.numberOfSeasons,
                   ),
                 ),

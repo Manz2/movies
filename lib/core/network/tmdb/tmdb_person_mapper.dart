@@ -50,6 +50,7 @@ PersonDetails mapPersonDetails(TmdbPersonDetailsDto dto) {
     personId: dto.id,
     name: _blankToNull(dto.name) ?? '',
     profilePath: _blankToNull(dto.profilePath),
+    imdbId: _blankToNull(dto.externalIds?.imdbId),
     photoPaths: _photoPaths(dto.images),
     backdropPaths: _backdropPaths(sortedCredits),
     biography: _blankToNull(dto.biography) ?? '',

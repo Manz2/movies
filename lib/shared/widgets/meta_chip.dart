@@ -7,6 +7,7 @@ class MetaChip extends StatelessWidget {
     this.icon,
     this.iconColor,
     this.semanticLabel,
+    this.onTap,
     super.key,
   });
 
@@ -17,10 +18,13 @@ class MetaChip extends StatelessWidget {
   /// Ausgeschriebene Fassung für Screenreader, wenn [label] abkürzt.
   final String? semanticLabel;
 
+  /// Macht das Chip antippbar.
+  final VoidCallback? onTap;
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Container(
+    final chip = Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
         color: theme.colorScheme.surfaceContainerHighest.withValues(
@@ -41,6 +45,16 @@ class MetaChip extends StatelessWidget {
             style: theme.textTheme.labelLarge,
           ),
         ],
+      ),
+    );
+    final onTap = this.onTap;
+    if (onTap == null) return chip;
+    return Semantics(
+      button: true,
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(8),
+        child: chip,
       ),
     );
   }

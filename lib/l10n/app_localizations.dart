@@ -1321,6 +1321,18 @@ abstract class AppLocalizations {
   /// **'Keine FSK-Information verfügbar.'**
   String get titleFskDescriptionUnknown;
 
+  /// No description provided for @oscarSheetTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Oscars: {title}'**
+  String oscarSheetTitle(String title);
+
+  /// No description provided for @oscarChipHint.
+  ///
+  /// In de, this message translates to:
+  /// **'Zeigt die gewonnenen Oscars'**
+  String get oscarChipHint;
+
   /// No description provided for @oscarWinsCount.
   ///
   /// In de, this message translates to:

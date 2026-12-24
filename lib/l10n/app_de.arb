@@ -347,6 +347,9 @@
   "titleFskDescription16": "Jetzt wird geflucht, geblutet und schlecht entschieden. Wer in den dunklen Keller geht, kommt nicht wieder hoch. Er geht trotzdem.",
   "titleFskDescription18": "Die gute Nachricht: Am Ende sind alle Probleme gelöst. Die schlechte: weil niemand mehr da ist, der welche haben könnte. Bitte nicht beim Essen schauen – es sei denn, du wolltest ohnehin Vegetarier werden.",
   "titleFskDescriptionUnknown": "Keine FSK-Information verfügbar.",
+  "oscarSheetTitle": "Oscars: {title}",
+  "@oscarSheetTitle": {"placeholders": {"title": {"type": "String"}}},
+  "oscarChipHint": "Zeigt die gewonnenen Oscars",
   "oscarWinsCount": "{count, plural, =1{1 Oscar} other{{count} Oscars}}",
   "@oscarWinsCount": {
     "placeholders": {

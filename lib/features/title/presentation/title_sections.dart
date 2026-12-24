@@ -29,6 +29,7 @@ class TitleHeaderSection extends StatelessWidget {
     required this.mediaRef,
     required this.summary,
     required this.oscarWins,
+    this.onOpenOscars,
     this.numberOfSeasons,
     super.key,
   });
@@ -36,6 +37,9 @@ class TitleHeaderSection extends StatelessWidget {
   final MediaRef mediaRef;
   final TitleSummary summary;
   final int oscarWins;
+
+  /// Öffnet die Liste der gewonnenen Oscars; ohne Daten nicht antippbar.
+  final VoidCallback? onOpenOscars;
   final int? numberOfSeasons;
 
   void _showFskDialog(BuildContext context, String fsk) {
@@ -99,6 +103,10 @@ class TitleHeaderSection extends StatelessWidget {
             if (oscarWins > 0)
               MetaChip(
                 label: l10n.oscarWinsCount(oscarWins),
+                semanticLabel: onOpenOscars == null
+                    ? null
+                    : '${l10n.oscarWinsCount(oscarWins)}. ${l10n.oscarChipHint}',
+                onTap: onOpenOscars,
                 icon: Icons.emoji_events_outlined,
                 iconColor: colorScheme.tertiary,
               ),

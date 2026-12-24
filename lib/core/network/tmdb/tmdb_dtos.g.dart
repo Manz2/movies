@@ -400,7 +400,16 @@ TmdbPersonDetailsDto _$TmdbPersonDetailsDtoFromJson(
   images: json['images'] == null
       ? null
       : TmdbPersonImagesDto.fromJson(json['images'] as Map<String, dynamic>),
+  externalIds: json['external_ids'] == null
+      ? null
+      : TmdbPersonExternalIdsDto.fromJson(
+          json['external_ids'] as Map<String, dynamic>,
+        ),
 );
+
+TmdbPersonExternalIdsDto _$TmdbPersonExternalIdsDtoFromJson(
+  Map<String, dynamic> json,
+) => TmdbPersonExternalIdsDto(imdbId: json['imdb_id'] as String?);
 
 TmdbPersonImagesDto _$TmdbPersonImagesDtoFromJson(Map<String, dynamic> json) =>
     TmdbPersonImagesDto(

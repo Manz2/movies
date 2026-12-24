@@ -711,6 +711,14 @@ class AppLocalizationsDe extends AppLocalizations {
   String get titleFskDescriptionUnknown => 'Keine FSK-Information verfügbar.';
 
   @override
+  String oscarSheetTitle(String title) {
+    return 'Oscars: $title';
+  }
+
+  @override
+  String get oscarChipHint => 'Zeigt die gewonnenen Oscars';
+
+  @override
   String oscarWinsCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
