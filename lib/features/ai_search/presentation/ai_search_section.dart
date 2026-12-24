@@ -304,6 +304,8 @@ class _SkeletonGridState extends State<_SkeletonGrid>
           return GridView.count(
             key: const ValueKey('ai-search-skeleton'),
             shrinkWrap: true,
+            // Ohne eigenes Padding addiert das GridView den Statusleisten-Abstand.
+            padding: EdgeInsets.zero,
             physics: const NeverScrollableScrollPhysics(),
             crossAxisCount: 2,
             mainAxisSpacing: 14,
