@@ -39,3 +39,4 @@ Architecture Decision Records halten fest, **warum** eine Entscheidung getroffen
 | [0027](0027-suche-in-der-bibliothek-statt-entdecken.md) | Eine Suche in der Bibliothek statt des Entdecken-Screens | angenommen |
 | [0028](0028-watchlist-auswahl-pro-geraet-und-nach-oben.md) | Watchlist-Auswahl pro Gerät, „Nach oben schieben“ über `addedAt` | angenommen |
 | [0029](0029-oscar-details-fuer-titel-und-personen.md) | Oscar-Details für Titel und Personen | angenommen |
+| [0030](0030-verbrauch-von-ki-und-tmdb-beobachten.md) | Verbrauch von KI und TMDB beobachten | angenommen |

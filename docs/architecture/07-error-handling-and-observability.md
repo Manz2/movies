@@ -43,3 +43,9 @@ Regeln:
 
 ## Cloud Functions
 Strukturierte Logs über `firebase-functions/logger` (FCM-Tokens nur maskiert bzw. gekürzt, niemals im Klartext; TMDB-Fehler und Netzwerkfehler ohne URL/API-Key). Fehler pro Titel, FCM-Batch oder Firestore-Schreibvorgang brechen den Lauf nicht ab; bei vorübergehendem FCM-Fehler bleibt der Alert erhalten. Am Ende jedes Laufs loggt `checkAvailability` eine strukturierte Zusammenfassung (`uniqueTitlesChecked`, `alertsChecked`, `sentPushes`, `removedInvalidTokens`, `deletedAlerts`, `cleanedEmptyAlerts`, `errors`).
+
+## Verbrauch beobachten (KI und TMDB)
+Nur für den Betreiber, in der App nirgends sichtbar ([ADR-0030](../adr/0030-verbrauch-von-ki-und-tmdb-beobachten.md)):
+- **KI-Anfragen:** Die Function `aiSearch` zählt jeden Aufruf in `users/{uid}/aiUsage/{JJJJ-MM-TT}` (Tageslimit) und schreibt je Erfolg `aiSearch: ok` mit Dauer in Cloud Logging. Die Tagessumme über alle Nutzer ergibt eine Collection-Group-Abfrage auf `aiUsage` oder eine logbasierte Metrik auf `aiSearch: ok`.
+- **TMDB-Anfragen:** `RequestCountInterceptor` (hinter dem HTTP-Cache, vor dem Retry) zählt echte Netzwerkanfragen je Gerät und Tag in `TmdbRequestStats`. Alle 25 Anfragen und bei jedem 429 schreibt der `AppLogger` eine Zeile („TMDB-Anfragen heute: n, davon mit Limit (429): m“), die als Crashlytics-Breadcrumb an Abstürzen und Fehlern hängt. Suchbegriffe, Pfade und Nutzerdaten werden nicht erfasst.
+
