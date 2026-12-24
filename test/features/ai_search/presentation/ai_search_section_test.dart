@@ -150,6 +150,14 @@ void main() {
       findsOneWidget,
     );
     expect(find.byKey(const ValueKey('ai-search-skeleton')), findsOneWidget);
+    // Die Kacheln beginnen direkt unter der Quellzeile, ohne Lücke.
+    final line = tester.getBottomLeft(
+      find.text('Vorschläge der KI zu deiner Beschreibung'),
+    );
+    final grid = tester.getTopLeft(
+      find.byKey(const ValueKey('ai-search-skeleton')),
+    );
+    expect(grid.dy - line.dy, lessThan(24));
     expect(aiIcon, findsOneWidget);
     expect(find.byIcon(Icons.search), findsNothing);
     // Der Rand ist während der Suche als „laufend“ markiert; bei
