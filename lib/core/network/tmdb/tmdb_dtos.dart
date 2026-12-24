@@ -276,12 +276,15 @@ class TmdbCountryReleasesDto {
 
 @JsonSerializable(createToJson: false)
 class TmdbReleaseDateDto {
-  const TmdbReleaseDateDto({this.certification, this.type});
+  const TmdbReleaseDateDto({this.certification, this.type, this.releaseDate});
 
   factory TmdbReleaseDateDto.fromJson(Map<String, dynamic> json) =>
       _$TmdbReleaseDateDtoFromJson(json);
 
   final String? certification;
+
+  /// ISO-Zeitstempel, z. B. `2027-01-14T00:00:00.000Z`.
+  final String? releaseDate;
 
   /// 1 Premiere, 2 limitiert, 3 Kino, 4 digital, 5 physisch, 6 TV.
   final int? type;

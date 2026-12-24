@@ -979,6 +979,12 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 Staffel} other{{count} Staffeln}}'**
   String titleSeasonCount(int count);
 
+  /// No description provided for @titleTheatricalRelease.
+  ///
+  /// In de, this message translates to:
+  /// **'Ab {date} im Kino'**
+  String titleTheatricalRelease(DateTime date);
+
   /// No description provided for @titleWatchlistButton.
   ///
   /// In de, this message translates to:
@@ -1066,7 +1072,7 @@ abstract class AppLocalizations {
   /// No description provided for @titleAlertExplanation.
   ///
   /// In de, this message translates to:
-  /// **'Du bekommst eine Mitteilung auf dieses Gerät, sobald der Titel bei einem Anbieter verfügbar ist. Dafür fragt iOS einmal nach der Erlaubnis.'**
+  /// **'Du bekommst eine Mitteilung auf dieses Gerät, sobald der Titel bei einem Anbieter verfügbar ist, bei neuen Filmen auch zum deutschen Kinostart. Dafür fragt iOS einmal nach der Erlaubnis.'**
   String get titleAlertExplanation;
 
   /// No description provided for @titleAlertExplanationDismiss.

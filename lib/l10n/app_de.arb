@@ -274,6 +274,12 @@
       "count": {"type": "int"}
     }
   },
+  "titleTheatricalRelease": "Ab {date} im Kino",
+  "@titleTheatricalRelease": {
+    "placeholders": {
+      "date": {"type": "DateTime", "format": "MMMMd"}
+    }
+  },
   "titleWatchlistButton": "Watchlist",
   "titleWatchlistOnList": "Auf Watchlist",
   "titleWatchlistItemAdded": "Hinzugefügt",
@@ -288,7 +294,7 @@
   "titleDialogClose": "Schließen",
   "titleAlertEnable": "Benachrichtigen",
   "titleAlertDisable": "Benachrichtigung aktiv",
-  "titleAlertExplanation": "Du bekommst eine Mitteilung auf dieses Gerät, sobald der Titel bei einem Anbieter verfügbar ist. Dafür fragt iOS einmal nach der Erlaubnis.",
+  "titleAlertExplanation": "Du bekommst eine Mitteilung auf dieses Gerät, sobald der Titel bei einem Anbieter verfügbar ist, bei neuen Filmen auch zum deutschen Kinostart. Dafür fragt iOS einmal nach der Erlaubnis.",
   "titleAlertExplanationDismiss": "Verstanden",
   "titleAlertDenied": "Nicht erlaubt",
   "titleAlertPermissionDenied": "Benachrichtigungen sind auf diesem Gerät nicht erlaubt.",

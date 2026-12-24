@@ -509,6 +509,14 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String titleTheatricalRelease(DateTime date) {
+    final intl.DateFormat dateDateFormat = intl.DateFormat.MMMMd(localeName);
+    final String dateString = dateDateFormat.format(date);
+
+    return 'Ab $dateString im Kino';
+  }
+
+  @override
   String get titleWatchlistButton => 'Watchlist';
 
   @override
@@ -554,7 +562,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get titleAlertExplanation =>
-      'Du bekommst eine Mitteilung auf dieses Gerät, sobald der Titel bei einem Anbieter verfügbar ist. Dafür fragt iOS einmal nach der Erlaubnis.';
+      'Du bekommst eine Mitteilung auf dieses Gerät, sobald der Titel bei einem Anbieter verfügbar ist, bei neuen Filmen auch zum deutschen Kinostart. Dafür fragt iOS einmal nach der Erlaubnis.';
 
   @override
   String get titleAlertExplanationDismiss => 'Verstanden';

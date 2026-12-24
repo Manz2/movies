@@ -1,6 +1,9 @@
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { fetchFlatrateAvailability } from "../../src/lib/tmdb";
+import {
+  fetchFlatrateAvailability,
+  fetchGermanTheatricalRelease,
+} from "../../src/lib/tmdb";
 
 const fetchMock = vi.spyOn(globalThis, "fetch");
 
@@ -10,13 +13,13 @@ function providers(...names: string[]): Response {
   });
 }
 
+afterAll(() => {
+  fetchMock.mockRestore();
+});
+
 describe("fetchFlatrateAvailability", () => {
   beforeEach(() => {
     fetchMock.mockReset();
-  });
-
-  afterAll(() => {
-    fetchMock.mockRestore();
   });
 
   it("liefert deutsche Flatrate-Anbieter und filtert leere Namen heraus", async () => {
@@ -139,5 +142,40 @@ describe("fetchFlatrateAvailability", () => {
     expect(caughtError).toBeInstanceOf(Error);
     expect((caughtError as Error).message).toContain("[redacted]");
     expect((caughtError as Error).message).not.toContain("super-secret-key");
+  });
+});
+
+describe("fetchGermanTheatricalRelease", () => {
+  beforeEach(() => {
+    fetchMock.mockReset();
+  });
+
+  it("nimmt den frühesten deutschen Kinotermin (Typ 2 oder 3)", async () => {
+    fetchMock.mockResolvedValueOnce(
+      Response.json({
+        results: [
+          {
+            iso_3166_1: "DE",
+            release_dates: [
+              { type: 4, release_date: "2026-01-01T00:00:00.000Z" },
+              { type: 3, release_date: "2027-01-14T00:00:00.000Z" },
+              { type: 2, release_date: "2027-01-10T00:00:00.000Z" },
+            ],
+          },
+          {
+            iso_3166_1: "US",
+            release_dates: [{ type: 3, release_date: "2026-12-01T00:00:00.000Z" }],
+          },
+        ],
+      }),
+    );
+
+    await expect(fetchGermanTheatricalRelease("1", "key")).resolves.toBe("2027-01-10");
+  });
+
+  it("liefert null ohne deutschen Kinotermin", async () => {
+    fetchMock.mockResolvedValueOnce(Response.json({ results: [] }));
+
+    await expect(fetchGermanTheatricalRelease("1", "key")).resolves.toBeNull();
   });
 });

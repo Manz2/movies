@@ -9,6 +9,7 @@ import '../../../core/domain/media_ref.dart';
 import '../../../core/domain/title.dart';
 import '../../../core/error/app_logger.dart';
 import '../../../core/settings/device_settings.dart';
+import '../../../core/time/clock_provider.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/hero_header.dart';
 import '../../../shared/widgets/home_app_bar_button.dart';
@@ -171,6 +172,15 @@ class _TitleDetailsScreenState extends ConsumerState<TitleDetailsScreen> {
     unawaited(context.push<void>(Routes.titleCast(widget.mediaRef)));
   }
 
+  /// Deutscher Kinostart, solange er heute oder später liegt.
+  DateTime? _upcomingRelease(TitleDetails? details) {
+    final release = details?.germanTheatricalRelease;
+    if (release == null) return null;
+    final now = ref.watch(clockProvider).now();
+    final today = DateTime(now.year, now.month, now.day);
+    return release.isBefore(today) ? null : release;
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -289,6 +299,7 @@ class _TitleDetailsScreenState extends ConsumerState<TitleDetailsScreen> {
                             ),
                           ),
                     numberOfSeasons: details?.numberOfSeasons,
+                    upcomingTheatricalRelease: _upcomingRelease(details),
                   ),
                 ),
             ],

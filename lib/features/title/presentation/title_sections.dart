@@ -30,6 +30,7 @@ class TitleHeaderSection extends StatelessWidget {
     required this.oscarWins,
     this.onOpenOscars,
     this.numberOfSeasons,
+    this.upcomingTheatricalRelease,
     super.key,
   });
 
@@ -40,6 +41,9 @@ class TitleHeaderSection extends StatelessWidget {
   /// Öffnet die Liste der gewonnenen Oscars; ohne Daten nicht antippbar.
   final VoidCallback? onOpenOscars;
   final int? numberOfSeasons;
+
+  /// Deutscher Kinostart, solange er bevorsteht.
+  final DateTime? upcomingTheatricalRelease;
 
   void _showFskDialog(BuildContext context, String fsk) {
     final l10n = AppLocalizations.of(context);
@@ -99,6 +103,12 @@ class TitleHeaderSection extends StatelessWidget {
                 MetaChip(label: l10n.titleSeasonCount(count)),
             ] else if (summary.runtimeMinutes case final minutes?)
               MetaChip(label: formatTitleRuntime(l10n, minutes)),
+            if (upcomingTheatricalRelease case final date?)
+              MetaChip(
+                label: l10n.titleTheatricalRelease(date),
+                icon: Icons.local_movies_outlined,
+                iconColor: colorScheme.primary,
+              ),
             if (oscarWins > 0)
               MetaChip(
                 label: l10n.oscarWinsCount(oscarWins),

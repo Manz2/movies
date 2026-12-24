@@ -588,6 +588,45 @@ void main() {
     expect(find.text('54min'), findsNothing);
   });
 
+  testWidgets('shows the German theatrical release only while upcoming', (
+    tester,
+  ) async {
+    final tmdb = _MockTmdbClient();
+    when(() => tmdb.fetchTitleDetails(media)).thenAnswer(
+      (_) async => fullDetails.copyWith(
+        germanTheatricalRelease: fixedNow.add(const Duration(days: 20)),
+      ),
+    );
+    await pumpScreen(
+      tester,
+      firestore: FakeFirebaseFirestore(),
+      tmdbClient: tmdb,
+      tokenService: _MockMessagingTokenService(),
+    );
+    await tester.pumpAndSettle();
+    final date = fixedNow.add(const Duration(days: 20));
+    expect(find.textContaining('Ab '), findsOneWidget);
+    expect(find.textContaining('im Kino'), findsOneWidget);
+    expect(find.textContaining('${date.day}.'), findsWidgets);
+  });
+
+  testWidgets('hides a theatrical release in the past', (tester) async {
+    final tmdb = _MockTmdbClient();
+    when(() => tmdb.fetchTitleDetails(media)).thenAnswer(
+      (_) async => fullDetails.copyWith(
+        germanTheatricalRelease: fixedNow.subtract(const Duration(days: 3)),
+      ),
+    );
+    await pumpScreen(
+      tester,
+      firestore: FakeFirebaseFirestore(),
+      tmdbClient: tmdb,
+      tokenService: _MockMessagingTokenService(),
+    );
+    await tester.pumpAndSettle();
+    expect(find.textContaining('im Kino'), findsNothing);
+  });
+
   testWidgets('shows the gallery and reports the tapped image', (tester) async {
     final tmdb = _MockTmdbClient();
     when(() => tmdb.fetchTitleDetails(media)).thenAnswer(

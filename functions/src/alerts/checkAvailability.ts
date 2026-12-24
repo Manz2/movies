@@ -9,6 +9,7 @@ import { onSchedule } from "firebase-functions/v2/scheduler";
 
 import {
   fetchFlatrateAvailability,
+  fetchGermanTheatricalRelease,
   type FlatrateAvailability,
   type TmdbRequestOptions,
 } from "../lib/tmdb";
@@ -26,12 +27,15 @@ interface AlertRecord {
   media: ParsedMediaRef;
   title: string;
   tokens: string[];
+  /** Zeitpunkt des Anlegens; `null`, wenn nicht lesbar. */
+  createdAt: Date | null;
 }
 
 export interface CheckAvailabilitySummary {
   uniqueTitlesChecked: number;
   alertsChecked: number;
   sentPushes: number;
+  theatricalPushes: number;
   removedInvalidTokens: number;
   deletedAlerts: number;
   cleanedEmptyAlerts: number;
@@ -112,6 +116,20 @@ function buildNotificationBody(providerNames: string[]): string {
   return `Ab sofort zum Streamen verfügbar! ${JUSTWATCH_ATTRIBUTION}`;
 }
 
+/** Kalendertag `YYYY-MM-DD` in Deutschland. */
+function berlinDay(date: Date): string {
+  return new Intl.DateTimeFormat("sv-SE", {
+    timeZone: "Europe/Berlin",
+  }).format(date);
+}
+
+function extractCreatedAt(raw: unknown): Date | null {
+  const candidate = raw as { toDate?: () => unknown } | null | undefined;
+  if (typeof candidate?.toDate !== "function") return null;
+  const date = candidate.toDate();
+  return date instanceof Date ? date : null;
+}
+
 function chunk<T>(items: readonly T[], size: number): T[][] {
   const chunks: T[][] = [];
   for (let i = 0; i < items.length; i += size) {
@@ -146,19 +164,27 @@ export async function runWithConcurrency<T>(
   await Promise.all(Array.from({ length: limit }, () => runWorker()));
 }
 
+interface PushContent {
+  title: string;
+  body: string;
+}
+
+/**
+ * Sendet [notification] an alle Tokens des Alerts. Bei [finishAlert] wird der
+ * Alert nach erfolgreicher Zustellung gelöscht (Streaming-Push), sonst bleibt
+ * er für die Verfügbarkeitsmeldung bestehen (Kinostart-Push).
+ */
 async function notifyAlert(
   alert: AlertRecord,
-  availability: FlatrateAvailability,
+  notification: PushContent,
   summary: CheckAvailabilitySummary,
+  finishAlert: boolean,
+  counter: "sentPushes" | "theatricalPushes" = "sentPushes",
 ): Promise<void> {
   const messaging = getMessaging();
   const invalidTokens: string[] = [];
   let hasSuccess = false;
 
-  const notification = {
-    title: `${alert.title} jetzt verfügbar!`,
-    body: buildNotificationBody(availability.providerNames),
-  };
   const data = {
     type: alert.media.type,
     id: String(alert.media.tmdbId),
@@ -181,7 +207,7 @@ async function notifyAlert(
 
         if (sendResponse.success) {
           hasSuccess = true;
-          summary.sentPushes += 1;
+          summary[counter] += 1;
           continue;
         }
 
@@ -213,6 +239,14 @@ async function notifyAlert(
     }
   }
 
+  if (hasSuccess && !finishAlert) {
+    summary.removedInvalidTokens += invalidTokens.length;
+    if (invalidTokens.length > 0) {
+      await removeTokens(alert, invalidTokens, summary);
+    }
+    return;
+  }
+
   if (hasSuccess) {
     try {
       await alert.ref.delete();
@@ -229,18 +263,69 @@ async function notifyAlert(
   }
 
   if (invalidTokens.length > 0) {
-    try {
-      await alert.ref.update({
-        tokens: FieldValue.arrayRemove(...invalidTokens),
-      });
-      summary.removedInvalidTokens += invalidTokens.length;
-    } catch (error) {
-      summary.errors += 1;
-      logger.error("Ungültige Tokens konnten nicht entfernt werden", {
-        mediaKey: alert.media.key,
-        message: error instanceof Error ? error.message : "Unbekannter Fehler",
-      });
+    await removeTokens(alert, invalidTokens, summary);
+    summary.removedInvalidTokens += invalidTokens.length;
+  }
+}
+
+async function removeTokens(
+  alert: AlertRecord,
+  invalidTokens: string[],
+  summary: CheckAvailabilitySummary,
+): Promise<void> {
+  try {
+    await alert.ref.update({
+      tokens: FieldValue.arrayRemove(...invalidTokens),
+    });
+  } catch (error) {
+    summary.errors += 1;
+    logger.error("Ungültige Tokens konnten nicht entfernt werden", {
+      mediaKey: alert.media.key,
+      message: error instanceof Error ? error.message : "Unbekannter Fehler",
+    });
+  }
+}
+
+/**
+ * Meldet den deutschen Kinostart an Alerts, die vor dem Starttag angelegt
+ * wurden. Gesendet wird nur am Starttag selbst (der Lauf ist täglich), so
+ * kommt keine Meldung doppelt und es braucht kein Merkfeld im Alert.
+ */
+async function notifyTheatricalRelease(
+  media: ParsedMediaRef,
+  alerts: AlertRecord[],
+  apiKey: string,
+  options: CheckAvailabilityOptions,
+  summary: CheckAvailabilitySummary,
+): Promise<void> {
+  let releaseDay: string | null;
+  try {
+    releaseDay = await fetchGermanTheatricalRelease(
+      String(media.tmdbId),
+      apiKey,
+      options.tmdbOptions,
+    );
+  } catch (error) {
+    summary.errors += 1;
+    logger.error(`Kinostart von Titel ${media.tmdbId} nicht abrufbar`, error);
+    return;
+  }
+  if (releaseDay === null || releaseDay !== berlinDay(new Date())) return;
+
+  for (const alert of alerts) {
+    if (alert.createdAt === null || berlinDay(alert.createdAt) >= releaseDay) {
+      continue;
     }
+    await notifyAlert(
+      alert,
+      {
+        title: `${alert.title} startet heute im Kino!`,
+        body: "Heute ist der deutsche Kinostart.",
+      },
+      summary,
+      false,
+      "theatricalPushes",
+    );
   }
 }
 
@@ -258,6 +343,7 @@ export async function runCheckAvailability(
     uniqueTitlesChecked: 0,
     alertsChecked: 0,
     sentPushes: 0,
+    theatricalPushes: 0,
     removedInvalidTokens: 0,
     deletedAlerts: 0,
     cleanedEmptyAlerts: 0,
@@ -297,6 +383,7 @@ export async function runCheckAvailability(
       media,
       title: extractTitle(rawData.title),
       tokens,
+      createdAt: extractCreatedAt(rawData.createdAt),
     };
 
     summary.alertsChecked += 1;
@@ -332,10 +419,21 @@ export async function runCheckAvailability(
       return;
     }
 
-    if (!availability.available) return;
+    if (!availability.available) {
+      if (media.type === "movie") {
+        await notifyTheatricalRelease(media, alerts, apiKey, options, summary);
+      }
+      return;
+    }
 
+    const body = buildNotificationBody(availability.providerNames);
     for (const alert of alerts) {
-      await notifyAlert(alert, availability, summary);
+      await notifyAlert(
+        alert,
+        { title: `${alert.title} jetzt verfügbar!`, body },
+        summary,
+        true,
+      );
     }
   });
 
