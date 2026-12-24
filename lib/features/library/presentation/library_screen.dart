@@ -15,7 +15,6 @@ import '../../../shared/widgets/discover_result_slivers.dart';
 import '../../../shared/widgets/inline_notice.dart';
 import '../../ai_search/application/ai_search_providers.dart';
 import '../../ai_search/presentation/ai_gradient_frame.dart';
-import '../../ai_search/presentation/ai_search_intro.dart';
 import '../../ai_search/presentation/ai_search_section.dart';
 import '../../auth/application/auth_providers.dart';
 import '../../discover/application/discover_providers.dart';
@@ -101,15 +100,6 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
     super.dispose();
   }
 
-  /// Übernimmt das Beispiel aus dem Einführungshinweis in die Suche.
-  void _tryExample(String text) {
-    _searchController.value = TextEditingValue(
-      text: text,
-      selection: TextSelection.collapsed(offset: text.length),
-    );
-    ref.read(libraryFilterProvider.notifier).setSearchQuery(text);
-  }
-
   void _openCatalogTitle(MediaRef mediaRef) {
     if (widget.onSelectCatalogTitle case final callback?) {
       callback(mediaRef);
@@ -178,8 +168,11 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
       libraryProvider.select((state) => state.hasValue),
     );
     final totalCount = ref.watch(libraryTotalCountProvider);
+    final filtersSuspended = ref.watch(libraryFiltersSuspendedProvider);
     final activeFilterCount = ref.watch(
-      libraryFilterProvider.select((filter) => filter.activeFilterCount),
+      libraryFilterProvider.select(
+        (filter) => filtersSuspended ? 0 : filter.activeFilterCount,
+      ),
     );
     final hasSearchQuery = ref.watch(
       libraryFilterProvider.select((filter) => filter.hasSearchQuery),
@@ -224,7 +217,6 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                     query: catalogQuery,
                     results: catalogResults,
                     aiActive: aiActive,
-                    libraryIsEmpty: emptyLibrary,
                     onSelectTitle: _openCatalogTitle,
                     onSelectPerson: _openCatalogPerson,
                   )
@@ -363,10 +355,6 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                               mainAxisSize: MainAxisSize.min,
                               crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: [
-                                AiSearchIntro(
-                                  active: !hasSearchQuery,
-                                  onTryExample: _tryExample,
-                                ),
                                 _SearchPill(
                                   controller: _searchController,
                                   focusNode: _searchFocus,
@@ -457,11 +445,8 @@ class _LibraryHeader extends StatelessWidget {
             Expanded(
               child: switch (totalCount) {
                 final count? => Text(
-                  switch (shownCount) {
-                    final shown? when shown != count =>
-                      l10n.libraryFilteredCount(shown, count),
-                    _ => l10n.libraryTotalCount(count),
-                  },
+                  // Bei Suche oder Filtern zählt, was zu sehen ist.
+                  l10n.libraryTotalCount(shownCount ?? count),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: theme.textTheme.headlineLarge?.copyWith(
@@ -606,7 +591,6 @@ class _CatalogSearchSlivers extends ConsumerWidget {
     required this.query,
     required this.results,
     required this.aiActive,
-    required this.libraryIsEmpty,
     required this.onSelectTitle,
     required this.onSelectPerson,
   });
@@ -619,8 +603,6 @@ class _CatalogSearchSlivers extends ConsumerWidget {
   /// Die Katalogsuche blieb leer und die KI übernimmt.
   final bool aiActive;
 
-  /// Eine leere Bibliothek hat nichts, wohin „Zurück“ führen könnte.
-  final bool libraryIsEmpty;
   final void Function(MediaRef ref) onSelectTitle;
   final void Function(int personId) onSelectPerson;
 
@@ -647,18 +629,6 @@ class _CatalogSearchSlivers extends ConsumerWidget {
     );
     return SliverMainAxisGroup(
       slivers: [
-        if (!libraryIsEmpty)
-          SliverToBoxAdapter(
-            child: SafeArea(
-              top: false,
-              bottom: false,
-              child: _CatalogBanner(
-                onBack: () => ref
-                    .read(libraryCatalogDismissalProvider.notifier)
-                    .dismiss(query),
-              ),
-            ),
-          ),
         switch (results) {
           AsyncData(:final value) when value.isNotEmpty => SliverSafeArea(
             top: false,
@@ -704,56 +674,6 @@ class _CatalogSearchSlivers extends ConsumerWidget {
           ),
         },
       ],
-    );
-  }
-}
-
-class _CatalogBanner extends StatelessWidget {
-  const _CatalogBanner({required this.onBack});
-
-  final VoidCallback onBack;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
-      child: Material(
-        color: colorScheme.surfaceContainer,
-        borderRadius: const BorderRadius.all(Radius.circular(12)),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(12, 8, 4, 8),
-          child: Row(
-            children: [
-              Icon(Icons.info_outline, color: colorScheme.onSurfaceVariant),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      l10n.libraryCatalogBannerTitle,
-                      style: theme.textTheme.titleSmall,
-                    ),
-                    Text(
-                      l10n.libraryCatalogBannerBody,
-                      style: theme.textTheme.bodySmall?.copyWith(
-                        color: colorScheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              TextButton(
-                onPressed: onBack,
-                child: Text(l10n.libraryCatalogBack),
-              ),
-            ],
-          ),
-        ),
-      ),
     );
   }
 }

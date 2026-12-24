@@ -260,6 +260,7 @@ void main() {
         overrides: [
           firestoreProvider.overrideWithValue(firestore),
           messagingTokenServiceProvider.overrideWithValue(tokenService),
+          alertStepMinimumDurationProvider.overrideWithValue(Duration.zero),
           currentUidProvider.overrideWithValue('user-a'),
           clockProvider.overrideWithValue(Clock.fixed(fixedNow)),
         ],
@@ -333,6 +334,7 @@ void main() {
       final container = ProviderContainer(
         overrides: [
           messagingTokenServiceProvider.overrideWithValue(tokenService),
+          alertStepMinimumDurationProvider.overrideWithValue(Duration.zero),
           alertRepositoryProvider.overrideWithValue(alertRepo),
           alertsProvider.overrideWithValue(const AsyncData([])),
           currentUidProvider.overrideWithValue('user-a'),
@@ -380,6 +382,7 @@ void main() {
         overrides: [
           firestoreProvider.overrideWithValue(firestore),
           messagingTokenServiceProvider.overrideWithValue(tokenService),
+          alertStepMinimumDurationProvider.overrideWithValue(Duration.zero),
           authStateProvider.overrideWith((ref) => auth.stream),
           clockProvider.overrideWithValue(Clock.fixed(fixedNow)),
         ],

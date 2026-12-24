@@ -24,6 +24,7 @@ import 'package:movies/features/library/data/library_repository.dart';
 import 'package:movies/features/library/domain/library_entry.dart';
 import 'package:movies/features/oscars/application/oscar_providers.dart';
 import 'package:movies/features/oscars/domain/oscar_wins.dart';
+import 'package:movies/features/title/application/title_actions.dart';
 import 'package:movies/features/title/presentation/title_details_screen.dart';
 import 'package:movies/features/title/presentation/title_external_launcher.dart';
 import 'package:movies/features/title/presentation/title_gallery_screen.dart';
@@ -195,6 +196,7 @@ void main() {
     return tester.pumpWidget(
       ProviderScope(
         overrides: [
+          alertStepMinimumDurationProvider.overrideWithValue(Duration.zero),
           firestoreProvider.overrideWithValue(firestore),
           trailerPlayerProvider.overrideWithValue(
             playerBuilder ??

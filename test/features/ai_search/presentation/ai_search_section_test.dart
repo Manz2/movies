@@ -135,7 +135,7 @@ void main() {
 
   final aiIcon = find.byKey(const ValueKey('search-pill-ai-icon'));
 
-  testWidgets('zeigt Hinweis, Platzhalter und KI-Leiste während der Suche', (
+  testWidgets('zeigt nur Platzhalter und KI-Leiste während der Suche', (
     tester,
   ) async {
     final pending = Completer<AiSearchOutcome?>();
@@ -143,12 +143,12 @@ void main() {
     await tester.pump();
     await tester.pump();
 
-    expect(find.text('Das klingt nach einer Beschreibung'), findsOneWidget);
+    // Keine Hinweistexte: Leiste und Platzhalter zeigen die KI.
+    expect(find.text('Das klingt nach einer Beschreibung'), findsNothing);
     expect(
-      find.text('Die KI sucht passende Filme, Serien und Personen.'),
+      find.bySemanticsLabel('KI sucht passende Treffer …'),
       findsOneWidget,
     );
-    expect(find.text('KI sucht passende Treffer …'), findsOneWidget);
     expect(find.byKey(const ValueKey('ai-search-skeleton')), findsOneWidget);
     expect(aiIcon, findsOneWidget);
     expect(find.byIcon(Icons.search), findsNothing);
@@ -176,7 +176,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('Vorschläge der KI'), findsOneWidget);
+      expect(find.text('Vorschläge der KI'), findsNothing);
       expect(find.text('Weihnachten'), findsOneWidget);
       expect(find.text('Tom Hanks'), findsOneWidget);
       expect(find.text('Der Polarexpress'), findsOneWidget);
@@ -205,10 +205,10 @@ void main() {
     await tester.pump();
     await tester.pump();
 
-    // Alte Treffer bleiben, dazu Hinweis und Lauf-Zeile; kein Gerüst.
+    // Alte Treffer bleiben, dazu ein Fortschrittsbalken; kein Gerüst.
     expect(find.byKey(const ValueKey('ai-search-refreshing')), findsOneWidget);
     expect(find.text('Der Polarexpress'), findsOneWidget);
-    expect(find.text('Das klingt nach einer Beschreibung'), findsOneWidget);
+    expect(find.byType(LinearProgressIndicator), findsOneWidget);
     expect(find.byKey(const ValueKey('ai-search-skeleton')), findsNothing);
 
     second.complete(const AiSearchOutcome(hits: [AiSearchHit(title: _cast)]));
@@ -337,35 +337,6 @@ void main() {
     expect(find.text('Der Polarexpress'), findsOneWidget);
   });
 
-  testWidgets('Schalter „Nur nach Titel suchen“ schaltet die KI ab', (
-    tester,
-  ) async {
-    final pending = Completer<AiSearchOutcome?>();
-    await pumpSearch(tester, ai: (_) => pending.future);
-    await tester.pump();
-    await tester.pump();
-
-    await tester.tap(find.text('Nur nach Titel suchen'));
-    await tester.pumpAndSettle();
-
-    expect(find.text('Keine Treffer'), findsOneWidget);
-    expect(find.text('Das klingt nach einer Beschreibung'), findsNothing);
-    expect(aiIcon, findsNothing);
-    expect(find.byIcon(Icons.public), findsOneWidget);
-
-    // Leeren der Leiste setzt den Schalter zurück.
-    await tester.tap(find.byTooltip('Suche leeren'));
-    await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField), _query);
-    await tester.pump(const Duration(milliseconds: 300));
-    await tester.pump();
-    await tester.pump();
-    expect(find.text('Das klingt nach einer Beschreibung'), findsOneWidget);
-
-    pending.complete(_aiResult);
-    await tester.pumpAndSettle();
-  });
-
   testWidgets('keine KI, solange die Titelsuche Treffer liefert', (
     tester,
   ) async {
@@ -394,7 +365,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Keine Vorschläge'), findsOneWidget);
-    expect(find.text('Nur nach Titel suchen'), findsOneWidget);
+    expect(find.text('Nur nach Titel suchen'), findsNothing);
   });
 
   test('jedes Design hat ein eigenes KI-Lila', () {

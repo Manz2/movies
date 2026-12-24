@@ -44,6 +44,52 @@ Future<bool> showDeleteWatchlistDialog(
   );
 }
 
+/// Wahl im Listenmenü hinter den drei Punkten.
+enum WatchlistListAction { rename, delete }
+
+/// Menü zur ausgewählten Watchlist im selben Bottom-Sheet-Stil wie das
+/// Eintragsmenü. Liefert `null` bei Abbruch.
+Future<WatchlistListAction?> showWatchlistListMenu(
+  BuildContext context, {
+  required String? listName,
+}) {
+  final l10n = AppLocalizations.of(context);
+  return showModalBottomSheet<WatchlistListAction>(
+    context: context,
+    showDragHandle: true,
+    builder: (sheetContext) => SafeArea(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (listName case final name?)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
+              child: Text(
+                name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: Theme.of(sheetContext).textTheme.titleMedium,
+              ),
+            ),
+          ListTile(
+            leading: const Icon(Icons.edit_outlined),
+            title: Text(l10n.watchlistsRenameAction),
+            onTap: () =>
+                Navigator.pop(sheetContext, WatchlistListAction.rename),
+          ),
+          ListTile(
+            leading: const Icon(Icons.delete_outline),
+            title: Text(l10n.watchlistsDeleteAction),
+            onTap: () =>
+                Navigator.pop(sheetContext, WatchlistListAction.delete),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
 /// Wahl im Menü nach langem Drücken auf einen Eintrag.
 enum WatchlistItemAction { moveToTop, remove }
 

@@ -77,18 +77,6 @@
       }
     }
   },
-  "libraryFilteredCount": "{shown} von {total, plural, =1{1 Titel} other{{total} Titeln}}",
-  "@libraryFilteredCount": {
-    "description": "Trefferzahl bei aktiver Suche oder aktiven Filtern im Verhältnis zur Gesamtzahl.",
-    "placeholders": {
-      "shown": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
   "libraryOpenFilters": "Filter und Sortierung",
   "librarySearchHint": "Suchen und hinzufügen",
   "librarySearchShowKeyboard": "Tastatur anzeigen",
@@ -98,9 +86,6 @@
   "libraryNoMatchesTitle": "Keine Treffer",
   "libraryNoMatchesBody": "Keine Titel passen zu deiner aktuellen Suche oder den Filtern.",
   "libraryResetFilters": "Filter zurücksetzen",
-  "libraryCatalogBannerTitle": "Nicht in deiner Bibliothek",
-  "libraryCatalogBannerBody": "Du siehst jetzt Treffer aus dem Katalog.",
-  "libraryCatalogBack": "Zurück",
   "libraryLoadErrorTitle": "Bibliothek konnte nicht geladen werden",
   "libraryMediaTypeAll": "Alle",
   "libraryMediaTypeMovie": "Film",
@@ -370,6 +355,7 @@
     }
   },
   "watchlistsCreateAction": "Neue Watchlist",
+  "watchlistsListMenuAction": "Listenmenü",
   "watchlistsCreateTitle": "Neue Watchlist anlegen",
   "watchlistsRenameAction": "Watchlist umbenennen",
   "watchlistsRenameTitle": "Watchlist umbenennen",
@@ -432,16 +418,7 @@
   "discoverLoadErrorTitle": "Inhalte konnten nicht geladen werden",
   "discoverNoImageLabel": "Kein Bild verfügbar",
   "aiSearchBarLabel": "KI-Suche",
-  "aiSearchIntroTitle": "Die Suche versteht dich jetzt",
-  "aiSearchIntroBody": "Beschreib einfach, was du sehen willst. Tippfehler sind kein Problem.",
-  "aiSearchIntroExampleLabel": "Probier es aus",
-  "aiSearchIntroExample": "Weihnachtsfilm mit Tom Hanks",
-  "aiSearchIntroDismiss": "Verstanden",
-  "aiSearchHintTitle": "Das klingt nach einer Beschreibung",
-  "aiSearchHintBody": "Die KI sucht passende Filme, Serien und Personen.",
-  "aiSearchTitleOnly": "Nur nach Titel suchen",
   "aiSearchLoading": "KI sucht passende Treffer …",
-  "aiSearchResultsHeading": "Vorschläge der KI",
   "aiSearchInterpretationLabel": "Verstanden als",
   "aiSearchEmptyTitle": "Keine Vorschläge",
   "aiSearchEmptyBody": "Auch die KI hat zu „{query}“ keinen passenden Treffer gefunden.",

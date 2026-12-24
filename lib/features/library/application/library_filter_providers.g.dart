@@ -189,6 +189,11 @@ String _$libraryTotalCountHash() => r'eec21515333b913da1adcaf3618b17857ae94ee0';
 /// [effectiveLibrarySortProvider]. Greift bei jeder Änderung auf die unveränderte
 /// Quellliste zu und blendet lokal weggewischte Einträge bis zum Stream-Abgleich
 /// sofort aus.
+///
+/// Findet die Suche mit den gewählten Filtern nichts, aber ohne sie etwas, gelten
+/// die Filter vorübergehend nicht ([libraryFiltersSuspendedProvider]). Der
+/// gespeicherte Filter bleibt unverändert und gilt wieder, sobald die Suche
+/// leer ist.
 
 @ProviderFor(filteredLibrary)
 final filteredLibraryProvider = FilteredLibraryProvider._();
@@ -197,6 +202,11 @@ final filteredLibraryProvider = FilteredLibraryProvider._();
 /// [effectiveLibrarySortProvider]. Greift bei jeder Änderung auf die unveränderte
 /// Quellliste zu und blendet lokal weggewischte Einträge bis zum Stream-Abgleich
 /// sofort aus.
+///
+/// Findet die Suche mit den gewählten Filtern nichts, aber ohne sie etwas, gelten
+/// die Filter vorübergehend nicht ([libraryFiltersSuspendedProvider]). Der
+/// gespeicherte Filter bleibt unverändert und gilt wieder, sobald die Suche
+/// leer ist.
 
 final class FilteredLibraryProvider
     extends
@@ -210,6 +220,11 @@ final class FilteredLibraryProvider
   /// [effectiveLibrarySortProvider]. Greift bei jeder Änderung auf die unveränderte
   /// Quellliste zu und blendet lokal weggewischte Einträge bis zum Stream-Abgleich
   /// sofort aus.
+  ///
+  /// Findet die Suche mit den gewählten Filtern nichts, aber ohne sie etwas, gelten
+  /// die Filter vorübergehend nicht ([libraryFiltersSuspendedProvider]). Der
+  /// gespeicherte Filter bleibt unverändert und gilt wieder, sobald die Suche
+  /// leer ist.
   FilteredLibraryProvider._()
     : super(
         from: null,
@@ -246,4 +261,54 @@ final class FilteredLibraryProvider
   }
 }
 
-String _$filteredLibraryHash() => r'6a2674bdb4fea18889230222cad182ac9c9f202b';
+String _$filteredLibraryHash() => r'8fd21cf72bdeea8e3a98890c8e69908314d1675f';
+
+/// Die Suche ist aktiv, hat mit den gewählten Filtern nichts gefunden und zeigt
+/// deshalb Treffer ohne Filter.
+
+@ProviderFor(libraryFiltersSuspended)
+final libraryFiltersSuspendedProvider = LibraryFiltersSuspendedProvider._();
+
+/// Die Suche ist aktiv, hat mit den gewählten Filtern nichts gefunden und zeigt
+/// deshalb Treffer ohne Filter.
+
+final class LibraryFiltersSuspendedProvider
+    extends $FunctionalProvider<bool, bool, bool>
+    with $Provider<bool> {
+  /// Die Suche ist aktiv, hat mit den gewählten Filtern nichts gefunden und zeigt
+  /// deshalb Treffer ohne Filter.
+  LibraryFiltersSuspendedProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'libraryFiltersSuspendedProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$libraryFiltersSuspendedHash();
+
+  @$internal
+  @override
+  $ProviderElement<bool> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  bool create(Ref ref) {
+    return libraryFiltersSuspended(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(bool value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<bool>(value),
+    );
+  }
+}
+
+String _$libraryFiltersSuspendedHash() =>
+    r'9a354eb666c5fe016d36a2262680fd427857c11a';

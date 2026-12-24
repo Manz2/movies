@@ -40,3 +40,4 @@ Architecture Decision Records halten fest, **warum** eine Entscheidung getroffen
 | [0028](0028-watchlist-auswahl-pro-geraet-und-nach-oben.md) | Watchlist-Auswahl pro Gerät, „Nach oben schieben“ über `addedAt` | angenommen |
 | [0029](0029-oscar-details-fuer-titel-und-personen.md) | Oscar-Details für Titel und Personen | angenommen |
 | [0030](0030-verbrauch-von-ki-und-tmdb-beobachten.md) | Verbrauch von KI und TMDB beobachten | angenommen |
+| [0031](0031-suche-ohne-hinweise-filter-pausieren.md) | Suche ohne Hinweise, Filter pausieren bei leerer Suche | angenommen |

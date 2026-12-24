@@ -8,82 +8,11 @@ part of 'library_catalog_providers.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// Suchbegriff, für den der Nutzer „Zurück zur Bibliothek“ gewählt hat.
-///
-/// Hängt von [currentUidProvider] ab, damit nach einem Kontowechsel nichts
-/// übrig bleibt. Ein anderer Suchbegriff hebt die Entscheidung auf.
-
-@ProviderFor(LibraryCatalogDismissal)
-final libraryCatalogDismissalProvider = LibraryCatalogDismissalProvider._();
-
-/// Suchbegriff, für den der Nutzer „Zurück zur Bibliothek“ gewählt hat.
-///
-/// Hängt von [currentUidProvider] ab, damit nach einem Kontowechsel nichts
-/// übrig bleibt. Ein anderer Suchbegriff hebt die Entscheidung auf.
-final class LibraryCatalogDismissalProvider
-    extends $NotifierProvider<LibraryCatalogDismissal, String?> {
-  /// Suchbegriff, für den der Nutzer „Zurück zur Bibliothek“ gewählt hat.
-  ///
-  /// Hängt von [currentUidProvider] ab, damit nach einem Kontowechsel nichts
-  /// übrig bleibt. Ein anderer Suchbegriff hebt die Entscheidung auf.
-  LibraryCatalogDismissalProvider._()
-    : super(
-        from: null,
-        argument: null,
-        retry: null,
-        name: r'libraryCatalogDismissalProvider',
-        isAutoDispose: true,
-        dependencies: null,
-        $allTransitiveDependencies: null,
-      );
-
-  @override
-  String debugGetCreateSourceHash() => _$libraryCatalogDismissalHash();
-
-  @$internal
-  @override
-  LibraryCatalogDismissal create() => LibraryCatalogDismissal();
-
-  /// {@macro riverpod.override_with_value}
-  Override overrideWithValue(String? value) {
-    return $ProviderOverride(
-      origin: this,
-      providerOverride: $SyncValueProvider<String?>(value),
-    );
-  }
-}
-
-String _$libraryCatalogDismissalHash() =>
-    r'58e9a14a1d926e523f4134d52bb402e73651d307';
-
-/// Suchbegriff, für den der Nutzer „Zurück zur Bibliothek“ gewählt hat.
-///
-/// Hängt von [currentUidProvider] ab, damit nach einem Kontowechsel nichts
-/// übrig bleibt. Ein anderer Suchbegriff hebt die Entscheidung auf.
-
-abstract class _$LibraryCatalogDismissal extends $Notifier<String?> {
-  String? build();
-  @$mustCallSuper
-  @override
-  WhenComplete runBuild() {
-    final ref = this.ref as $Ref<String?, String?>;
-    final element =
-        ref.element
-            as $ClassProviderElement<
-              AnyNotifier<String?, String?>,
-              String?,
-              Object?,
-              Object?
-            >;
-    return element.handleCreate(ref, build);
-  }
-}
-
 /// Suchbegriff für die Katalogsuche, solange die Bibliothekssuche ins Leere
 /// läuft; sonst `null`.
 ///
-/// Die Suche schwenkt nur um, wenn kein Filter aktiv ist (sonst läge der leere
-/// Treffer an den Filtern) und der Nutzer nicht bereits zurückgeschaltet hat.
+/// Die Suche schwenkt erst um, wenn auch ohne die gewählten Filter nichts in
+/// der Bibliothek liegt ([filteredLibraryProvider] setzt sie dafür aus).
 /// Eine leere Bibliothek schwenkt sofort um: Über die Suche kommen die ersten
 /// Titel hinein.
 
@@ -93,8 +22,8 @@ final libraryCatalogQueryProvider = LibraryCatalogQueryProvider._();
 /// Suchbegriff für die Katalogsuche, solange die Bibliothekssuche ins Leere
 /// läuft; sonst `null`.
 ///
-/// Die Suche schwenkt nur um, wenn kein Filter aktiv ist (sonst läge der leere
-/// Treffer an den Filtern) und der Nutzer nicht bereits zurückgeschaltet hat.
+/// Die Suche schwenkt erst um, wenn auch ohne die gewählten Filter nichts in
+/// der Bibliothek liegt ([filteredLibraryProvider] setzt sie dafür aus).
 /// Eine leere Bibliothek schwenkt sofort um: Über die Suche kommen die ersten
 /// Titel hinein.
 
@@ -104,8 +33,8 @@ final class LibraryCatalogQueryProvider
   /// Suchbegriff für die Katalogsuche, solange die Bibliothekssuche ins Leere
   /// läuft; sonst `null`.
   ///
-  /// Die Suche schwenkt nur um, wenn kein Filter aktiv ist (sonst läge der leere
-  /// Treffer an den Filtern) und der Nutzer nicht bereits zurückgeschaltet hat.
+  /// Die Suche schwenkt erst um, wenn auch ohne die gewählten Filter nichts in
+  /// der Bibliothek liegt ([filteredLibraryProvider] setzt sie dafür aus).
   /// Eine leere Bibliothek schwenkt sofort um: Über die Suche kommen die ersten
   /// Titel hinein.
   LibraryCatalogQueryProvider._()
@@ -142,7 +71,7 @@ final class LibraryCatalogQueryProvider
 }
 
 String _$libraryCatalogQueryHash() =>
-    r'50ff812dc21618e1f3a7bcabc00f1f2580eeb911';
+    r'caca065081ec7e8a893ad8d4b05ed0a59d062115';
 
 /// Katalogtreffer zu [libraryCatalogQueryProvider]; `null` ohne Umschwenken.
 ///

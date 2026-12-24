@@ -12,7 +12,6 @@ import '../../../shared/widgets/inline_notice.dart';
 import '../application/ai_search_providers.dart';
 import '../domain/ai_search_outcome.dart';
 import '../domain/ai_search_result.dart';
-import 'ai_gradient_frame.dart';
 
 /// KI-Zeichen, überall dort, wo die KI spricht.
 const aiSearchIcon = Icons.auto_awesome;
@@ -62,8 +61,6 @@ class AiSearchSection extends ConsumerWidget {
       );
     }
 
-    void titleOnly() => ref.read(aiTitleOnlyProvider.notifier).enable();
-
     return switch (result) {
       AsyncError(:final error) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -86,11 +83,7 @@ class AiSearchSection extends ConsumerWidget {
         Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _Header(
-              label: l10n.aiSearchResultsHeading,
-              interpretation: value.interpretation,
-              onTitleOnly: titleOnly,
-            ),
+            _Header(interpretation: value.interpretation),
             Expanded(
               child: _EmptyState(
                 title: l10n.aiSearchEmptyTitle,
@@ -104,11 +97,7 @@ class AiSearchSection extends ConsumerWidget {
         keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
         slivers: [
           SliverToBoxAdapter(
-            child: _Header(
-              label: l10n.aiSearchResultsHeading,
-              interpretation: value.interpretation,
-              onTitleOnly: titleOnly,
-            ),
+            child: _Header(interpretation: value.interpretation),
           ),
           // Luft zwischen Lesart und erster Reihe.
           const SliverToBoxAdapter(child: SizedBox(height: 14)),
@@ -132,13 +121,9 @@ class AiSearchSection extends ConsumerWidget {
           libraryRefs: libraryRefs,
           onSelectTitle: onSelectTitle,
           onSelectPerson: onSelectPerson,
-          onTitleOnly: titleOnly,
           bottomPadding: bottomPadding,
         ),
-        null => _LoadingState(
-          onTitleOnly: titleOnly,
-          bottomPadding: bottomPadding,
-        ),
+        null => _LoadingState(bottomPadding: bottomPadding),
       },
     };
   }
@@ -153,69 +138,29 @@ String _aiErrorMessage(AppLocalizations l10n, Object error) => switch (error) {
   _ => l10n.aiSearchErrorUnavailable,
 };
 
-/// Streifen „Vorschläge der KI“ mit Schalter und der Lesart als Chips.
+/// Die Lesart der Anfrage als Chips; ohne Lesart entfällt die Zeile.
 class _Header extends StatelessWidget {
-  const _Header({
-    required this.label,
-    required this.interpretation,
-    required this.onTitleOnly,
-  });
+  const _Header({required this.interpretation});
 
-  final String label;
   final List<AiInterpretation> interpretation;
-  final VoidCallback onTitleOnly;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    final ai = AppColors.of(theme).ai;
-
+    if (interpretation.isEmpty) return const SizedBox.shrink();
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(aiSearchIcon, size: 18, color: ai),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Semantics(
-                  header: true,
-                  child: Text(
-                    label,
-                    style: theme.textTheme.titleSmall?.copyWith(
-                      color: ai,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-              ),
-              Flexible(
-                child: _TitleOnlyLink(
-                  label: l10n.aiSearchTitleOnly,
-                  onTap: onTitleOnly,
-                ),
-              ),
-            ],
-          ),
-          if (interpretation.isNotEmpty) ...[
-            const SizedBox(height: 8),
-            Semantics(
-              container: true,
-              label: l10n.aiSearchInterpretationLabel,
-              child: Wrap(
-                spacing: 6,
-                runSpacing: 6,
-                children: [
-                  for (final item in interpretation)
-                    _InterpretationChip(label: item.label),
-                ],
-              ),
-            ),
+      child: Semantics(
+        container: true,
+        label: l10n.aiSearchInterpretationLabel,
+        child: Wrap(
+          spacing: 6,
+          runSpacing: 6,
+          children: [
+            for (final item in interpretation)
+              _InterpretationChip(label: item.label),
           ],
-        ],
+        ),
       ),
     );
   }
@@ -246,98 +191,35 @@ class _InterpretationChip extends StatelessWidget {
   }
 }
 
-/// Textlink „Nur nach Titel suchen“ mit mindestens 48 dp Trefferfläche.
-class _TitleOnlyLink extends StatelessWidget {
-  const _TitleOnlyLink({required this.label, required this.onTap});
-
-  final String label;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Semantics(
-      button: true,
-      label: label,
-      onTap: onTap,
-      excludeSemantics: true,
-      child: InkWell(
-        onTap: onTap,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 48),
-          child: Center(
-            widthFactor: 1,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4),
-              child: Text(
-                label,
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
-                  decoration: TextDecoration.underline,
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Wartezustand: Hinweis, Lauf-Zeile und das Gerüst der Kacheln.
+/// Wartezustand: nur das Gerüst der Kacheln, ohne Text.
 class _LoadingState extends StatelessWidget {
-  const _LoadingState({required this.onTitleOnly, required this.bottomPadding});
+  const _LoadingState({required this.bottomPadding});
 
-  final VoidCallback onTitleOnly;
   final double bottomPadding;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    final ai = AppColors.of(theme).ai;
-
-    return ListView(
-      physics: const NeverScrollableScrollPhysics(),
-      padding: EdgeInsets.fromLTRB(16, 0, 16, bottomPadding),
-      children: [
-        _HintBanner(onTitleOnly: onTitleOnly),
-        const SizedBox(height: 16),
-        Semantics(
-          liveRegion: true,
-          container: true,
-          child: Row(
-            children: [
-              Icon(aiSearchIcon, size: 18, color: ai),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  l10n.aiSearchLoading,
-                  style: theme.textTheme.titleSmall?.copyWith(
-                    color: ai,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 14),
-        const _SkeletonGrid(),
-      ],
+    return Semantics(
+      liveRegion: true,
+      label: l10n.aiSearchLoading,
+      child: ListView(
+        physics: const NeverScrollableScrollPhysics(),
+        padding: EdgeInsets.fromLTRB(16, 0, 16, bottomPadding),
+        children: const [_SkeletonGrid()],
+      ),
     );
   }
 }
 
-/// Die Suchanfrage hat sich geändert: Hinweis mit Lauf-Zeile, darunter die
-/// bisherigen Treffer abgedunkelt, bis die neuen da sind.
+/// Die Suchanfrage hat sich geändert: Die bisherigen Treffer stehen
+/// abgedunkelt unter einem Fortschrittsbalken, bis die neuen da sind.
 class _RefreshingState extends StatelessWidget {
   const _RefreshingState({
     required this.outcome,
     required this.libraryRefs,
     required this.onSelectTitle,
     required this.onSelectPerson,
-    required this.onTitleOnly,
     required this.bottomPadding,
   });
 
@@ -345,48 +227,21 @@ class _RefreshingState extends StatelessWidget {
   final Set<MediaRef> libraryRefs;
   final void Function(MediaRef ref) onSelectTitle;
   final void Function(int personId) onSelectPerson;
-  final VoidCallback onTitleOnly;
   final double bottomPadding;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    final ai = AppColors.of(theme).ai;
     return CustomScrollView(
       key: const ValueKey('ai-search-refreshing'),
       slivers: [
-        SliverPadding(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 0),
-          sliver: SliverToBoxAdapter(
-            child: _HintBanner(onTitleOnly: onTitleOnly),
-          ),
-        ),
         SliverToBoxAdapter(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 14),
-            child: Semantics(
-              liveRegion: true,
-              container: true,
-              child: Row(
-                children: [
-                  Icon(aiSearchIcon, size: 18, color: ai),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      l10n.aiSearchLoading,
-                      style: theme.textTheme.titleSmall?.copyWith(
-                        color: ai,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
+          child: Semantics(
+            liveRegion: true,
+            label: l10n.aiSearchLoading,
+            child: const LinearProgressIndicator(minHeight: 2),
           ),
         ),
-        const SliverToBoxAdapter(child: LinearProgressIndicator(minHeight: 2)),
         SliverOpacity(
           opacity: 0.45,
           sliver: SliverIgnorePointer(
@@ -403,64 +258,6 @@ class _RefreshingState extends StatelessWidget {
           ),
         ),
       ],
-    );
-  }
-}
-
-/// „Das klingt nach einer Beschreibung“ mit dem Schalter zurück zur Titelsuche.
-class _HintBanner extends StatelessWidget {
-  const _HintBanner({required this.onTitleOnly});
-
-  final VoidCallback onTitleOnly;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    final ai = AppColors.of(theme).ai;
-
-    return AiGradientFrame(
-      borderRadius: const BorderRadius.all(Radius.circular(18)),
-      child: ColoredBox(
-        color: theme.colorScheme.surfaceContainerHigh,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(14, 12, 14, 4),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                children: [
-                  Icon(aiSearchIcon, size: 16, color: ai),
-                  const SizedBox(width: 6),
-                  Expanded(
-                    child: Text(
-                      l10n.aiSearchHintTitle,
-                      style: theme.textTheme.titleSmall?.copyWith(
-                        color: ai,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 4),
-              Text(
-                l10n.aiSearchHintBody,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
-              ),
-              Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: _TitleOnlyLink(
-                  label: l10n.aiSearchTitleOnly,
-                  onTap: onTitleOnly,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
     );
   }
 }

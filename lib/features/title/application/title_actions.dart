@@ -70,6 +70,12 @@ abstract class TitleActionsState with _$TitleActionsState {
 ///
 /// Alle Schreibvorgänge sind strikt UID-gebunden (`currentUidProvider`) und
 /// blockieren nicht auf ausstehende Server-Bestätigungen (ADR-0016).
+/// So lange bleibt die Fortschrittsanzeige beim Aktivieren eines Alerts
+/// mindestens sichtbar, damit man sie lesen kann. In Tests überschreibbar.
+@Riverpod(keepAlive: true)
+Duration alertStepMinimumDuration(Ref ref) =>
+    const Duration(milliseconds: 1800);
+
 @riverpod
 class TitleActions extends _$TitleActions {
   var _nextEventId = 0;
@@ -238,6 +244,7 @@ class TitleActions extends _$TitleActions {
     final tokenService = ref.read(messagingTokenServiceProvider);
     final logger = ref.read(appLoggerProvider);
     state = state.copyWith(isTogglingAlert: true);
+    final startedAt = ref.read(clockProvider).now();
 
     try {
       final currentToken = await _readTokenSilently(tokenService, logger);
@@ -299,6 +306,12 @@ class TitleActions extends _$TitleActions {
     } on Object catch (error, stackTrace) {
       _reportFailure(uid, Failure.unexpected(error, stackTrace), logger);
     } finally {
+      // Ging es zu schnell, bleibt die Anzeige trotzdem eine Weile stehen.
+      if (ref.mounted && state.alertStep != null) {
+        final shown = ref.read(clockProvider).now().difference(startedAt);
+        final rest = ref.read(alertStepMinimumDurationProvider) - shown;
+        if (rest > Duration.zero) await Future<void>.delayed(rest);
+      }
       if (ref.mounted && ref.read(currentUidProvider) == uid) {
         state = state.copyWith(isTogglingAlert: false, alertStep: null);
       }
