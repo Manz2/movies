@@ -9,9 +9,14 @@ import '../../../app/router.dart';
 import '../../../core/domain/discover_result.dart';
 import '../../../core/domain/media_ref.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../../shared/app_colors.dart';
 import '../../../shared/widgets/confirm_dialog.dart';
 import '../../../shared/widgets/discover_result_slivers.dart';
 import '../../../shared/widgets/inline_notice.dart';
+import '../../ai_search/application/ai_search_providers.dart';
+import '../../ai_search/presentation/ai_gradient_frame.dart';
+import '../../ai_search/presentation/ai_search_intro.dart';
+import '../../ai_search/presentation/ai_search_section.dart';
 import '../../auth/application/auth_providers.dart';
 import '../../discover/application/discover_providers.dart';
 import '../application/library_actions.dart';
@@ -29,7 +34,6 @@ import 'library_filter_sheet.dart';
 class LibraryScreen extends ConsumerStatefulWidget {
   const LibraryScreen({
     this.onSelectEntry,
-    this.onOpenDiscover,
     this.onOpenWatchlists,
     this.onOpenSettings,
     this.onSelectCatalogTitle,
@@ -38,7 +42,6 @@ class LibraryScreen extends ConsumerStatefulWidget {
   });
 
   final void Function(LibraryEntry entry)? onSelectEntry;
-  final VoidCallback? onOpenDiscover;
   final VoidCallback? onOpenWatchlists;
   final VoidCallback? onOpenSettings;
   final void Function(MediaRef ref)? onSelectCatalogTitle;
@@ -96,6 +99,15 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
     _headerHeight.dispose();
     _headerOffset.dispose();
     super.dispose();
+  }
+
+  /// Übernimmt das Beispiel aus dem Einführungshinweis in die Suche.
+  void _tryExample(String text) {
+    _searchController.value = TextEditingValue(
+      text: text,
+      selection: TextSelection.collapsed(offset: text.length),
+    );
+    ref.read(libraryFilterProvider.notifier).setSearchQuery(text);
   }
 
   void _openCatalogTitle(MediaRef mediaRef) {
@@ -176,6 +188,9 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
     final emptyLibrary = filtered is AsyncData && totalCount == 0;
     final catalogQuery = ref.watch(libraryCatalogQueryProvider);
     final catalogResults = ref.watch(libraryCatalogResultsProvider);
+    final aiActive = catalogQuery != null && ref.watch(aiSearchActiveProvider);
+    final aiSearching =
+        aiActive && ref.watch(aiSearchProvider(catalogQuery)).isLoading;
 
     return Scaffold(
       body: Stack(
@@ -208,6 +223,8 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                   _CatalogSearchSlivers(
                     query: catalogQuery,
                     results: catalogResults,
+                    aiActive: aiActive,
+                    libraryIsEmpty: emptyLibrary,
                     onSelectTitle: _openCatalogTitle,
                     onSelectPerson: _openCatalogPerson,
                   )
@@ -260,8 +277,7 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                       top: false,
                       minimum: const EdgeInsets.symmetric(horizontal: 16),
                       sliver: SliverPadding(
-                        // Unten Platz, damit der FAB die letzte Reihe nicht verdeckt.
-                        padding: const EdgeInsets.only(top: 4, bottom: 96),
+                        padding: const EdgeInsets.only(top: 4, bottom: 24),
                         sliver: LibraryCoverGrid(
                           entries: value,
                           undoEntry: pendingUndo?.entry,
@@ -307,6 +323,12 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                     children: [
                       _LibraryHeader(
                         totalCount: hasLibraryData ? totalCount : null,
+                        shownCount:
+                            hasLibraryData &&
+                                catalogQuery == null &&
+                                (activeFilterCount > 0 || hasSearchQuery)
+                            ? filtered.value?.length
+                            : null,
                         activeFilterCount: activeFilterCount,
                         onOpenWatchlists: () {
                           if (widget.onOpenWatchlists case final callback?) {
@@ -331,17 +353,29 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
                           }
                         },
                       ),
-                      if (filtered is AsyncData && !emptyLibrary)
+                      if (filtered is AsyncData)
                         SafeArea(
                           top: false,
                           bottom: false,
                           child: Padding(
                             padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
-                            child: _SearchPill(
-                              controller: _searchController,
-                              focusNode: _searchFocus,
-                              hasQuery: hasSearchQuery,
-                              catalogMode: catalogQuery != null,
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                AiSearchIntro(
+                                  active: !hasSearchQuery,
+                                  onTryExample: _tryExample,
+                                ),
+                                _SearchPill(
+                                  controller: _searchController,
+                                  focusNode: _searchFocus,
+                                  hasQuery: hasSearchQuery,
+                                  catalogMode: catalogQuery != null,
+                                  aiActive: aiActive,
+                                  aiSearching: aiSearching,
+                                ),
+                              ],
                             ),
                           ),
                         ),
@@ -352,21 +386,6 @@ class _LibraryScreenState extends ConsumerState<LibraryScreen> {
             ),
           ),
         ],
-      ),
-      floatingActionButton: FloatingActionButton(
-        tooltip: l10n.discoverOpenTooltip,
-        onPressed: () {
-          final handler = widget.onOpenDiscover;
-          if (handler != null) {
-            handler();
-            return;
-          }
-          final router = GoRouter.maybeOf(context);
-          if (router != null) {
-            unawaited(router.push<void>(Routes.discover));
-          }
-        },
-        child: const Icon(Icons.add),
       ),
     );
   }
@@ -409,6 +428,7 @@ class _RenderMeasureSize extends RenderProxyBox {
 class _LibraryHeader extends StatelessWidget {
   const _LibraryHeader({
     required this.totalCount,
+    required this.shownCount,
     required this.activeFilterCount,
     required this.onOpenWatchlists,
     required this.onOpenFilters,
@@ -416,6 +436,9 @@ class _LibraryHeader extends StatelessWidget {
   });
 
   final int? totalCount;
+
+  /// Anzahl der Treffer bei aktiver Suche oder aktiven Filtern, sonst `null`.
+  final int? shownCount;
   final int activeFilterCount;
   final VoidCallback onOpenWatchlists;
   final VoidCallback onOpenFilters;
@@ -434,7 +457,11 @@ class _LibraryHeader extends StatelessWidget {
             Expanded(
               child: switch (totalCount) {
                 final count? => Text(
-                  l10n.libraryTotalCount(count),
+                  switch (shownCount) {
+                    final shown? when shown != count =>
+                      l10n.libraryFilteredCount(shown, count),
+                    _ => l10n.libraryTotalCount(count),
+                  },
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: theme.textTheme.headlineLarge?.copyWith(
@@ -481,6 +508,8 @@ class _SearchPill extends ConsumerWidget {
     required this.focusNode,
     required this.hasQuery,
     required this.catalogMode,
+    required this.aiActive,
+    required this.aiSearching,
   });
 
   final TextEditingController controller;
@@ -488,10 +517,15 @@ class _SearchPill extends ConsumerWidget {
   final bool hasQuery;
   final bool catalogMode;
 
+  /// Die KI ist für den Suchbegriff zuständig: KI-Zeichen und KI-Rand.
+  final bool aiActive;
+  final bool aiSearching;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final colorScheme = Theme.of(context).colorScheme;
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
     const shape = OutlineInputBorder(
       borderRadius: BorderRadius.all(Radius.circular(999)),
       borderSide: BorderSide.none,
@@ -499,35 +533,69 @@ class _SearchPill extends ConsumerWidget {
     final accentBorder = shape.copyWith(
       borderSide: BorderSide(color: colorScheme.primary, width: 1.5),
     );
-    return TextField(
-      controller: controller,
-      focusNode: focusNode,
-      textInputAction: TextInputAction.search,
-      decoration: InputDecoration(
-        hintText: l10n.librarySearchHint,
-        prefixIcon: Padding(
-          padding: const EdgeInsetsDirectional.only(start: 16, end: 8),
-          child: catalogMode
-              ? Icon(Icons.public, color: colorScheme.primary)
-              : const Icon(Icons.search),
+    // Der Rand muss bei Fokuswechsel neu gezeichnet werden, ebenso der
+    // Tastatur-Button.
+    return ListenableBuilder(
+      listenable: focusNode,
+      builder: (context, _) => AiGradientFrame(
+        borderRadius: const BorderRadius.all(Radius.circular(999)),
+        visible: aiActive,
+        rotating: aiSearching,
+        child: TextField(
+          controller: controller,
+          focusNode: focusNode,
+          textInputAction: TextInputAction.search,
+          decoration: InputDecoration(
+            hintText: l10n.librarySearchHint,
+            prefixIcon: Padding(
+              padding: const EdgeInsetsDirectional.only(start: 16, end: 8),
+              child: aiActive
+                  ? Icon(
+                      aiSearchIcon,
+                      key: const ValueKey('search-pill-ai-icon'),
+                      color: AppColors.of(theme).ai,
+                      semanticLabel: l10n.aiSearchBarLabel,
+                    )
+                  : catalogMode
+                  ? Icon(Icons.public, color: colorScheme.primary)
+                  : const Icon(Icons.search),
+            ),
+            suffixIcon: hasQuery
+                ? Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      // Nach dem Absenden ist die Tastatur weg; dieser Knopf
+                      // holt sie zurück.
+                      if (!focusNode.hasFocus)
+                        IconButton(
+                          tooltip: l10n.librarySearchShowKeyboard,
+                          icon: const Icon(Icons.keyboard_outlined),
+                          onPressed: focusNode.requestFocus,
+                        ),
+                      IconButton(
+                        tooltip: l10n.libraryClearSearch,
+                        icon: const Icon(Icons.clear),
+                        onPressed: () => ref
+                            .read(libraryFilterProvider.notifier)
+                            .clearSearch(),
+                      ),
+                    ],
+                  )
+                : null,
+            filled: true,
+            fillColor: colorScheme.surfaceContainerHigh,
+            border: shape,
+            enabledBorder: catalogMode && !aiActive ? accentBorder : shape,
+            // Mit KI-Rand trägt der Verlauf den Rahmen.
+            focusedBorder: aiActive ? shape : accentBorder,
+            contentPadding: const EdgeInsets.symmetric(vertical: 10),
+          ),
+          onChanged: (query) =>
+              ref.read(libraryFilterProvider.notifier).setSearchQuery(query),
+          // „Suchen“ blendet die Tastatur aus, damit die Treffer frei liegen.
+          onSubmitted: (_) => focusNode.unfocus(),
         ),
-        suffixIcon: hasQuery
-            ? IconButton(
-                tooltip: l10n.libraryClearSearch,
-                icon: const Icon(Icons.clear),
-                onPressed: () =>
-                    ref.read(libraryFilterProvider.notifier).clearSearch(),
-              )
-            : null,
-        filled: true,
-        fillColor: colorScheme.surfaceContainerHigh,
-        border: shape,
-        enabledBorder: catalogMode ? accentBorder : shape,
-        focusedBorder: accentBorder,
-        contentPadding: const EdgeInsets.symmetric(vertical: 10),
       ),
-      onChanged: (query) =>
-          ref.read(libraryFilterProvider.notifier).setSearchQuery(query),
     );
   }
 }
@@ -537,15 +605,22 @@ class _CatalogSearchSlivers extends ConsumerWidget {
   const _CatalogSearchSlivers({
     required this.query,
     required this.results,
+    required this.aiActive,
+    required this.libraryIsEmpty,
     required this.onSelectTitle,
     required this.onSelectPerson,
   });
 
-  /// Platz unter dem Raster, damit der FAB die letzte Reihe nicht verdeckt.
-  static const _bottomPadding = 96.0;
+  static const _bottomPadding = 24.0;
 
   final String query;
   final AsyncValue<List<DiscoverResult>> results;
+
+  /// Die Katalogsuche blieb leer und die KI übernimmt.
+  final bool aiActive;
+
+  /// Eine leere Bibliothek hat nichts, wohin „Zurück“ führen könnte.
+  final bool libraryIsEmpty;
   final void Function(MediaRef ref) onSelectTitle;
   final void Function(int personId) onSelectPerson;
 
@@ -553,19 +628,37 @@ class _CatalogSearchSlivers extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final libraryRefs = ref.watch(discoverLibraryRefsProvider);
+    final hasAiOutcome = ref.watch(
+      aiLastOutcomeProvider.select((outcome) => outcome != null),
+    );
+    final aiSection = SliverFillRemaining(
+      child: AiSearchSection(
+        query: query,
+        libraryRefs: libraryRefs,
+        onSelectTitle: onSelectTitle,
+        onSelectPerson: onSelectPerson,
+        bottomPadding: _bottomPadding,
+        noResultsFallback: _LibraryMessageState(
+          icon: Icons.search_off,
+          title: l10n.discoverNoResultsTitle,
+          body: l10n.discoverNoResultsBody(query),
+        ),
+      ),
+    );
     return SliverMainAxisGroup(
       slivers: [
-        SliverToBoxAdapter(
-          child: SafeArea(
-            top: false,
-            bottom: false,
-            child: _CatalogBanner(
-              onBack: () => ref
-                  .read(libraryCatalogDismissalProvider.notifier)
-                  .dismiss(query),
+        if (!libraryIsEmpty)
+          SliverToBoxAdapter(
+            child: SafeArea(
+              top: false,
+              bottom: false,
+              child: _CatalogBanner(
+                onBack: () => ref
+                    .read(libraryCatalogDismissalProvider.notifier)
+                    .dismiss(query),
+              ),
             ),
           ),
-        ),
         switch (results) {
           AsyncData(:final value) when value.isNotEmpty => SliverSafeArea(
             top: false,
@@ -578,6 +671,10 @@ class _CatalogSearchSlivers extends ConsumerWidget {
               bottomPadding: _bottomPadding,
             ),
           ),
+          AsyncData() when aiActive => aiSection,
+          // Die Titelsuche läuft neu, vorher gab es KI-Treffer: Sie bleiben
+          // abgedunkelt stehen, statt das Ergebnis komplett neu zu laden.
+          AsyncLoading() when hasAiOutcome => aiSection,
           AsyncData() => SliverFillRemaining(
             hasScrollBody: false,
             child: _LibraryMessageState(

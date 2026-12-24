@@ -82,9 +82,10 @@ abstract class _$LibraryCatalogDismissal extends $Notifier<String?> {
 /// Suchbegriff für die Katalogsuche, solange die Bibliothekssuche ins Leere
 /// läuft; sonst `null`.
 ///
-/// Die Suche schwenkt nur um, wenn die Bibliothek nicht leer ist, kein Filter
-/// aktiv ist (sonst läge der leere Treffer an den Filtern) und der Nutzer
-/// nicht bereits zurückgeschaltet hat.
+/// Die Suche schwenkt nur um, wenn kein Filter aktiv ist (sonst läge der leere
+/// Treffer an den Filtern) und der Nutzer nicht bereits zurückgeschaltet hat.
+/// Eine leere Bibliothek schwenkt sofort um: Über die Suche kommen die ersten
+/// Titel hinein.
 
 @ProviderFor(libraryCatalogQuery)
 final libraryCatalogQueryProvider = LibraryCatalogQueryProvider._();
@@ -92,9 +93,10 @@ final libraryCatalogQueryProvider = LibraryCatalogQueryProvider._();
 /// Suchbegriff für die Katalogsuche, solange die Bibliothekssuche ins Leere
 /// läuft; sonst `null`.
 ///
-/// Die Suche schwenkt nur um, wenn die Bibliothek nicht leer ist, kein Filter
-/// aktiv ist (sonst läge der leere Treffer an den Filtern) und der Nutzer
-/// nicht bereits zurückgeschaltet hat.
+/// Die Suche schwenkt nur um, wenn kein Filter aktiv ist (sonst läge der leere
+/// Treffer an den Filtern) und der Nutzer nicht bereits zurückgeschaltet hat.
+/// Eine leere Bibliothek schwenkt sofort um: Über die Suche kommen die ersten
+/// Titel hinein.
 
 final class LibraryCatalogQueryProvider
     extends $FunctionalProvider<String?, String?, String?>
@@ -102,9 +104,10 @@ final class LibraryCatalogQueryProvider
   /// Suchbegriff für die Katalogsuche, solange die Bibliothekssuche ins Leere
   /// läuft; sonst `null`.
   ///
-  /// Die Suche schwenkt nur um, wenn die Bibliothek nicht leer ist, kein Filter
-  /// aktiv ist (sonst läge der leere Treffer an den Filtern) und der Nutzer
-  /// nicht bereits zurückgeschaltet hat.
+  /// Die Suche schwenkt nur um, wenn kein Filter aktiv ist (sonst läge der leere
+  /// Treffer an den Filtern) und der Nutzer nicht bereits zurückgeschaltet hat.
+  /// Eine leere Bibliothek schwenkt sofort um: Über die Suche kommen die ersten
+  /// Titel hinein.
   LibraryCatalogQueryProvider._()
     : super(
         from: null,
@@ -139,7 +142,7 @@ final class LibraryCatalogQueryProvider
 }
 
 String _$libraryCatalogQueryHash() =>
-    r'b75a0d0cb80d680dbf5c0b6852924c8663141d30';
+    r'50ff812dc21618e1f3a7bcabc00f1f2580eeb911';
 
 /// Katalogtreffer zu [libraryCatalogQueryProvider]; `null` ohne Umschwenken.
 ///

@@ -65,227 +65,218 @@ void main() {
     registerFallbackValue(_sampleEntry(id: 1, title: 'Fallback'));
   });
 
-  test(
-    'derives filtered list, keeps total count unfiltered, respects the device default sort',
-    () async {
-      final firestore = FakeFirebaseFirestore();
-      final auth = StreamController<AuthUser?>.broadcast();
-      addTearDown(auth.close);
-      const userA = AuthUser(uid: 'a', emailVerified: true);
+  test('derives filtered list, keeps total count unfiltered, respects the device default sort', () async {
+    final firestore = FakeFirebaseFirestore();
+    final auth = StreamController<AuthUser?>.broadcast();
+    addTearDown(auth.close);
+    const userA = AuthUser(uid: 'a', emailVerified: true);
 
-      final repoA = LibraryRepository(firestore, 'a');
-      await repoA.put(_sampleEntry(id: 1, title: 'Zorro', year: 1998));
-      await repoA.put(_sampleEntry(id: 2, title: 'Alien', year: 1979));
-      await repoA.put(
-        _sampleEntry(
-          id: 3,
-          type: MediaType.tv,
-          title: 'Dark',
-          // Missing year (migrated entry).
-        ),
-      );
-      final prefs = FakePrefs();
-      prefs.values[DeviceSettingsKeys.defaultSort] = SortOption.title.name;
-      prefs.values[DeviceSettingsKeys.sortAscending] = true;
+    final repoA = LibraryRepository(firestore, 'a');
+    await repoA.put(_sampleEntry(id: 1, title: 'Zorro', year: 1998));
+    await repoA.put(_sampleEntry(id: 2, title: 'Alien', year: 1979));
+    await repoA.put(
+      _sampleEntry(
+        id: 3,
+        type: MediaType.tv,
+        title: 'Dark',
+        // Missing year (migrated entry).
+      ),
+    );
+    final prefs = FakePrefs();
+    prefs.values[DeviceSettingsKeys.defaultSort] = SortOption.title.name;
+    prefs.values[DeviceSettingsKeys.sortAscending] = true;
 
-      final container = ProviderContainer.test(
-        overrides: [
-          sharedPreferencesProvider.overrideWithValue(prefs),
-          authStateProvider.overrideWith((ref) => auth.stream),
-          firestoreProvider.overrideWithValue(firestore),
-        ],
-      );
-      container.listen(filteredLibraryProvider, (_, _) {});
-      container.listen(libraryTotalCountProvider, (_, _) {});
+    final container = ProviderContainer.test(
+      overrides: [
+        sharedPreferencesProvider.overrideWithValue(prefs),
+        authStateProvider.overrideWith((ref) => auth.stream),
+        firestoreProvider.overrideWithValue(firestore),
+      ],
+    );
+    container.listen(filteredLibraryProvider, (_, _) {});
+    container.listen(libraryTotalCountProvider, (_, _) {});
 
-      auth.add(userA);
-      await Future<void>.delayed(Duration.zero);
-      await container.pump();
-      await Future<void>.delayed(Duration.zero);
+    auth.add(userA);
+    await Future<void>.delayed(Duration.zero);
+    await container.pump();
+    await Future<void>.delayed(Duration.zero);
 
-      expect(container.read(libraryTotalCountProvider), 3);
-      expect(
-        container
-            .read(filteredLibraryProvider)
-            .requireValue
-            .map((e) => e.summary.title),
-        ['Alien', 'Dark', 'Zorro'],
-      );
+    expect(container.read(libraryTotalCountProvider), 3);
+    expect(
+      container
+          .read(filteredLibraryProvider)
+          .requireValue
+          .map((e) => e.summary.title),
+      ['Alien', 'Dark', 'Zorro'],
+    );
 
-      // Search narrows filtered list, total count stays at 3.
-      container.read(libraryFilterProvider.notifier).setSearchQuery('alien');
-      expect(container.read(libraryTotalCountProvider), 3);
-      expect(
-        container
-            .read(filteredLibraryProvider)
-            .requireValue
-            .map((e) => e.summary.title),
-        ['Alien'],
-      );
+    // Search narrows filtered list, total count stays at 3.
+    container.read(libraryFilterProvider.notifier).setSearchQuery('alien');
+    expect(container.read(libraryTotalCountProvider), 3);
+    expect(
+      container
+          .read(filteredLibraryProvider)
+          .requireValue
+          .map((e) => e.summary.title),
+      ['Alien'],
+    );
 
-      // Changing search queries the full source list again.
-      container.read(libraryFilterProvider.notifier).setSearchQuery('dark');
-      expect(container.read(libraryTotalCountProvider), 3);
-      expect(
-        container
-            .read(filteredLibraryProvider)
-            .requireValue
-            .map((e) => e.summary.title),
-        ['Dark'],
-      );
+    // Changing search queries the full source list again.
+    container.read(libraryFilterProvider.notifier).setSearchQuery('dark');
+    expect(container.read(libraryTotalCountProvider), 3);
+    expect(
+      container
+          .read(filteredLibraryProvider)
+          .requireValue
+          .map((e) => e.summary.title),
+      ['Dark'],
+    );
 
-      // Explicit sort override takes precedence over the default until reset.
-      container.read(libraryFilterProvider.notifier)
-        ..clearSearch()
-        ..setSortOption(SortOption.year)
-        ..setAscending(false);
-      expect(
-        container
-            .read(filteredLibraryProvider)
-            .requireValue
-            .map((e) => e.summary.title),
-        ['Zorro', 'Alien', 'Dark'],
-      );
+    // Explicit sort override takes precedence over the default until reset.
+    container.read(libraryFilterProvider.notifier)
+      ..clearSearch()
+      ..setSortOption(SortOption.year)
+      ..setAscending(false);
+    expect(
+      container
+          .read(filteredLibraryProvider)
+          .requireValue
+          .map((e) => e.summary.title),
+      ['Zorro', 'Alien', 'Dark'],
+    );
 
-      container.read(libraryFilterProvider.notifier).resetFilters();
-      expect(
-        container
-            .read(filteredLibraryProvider)
-            .requireValue
-            .map((e) => e.summary.title),
-        ['Alien', 'Dark', 'Zorro'],
-      );
-    },
-  );
+    container.read(libraryFilterProvider.notifier).resetFilters();
+    expect(
+      container
+          .read(filteredLibraryProvider)
+          .requireValue
+          .map((e) => e.summary.title),
+      ['Alien', 'Dark', 'Zorro'],
+    );
+  });
 
-  test(
-    'resets library data, filters, total count, and pending undo across UID switch and logout',
-    () async {
-      final firestore = FakeFirebaseFirestore();
-      final auth = StreamController<AuthUser?>.broadcast();
-      addTearDown(auth.close);
-      const userA = AuthUser(uid: 'a', emailVerified: true);
-      const userB = AuthUser(uid: 'b', emailVerified: true);
+  test('resets library data, filters, total count, and pending undo across UID switch and logout', () async {
+    final firestore = FakeFirebaseFirestore();
+    final auth = StreamController<AuthUser?>.broadcast();
+    addTearDown(auth.close);
+    const userA = AuthUser(uid: 'a', emailVerified: true);
+    const userB = AuthUser(uid: 'b', emailVerified: true);
 
-      final entryA = _sampleEntry(id: 1, title: 'Account A Film');
-      final entryB = _sampleEntry(id: 2, title: 'Account B Film');
-      await LibraryRepository(firestore, 'a').put(entryA);
-      await LibraryRepository(firestore, 'b').put(entryB);
+    final entryA = _sampleEntry(id: 1, title: 'Account A Film');
+    final entryB = _sampleEntry(id: 2, title: 'Account B Film');
+    await LibraryRepository(firestore, 'a').put(entryA);
+    await LibraryRepository(firestore, 'b').put(entryB);
 
-      final container = ProviderContainer.test(
-        overrides: [
-          sharedPreferencesProvider.overrideWithValue(FakePrefs()),
-          authStateProvider.overrideWith((ref) => auth.stream),
-          firestoreProvider.overrideWithValue(firestore),
-        ],
-      );
-      container.listen(filteredLibraryProvider, (_, _) {});
-      container.listen(libraryActionsProvider, (_, _) {});
+    final container = ProviderContainer.test(
+      overrides: [
+        sharedPreferencesProvider.overrideWithValue(FakePrefs()),
+        authStateProvider.overrideWith((ref) => auth.stream),
+        firestoreProvider.overrideWithValue(firestore),
+      ],
+    );
+    container.listen(filteredLibraryProvider, (_, _) {});
+    container.listen(libraryActionsProvider, (_, _) {});
 
-      auth.add(userA);
-      await Future<void>.delayed(Duration.zero);
-      await container.pump();
-      await Future<void>.delayed(Duration.zero);
+    auth.add(userA);
+    await Future<void>.delayed(Duration.zero);
+    await container.pump();
+    await Future<void>.delayed(Duration.zero);
 
-      container.read(libraryFilterProvider.notifier)
-        ..setSearchQuery('Account A')
-        ..setMediaType(MediaType.movie);
-      expect(container.read(libraryFilterProvider).hasActiveCriteria, isTrue);
+    container.read(libraryFilterProvider.notifier)
+      ..setSearchQuery('Account A')
+      ..setMediaType(MediaType.movie);
+    expect(container.read(libraryFilterProvider).hasActiveCriteria, isTrue);
 
-      // Start delete for user A so an Undo token is open.
-      container.read(libraryActionsProvider.notifier).deleteEntry(entryA);
-      final undoFromA = container.read(libraryActionsProvider).pendingUndo!;
-      expect(undoFromA.uid, 'a');
+    // Start delete for user A so an Undo token is open.
+    container.read(libraryActionsProvider.notifier).deleteEntry(entryA);
+    final undoFromA = container.read(libraryActionsProvider).pendingUndo!;
+    expect(undoFromA.uid, 'a');
 
-      // Switch directly to user B.
-      auth.add(userB);
-      await Future<void>.delayed(Duration.zero);
-      await container.pump();
-      await Future<void>.delayed(Duration.zero);
+    // Switch directly to user B.
+    auth.add(userB);
+    await Future<void>.delayed(Duration.zero);
+    await container.pump();
+    await Future<void>.delayed(Duration.zero);
 
-      expect(container.read(libraryFilterProvider).hasActiveCriteria, isFalse);
-      expect(container.read(libraryActionsProvider).pendingUndo, isNull);
-      expect(container.read(libraryTotalCountProvider), 1);
-      expect(
-        container
-            .read(filteredLibraryProvider)
-            .requireValue
-            .map((e) => e.summary.title),
-        ['Account B Film'],
-      );
+    expect(container.read(libraryFilterProvider).hasActiveCriteria, isFalse);
+    expect(container.read(libraryActionsProvider).pendingUndo, isNull);
+    expect(container.read(libraryTotalCountProvider), 1);
+    expect(
+      container
+          .read(filteredLibraryProvider)
+          .requireValue
+          .map((e) => e.summary.title),
+      ['Account B Film'],
+    );
 
-      // Calling undoDelete with A's token while B is active must not write to B.
-      container.read(libraryActionsProvider.notifier).undoDelete(undoFromA);
-      await Future<void>.delayed(Duration.zero);
-      await container.pump();
-      expect(
-        container
-            .read(filteredLibraryProvider)
-            .requireValue
-            .map((e) => e.summary.title),
-        ['Account B Film'],
-      );
-      expect(
-        (await firestore.doc('users/b/library/${entryA.ref.key}').get()).exists,
-        isFalse,
-      );
+    // Calling undoDelete with A's token while B is active must not write to B.
+    container.read(libraryActionsProvider.notifier).undoDelete(undoFromA);
+    await Future<void>.delayed(Duration.zero);
+    await container.pump();
+    expect(
+      container
+          .read(filteredLibraryProvider)
+          .requireValue
+          .map((e) => e.summary.title),
+      ['Account B Film'],
+    );
+    expect(
+      (await firestore.doc('users/b/library/${entryA.ref.key}').get()).exists,
+      isFalse,
+    );
 
-      // Sign out resets everything cleanly.
-      auth.add(null);
-      await Future<void>.delayed(Duration.zero);
-      await container.pump();
-      expect(container.read(libraryTotalCountProvider), 0);
-      expect(container.read(filteredLibraryProvider).requireValue, isEmpty);
-    },
-  );
+    // Sign out resets everything cleanly.
+    auth.add(null);
+    await Future<void>.delayed(Duration.zero);
+    await container.pump();
+    expect(container.read(libraryTotalCountProvider), 0);
+    expect(container.read(filteredLibraryProvider).requireValue, isEmpty);
+  });
 
-  test(
-    'handles pending offline write futures, async failures, and blocks cross-UID errors',
-    () async {
-      final auth = StreamController<AuthUser?>.broadcast();
-      addTearDown(auth.close);
-      final repoA = _MockLibraryRepository();
-      final repoB = _MockLibraryRepository();
-      final logger = _SilentLogger();
-      final deleteA = Completer<void>();
-      final entryA = _sampleEntry(id: 10, title: 'Offline Film');
+  test('handles pending offline write futures, async failures, and blocks cross-UID errors', () async {
+    final auth = StreamController<AuthUser?>.broadcast();
+    addTearDown(auth.close);
+    final repoA = _MockLibraryRepository();
+    final repoB = _MockLibraryRepository();
+    final logger = _SilentLogger();
+    final deleteA = Completer<void>();
+    final entryA = _sampleEntry(id: 10, title: 'Offline Film');
 
-      when(() => repoA.delete(entryA.ref)).thenAnswer((_) => deleteA.future);
+    when(() => repoA.delete(entryA.ref)).thenAnswer((_) => deleteA.future);
 
-      final container = ProviderContainer.test(
-        overrides: [
-          authStateProvider.overrideWith((ref) => auth.stream),
-          appLoggerProvider.overrideWithValue(logger),
-          libraryRepositoryProvider.overrideWith((ref) {
-            return switch (ref.watch(currentUidProvider)) {
-              'a' => repoA,
-              'b' => repoB,
-              _ => null,
-            };
-          }),
-        ],
-      );
-      container.listen(libraryActionsProvider, (_, _) {});
+    final container = ProviderContainer.test(
+      overrides: [
+        authStateProvider.overrideWith((ref) => auth.stream),
+        appLoggerProvider.overrideWithValue(logger),
+        libraryRepositoryProvider.overrideWith((ref) {
+          return switch (ref.watch(currentUidProvider)) {
+            'a' => repoA,
+            'b' => repoB,
+            _ => null,
+          };
+        }),
+      ],
+    );
+    container.listen(libraryActionsProvider, (_, _) {});
 
-      auth.add(const AuthUser(uid: 'a', emailVerified: true));
-      await Future<void>.delayed(Duration.zero);
+    auth.add(const AuthUser(uid: 'a', emailVerified: true));
+    await Future<void>.delayed(Duration.zero);
 
-      container.read(libraryActionsProvider.notifier).deleteEntry(entryA);
-      final undoA = container.read(libraryActionsProvider).pendingUndo!;
+    container.read(libraryActionsProvider.notifier).deleteEntry(entryA);
+    final undoA = container.read(libraryActionsProvider).pendingUndo!;
 
-      // Switch to B while A's delete future is still open.
-      auth.add(const AuthUser(uid: 'b', emailVerified: true));
-      await Future<void>.delayed(Duration.zero);
+    // Switch to B while A's delete future is still open.
+    auth.add(const AuthUser(uid: 'b', emailVerified: true));
+    await Future<void>.delayed(Duration.zero);
 
-      // Stale undo from A must never touch repoB.
-      container.read(libraryActionsProvider.notifier).undoDelete(undoA);
-      verifyNever(() => repoB.put(any()));
+    // Stale undo from A must never touch repoB.
+    container.read(libraryActionsProvider.notifier).undoDelete(undoA);
+    verifyNever(() => repoB.put(any()));
 
-      // Failing A's pending write must not show an error to B.
-      deleteA.completeError(const Failure.permission());
-      await Future<void>.delayed(Duration.zero);
-      expect(container.read(libraryActionsProvider).lastError, isNull);
-      expect(logger.warnings, isNotEmpty);
-    },
-  );
+    // Failing A's pending write must not show an error to B.
+    deleteA.completeError(const Failure.permission());
+    await Future<void>.delayed(Duration.zero);
+    expect(container.read(libraryActionsProvider).lastError, isNull);
+    expect(logger.warnings, isNotEmpty);
+  });
 }

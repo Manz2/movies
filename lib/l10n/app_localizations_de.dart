@@ -156,10 +156,24 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String libraryFilteredCount(int shown, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$total Titeln',
+      one: '1 Titel',
+    );
+    return '$shown von $_temp0';
+  }
+
+  @override
   String get libraryOpenFilters => 'Filter und Sortierung';
 
   @override
-  String get librarySearchHint => 'In Bibliothek suchen';
+  String get librarySearchHint => 'Suchen und hinzufügen';
+
+  @override
+  String get librarySearchShowKeyboard => 'Tastatur anzeigen';
 
   @override
   String get libraryClearSearch => 'Suche leeren';
@@ -169,7 +183,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get libraryEmptyBody =>
-      'Gespeicherte Filme und Serien erscheinen hier.';
+      'Suche oben nach Filmen, Serien oder Personen, um deine ersten Titel hinzuzufügen.';
 
   @override
   String get libraryNoMatchesTitle => 'Keine Treffer';
@@ -812,39 +826,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get watchlistsMediaTypeTv => 'Serie';
 
   @override
-  String get discoverTitle => 'Entdecken';
-
-  @override
-  String get discoverOpenTooltip => 'Filme, Serien und Personen suchen';
-
-  @override
-  String get discoverSearchHint => 'Filme, Serien oder Personen suchen';
-
-  @override
-  String get discoverClearSearch => 'Suche leeren';
-
-  @override
-  String get discoverPopularMovies => 'Beliebte Filme';
-
-  @override
-  String get discoverPopularTv => 'Beliebte Serien';
-
-  @override
-  String get discoverFeaturedLabel => 'Gerade beliebt';
-
-  @override
-  String discoverResultCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count Treffer',
-      one: '1 Treffer',
-      zero: '0 Treffer',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String get discoverMediaTypeMovie => 'Film';
 
   @override
@@ -863,13 +844,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String discoverNoResultsBody(String query) {
     return 'Für „$query“ wurden keine Filme, Serien oder Personen gefunden.';
   }
-
-  @override
-  String get discoverPopularEmptyTitle => 'Keine beliebten Titel';
-
-  @override
-  String get discoverPopularEmptyBody =>
-      'Derzeit sind keine beliebten Titel verfügbar.';
 
   @override
   String get discoverLoadErrorTitle => 'Inhalte konnten nicht geladen werden';

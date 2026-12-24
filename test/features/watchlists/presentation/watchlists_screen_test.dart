@@ -646,13 +646,7 @@ void main() {
       },
     );
     addTearDown(repo.dispose);
-    var openedDiscover = 0;
-
-    await _pumpApp(
-      tester,
-      child: WatchlistsScreen(onOpenDiscover: () => openedDiscover++),
-      repo: repo,
-    );
+    await _pumpApp(tester, child: const WatchlistsScreen(), repo: repo);
     await tester.pumpAndSettle();
 
     Offset tileOf(String title) =>
@@ -663,9 +657,7 @@ void main() {
     expect(second.dy, first.dy);
     expect(second.dx, isNot(first.dx));
     expect(find.text(l10n.watchlistsMediaTypeTv), findsOneWidget);
-
-    await tester.tap(find.byTooltip(l10n.discoverOpenTooltip));
-    expect(openedDiscover, 1);
+    expect(find.byType(FloatingActionButton), findsNothing);
   });
 
   testWidgets('shows error states for watchlists and items with retry', (

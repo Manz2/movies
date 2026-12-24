@@ -159,14 +159,9 @@ class _PersonAvatar extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              PosterImage(
-                posterPath: person.profilePath,
-                size: ImageSize.w185,
-                width: _size,
-                height: _size,
-                borderRadius: const BorderRadius.all(Radius.circular(_size)),
-                alignment: Alignment.topCenter,
-                placeholderIcon: Icons.person_outline,
+              _PersonPortrait(
+                profilePath: person.profilePath,
+                size: _size,
                 placeholderLabel: l10n.personNoPhotoLabel,
               ),
               const SizedBox(height: 6),
@@ -182,6 +177,51 @@ class _PersonAvatar extends StatelessWidget {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Rundes Personenbild mit dem Gesicht in der Mitte.
+///
+/// TMDB-Porträts sind hochkant, das Gesicht sitzt im oberen Drittel. Ein
+/// quadratischer Ausschnitt von oben zeigt es zu hoch und klein; darum wird
+/// das Bild vom oberen Rand aus [_zoom]-fach vergrößert, bis das Gesicht in
+/// der Mitte des Kreises liegt.
+class _PersonPortrait extends StatelessWidget {
+  const _PersonPortrait({
+    required this.profilePath,
+    required this.size,
+    required this.placeholderLabel,
+  });
+
+  static const _zoom = 1.45;
+
+  final String? profilePath;
+  final double size;
+  final String placeholderLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    final hasPhoto = profilePath != null && profilePath!.isNotEmpty;
+    final image = PosterImage(
+      posterPath: profilePath,
+      size: ImageSize.w185,
+      width: size,
+      height: size,
+      borderRadius: hasPhoto
+          ? BorderRadius.zero
+          : BorderRadius.all(Radius.circular(size)),
+      alignment: Alignment.topCenter,
+      placeholderIcon: Icons.person_outline,
+      placeholderLabel: placeholderLabel,
+    );
+    if (!hasPhoto) return image;
+    return ClipOval(
+      child: Transform.scale(
+        scale: _zoom,
+        alignment: Alignment.topCenter,
+        child: image,
       ),
     );
   }

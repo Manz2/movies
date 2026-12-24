@@ -343,6 +343,12 @@ abstract class AppLocalizations {
   /// **'{count, plural, =0{0 Titel} =1{1 Titel} other{{count} Titel}}'**
   String libraryTotalCount(int count);
 
+  /// Trefferzahl bei aktiver Suche oder aktiven Filtern im Verhältnis zur Gesamtzahl.
+  ///
+  /// In de, this message translates to:
+  /// **'{shown} von {total, plural, =1{1 Titel} other{{total} Titeln}}'**
+  String libraryFilteredCount(int shown, int total);
+
   /// No description provided for @libraryOpenFilters.
   ///
   /// In de, this message translates to:
@@ -352,8 +358,14 @@ abstract class AppLocalizations {
   /// No description provided for @librarySearchHint.
   ///
   /// In de, this message translates to:
-  /// **'In Bibliothek suchen'**
+  /// **'Suchen und hinzufügen'**
   String get librarySearchHint;
+
+  /// No description provided for @librarySearchShowKeyboard.
+  ///
+  /// In de, this message translates to:
+  /// **'Tastatur anzeigen'**
+  String get librarySearchShowKeyboard;
 
   /// No description provided for @libraryClearSearch.
   ///
@@ -370,7 +382,7 @@ abstract class AppLocalizations {
   /// No description provided for @libraryEmptyBody.
   ///
   /// In de, this message translates to:
-  /// **'Gespeicherte Filme und Serien erscheinen hier.'**
+  /// **'Suche oben nach Filmen, Serien oder Personen, um deine ersten Titel hinzuzufügen.'**
   String get libraryEmptyBody;
 
   /// No description provided for @libraryNoMatchesTitle.
@@ -1489,54 +1501,6 @@ abstract class AppLocalizations {
   /// **'Serie'**
   String get watchlistsMediaTypeTv;
 
-  /// No description provided for @discoverTitle.
-  ///
-  /// In de, this message translates to:
-  /// **'Entdecken'**
-  String get discoverTitle;
-
-  /// No description provided for @discoverOpenTooltip.
-  ///
-  /// In de, this message translates to:
-  /// **'Filme, Serien und Personen suchen'**
-  String get discoverOpenTooltip;
-
-  /// No description provided for @discoverSearchHint.
-  ///
-  /// In de, this message translates to:
-  /// **'Filme, Serien oder Personen suchen'**
-  String get discoverSearchHint;
-
-  /// No description provided for @discoverClearSearch.
-  ///
-  /// In de, this message translates to:
-  /// **'Suche leeren'**
-  String get discoverClearSearch;
-
-  /// No description provided for @discoverPopularMovies.
-  ///
-  /// In de, this message translates to:
-  /// **'Beliebte Filme'**
-  String get discoverPopularMovies;
-
-  /// No description provided for @discoverPopularTv.
-  ///
-  /// In de, this message translates to:
-  /// **'Beliebte Serien'**
-  String get discoverPopularTv;
-
-  /// No description provided for @discoverFeaturedLabel.
-  ///
-  /// In de, this message translates to:
-  /// **'Gerade beliebt'**
-  String get discoverFeaturedLabel;
-
-  /// No description provided for @discoverResultCount.
-  ///
-  /// In de, this message translates to:
-  /// **'{count, plural, =0{0 Treffer} =1{1 Treffer} other{{count} Treffer}}'**
-  String discoverResultCount(int count);
-
   /// No description provided for @discoverMediaTypeMovie.
   ///
   /// In de, this message translates to:
@@ -1572,18 +1536,6 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Für „{query}“ wurden keine Filme, Serien oder Personen gefunden.'**
   String discoverNoResultsBody(String query);
-
-  /// No description provided for @discoverPopularEmptyTitle.
-  ///
-  /// In de, this message translates to:
-  /// **'Keine beliebten Titel'**
-  String get discoverPopularEmptyTitle;
-
-  /// No description provided for @discoverPopularEmptyBody.
-  ///
-  /// In de, this message translates to:
-  /// **'Derzeit sind keine beliebten Titel verfügbar.'**
-  String get discoverPopularEmptyBody;
 
   /// No description provided for @discoverLoadErrorTitle.
   ///

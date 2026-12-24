@@ -4,7 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../app/router.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/inline_notice.dart';
 import '../../../shared/widgets/undo_poster_tile.dart';
@@ -25,13 +24,11 @@ class WatchlistsScreen extends ConsumerStatefulWidget {
   const WatchlistsScreen({
     this.initialWatchlistId,
     this.onSelectItem,
-    this.onOpenDiscover,
     super.key,
   });
 
   final String? initialWatchlistId;
   final void Function(WatchlistItem item)? onSelectItem;
-  final VoidCallback? onOpenDiscover;
 
   @override
   ConsumerState<WatchlistsScreen> createState() => _WatchlistsScreenState();
@@ -102,17 +99,6 @@ class _WatchlistsScreenState extends ConsumerState<WatchlistsScreen> {
     if (!mounted || !confirmed || ref.read(currentUidProvider) != uid) return;
     _undoIndex = shown.indexOf(item).clamp(0, shown.length);
     ref.read(watchlistActionsProvider.notifier).removeItem(watchlistId, item);
-  }
-
-  void _openDiscover() {
-    if (widget.onOpenDiscover case final callback?) {
-      callback();
-      return;
-    }
-    final router = GoRouter.maybeOf(context);
-    if (router != null) {
-      unawaited(router.push<void>(Routes.discover));
-    }
   }
 
   void _onSelectItem(WatchlistItem item) {
@@ -283,13 +269,6 @@ class _WatchlistsScreenState extends ConsumerState<WatchlistsScreen> {
           },
         ],
       ),
-      floatingActionButton: active == null
-          ? null
-          : FloatingActionButton(
-              tooltip: l10n.discoverOpenTooltip,
-              onPressed: _openDiscover,
-              child: const Icon(Icons.add),
-            ),
     );
   }
 }

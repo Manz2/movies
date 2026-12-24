@@ -229,7 +229,6 @@ Future<void> _login(
 
 /// Sucht den Titel und öffnet seine Detailseite.
 Future<void> _openTitle(WidgetTester tester, AppLocalizations l10n) async {
-  await _tap(tester, find.byTooltip(l10n.discoverOpenTooltip));
   await _waitFor(tester, find.byType(TextField));
   await tester.enterText(find.byType(TextField), _title);
   await _tap(tester, find.widgetWithText(InkWell, _title));

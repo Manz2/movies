@@ -73,6 +73,80 @@ abstract class _$AiTitleOnly extends $Notifier<bool> {
   }
 }
 
+/// Zuletzt gelieferte KI-Treffer, solange die Suche nicht geleert wird.
+///
+/// Wer den Suchbegriff ändert, sieht so weiter die alten Treffer (abgedunkelt),
+/// bis die neue Antwort da ist, statt dass das Ergebnis komplett neu lädt.
+/// Hängt an [currentUidProvider], damit nach einem Kontowechsel nichts bleibt.
+
+@ProviderFor(AiLastOutcome)
+final aiLastOutcomeProvider = AiLastOutcomeProvider._();
+
+/// Zuletzt gelieferte KI-Treffer, solange die Suche nicht geleert wird.
+///
+/// Wer den Suchbegriff ändert, sieht so weiter die alten Treffer (abgedunkelt),
+/// bis die neue Antwort da ist, statt dass das Ergebnis komplett neu lädt.
+/// Hängt an [currentUidProvider], damit nach einem Kontowechsel nichts bleibt.
+final class AiLastOutcomeProvider
+    extends $NotifierProvider<AiLastOutcome, AiSearchOutcome?> {
+  /// Zuletzt gelieferte KI-Treffer, solange die Suche nicht geleert wird.
+  ///
+  /// Wer den Suchbegriff ändert, sieht so weiter die alten Treffer (abgedunkelt),
+  /// bis die neue Antwort da ist, statt dass das Ergebnis komplett neu lädt.
+  /// Hängt an [currentUidProvider], damit nach einem Kontowechsel nichts bleibt.
+  AiLastOutcomeProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'aiLastOutcomeProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$aiLastOutcomeHash();
+
+  @$internal
+  @override
+  AiLastOutcome create() => AiLastOutcome();
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(AiSearchOutcome? value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<AiSearchOutcome?>(value),
+    );
+  }
+}
+
+String _$aiLastOutcomeHash() => r'243b034aef69dee79feea3abdab0b90690ee5ef3';
+
+/// Zuletzt gelieferte KI-Treffer, solange die Suche nicht geleert wird.
+///
+/// Wer den Suchbegriff ändert, sieht so weiter die alten Treffer (abgedunkelt),
+/// bis die neue Antwort da ist, statt dass das Ergebnis komplett neu lädt.
+/// Hängt an [currentUidProvider], damit nach einem Kontowechsel nichts bleibt.
+
+abstract class _$AiLastOutcome extends $Notifier<AiSearchOutcome?> {
+  AiSearchOutcome? build();
+  @$mustCallSuper
+  @override
+  WhenComplete runBuild() {
+    final ref = this.ref as $Ref<AiSearchOutcome?, AiSearchOutcome?>;
+    final element =
+        ref.element
+            as $ClassProviderElement<
+              AnyNotifier<AiSearchOutcome?, AiSearchOutcome?>,
+              AiSearchOutcome?,
+              Object?,
+              Object?
+            >;
+    return element.handleCreate(ref, build);
+  }
+}
+
 /// KI-Suche für [query]; `null`, wenn sie nicht anspringt.
 ///
 /// Sie läuft nur, wenn der Begriff mindestens [aiSearchMinQueryLength]
@@ -148,7 +222,7 @@ final class AiSearchProvider
   }
 }
 
-String _$aiSearchHash() => r'1ccd3fbb4bf228d8b20dae3237271219ec9fe626';
+String _$aiSearchHash() => r'7cca578c4fd70baf6d189f8045f3cb5ad4a18132';
 
 /// KI-Suche für [query]; `null`, wenn sie nicht anspringt.
 ///

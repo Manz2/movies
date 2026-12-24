@@ -17,9 +17,9 @@ import 'package:movies/features/ai_search/application/ai_search_providers.dart';
 import 'package:movies/features/ai_search/domain/ai_search_outcome.dart';
 import 'package:movies/features/ai_search/domain/ai_search_result.dart';
 import 'package:movies/features/ai_search/presentation/ai_gradient_frame.dart';
-import 'package:movies/features/discover/presentation/discover_screen.dart';
 import 'package:movies/features/library/application/library_providers.dart';
 import 'package:movies/features/library/domain/library_entry.dart';
+import 'package:movies/features/library/presentation/library_screen.dart';
 import 'package:movies/l10n/app_localizations.dart';
 import 'package:movies/shared/app_colors.dart';
 import 'package:movies/shared/widgets/library_glow.dart';
@@ -68,10 +68,6 @@ void main() {
 
   setUp(() {
     client = _MockTmdbClient();
-    when(() => client.fetchPopular(MediaType.movie))
-        .thenAnswer((_) async => const []);
-    when(() => client.fetchPopular(MediaType.tv))
-        .thenAnswer((_) async => const []);
     when(() => client.searchMulti(_query)).thenAnswer((_) async => const []);
   });
 
@@ -88,12 +84,9 @@ void main() {
     addTearDown(tester.view.reset);
 
     final router = GoRouter(
-      initialLocation: Routes.discover,
+      initialLocation: Routes.home,
       routes: [
-        GoRoute(
-          path: Routes.discover,
-          builder: (_, _) => const DiscoverScreen(),
-        ),
+        GoRoute(path: Routes.home, builder: (_, _) => const LibraryScreen()),
         GoRoute(
           path: '/person/:id',
           builder: (_, state) {
@@ -194,6 +187,36 @@ void main() {
       expect(aiIcon, findsOneWidget);
     },
   );
+
+  testWidgets('geänderte Suche lässt die alten Treffer abgedunkelt stehen, '
+      'statt neu zu laden', (tester) async {
+    const query2 = 'weihnachtsfilm mit tom hanks';
+    when(() => client.searchMulti(query2)).thenAnswer((_) async => const []);
+    final second = Completer<AiSearchOutcome?>();
+    await pumpSearch(
+      tester,
+      ai: (query) => query == _query ? Future.value(_aiResult) : second.future,
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Der Polarexpress'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), query2);
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pump();
+    await tester.pump();
+
+    // Alte Treffer bleiben, dazu Hinweis und Lauf-Zeile; kein Gerüst.
+    expect(find.byKey(const ValueKey('ai-search-refreshing')), findsOneWidget);
+    expect(find.text('Der Polarexpress'), findsOneWidget);
+    expect(find.text('Das klingt nach einer Beschreibung'), findsOneWidget);
+    expect(find.byKey(const ValueKey('ai-search-skeleton')), findsNothing);
+
+    second.complete(const AiSearchOutcome(hits: [AiSearchHit(title: _cast)]));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('ai-search-refreshing')), findsNothing);
+    expect(find.text('Der Polarexpress'), findsNothing);
+    expect(find.text('Cast Away'), findsOneWidget);
+  });
 
   testWidgets('zeigt genannte Personen und öffnet das Profil', (tester) async {
     final navigated = <String>[];
@@ -328,7 +351,7 @@ void main() {
     expect(find.text('Keine Treffer'), findsOneWidget);
     expect(find.text('Das klingt nach einer Beschreibung'), findsNothing);
     expect(aiIcon, findsNothing);
-    expect(find.byIcon(Icons.search), findsOneWidget);
+    expect(find.byIcon(Icons.public), findsOneWidget);
 
     // Leeren der Leiste setzt den Schalter zurück.
     await tester.tap(find.byTooltip('Suche leeren'));

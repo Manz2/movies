@@ -24,7 +24,6 @@ import 'package:movies/features/auth/domain/auth_repository.dart';
 import 'package:movies/features/auth/domain/auth_user.dart';
 import 'package:movies/features/auth/presentation/auth_form_screen.dart';
 import 'package:movies/features/auth/presentation/verify_email_screen.dart';
-import 'package:movies/features/discover/presentation/discover_screen.dart';
 import 'package:movies/features/library/data/library_repository.dart';
 import 'package:movies/features/library/domain/library_entry.dart';
 import 'package:movies/features/library/presentation/library_screen.dart';
@@ -114,8 +113,6 @@ void main() {
       when(repository.signOut).thenAnswer((_) async => auth.add(null));
       // Serverabgleich beim Start: Standardmäßig noch unbestätigt.
       when(() => repository.reloadUser(any())).thenAnswer((_) async => false);
-      when(() => tmdbClient.fetchPopular(any()))
-          .thenAnswer((_) async => const []);
     });
     tearDown(() => auth.close());
 
@@ -330,25 +327,20 @@ void main() {
       expect(find.byType(VerifyEmailScreen), findsNothing);
     });
 
-    testWidgets(
-      'Library FAB öffnet Discover und ungültige /person/:id wird abgefangen',
-      (tester) async {
-        await start(tester);
-        auth.add(newUser.copyWith(emailVerified: true));
-        await tester.pumpAndSettle();
+    testWidgets('ungültige /person/:id wird abgefangen', (tester) async {
+      await start(tester);
+      auth.add(newUser.copyWith(emailVerified: true));
+      await tester.pumpAndSettle();
 
-        await tester.tap(find.byType(FloatingActionButton));
-        await tester.pumpAndSettle();
-        expect(find.byType(DiscoverScreen), findsOneWidget);
+      expect(find.byType(FloatingActionButton), findsNothing);
 
-        final container = ProviderScope.containerOf(
-          tester.element(find.byType(DiscoverScreen)),
-        );
-        container.read(routerProvider).go('/person/ungueltig');
-        await tester.pumpAndSettle();
-        expect(find.byType(InvalidPersonScreen), findsOneWidget);
-      },
-    );
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(LibraryScreen)),
+      );
+      container.read(routerProvider).go('/person/ungueltig');
+      await tester.pumpAndSettle();
+      expect(find.byType(InvalidPersonScreen), findsOneWidget);
+    });
 
     test('Routes.title builds the canonical detail path', () {
       const ref = MediaRef(type: MediaType.movie, tmdbId: 268);

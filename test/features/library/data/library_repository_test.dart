@@ -117,41 +117,38 @@ void main() {
     );
   });
 
-  test(
-    'delete and undo put work offline without transactions and preserve schema for migrated entries',
-    () async {
-      final firestore = OfflineFirestore();
-      final repository = LibraryRepository(firestore, 'a');
-      final migrated = LibraryEntry(
-        ref: film,
-        privateRating: 4.5,
-        addedAt: added,
-        updatedAt: added,
-        summary: const TitleSummary(
-          title: 'Batman',
-          genreIds: [14, 28],
-          voteAverage: 7.2,
-          // Migrated optional fields missing (null).
-        ),
-      );
+  test('delete and undo put work offline without transactions and preserve schema for migrated entries', () async {
+    final firestore = OfflineFirestore();
+    final repository = LibraryRepository(firestore, 'a');
+    final migrated = LibraryEntry(
+      ref: film,
+      privateRating: 4.5,
+      addedAt: added,
+      updatedAt: added,
+      summary: const TitleSummary(
+        title: 'Batman',
+        genreIds: [14, 28],
+        voteAverage: 7.2,
+        // Migrated optional fields missing (null).
+      ),
+    );
 
-      await repository.put(migrated);
-      await repository.delete(film);
-      expect(await repository.watchEntry(film).first, isNull);
+    await repository.put(migrated);
+    await repository.delete(film);
+    expect(await repository.watchEntry(film).first, isNull);
 
-      await repository.put(migrated);
-      final raw = (await firestore.doc('users/a/library/movie_268').get())
-          .data()!;
-      expect(raw['type'], 'movie');
-      expect(raw['tmdbId'], 268);
-      expect(raw['privateRating'], 4.5);
-      expect(raw['addedAt'], Timestamp.fromDate(added));
-      expect(raw['updatedAt'], isA<Timestamp>());
-      expect(raw['summary'], {
-        'title': 'Batman',
-        'genreIds': [14, 28],
-        'voteAverage': 7.2,
-      });
-    },
-  );
+    await repository.put(migrated);
+    final raw = (await firestore.doc('users/a/library/movie_268').get())
+        .data()!;
+    expect(raw['type'], 'movie');
+    expect(raw['tmdbId'], 268);
+    expect(raw['privateRating'], 4.5);
+    expect(raw['addedAt'], Timestamp.fromDate(added));
+    expect(raw['updatedAt'], isA<Timestamp>());
+    expect(raw['summary'], {
+      'title': 'Batman',
+      'genreIds': [14, 28],
+      'voteAverage': 7.2,
+    });
+  });
 }

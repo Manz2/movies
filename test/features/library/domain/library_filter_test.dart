@@ -147,17 +147,23 @@ void main() {
   });
 
   group('domain filters and missing migrated fields', () {
-    test('keeps migrated entries with missing fields when filters are inactive', () {
-      final result = applyLibraryFilter(all, const LibraryFilter());
-      expect(result, contains(migratedSeries));
-    });
+    test(
+      'keeps migrated entries with missing fields when filters are inactive',
+      () {
+        final result = applyLibraryFilter(all, const LibraryFilter());
+        expect(result, contains(migratedSeries));
+      },
+    );
 
     test('filters by FSK (OR semantics) and excludes entries without FSK', () {
       final result = applyLibraryFilter(
         all,
         const LibraryFilter(fskRatings: {'6', '12'}),
       );
-      expect(result.map((e) => e.ref), unorderedEquals([batman.ref, shortComedy.ref]));
+      expect(
+        result.map((e) => e.ref),
+        unorderedEquals([batman.ref, shortComedy.ref]),
+      );
     });
 
     test('filters by runtime bounds and excludes entries without runtime', () {
@@ -185,7 +191,10 @@ void main() {
         all,
         const LibraryFilter(minPrivateRating: 4.5),
       );
-      expect(result.map((e) => e.ref), unorderedEquals([batman.ref, darkKnight.ref]));
+      expect(
+        result.map((e) => e.ref),
+        unorderedEquals([batman.ref, darkKnight.ref]),
+      );
     });
 
     test('filters by genres with AND semantics', () {
@@ -205,25 +214,28 @@ void main() {
       expect(actionAndDrama.map((e) => e.ref), [darkKnight.ref]);
     });
 
-    test('filters by release periods (OR) and excludes entries without year', () {
-      final nineties = applyLibraryFilter(
-        all,
-        const LibraryFilter(releasePeriods: {ReleasePeriod.before2000}),
-      );
-      expect(nineties.map((e) => e.ref), [batman.ref]);
+    test(
+      'filters by release periods (OR) and excludes entries without year',
+      () {
+        final nineties = applyLibraryFilter(
+          all,
+          const LibraryFilter(releasePeriods: {ReleasePeriod.before2000}),
+        );
+        expect(nineties.map((e) => e.ref), [batman.ref]);
 
-      final combined = applyLibraryFilter(
-        all,
-        const LibraryFilter(
-          releasePeriods: {ReleasePeriod.before2000, ReleasePeriod.from2000},
-        ),
-      );
-      expect(combined, isNot(contains(migratedSeries)));
-      expect(
-        combined.map((e) => e.summary.year),
-        everyElement(lessThan(2010)),
-      );
-    });
+        final combined = applyLibraryFilter(
+          all,
+          const LibraryFilter(
+            releasePeriods: {ReleasePeriod.before2000, ReleasePeriod.from2000},
+          ),
+        );
+        expect(combined, isNot(contains(migratedSeries)));
+        expect(
+          combined.map((e) => e.summary.year),
+          everyElement(lessThan(2010)),
+        );
+      },
+    );
 
     test('release periods and runtime presets have inclusive bounds', () {
       expect(ReleasePeriod.before2000.contains(1999), isTrue);

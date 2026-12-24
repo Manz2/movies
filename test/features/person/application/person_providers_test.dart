@@ -75,75 +75,83 @@ Future<List<PersonFilmographyItem>> _waitForFilmography(
 }
 
 void main() {
-  test('sortiert Filmografie reaktiv nach libraryProvider inkl. UID-Wechsel A → B', () async {
-    final firestore = FakeFirebaseFirestore();
-    final client = _MockTmdbClient();
-    when(() => client.fetchPersonDetails(510)).thenAnswer((_) async => _person);
+  test(
+    'sortiert Filmografie reaktiv nach libraryProvider inkl. UID-Wechsel A → B',
+    () async {
+      final firestore = FakeFirebaseFirestore();
+      final client = _MockTmdbClient();
+      when(() => client.fetchPersonDetails(510))
+          .thenAnswer((_) async => _person);
 
-    await LibraryRepository(firestore, 'uid-a').put(_entry(_refBatman, 'Batman'));
-    await LibraryRepository(
-      firestore,
-      'uid-b',
-    ).put(_entry(_refEdward, 'Edward mit den Scherenhänden'));
+      await LibraryRepository(
+        firestore,
+        'uid-a',
+      ).put(_entry(_refBatman, 'Batman'));
+      await LibraryRepository(
+        firestore,
+        'uid-b',
+      ).put(_entry(_refEdward, 'Edward mit den Scherenhänden'));
 
-    final authController = StreamController<AuthUser?>.broadcast();
-    addTearDown(authController.close);
+      final authController = StreamController<AuthUser?>.broadcast();
+      addTearDown(authController.close);
 
-    final container = ProviderContainer(
-      overrides: [
-        firestoreProvider.overrideWithValue(firestore),
-        tmdbClientProvider.overrideWith((_) async => client),
-        authStateProvider.overrideWith((_) => authController.stream),
-      ],
-    );
-    addTearDown(container.dispose);
+      final container = ProviderContainer(
+        overrides: [
+          firestoreProvider.overrideWithValue(firestore),
+          tmdbClientProvider.overrideWith((_) async => client),
+          authStateProvider.overrideWith((_) => authController.stream),
+        ],
+      );
+      addTearDown(container.dispose);
 
-    // Provider-Graph aktivieren, bevor Broadcast-Events gesendet werden.
-    final keepAliveSub = container.listen(
-      personFilmographyProvider(510),
-      (_, _) {},
-    );
-    addTearDown(keepAliveSub.close);
+      // Provider-Graph aktivieren, bevor Broadcast-Events gesendet werden.
+      final keepAliveSub = container.listen(
+        personFilmographyProvider(510),
+        (_, _) {},
+      );
+      addTearDown(keepAliveSub.close);
 
-    // Nutzer A: Batman ist in der Bibliothek und steht zuerst.
-    authController.add(const AuthUser(uid: 'uid-a', emailVerified: true));
-    final forA = await _waitForFilmography(
-      container,
-      510,
-      (items) => items.isNotEmpty && items.first.inLibrary,
-    );
-    expect(forA.map((item) => item.credit.ref).toList(), [
-      _refBatman,
-      _refWednesday,
-      _refEdward,
-    ]);
-    expect(forA.map((item) => item.inLibrary).toList(), [true, false, false]);
+      // Nutzer A: Batman ist in der Bibliothek und steht zuerst.
+      authController.add(const AuthUser(uid: 'uid-a', emailVerified: true));
+      final forA = await _waitForFilmography(
+        container,
+        510,
+        (items) => items.isNotEmpty && items.first.inLibrary,
+      );
+      expect(forA.map((item) => item.credit.ref).toList(), [
+        _refBatman,
+        _refWednesday,
+        _refEdward,
+      ]);
+      expect(forA.map((item) => item.inLibrary).toList(), [true, false, false]);
 
-    // Wechsel auf Nutzer B: nur Edward ist in Bibliothek, Batman nicht mehr.
-    authController.add(const AuthUser(uid: 'uid-b', emailVerified: true));
-    final forB = await _waitForFilmography(
-      container,
-      510,
-      (items) => items.first.credit.ref == _refEdward && items.first.inLibrary,
-    );
-    expect(forB.map((item) => item.credit.ref).toList(), [
-      _refEdward,
-      _refWednesday,
-      _refBatman,
-    ]);
-    expect(forB.map((item) => item.inLibrary).toList(), [true, false, false]);
+      // Wechsel auf Nutzer B: nur Edward ist in Bibliothek, Batman nicht mehr.
+      authController.add(const AuthUser(uid: 'uid-b', emailVerified: true));
+      final forB = await _waitForFilmography(
+        container,
+        510,
+        (items) =>
+            items.first.credit.ref == _refEdward && items.first.inLibrary,
+      );
+      expect(forB.map((item) => item.credit.ref).toList(), [
+        _refEdward,
+        _refWednesday,
+        _refBatman,
+      ]);
+      expect(forB.map((item) => item.inLibrary).toList(), [true, false, false]);
 
-    // Abmeldung: keine Titel markiert, ursprüngliche Reihenfolge.
-    authController.add(null);
-    final signedOut = await _waitForFilmography(
-      container,
-      510,
-      (items) => items.every((item) => !item.inLibrary),
-    );
-    expect(signedOut.map((item) => item.credit.ref).toList(), [
-      _refWednesday,
-      _refEdward,
-      _refBatman,
-    ]);
-  });
+      // Abmeldung: keine Titel markiert, ursprüngliche Reihenfolge.
+      authController.add(null);
+      final signedOut = await _waitForFilmography(
+        container,
+        510,
+        (items) => items.every((item) => !item.inLibrary),
+      );
+      expect(signedOut.map((item) => item.credit.ref).toList(), [
+        _refWednesday,
+        _refEdward,
+        _refBatman,
+      ]);
+    },
+  );
 }
