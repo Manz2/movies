@@ -11,7 +11,7 @@ Nach [ADR-0027](0027-suche-in-der-bibliothek-statt-entdecken.md) zeigte die Such
 - Findet die Suche mit aktiven Filtern nichts, aber ohne Filter etwas, gelten die Filter vorübergehend nicht (abgeleitet in `filteredLibraryProvider`, Filter-Icon ohne Zahl). Der gespeicherte Filter wird nicht verändert und gilt nach dem Leeren der Suche wieder. Erst wenn auch ohne Filter nichts trifft, folgen TMDB und KI.
 - Die Kopfzeile nennt die Zahl der angezeigten Titel („115 Titel“), nicht „n von m“.
 - Das Popup der drei Punkte in der Watchlist-Ansicht wird ein Bottom-Sheet im Stil des Eintragsmenüs; der Watchlist-Kopf ist eine Zeile.
-- Die Fortschrittsanzeige beim Aktivieren eines Alerts bleibt mindestens 1,8 Sekunden sichtbar.
+- Beim Aktivieren eines Alerts dreht eine Ladeanimation anstelle des Symbols der Kachel (mindestens 1 Sekunde), ohne Fortschrittskasten. Nur beim allerersten Aktivieren erklärt einmalig pro Gerät ein kurzer Satz, was passiert (`device.alert_explanation_seen`).
 
 ## Betrachtete Alternativen
 - **Filter dauerhaft zurücksetzen** – der Nutzer müsste sie neu setzen.

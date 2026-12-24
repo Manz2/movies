@@ -165,7 +165,7 @@ void main() {
   setUp(
     () => prefs = FakePrefs()
       // Der Einführungshinweis der KI-Suche gilt als gesehen.
-      ..values[DeviceSettingsKeys.aiSearchIntroSeen] = true,
+      ..values[DeviceSettingsKeys.alertExplanationSeen] = true,
   );
 
   Future<void> deleteViaLongPress(WidgetTester tester, String title) async {

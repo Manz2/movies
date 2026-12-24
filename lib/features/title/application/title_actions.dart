@@ -38,15 +38,6 @@ enum TitleActionFeedbackKind {
   alertPermissionDenied,
 }
 
-/// Schritt beim Aktivieren eines Alerts, für die Fortschrittsanzeige.
-enum AlertEnableStep {
-  /// Die iOS-Berechtigung und das Geräte-Token werden angefragt.
-  permission,
-
-  /// Der Titel wird für dieses Gerät gespeichert.
-  storing,
-}
-
 @freezed
 abstract class TitleActionFeedback with _$TitleActionFeedback {
   const factory TitleActionFeedback({
@@ -61,7 +52,6 @@ abstract class TitleActionsState with _$TitleActionsState {
     TitleCommandError? lastError,
     TitleActionFeedback? lastFeedback,
     @Default(false) bool isTogglingAlert,
-    AlertEnableStep? alertStep,
     @Default(<MediaRef, double>{}) Map<MediaRef, double> pendingRatings,
   }) = _TitleActionsState;
 }
@@ -70,11 +60,11 @@ abstract class TitleActionsState with _$TitleActionsState {
 ///
 /// Alle Schreibvorgänge sind strikt UID-gebunden (`currentUidProvider`) und
 /// blockieren nicht auf ausstehende Server-Bestätigungen (ADR-0016).
-/// So lange bleibt die Fortschrittsanzeige beim Aktivieren eines Alerts
-/// mindestens sichtbar, damit man sie lesen kann. In Tests überschreibbar.
+/// So lange dreht die Ladeanimation der Alert-Kachel beim Aktivieren
+/// mindestens, damit man sie wahrnimmt. In Tests überschreibbar.
 @Riverpod(keepAlive: true)
 Duration alertStepMinimumDuration(Ref ref) =>
-    const Duration(milliseconds: 1800);
+    const Duration(milliseconds: 1000);
 
 @riverpod
 class TitleActions extends _$TitleActions {
@@ -245,6 +235,7 @@ class TitleActions extends _$TitleActions {
     final logger = ref.read(appLoggerProvider);
     state = state.copyWith(isTogglingAlert: true);
     final startedAt = ref.read(clockProvider).now();
+    var showedProgress = false;
 
     try {
       final currentToken = await _readTokenSilently(tokenService, logger);
@@ -274,7 +265,7 @@ class TitleActions extends _$TitleActions {
         return;
       }
 
-      state = state.copyWith(alertStep: AlertEnableStep.permission);
+      showedProgress = true;
       final token = await tokenService.getToken(requestPermission: true);
       if (!ref.mounted || ref.read(currentUidProvider) != uid) return;
 
@@ -283,7 +274,6 @@ class TitleActions extends _$TitleActions {
         return;
       }
 
-      state = state.copyWith(alertStep: AlertEnableStep.storing);
       ref.read(currentMessagingTokenProvider.notifier).recordToken(token);
       final latestAlert = _findAlert(media);
       if (latestAlert == null) {
@@ -307,13 +297,13 @@ class TitleActions extends _$TitleActions {
       _reportFailure(uid, Failure.unexpected(error, stackTrace), logger);
     } finally {
       // Ging es zu schnell, bleibt die Anzeige trotzdem eine Weile stehen.
-      if (ref.mounted && state.alertStep != null) {
+      if (ref.mounted && showedProgress) {
         final shown = ref.read(clockProvider).now().difference(startedAt);
         final rest = ref.read(alertStepMinimumDurationProvider) - shown;
         if (rest > Duration.zero) await Future<void>.delayed(rest);
       }
       if (ref.mounted && ref.read(currentUidProvider) == uid) {
-        state = state.copyWith(isTogglingAlert: false, alertStep: null);
+        state = state.copyWith(isTogglingAlert: false);
       }
     }
   }

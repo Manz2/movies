@@ -17,8 +17,8 @@ abstract class DeviceSettings with _$DeviceSettings {
     @Default(SortOption.added) SortOption defaultSort,
     @Default(false) bool sortAscending,
 
-    /// Ob der Hinweis auf die KI-Suche auf diesem Gerät schon erschien.
-    @Default(false) bool aiSearchIntroSeen,
+    /// Ob die Erklärung zu Benachrichtigungen auf diesem Gerät schon erschien.
+    @Default(false) bool alertExplanationSeen,
 
     /// Zuletzt gewählte Watchlist auf diesem Gerät (nicht am Konto). Die IDs
     /// sind je Konto vergeben; passt keine, gilt die erste Liste.
@@ -39,7 +39,7 @@ abstract final class DeviceSettingsKeys {
   static const sortAscending = 'device.sort_ascending';
   static const authRegisteredUids = 'device.auth_registered_uids';
   static const authPromptedUids = 'device.auth_prompted_uids';
-  static const aiSearchIntroSeen = 'device.ai_search_intro_seen';
+  static const alertExplanationSeen = 'device.alert_explanation_seen';
   static const selectedWatchlistId = 'device.selected_watchlist_id';
 
   static const all = {
@@ -50,7 +50,7 @@ abstract final class DeviceSettingsKeys {
     sortAscending,
     authRegisteredUids,
     authPromptedUids,
-    aiSearchIntroSeen,
+    alertExplanationSeen,
     selectedWatchlistId,
   };
 }
@@ -140,8 +140,8 @@ class DeviceSettingsNotifier extends _$DeviceSettingsNotifier {
         SortOption.added,
       ),
       sortAscending: prefs.getBool(DeviceSettingsKeys.sortAscending) ?? false,
-      aiSearchIntroSeen:
-          prefs.getBool(DeviceSettingsKeys.aiSearchIntroSeen) ?? false,
+      alertExplanationSeen:
+          prefs.getBool(DeviceSettingsKeys.alertExplanationSeen) ?? false,
       selectedWatchlistId: prefs.getString(
         DeviceSettingsKeys.selectedWatchlistId,
       ),
@@ -160,10 +160,10 @@ class DeviceSettingsNotifier extends _$DeviceSettingsNotifier {
     await _prefs.setDouble(DeviceSettingsKeys.fontSize, size);
   }
 
-  /// Merkt sich, dass der Hinweis auf die KI-Suche erschienen ist.
-  Future<void> markAiSearchIntroSeen() async {
-    state = state.copyWith(aiSearchIntroSeen: true);
-    await _prefs.setBool(DeviceSettingsKeys.aiSearchIntroSeen, true);
+  /// Merkt sich, dass die Erklärung zu Benachrichtigungen erschienen ist.
+  Future<void> markAlertExplanationSeen() async {
+    state = state.copyWith(alertExplanationSeen: true);
+    await _prefs.setBool(DeviceSettingsKeys.alertExplanationSeen, true);
   }
 
   /// Merkt sich die gewählte Watchlist auf diesem Gerät; `null` vergisst sie.

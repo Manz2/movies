@@ -37,7 +37,7 @@ sequenceDiagram
 - **Je Begriff ein Aufruf:** Das Ergebnis bleibt, solange der Screen lebt, im Provider. Erneutes Tippen desselben Begriffs kostet nichts.
 
 ## Einführungshinweis
-Entfallen ([ADR-0031](../adr/0031-suche-ohne-hinweise-filter-pausieren.md)). `device.ai_search_intro_seen` bleibt als ungenutzter Schlüssel bestehen.
+Entfallen ([ADR-0031](../adr/0031-suche-ohne-hinweise-filter-pausieren.md)); der Schlüssel `device.ai_search_intro_seen` wird nicht mehr genutzt.
 
 ## Verantwortlichkeiten
 Die Function liefert **nur Titel (mit Jahr, Typ und kurzem Grund) und Personennamen**, nie IDs, Poster oder Beschreibungen. Die App löst jeden Vorschlag über den vorhandenen `TmdbClient` auf (`search/multi`, bei Personen der Treffer mit gleichem Namen, sonst der erste Personentreffer). Damit:
