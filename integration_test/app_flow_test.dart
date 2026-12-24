@@ -52,7 +52,6 @@ void main() {
 
     // Zurück zur Bibliothek.
     await _tap(tester, find.byType(BackButton));
-    await _tap(tester, find.byType(BackButton));
     final row = find.byKey(const ValueKey('movie_268'));
     await _waitFor(tester, row);
     // Die Rückwärts-Animation muss durch sein, sonst gibt es den Titel doppelt.
