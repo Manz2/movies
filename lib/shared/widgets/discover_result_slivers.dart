@@ -197,7 +197,9 @@ class _PersonPortrait extends StatelessWidget {
     required this.placeholderLabel,
   });
 
-  static const _zoom = 1.45;
+  /// Gesichter sitzen in TMDB-Porträts im oberen Drittel; ohne Zoom, aber mit
+  /// Ausschnitt etwas oberhalb der Mitte.
+  static const _faceAlignment = Alignment(0, -0.45);
 
   final String? profilePath;
   final double size;
@@ -214,17 +216,11 @@ class _PersonPortrait extends StatelessWidget {
       borderRadius: hasPhoto
           ? BorderRadius.zero
           : BorderRadius.all(Radius.circular(size)),
-      alignment: Alignment.topCenter,
+      alignment: _faceAlignment,
       placeholderIcon: Icons.person_outline,
       placeholderLabel: placeholderLabel,
     );
     if (!hasPhoto) return image;
-    return ClipOval(
-      child: Transform.scale(
-        scale: _zoom,
-        alignment: Alignment.topCenter,
-        child: image,
-      ),
-    );
+    return ClipOval(child: image);
   }
 }
