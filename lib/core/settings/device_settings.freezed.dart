@@ -15,8 +15,8 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$DeviceSettings {
 
- AppDesign get design; double get fontSize; SortOption get defaultSort; bool get sortAscending;/// Ob der Hinweis auf die KI-Suche auf diesem Gerät schon erschien.
- bool get aiSearchIntroSeen;/// Zuletzt gewählte Watchlist auf diesem Gerät (nicht am Konto). Die IDs
+ AppDesign get design; double get fontSize; SortOption get defaultSort; bool get sortAscending;/// Ob die Erklärung zu Benachrichtigungen auf diesem Gerät schon erschien.
+ bool get alertExplanationSeen;/// Zuletzt gewählte Watchlist auf diesem Gerät (nicht am Konto). Die IDs
 /// sind je Konto vergeben; passt keine, gilt die erste Liste.
  String? get selectedWatchlistId;
 /// Create a copy of DeviceSettings
@@ -30,20 +30,20 @@ $DeviceSettingsCopyWith<DeviceSettings> get copyWith => _$DeviceSettingsCopyWith
 @override
 bool operator ==(Object other) {
   final _this = this as DeviceSettings;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is DeviceSettings&&(identical(other.design, _this.design) || other.design == _this.design)&&(identical(other.fontSize, _this.fontSize) || other.fontSize == _this.fontSize)&&(identical(other.defaultSort, _this.defaultSort) || other.defaultSort == _this.defaultSort)&&(identical(other.sortAscending, _this.sortAscending) || other.sortAscending == _this.sortAscending)&&(identical(other.aiSearchIntroSeen, _this.aiSearchIntroSeen) || other.aiSearchIntroSeen == _this.aiSearchIntroSeen)&&(identical(other.selectedWatchlistId, _this.selectedWatchlistId) || other.selectedWatchlistId == _this.selectedWatchlistId));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is DeviceSettings&&(identical(other.design, _this.design) || other.design == _this.design)&&(identical(other.fontSize, _this.fontSize) || other.fontSize == _this.fontSize)&&(identical(other.defaultSort, _this.defaultSort) || other.defaultSort == _this.defaultSort)&&(identical(other.sortAscending, _this.sortAscending) || other.sortAscending == _this.sortAscending)&&(identical(other.alertExplanationSeen, _this.alertExplanationSeen) || other.alertExplanationSeen == _this.alertExplanationSeen)&&(identical(other.selectedWatchlistId, _this.selectedWatchlistId) || other.selectedWatchlistId == _this.selectedWatchlistId));
 }
 
 
 @override
 int get hashCode {
   final _this = this as DeviceSettings;
-  return Object.hash(runtimeType,_this.design,_this.fontSize,_this.defaultSort,_this.sortAscending,_this.aiSearchIntroSeen,_this.selectedWatchlistId);
+  return Object.hash(runtimeType,_this.design,_this.fontSize,_this.defaultSort,_this.sortAscending,_this.alertExplanationSeen,_this.selectedWatchlistId);
 }
 
 @override
 String toString() {
   final _this = this as DeviceSettings;
-  return 'DeviceSettings(design: ${_this.design}, fontSize: ${_this.fontSize}, defaultSort: ${_this.defaultSort}, sortAscending: ${_this.sortAscending}, aiSearchIntroSeen: ${_this.aiSearchIntroSeen}, selectedWatchlistId: ${_this.selectedWatchlistId})';
+  return 'DeviceSettings(design: ${_this.design}, fontSize: ${_this.fontSize}, defaultSort: ${_this.defaultSort}, sortAscending: ${_this.sortAscending}, alertExplanationSeen: ${_this.alertExplanationSeen}, selectedWatchlistId: ${_this.selectedWatchlistId})';
 }
 
 
@@ -54,7 +54,7 @@ abstract mixin class $DeviceSettingsCopyWith<$Res>  {
   factory $DeviceSettingsCopyWith(DeviceSettings value, $Res Function(DeviceSettings) _then) = _$DeviceSettingsCopyWithImpl;
 @useResult
 $Res call({
- AppDesign design, double fontSize, SortOption defaultSort, bool sortAscending, bool aiSearchIntroSeen, String? selectedWatchlistId
+ AppDesign design, double fontSize, SortOption defaultSort, bool sortAscending, bool alertExplanationSeen, String? selectedWatchlistId
 });
 
 
@@ -71,13 +71,13 @@ class _$DeviceSettingsCopyWithImpl<$Res>
 
 /// Create a copy of DeviceSettings
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? design = null,Object? fontSize = null,Object? defaultSort = null,Object? sortAscending = null,Object? aiSearchIntroSeen = null,Object? selectedWatchlistId = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? design = null,Object? fontSize = null,Object? defaultSort = null,Object? sortAscending = null,Object? alertExplanationSeen = null,Object? selectedWatchlistId = freezed,}) {
   return _then(DeviceSettings(
 design: null == design ? _self.design : design // ignore: cast_nullable_to_non_nullable
 as AppDesign,fontSize: null == fontSize ? _self.fontSize : fontSize // ignore: cast_nullable_to_non_nullable
 as double,defaultSort: null == defaultSort ? _self.defaultSort : defaultSort // ignore: cast_nullable_to_non_nullable
 as SortOption,sortAscending: null == sortAscending ? _self.sortAscending : sortAscending // ignore: cast_nullable_to_non_nullable
-as bool,aiSearchIntroSeen: null == aiSearchIntroSeen ? _self.aiSearchIntroSeen : aiSearchIntroSeen // ignore: cast_nullable_to_non_nullable
+as bool,alertExplanationSeen: null == alertExplanationSeen ? _self.alertExplanationSeen : alertExplanationSeen // ignore: cast_nullable_to_non_nullable
 as bool,selectedWatchlistId: freezed == selectedWatchlistId ? _self.selectedWatchlistId : selectedWatchlistId // ignore: cast_nullable_to_non_nullable
 as String?,
   ));
@@ -164,10 +164,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( AppDesign design,  double fontSize,  SortOption defaultSort,  bool sortAscending,  bool aiSearchIntroSeen,  String? selectedWatchlistId)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( AppDesign design,  double fontSize,  SortOption defaultSort,  bool sortAscending,  bool alertExplanationSeen,  String? selectedWatchlistId)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _DeviceSettings() when $default != null:
-return $default(_that.design,_that.fontSize,_that.defaultSort,_that.sortAscending,_that.aiSearchIntroSeen,_that.selectedWatchlistId);case _:
+return $default(_that.design,_that.fontSize,_that.defaultSort,_that.sortAscending,_that.alertExplanationSeen,_that.selectedWatchlistId);case _:
   return orElse();
 
 }
@@ -185,10 +185,10 @@ return $default(_that.design,_that.fontSize,_that.defaultSort,_that.sortAscendin
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( AppDesign design,  double fontSize,  SortOption defaultSort,  bool sortAscending,  bool aiSearchIntroSeen,  String? selectedWatchlistId)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( AppDesign design,  double fontSize,  SortOption defaultSort,  bool sortAscending,  bool alertExplanationSeen,  String? selectedWatchlistId)  $default,) {final _that = this;
 switch (_that) {
 case _DeviceSettings():
-return $default(_that.design,_that.fontSize,_that.defaultSort,_that.sortAscending,_that.aiSearchIntroSeen,_that.selectedWatchlistId);case _:
+return $default(_that.design,_that.fontSize,_that.defaultSort,_that.sortAscending,_that.alertExplanationSeen,_that.selectedWatchlistId);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -205,10 +205,10 @@ return $default(_that.design,_that.fontSize,_that.defaultSort,_that.sortAscendin
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( AppDesign design,  double fontSize,  SortOption defaultSort,  bool sortAscending,  bool aiSearchIntroSeen,  String? selectedWatchlistId)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( AppDesign design,  double fontSize,  SortOption defaultSort,  bool sortAscending,  bool alertExplanationSeen,  String? selectedWatchlistId)?  $default,) {final _that = this;
 switch (_that) {
 case _DeviceSettings() when $default != null:
-return $default(_that.design,_that.fontSize,_that.defaultSort,_that.sortAscending,_that.aiSearchIntroSeen,_that.selectedWatchlistId);case _:
+return $default(_that.design,_that.fontSize,_that.defaultSort,_that.sortAscending,_that.alertExplanationSeen,_that.selectedWatchlistId);case _:
   return null;
 
 }
@@ -220,15 +220,15 @@ return $default(_that.design,_that.fontSize,_that.defaultSort,_that.sortAscendin
 
 
 class _DeviceSettings implements DeviceSettings {
-  const _DeviceSettings({this.design = AppDesign.system, this.fontSize = DeviceSettings.defaultFontSize, this.defaultSort = SortOption.added, this.sortAscending = false, this.aiSearchIntroSeen = false, this.selectedWatchlistId});
+  const _DeviceSettings({this.design = AppDesign.system, this.fontSize = DeviceSettings.defaultFontSize, this.defaultSort = SortOption.added, this.sortAscending = false, this.alertExplanationSeen = false, this.selectedWatchlistId});
   
 
 @override@JsonKey() final  AppDesign design;
 @override@JsonKey() final  double fontSize;
 @override@JsonKey() final  SortOption defaultSort;
 @override@JsonKey() final  bool sortAscending;
-/// Ob der Hinweis auf die KI-Suche auf diesem Gerät schon erschien.
-@override@JsonKey() final  bool aiSearchIntroSeen;
+/// Ob die Erklärung zu Benachrichtigungen auf diesem Gerät schon erschien.
+@override@JsonKey() final  bool alertExplanationSeen;
 /// Zuletzt gewählte Watchlist auf diesem Gerät (nicht am Konto). Die IDs
 /// sind je Konto vergeben; passt keine, gilt die erste Liste.
 @override final  String? selectedWatchlistId;
@@ -243,18 +243,18 @@ _$DeviceSettingsCopyWith<_DeviceSettings> get copyWith => __$DeviceSettingsCopyW
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _DeviceSettings&&(identical(other.design, design) || other.design == design)&&(identical(other.fontSize, fontSize) || other.fontSize == fontSize)&&(identical(other.defaultSort, defaultSort) || other.defaultSort == defaultSort)&&(identical(other.sortAscending, sortAscending) || other.sortAscending == sortAscending)&&(identical(other.aiSearchIntroSeen, aiSearchIntroSeen) || other.aiSearchIntroSeen == aiSearchIntroSeen)&&(identical(other.selectedWatchlistId, selectedWatchlistId) || other.selectedWatchlistId == selectedWatchlistId));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _DeviceSettings&&(identical(other.design, design) || other.design == design)&&(identical(other.fontSize, fontSize) || other.fontSize == fontSize)&&(identical(other.defaultSort, defaultSort) || other.defaultSort == defaultSort)&&(identical(other.sortAscending, sortAscending) || other.sortAscending == sortAscending)&&(identical(other.alertExplanationSeen, alertExplanationSeen) || other.alertExplanationSeen == alertExplanationSeen)&&(identical(other.selectedWatchlistId, selectedWatchlistId) || other.selectedWatchlistId == selectedWatchlistId));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,design,fontSize,defaultSort,sortAscending,aiSearchIntroSeen,selectedWatchlistId);
+    return Object.hash(runtimeType,design,fontSize,defaultSort,sortAscending,alertExplanationSeen,selectedWatchlistId);
 }
 
 @override
 String toString() {
-    return 'DeviceSettings(design: $design, fontSize: $fontSize, defaultSort: $defaultSort, sortAscending: $sortAscending, aiSearchIntroSeen: $aiSearchIntroSeen, selectedWatchlistId: $selectedWatchlistId)';
+    return 'DeviceSettings(design: $design, fontSize: $fontSize, defaultSort: $defaultSort, sortAscending: $sortAscending, alertExplanationSeen: $alertExplanationSeen, selectedWatchlistId: $selectedWatchlistId)';
 }
 
 
@@ -265,7 +265,7 @@ abstract mixin class _$DeviceSettingsCopyWith<$Res> implements $DeviceSettingsCo
   factory _$DeviceSettingsCopyWith(_DeviceSettings value, $Res Function(_DeviceSettings) _then) = __$DeviceSettingsCopyWithImpl;
 @override @useResult
 $Res call({
- AppDesign design, double fontSize, SortOption defaultSort, bool sortAscending, bool aiSearchIntroSeen, String? selectedWatchlistId
+ AppDesign design, double fontSize, SortOption defaultSort, bool sortAscending, bool alertExplanationSeen, String? selectedWatchlistId
 });
 
 
@@ -282,13 +282,13 @@ class __$DeviceSettingsCopyWithImpl<$Res>
 
 /// Create a copy of DeviceSettings
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? design = null,Object? fontSize = null,Object? defaultSort = null,Object? sortAscending = null,Object? aiSearchIntroSeen = null,Object? selectedWatchlistId = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? design = null,Object? fontSize = null,Object? defaultSort = null,Object? sortAscending = null,Object? alertExplanationSeen = null,Object? selectedWatchlistId = freezed,}) {
   return _then(_DeviceSettings(
 design: null == design ? _self.design : design // ignore: cast_nullable_to_non_nullable
 as AppDesign,fontSize: null == fontSize ? _self.fontSize : fontSize // ignore: cast_nullable_to_non_nullable
 as double,defaultSort: null == defaultSort ? _self.defaultSort : defaultSort // ignore: cast_nullable_to_non_nullable
 as SortOption,sortAscending: null == sortAscending ? _self.sortAscending : sortAscending // ignore: cast_nullable_to_non_nullable
-as bool,aiSearchIntroSeen: null == aiSearchIntroSeen ? _self.aiSearchIntroSeen : aiSearchIntroSeen // ignore: cast_nullable_to_non_nullable
+as bool,alertExplanationSeen: null == alertExplanationSeen ? _self.alertExplanationSeen : alertExplanationSeen // ignore: cast_nullable_to_non_nullable
 as bool,selectedWatchlistId: freezed == selectedWatchlistId ? _self.selectedWatchlistId : selectedWatchlistId // ignore: cast_nullable_to_non_nullable
 as String?,
   ));

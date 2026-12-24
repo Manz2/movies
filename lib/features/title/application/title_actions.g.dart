@@ -12,8 +12,8 @@ part of 'title_actions.dart';
 ///
 /// Alle Schreibvorgänge sind strikt UID-gebunden (`currentUidProvider`) und
 /// blockieren nicht auf ausstehende Server-Bestätigungen (ADR-0016).
-/// So lange bleibt die Fortschrittsanzeige beim Aktivieren eines Alerts
-/// mindestens sichtbar, damit man sie lesen kann. In Tests überschreibbar.
+/// So lange dreht die Ladeanimation der Alert-Kachel beim Aktivieren
+/// mindestens, damit man sie wahrnimmt. In Tests überschreibbar.
 
 @ProviderFor(alertStepMinimumDuration)
 final alertStepMinimumDurationProvider = AlertStepMinimumDurationProvider._();
@@ -22,8 +22,8 @@ final alertStepMinimumDurationProvider = AlertStepMinimumDurationProvider._();
 ///
 /// Alle Schreibvorgänge sind strikt UID-gebunden (`currentUidProvider`) und
 /// blockieren nicht auf ausstehende Server-Bestätigungen (ADR-0016).
-/// So lange bleibt die Fortschrittsanzeige beim Aktivieren eines Alerts
-/// mindestens sichtbar, damit man sie lesen kann. In Tests überschreibbar.
+/// So lange dreht die Ladeanimation der Alert-Kachel beim Aktivieren
+/// mindestens, damit man sie wahrnimmt. In Tests überschreibbar.
 
 final class AlertStepMinimumDurationProvider
     extends $FunctionalProvider<Duration, Duration, Duration>
@@ -32,8 +32,8 @@ final class AlertStepMinimumDurationProvider
   ///
   /// Alle Schreibvorgänge sind strikt UID-gebunden (`currentUidProvider`) und
   /// blockieren nicht auf ausstehende Server-Bestätigungen (ADR-0016).
-  /// So lange bleibt die Fortschrittsanzeige beim Aktivieren eines Alerts
-  /// mindestens sichtbar, damit man sie lesen kann. In Tests überschreibbar.
+  /// So lange dreht die Ladeanimation der Alert-Kachel beim Aktivieren
+  /// mindestens, damit man sie wahrnimmt. In Tests überschreibbar.
   AlertStepMinimumDurationProvider._()
     : super(
         from: null,
@@ -68,7 +68,7 @@ final class AlertStepMinimumDurationProvider
 }
 
 String _$alertStepMinimumDurationHash() =>
-    r'e5f5f795070148e4c968592272ff9155a1c626e2';
+    r'11c9a9ea201dcd2c07aa74b174b2f97a34659fce';
 
 @ProviderFor(TitleActions)
 final titleActionsProvider = TitleActionsProvider._();
@@ -102,7 +102,7 @@ final class TitleActionsProvider
   }
 }
 
-String _$titleActionsHash() => r'd15f2f6ad0c420b231a0191fcb6ec0729fc366f7';
+String _$titleActionsHash() => r'aa6b1df095916bbd20a491b24f6e8cb1ae9a7af3';
 
 abstract class _$TitleActions extends $Notifier<TitleActionsState> {
   TitleActionsState build();

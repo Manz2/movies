@@ -567,7 +567,7 @@ as int,
 /// @nodoc
 mixin _$TitleActionsState {
 
- TitleCommandError? get lastError; TitleActionFeedback? get lastFeedback; bool get isTogglingAlert; AlertEnableStep? get alertStep; Map<MediaRef, double> get pendingRatings;
+ TitleCommandError? get lastError; TitleActionFeedback? get lastFeedback; bool get isTogglingAlert; Map<MediaRef, double> get pendingRatings;
 /// Create a copy of TitleActionsState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -579,20 +579,20 @@ $TitleActionsStateCopyWith<TitleActionsState> get copyWith => _$TitleActionsStat
 @override
 bool operator ==(Object other) {
   final _this = this as TitleActionsState;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is TitleActionsState&&(identical(other.lastError, _this.lastError) || other.lastError == _this.lastError)&&(identical(other.lastFeedback, _this.lastFeedback) || other.lastFeedback == _this.lastFeedback)&&(identical(other.isTogglingAlert, _this.isTogglingAlert) || other.isTogglingAlert == _this.isTogglingAlert)&&(identical(other.alertStep, _this.alertStep) || other.alertStep == _this.alertStep)&&const DeepCollectionEquality().equals(other.pendingRatings, _this.pendingRatings));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is TitleActionsState&&(identical(other.lastError, _this.lastError) || other.lastError == _this.lastError)&&(identical(other.lastFeedback, _this.lastFeedback) || other.lastFeedback == _this.lastFeedback)&&(identical(other.isTogglingAlert, _this.isTogglingAlert) || other.isTogglingAlert == _this.isTogglingAlert)&&const DeepCollectionEquality().equals(other.pendingRatings, _this.pendingRatings));
 }
 
 
 @override
 int get hashCode {
   final _this = this as TitleActionsState;
-  return Object.hash(runtimeType,_this.lastError,_this.lastFeedback,_this.isTogglingAlert,_this.alertStep,const DeepCollectionEquality().hash(_this.pendingRatings));
+  return Object.hash(runtimeType,_this.lastError,_this.lastFeedback,_this.isTogglingAlert,const DeepCollectionEquality().hash(_this.pendingRatings));
 }
 
 @override
 String toString() {
   final _this = this as TitleActionsState;
-  return 'TitleActionsState(lastError: ${_this.lastError}, lastFeedback: ${_this.lastFeedback}, isTogglingAlert: ${_this.isTogglingAlert}, alertStep: ${_this.alertStep}, pendingRatings: ${_this.pendingRatings})';
+  return 'TitleActionsState(lastError: ${_this.lastError}, lastFeedback: ${_this.lastFeedback}, isTogglingAlert: ${_this.isTogglingAlert}, pendingRatings: ${_this.pendingRatings})';
 }
 
 
@@ -603,7 +603,7 @@ abstract mixin class $TitleActionsStateCopyWith<$Res>  {
   factory $TitleActionsStateCopyWith(TitleActionsState value, $Res Function(TitleActionsState) _then) = _$TitleActionsStateCopyWithImpl;
 @useResult
 $Res call({
- TitleCommandError? lastError, TitleActionFeedback? lastFeedback, bool isTogglingAlert, AlertEnableStep? alertStep, Map<MediaRef, double> pendingRatings
+ TitleCommandError? lastError, TitleActionFeedback? lastFeedback, bool isTogglingAlert, Map<MediaRef, double> pendingRatings
 });
 
 
@@ -620,13 +620,12 @@ class _$TitleActionsStateCopyWithImpl<$Res>
 
 /// Create a copy of TitleActionsState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? lastError = freezed,Object? lastFeedback = freezed,Object? isTogglingAlert = null,Object? alertStep = freezed,Object? pendingRatings = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? lastError = freezed,Object? lastFeedback = freezed,Object? isTogglingAlert = null,Object? pendingRatings = null,}) {
   return _then(TitleActionsState(
 lastError: freezed == lastError ? _self.lastError : lastError // ignore: cast_nullable_to_non_nullable
 as TitleCommandError?,lastFeedback: freezed == lastFeedback ? _self.lastFeedback : lastFeedback // ignore: cast_nullable_to_non_nullable
 as TitleActionFeedback?,isTogglingAlert: null == isTogglingAlert ? _self.isTogglingAlert : isTogglingAlert // ignore: cast_nullable_to_non_nullable
-as bool,alertStep: freezed == alertStep ? _self.alertStep : alertStep // ignore: cast_nullable_to_non_nullable
-as AlertEnableStep?,pendingRatings: null == pendingRatings ? _self.pendingRatings : pendingRatings // ignore: cast_nullable_to_non_nullable
+as bool,pendingRatings: null == pendingRatings ? _self.pendingRatings : pendingRatings // ignore: cast_nullable_to_non_nullable
 as Map<MediaRef, double>,
   ));
 }
@@ -736,10 +735,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( TitleCommandError? lastError,  TitleActionFeedback? lastFeedback,  bool isTogglingAlert,  AlertEnableStep? alertStep,  Map<MediaRef, double> pendingRatings)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( TitleCommandError? lastError,  TitleActionFeedback? lastFeedback,  bool isTogglingAlert,  Map<MediaRef, double> pendingRatings)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _TitleActionsState() when $default != null:
-return $default(_that.lastError,_that.lastFeedback,_that.isTogglingAlert,_that.alertStep,_that.pendingRatings);case _:
+return $default(_that.lastError,_that.lastFeedback,_that.isTogglingAlert,_that.pendingRatings);case _:
   return orElse();
 
 }
@@ -757,10 +756,10 @@ return $default(_that.lastError,_that.lastFeedback,_that.isTogglingAlert,_that.a
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( TitleCommandError? lastError,  TitleActionFeedback? lastFeedback,  bool isTogglingAlert,  AlertEnableStep? alertStep,  Map<MediaRef, double> pendingRatings)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( TitleCommandError? lastError,  TitleActionFeedback? lastFeedback,  bool isTogglingAlert,  Map<MediaRef, double> pendingRatings)  $default,) {final _that = this;
 switch (_that) {
 case _TitleActionsState():
-return $default(_that.lastError,_that.lastFeedback,_that.isTogglingAlert,_that.alertStep,_that.pendingRatings);case _:
+return $default(_that.lastError,_that.lastFeedback,_that.isTogglingAlert,_that.pendingRatings);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -777,10 +776,10 @@ return $default(_that.lastError,_that.lastFeedback,_that.isTogglingAlert,_that.a
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( TitleCommandError? lastError,  TitleActionFeedback? lastFeedback,  bool isTogglingAlert,  AlertEnableStep? alertStep,  Map<MediaRef, double> pendingRatings)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( TitleCommandError? lastError,  TitleActionFeedback? lastFeedback,  bool isTogglingAlert,  Map<MediaRef, double> pendingRatings)?  $default,) {final _that = this;
 switch (_that) {
 case _TitleActionsState() when $default != null:
-return $default(_that.lastError,_that.lastFeedback,_that.isTogglingAlert,_that.alertStep,_that.pendingRatings);case _:
+return $default(_that.lastError,_that.lastFeedback,_that.isTogglingAlert,_that.pendingRatings);case _:
   return null;
 
 }
@@ -792,13 +791,12 @@ return $default(_that.lastError,_that.lastFeedback,_that.isTogglingAlert,_that.a
 
 
 class _TitleActionsState implements TitleActionsState {
-  const _TitleActionsState({this.lastError, this.lastFeedback, this.isTogglingAlert = false, this.alertStep,  Map<MediaRef, double> pendingRatings = const <MediaRef, double>{}}): _pendingRatings = pendingRatings;
+  const _TitleActionsState({this.lastError, this.lastFeedback, this.isTogglingAlert = false,  Map<MediaRef, double> pendingRatings = const <MediaRef, double>{}}): _pendingRatings = pendingRatings;
   
 
 @override final  TitleCommandError? lastError;
 @override final  TitleActionFeedback? lastFeedback;
 @override@JsonKey() final  bool isTogglingAlert;
-@override final  AlertEnableStep? alertStep;
  final  Map<MediaRef, double> _pendingRatings;
 @override@JsonKey() Map<MediaRef, double> get pendingRatings {
   if (_pendingRatings is EqualUnmodifiableMapView) return _pendingRatings;
@@ -817,18 +815,18 @@ _$TitleActionsStateCopyWith<_TitleActionsState> get copyWith => __$TitleActionsS
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _TitleActionsState&&(identical(other.lastError, lastError) || other.lastError == lastError)&&(identical(other.lastFeedback, lastFeedback) || other.lastFeedback == lastFeedback)&&(identical(other.isTogglingAlert, isTogglingAlert) || other.isTogglingAlert == isTogglingAlert)&&(identical(other.alertStep, alertStep) || other.alertStep == alertStep)&&const DeepCollectionEquality().equals(other.pendingRatings, _pendingRatings));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _TitleActionsState&&(identical(other.lastError, lastError) || other.lastError == lastError)&&(identical(other.lastFeedback, lastFeedback) || other.lastFeedback == lastFeedback)&&(identical(other.isTogglingAlert, isTogglingAlert) || other.isTogglingAlert == isTogglingAlert)&&const DeepCollectionEquality().equals(other.pendingRatings, _pendingRatings));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,lastError,lastFeedback,isTogglingAlert,alertStep,const DeepCollectionEquality().hash(_pendingRatings));
+    return Object.hash(runtimeType,lastError,lastFeedback,isTogglingAlert,const DeepCollectionEquality().hash(_pendingRatings));
 }
 
 @override
 String toString() {
-    return 'TitleActionsState(lastError: $lastError, lastFeedback: $lastFeedback, isTogglingAlert: $isTogglingAlert, alertStep: $alertStep, pendingRatings: $pendingRatings)';
+    return 'TitleActionsState(lastError: $lastError, lastFeedback: $lastFeedback, isTogglingAlert: $isTogglingAlert, pendingRatings: $pendingRatings)';
 }
 
 
@@ -839,7 +837,7 @@ abstract mixin class _$TitleActionsStateCopyWith<$Res> implements $TitleActionsS
   factory _$TitleActionsStateCopyWith(_TitleActionsState value, $Res Function(_TitleActionsState) _then) = __$TitleActionsStateCopyWithImpl;
 @override @useResult
 $Res call({
- TitleCommandError? lastError, TitleActionFeedback? lastFeedback, bool isTogglingAlert, AlertEnableStep? alertStep, Map<MediaRef, double> pendingRatings
+ TitleCommandError? lastError, TitleActionFeedback? lastFeedback, bool isTogglingAlert, Map<MediaRef, double> pendingRatings
 });
 
 
@@ -856,13 +854,12 @@ class __$TitleActionsStateCopyWithImpl<$Res>
 
 /// Create a copy of TitleActionsState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? lastError = freezed,Object? lastFeedback = freezed,Object? isTogglingAlert = null,Object? alertStep = freezed,Object? pendingRatings = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? lastError = freezed,Object? lastFeedback = freezed,Object? isTogglingAlert = null,Object? pendingRatings = null,}) {
   return _then(_TitleActionsState(
 lastError: freezed == lastError ? _self.lastError : lastError // ignore: cast_nullable_to_non_nullable
 as TitleCommandError?,lastFeedback: freezed == lastFeedback ? _self.lastFeedback : lastFeedback // ignore: cast_nullable_to_non_nullable
 as TitleActionFeedback?,isTogglingAlert: null == isTogglingAlert ? _self.isTogglingAlert : isTogglingAlert // ignore: cast_nullable_to_non_nullable
-as bool,alertStep: freezed == alertStep ? _self.alertStep : alertStep // ignore: cast_nullable_to_non_nullable
-as AlertEnableStep?,pendingRatings: null == pendingRatings ? _self._pendingRatings : pendingRatings // ignore: cast_nullable_to_non_nullable
+as bool,pendingRatings: null == pendingRatings ? _self._pendingRatings : pendingRatings // ignore: cast_nullable_to_non_nullable
 as Map<MediaRef, double>,
   ));
 }

@@ -17,6 +17,7 @@ import 'package:movies/core/error/failure.dart';
 import 'package:movies/core/firebase/firebase_providers.dart';
 import 'package:movies/core/firebase/messaging_token_service.dart';
 import 'package:movies/core/network/tmdb_client.dart';
+import 'package:movies/core/settings/device_settings.dart';
 import 'package:movies/core/time/clock_provider.dart';
 import 'package:movies/features/auth/application/auth_providers.dart';
 import 'package:movies/features/auth/domain/auth_user.dart';
@@ -40,6 +41,7 @@ import 'package:movies/shared/widgets/hero_header.dart';
 import 'package:movies/shared/widgets/star_rating_input.dart';
 
 import '../../../helpers/animations.dart';
+import '../../../helpers/fake_prefs.dart';
 
 class _MockTmdbClient extends Mock implements TmdbClient {}
 
@@ -197,6 +199,7 @@ void main() {
       ProviderScope(
         overrides: [
           alertStepMinimumDurationProvider.overrideWithValue(Duration.zero),
+          sharedPreferencesProvider.overrideWithValue(FakePrefs()),
           firestoreProvider.overrideWithValue(firestore),
           trailerPlayerProvider.overrideWithValue(
             playerBuilder ??
@@ -864,6 +867,11 @@ void main() {
       await tester.tap(find.text('Benachrichtigen'));
       await tester.pumpAndSettle();
       expect(find.text('Benachrichtigung aktiv'), findsOneWidget);
+      // Beim ersten Aktivieren erklärt ein Satz, was passiert.
+      expect(
+        find.textContaining('Du bekommst eine Mitteilung'),
+        findsOneWidget,
+      );
 
       var alertsSnap = await tester.runAsync(
         () => firestore.collection('users/user-a/alerts').get(),

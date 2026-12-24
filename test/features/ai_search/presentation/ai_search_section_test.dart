@@ -114,7 +114,7 @@ void main() {
           sharedPreferencesProvider.overrideWithValue(
             prefs ??
                 (FakePrefs()
-                  ..values[DeviceSettingsKeys.aiSearchIntroSeen] = true),
+                  ..values[DeviceSettingsKeys.alertExplanationSeen] = true),
           ),
           libraryProvider.overrideWithValue(AsyncData(libraryEntries)),
           aiSearchProvider.overrideWith((ref, query) => ai(query)),

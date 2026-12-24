@@ -14,7 +14,6 @@ import '../../../shared/widgets/inline_notice.dart';
 import '../../../shared/widgets/meta_chip.dart';
 import '../../../shared/widgets/poster_image.dart';
 import '../../../shared/widgets/star_rating_input.dart';
-import '../application/title_actions.dart' show AlertEnableStep;
 import 'title_labels.dart';
 
 /// Abstand zwischen den Abschnitten der Detailseite.
@@ -205,7 +204,8 @@ class TitleActionsSection extends StatefulWidget {
     required this.isAlertActive,
     required this.isAlertDenied,
     required this.isTogglingAlert,
-    this.alertStep,
+    required this.showAlertExplanation,
+    required this.onDismissAlertExplanation,
     required this.onAddToLibrary,
     required this.onUndoAddToLibrary,
     required this.onOpenWatchlists,
@@ -225,8 +225,9 @@ class TitleActionsSection extends StatefulWidget {
   final bool isAlertDenied;
   final bool isTogglingAlert;
 
-  /// Aktueller Schritt beim Aktivieren eines Alerts, sonst `null`.
-  final AlertEnableStep? alertStep;
+  /// Zeigt einmalig pro Gerät, was beim Aktivieren passiert.
+  final bool showAlertExplanation;
+  final VoidCallback onDismissAlertExplanation;
   final VoidCallback onAddToLibrary;
   final VoidCallback onUndoAddToLibrary;
   final VoidCallback onOpenWatchlists;
@@ -329,14 +330,20 @@ class _TitleActionsSectionState extends State<TitleActionsSection> {
                     : l10n.titleAlertEnable,
                 selected: widget.isAlertActive && !denied,
                 error: denied,
+                loading: widget.isTogglingAlert,
                 onTap: widget.isTogglingAlert ? null : widget.onToggleAlert,
               ),
             ),
           ],
         ),
-        if (widget.alertStep case final step?) ...[
+        if (widget.showAlertExplanation) ...[
           const SizedBox(height: 10),
-          _AlertProgress(step: step),
+          InlineNotice(
+            message: l10n.titleAlertExplanation,
+            tone: InlineNoticeTone.info,
+            dismissLabel: l10n.titleAlertExplanationDismiss,
+            onDismiss: widget.onDismissAlertExplanation,
+          ),
         ],
         if (denied) ...[
           const SizedBox(height: 10),
@@ -347,67 +354,6 @@ class _TitleActionsSectionState extends State<TitleActionsSection> {
           ),
         ],
       ],
-    );
-  }
-}
-
-/// Zeigt, was beim Aktivieren einer Benachrichtigung gerade passiert.
-class _AlertProgress extends StatelessWidget {
-  const _AlertProgress({required this.step});
-
-  final AlertEnableStep step;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final storing = step == AlertEnableStep.storing;
-    final rows = [
-      (l10n.titleAlertStepPermission, storing, !storing),
-      (l10n.titleAlertStepStore, false, storing),
-    ];
-    return Semantics(
-      liveRegion: true,
-      container: true,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: Theme.of(context).colorScheme.surfaceContainerHighest,
-          borderRadius: BorderRadius.circular(14),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.all(14),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                l10n.titleAlertProgressTitle,
-                style: Theme.of(context).textTheme.titleSmall,
-              ),
-              const SizedBox(height: 8),
-              for (final (label, done, active) in rows)
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 4),
-                  child: Row(
-                    children: [
-                      SizedBox.square(
-                        dimension: 18,
-                        child: done
-                            ? const Icon(Icons.check_circle, size: 18)
-                            : active
-                            ? const CircularProgressIndicator(strokeWidth: 2)
-                            : const Icon(
-                                Icons.radio_button_unchecked,
-                                size: 18,
-                              ),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(child: Text(label)),
-                    ],
-                  ),
-                ),
-            ],
-          ),
-        ),
-      ),
     );
   }
 }
@@ -495,6 +441,7 @@ class _ActionTile extends StatelessWidget {
     required this.onTap,
     this.selected = false,
     this.error = false,
+    this.loading = false,
   });
 
   final IconData icon;
@@ -503,6 +450,9 @@ class _ActionTile extends StatelessWidget {
 
   /// Die Aktion ist gescheitert; die Kachel trägt die Fehlerfarbe.
   final bool error;
+
+  /// Statt des Symbols dreht eine Ladeanimation an derselben Stelle.
+  final bool loading;
   final VoidCallback? onTap;
 
   @override
@@ -536,7 +486,18 @@ class _ActionTile extends StatelessWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(icon, size: 22, color: foreground),
+                SizedBox.square(
+                  dimension: 22,
+                  child: loading
+                      ? Padding(
+                          padding: const EdgeInsets.all(2),
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2.5,
+                            color: foreground,
+                          ),
+                        )
+                      : Icon(icon, size: 22, color: foreground),
+                ),
                 const SizedBox(height: 6),
                 Text(
                   label,

@@ -8,6 +8,7 @@ import '../../../app/router.dart';
 import '../../../core/domain/media_ref.dart';
 import '../../../core/domain/title.dart';
 import '../../../core/error/app_logger.dart';
+import '../../../core/settings/device_settings.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/hero_header.dart';
 import '../../../shared/widgets/home_app_bar_button.dart';
@@ -63,6 +64,9 @@ class _TitleDetailsScreenState extends ConsumerState<TitleDetailsScreen> {
 
   /// Das Gerät hat Benachrichtigungen abgelehnt; die Kachel zeigt das.
   var _alertDenied = false;
+
+  /// Die einmalige Erklärung zu Benachrichtigungen steht gerade da.
+  var _alertExplanation = false;
 
   @override
   void initState() {
@@ -220,9 +224,6 @@ class _TitleDetailsScreenState extends ConsumerState<TitleDetailsScreen> {
     final isOnWatchlist = ref.watch(
       isTitleOnWatchlistProvider(widget.mediaRef),
     );
-    final alertStep = ref.watch(
-      titleActionsProvider.select((state) => state.alertStep),
-    );
     final isTogglingAlert = ref.watch(
       titleActionsProvider.select((state) => state.isTogglingAlert),
     );
@@ -313,7 +314,9 @@ class _TitleDetailsScreenState extends ConsumerState<TitleDetailsScreen> {
                     isAlertActive: isAlertActive,
                     isAlertDenied: _alertDenied,
                     isTogglingAlert: isTogglingAlert,
-                    alertStep: alertStep,
+                    showAlertExplanation: _alertExplanation,
+                    onDismissAlertExplanation: () =>
+                        setState(() => _alertExplanation = false),
                     onDismissAlertDenied: () =>
                         setState(() => _alertDenied = false),
                     onAddToLibrary: () => ref
@@ -331,14 +334,26 @@ class _TitleDetailsScreenState extends ConsumerState<TitleDetailsScreen> {
                         posterPath: summary.posterPath,
                       ),
                     ),
-                    onToggleAlert: () => unawaited(
-                      ref
-                          .read(titleActionsProvider.notifier)
-                          .toggleAlert(
-                            media: widget.mediaRef,
-                            title: summary.title,
-                          ),
-                    ),
+                    onToggleAlert: () {
+                      // Beim allerersten Aktivieren erklärt ein Satz, was passiert.
+                      final settings = ref.read(deviceSettingsProvider);
+                      if (!isAlertActive && !settings.alertExplanationSeen) {
+                        setState(() => _alertExplanation = true);
+                        unawaited(
+                          ref
+                              .read(deviceSettingsProvider.notifier)
+                              .markAlertExplanationSeen(),
+                        );
+                      }
+                      unawaited(
+                        ref
+                            .read(titleActionsProvider.notifier)
+                            .toggleAlert(
+                              media: widget.mediaRef,
+                              title: summary.title,
+                            ),
+                      );
+                    },
                   ),
                   if (trailerId != null) ...[
                     const SizedBox(height: 10),
