@@ -80,6 +80,13 @@ abstract class LibraryFilter with _$LibraryFilter {
 
   bool get hasSearchQuery => searchQuery.trim().isNotEmpty;
 
+  /// Dieselbe Suche und Sortierung, aber ohne die gewählten Filter.
+  LibraryFilter withoutFilters() => LibraryFilter(
+    searchQuery: searchQuery,
+    sortBy: sortBy,
+    ascending: ascending,
+  );
+
   bool get hasActiveCriteria => hasActiveFilters || hasSearchQuery;
 
   int get activeFilterCount {

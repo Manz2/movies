@@ -20,7 +20,7 @@ sequenceDiagram
         T-->>D: Titel und Personen
         D-->>U: normale Treffer
     else keine Treffer
-        D-->>U: Hinweis, Leiste mit KI-Rand, Platzhalter
+        D-->>U: Leiste mit KI-Rand, Platzhalter
         D->>F: aiSearch(query)
         F->>F: Anmeldung prüfen, Tageslimit prüfen
         F->>G: Anfrage mit festem Schema
@@ -37,11 +37,7 @@ sequenceDiagram
 - **Je Begriff ein Aufruf:** Das Ergebnis bleibt, solange der Screen lebt, im Provider. Erneutes Tippen desselben Begriffs kostet nichts.
 
 ## Einführungshinweis
-Beim ersten Besuch der Bibliothek nach dem Update weist eine kleine Sprechblase über der Suchleiste auf die KI-Suche hin: „Die Suche versteht dich jetzt. Beschreib einfach, was du sehen willst. Tippfehler sind kein Problem.“ Ihre Spitze zeigt auf das KI-Zeichen der Suchleiste, der Rand trägt den KI-Verlauf.
-- **Einmal pro Gerät:** `AiSearchIntro` (`features/ai_search/presentation/`) erscheint 0,9 s nach dem Öffnen und setzt sofort `device.ai_search_intro_seen` ([Datenmodell](03-data-model.md)). Sie kommt auch nach einem Neustart nicht wieder, selbst wenn der Nutzer sie nicht bedient hat. Die Einstellung gilt pro Gerät und nicht pro Konto, wie Design und Sortierung.
-- **Bedienung:** Das Beispiel „Weihnachtsfilm mit Tom Hanks“ ist antippbar, es landet im Suchfeld und startet die Suche. „Verstanden“ schließt die Blase. Sie verschwindet auch, sobald der Nutzer selbst tippt, und erscheint dann nicht wieder.
-- **Bewegung:** Die Blase wächst in 0,4 s aus der Suchleiste heraus (Skalierung und Überblendung, keine Kurve mit Überschwingen). Bei abgeschalteten Animationen erscheint sie sofort.
-- **Texte** stehen in den ARB-Dateien (`aiSearchIntro*`).
+Entfallen ([ADR-0031](../adr/0031-suche-ohne-hinweise-filter-pausieren.md)). `device.ai_search_intro_seen` bleibt als ungenutzter Schlüssel bestehen.
 
 ## Verantwortlichkeiten
 Die Function liefert **nur Titel (mit Jahr, Typ und kurzem Grund) und Personennamen**, nie IDs, Poster oder Beschreibungen. Die App löst jeden Vorschlag über den vorhandenen `TmdbClient` auf (`search/multi`, bei Personen der Treffer mit gleichem Namen, sonst der erste Personentreffer). Damit:
@@ -57,12 +53,12 @@ Neues Feature nach der [Schichtenregel](02-structure-and-layers.md):
 | `domain` | `AiSuggestion` (`title`, `year`, `MediaType`, `reason`), `AiInterpretation` (`kind`, `label`), `AiSearchResult` (Antwort der Function), `AiSearchOutcome`/`AiSearchHit` (nach der TMDB-Auflösung), Interface `AiSearchRepository`. Kein Flutter, kein Firebase. |
 | `data` | `FirebaseAiSearchRepository` ruft die Callable über `cloud_functions` auf. Das Antwort-DTO verlässt `data/` nicht. Fehler werden zu `Failure`. |
 | `application` | `aiSearchProvider(query)` hängt von `currentUidProvider` und dem leeren Ergebnis von `discoverResultsProvider` ab, ruft das Repository auf und löst die Vorschläge über den `TmdbClient` zu `DiscoverTitle` auf (Reihenfolge der KI, Duplikate raus, Jahr als Entscheidungshilfe). |
-| `presentation` | `AiSearchSection` unter der Suchleiste der Bibliothek: Hinweisstreifen, Platzhalter, Kachelraster mit demselben Poster-Widget und `LibraryGlow` wie die Suche. Die Suchleiste bekommt den KI-Zustand. Alle Texte aus den ARB-Dateien. |
+| `presentation` | `AiSearchSection` unter der Suchleiste der Bibliothek: Platzhalter, Kachelraster mit demselben Poster-Widget und `LibraryGlow` wie die Suche. Die Suchleiste bekommt den KI-Zustand. Alle Texte aus den ARB-Dateien. |
 
 ## Oberfläche
 Umgesetzt in `lib/features/ai_search/presentation/` und im Suchfeld von `LibraryScreen`:
 - **Zuständigkeit:** `LibraryScreen` fragt `aiSearchActiveProvider` (`application/ai_search_providers.dart`: Begriff ab 3 Zeichen, Schalter aus, Titelsuche ohne Titel und Personen). Ist die KI zuständig und die Titelsuche leer, ersetzt `AiSearchSection` die Leere-Ansicht „Keine Treffer“; der Trefferzähler im Kopf entfällt dann.
-- **Zustände der Section:** Wartend zeigt sie den Hinweis „Das klingt nach einer Beschreibung“ (mit „Nur nach Titel suchen“), die Zeile „KI sucht passende Treffer …“ und ein Gerüst aus vier Kacheln. Mit Ergebnis steht der Streifen „Vorschläge der KI“ mit demselben Schalter, darunter die Lesart als Chips und die Titel über `DiscoverResultSlivers`, also dasselbe Poster-Widget (`PosterTitleTile`) und dasselbe `LibraryGlow` wie die normale Suche. Ein Tipp öffnet wie dort die Detailseite. Löst die KI nichts auf, erscheint eine eigene Leere-Ansicht. Springt die KI doch nicht an (`aiSearchProvider` liefert `null`), bleibt die normale Leere-Ansicht.
+- **Zustände der Section:** Wartend zeigt sie nur ein Gerüst aus vier Kacheln (für Screenreader mit der Ansage „KI sucht passende Treffer …“), bei geänderter Anfrage die alten Treffer abgedunkelt unter einem Fortschrittsbalken. Die Leiste mit KI-Zeichen und Rand und eine Zeile „Vorschläge der KI zu deiner Beschreibung“ in KI-Farbe zeigen den Zustand, weitere Hinweistexte gibt es nicht. Mit Ergebnis stehen die Lesart als Chips und die Titel über `DiscoverResultSlivers`, also dasselbe Poster-Widget (`PosterTitleTile`) und dasselbe `LibraryGlow` wie die normale Suche. Ein Tipp öffnet wie dort die Detailseite. Löst die KI nichts auf, erscheint eine eigene Leere-Ansicht. Springt die KI doch nicht an (`aiSearchProvider` liefert `null`), bleibt die normale Leere-Ansicht.
 - **Fehler:** Eine `InlineNotice` über der normalen Leere-Ansicht ([ADR-0024](../adr/0024-rueckmeldungen-ohne-snackbar.md)), keine Snackbar. „Erneut versuchen“ gibt es außer beim Tageslimit.
 - **Suchleiste:** Ist die KI zuständig, steht das KI-Zeichen statt der Lupe, und ein Verlaufsrand (`AiGradientFrame`) ersetzt den Fokusrand. Während der Suche läuft der Verlauf im Kreis. Bei abgeschalteten Animationen stehen Rand und Gerüst still.
 - **Farbe:** Lila gehört nur der KI. Es kommt aus `AppColors` (`ai`, `aiAccent`, `onAi`), in jedem der vier Designs gesetzt, nicht hart kodiert.
@@ -110,7 +106,7 @@ Keine Live-Aufrufe ([Teststrategie](09-testing.md)).
 - **Repository:** Abbildung der Callable-Fehler auf `AiFailure`/`NetworkFailure`.
 - **Vertrag Function ↔ App:** Die Fixture `test/fixtures/ai_search_response.json` prüft der Dart-Test des Repositories (DTO) und `functions/test/ai/contract.test.ts` (Schema der Function, Region `europe-west3`). Der Callable-Name `aiSearch` steht in beiden Tests.
 - **Provider:** Auslöser nur bei leerer Titelsuche, Tipppause (kein Aufruf bei Änderung des Begriffs vor Ablauf), Auflösung über Fake-TMDB, UID-Wechsel, Schalter „Nur nach Titel suchen“.
-- **Widget:** Der Einführungshinweis erscheint nur einmal pro Gerät, verschwindet bei „Verstanden“, Tippen und Beispiel und läuft auch mit Bewegung fehlerfrei. Das Suchfeld behält den Fokus, wenn der KI-Rand erscheint oder verschwindet, Hinweis, Platzhalter, Kacheln, Fehlerzustand, Tipp öffnet die Detailseite.
+- **Widget:** Das Suchfeld behält den Fokus, wenn der KI-Rand erscheint oder verschwindet, Platzhalter, Kacheln, Fehlerzustand, Tipp öffnet die Detailseite.
 - **Nicht abgedeckt:** Integrationstest mit echtem Modell. Der Emulator kann Gemini nicht ersetzen und ein Live-Aufruf wäre langsam, kostenpflichtig und nicht deterministisch. Die Lücke steht in [09-testing.md](09-testing.md) unter „Nicht abgedeckt“.
 
 ## Offene Punkte

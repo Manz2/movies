@@ -455,14 +455,10 @@ void main() {
       await tester.enterText(find.byType(TextField), 'Matrix');
       await tester.pump(const Duration(milliseconds: 350));
       await tester.pumpAndSettle();
-      // Ohne Treffer schwenkt die Suche in den Katalog; „Zurück“ zeigt den
-      // Leerzustand der Bibliothek.
-      await tester.tap(find.text(l10n.libraryCatalogBack));
-      await tester.pumpAndSettle();
-      expect(find.text(l10n.libraryNoMatchesTitle), findsOneWidget);
-      expect(find.text(l10n.libraryFilteredCount(0, 1)), findsOneWidget);
-
-      await tester.tap(find.text(l10n.libraryResetFilters));
+      // Ohne Treffer schwenkt die Suche in den Katalog; Leeren zeigt die
+      // Bibliothek wieder.
+      expect(find.text('Inception'), findsNothing);
+      await tester.enterText(find.byType(TextField), '');
       await tester.pumpAndSettle();
       expect(find.text('Inception'), findsOneWidget);
 
@@ -524,8 +520,8 @@ void main() {
 
       expect(find.text('Game of Thrones'), findsOneWidget);
       expect(find.text('Batman'), findsNothing);
-      // Die Kopfzeile nennt die Treffer im Verhältnis zur ganzen Bibliothek.
-      expect(find.text(l10n.libraryFilteredCount(1, 2)), findsOneWidget);
+      // Die Kopfzeile nennt die Zahl der sichtbaren Titel.
+      expect(find.text(l10n.libraryTotalCount(1)), findsOneWidget);
     },
   );
 
@@ -632,7 +628,11 @@ void main() {
       await search(tester, 'Andor');
 
       verify(() => tmdb.searchMulti('Andor')).called(1);
-      expect(find.text(l10n.libraryCatalogBannerTitle), findsOneWidget);
+      expect(find.byKey(const ValueKey('tv_83867')), findsOneWidget);
+      expect(
+        find.text('Nicht in deiner Bibliothek, Treffer aus TMDB'),
+        findsOneWidget,
+      );
       expect(find.text('Batman'), findsNothing);
       expect(find.text('Andor', skipOffstage: false), findsWidgets);
       expect(find.byIcon(Icons.public), findsOneWidget);
@@ -650,8 +650,9 @@ void main() {
       expect(find.text(l10n.librarySearchHint), findsOneWidget);
     });
 
-    testWidgets('leere Bibliothek: Suche zeigt sofort Katalogtreffer ohne '
-        '„Zurück“', (tester) async {
+    testWidgets('leere Bibliothek: Suche zeigt sofort Katalogtreffer', (
+      tester,
+    ) async {
       repo = _PendingWriteLibraryRepository(const []);
       await openLibrary(tester);
       expect(find.byType(TextField), findsOneWidget);
@@ -660,7 +661,6 @@ void main() {
 
       verify(() => tmdb.searchMulti('Andor')).called(1);
       expect(find.byKey(const ValueKey('tv_83867')), findsOneWidget);
-      expect(find.text(l10n.libraryCatalogBack), findsNothing);
     });
 
     testWidgets(
@@ -690,26 +690,31 @@ void main() {
       await search(tester, 'Batman');
 
       verifyNever(() => tmdb.searchMulti(any()));
-      expect(find.text(l10n.libraryCatalogBannerTitle), findsNothing);
       expect(find.byKey(const ValueKey('movie_268')), findsOneWidget);
     });
 
-    testWidgets(
-      'Zurück zeigt wieder die Bibliothek, neue Eingabe schwenkt neu',
-      (tester) async {
-        await openLibrary(tester);
-        await search(tester, 'Andor');
+    testWidgets('Filter ruhen, wenn die Suche nur ohne sie trifft, und kommen '
+        'mit leerer Suche zurück', (tester) async {
+      await openLibrary(tester);
+      await tester.tap(find.byTooltip(l10n.libraryOpenFilters));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(l10n.libraryFilterMediaType));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(l10n.libraryMediaTypeTvPlural));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(l10n.libraryFilterApply));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('movie_268')), findsNothing);
 
-        await tester.tap(find.text(l10n.libraryCatalogBack));
-        await tester.pumpAndSettle();
+      // Batman ist ein Film: Mit dem Serien-Filter gäbe es keinen Treffer.
+      await search(tester, 'Batman');
+      expect(find.byKey(const ValueKey('movie_268')), findsOneWidget);
+      verifyNever(() => tmdb.searchMulti(any()));
 
-        expect(find.text(l10n.libraryCatalogBannerTitle), findsNothing);
-        expect(find.text(l10n.libraryNoMatchesTitle), findsOneWidget);
-
-        await search(tester, 'Andors');
-        expect(find.text(l10n.libraryCatalogBannerTitle), findsOneWidget);
-      },
-    );
+      await tester.enterText(find.byType(TextField), '');
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('movie_268')), findsNothing);
+    });
 
     testWidgets('zeigt einen Hinweis, wenn auch der Katalog nichts findet', (
       tester,

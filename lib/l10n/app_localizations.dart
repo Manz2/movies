@@ -343,17 +343,23 @@ abstract class AppLocalizations {
   /// **'{count, plural, =0{0 Titel} =1{1 Titel} other{{count} Titel}}'**
   String libraryTotalCount(int count);
 
-  /// Trefferzahl bei aktiver Suche oder aktiven Filtern im Verhältnis zur Gesamtzahl.
-  ///
-  /// In de, this message translates to:
-  /// **'{shown} von {total, plural, =1{1 Titel} other{{total} Titeln}}'**
-  String libraryFilteredCount(int shown, int total);
-
   /// No description provided for @libraryOpenFilters.
   ///
   /// In de, this message translates to:
   /// **'Filter und Sortierung'**
   String get libraryOpenFilters;
+
+  /// No description provided for @librarySourceCatalog.
+  ///
+  /// In de, this message translates to:
+  /// **'Nicht in deiner Bibliothek, Treffer aus TMDB'**
+  String get librarySourceCatalog;
+
+  /// No description provided for @librarySourceAi.
+  ///
+  /// In de, this message translates to:
+  /// **'Vorschläge der KI zu deiner Beschreibung'**
+  String get librarySourceAi;
 
   /// No description provided for @librarySearchHint.
   ///
@@ -402,24 +408,6 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Filter zurücksetzen'**
   String get libraryResetFilters;
-
-  /// No description provided for @libraryCatalogBannerTitle.
-  ///
-  /// In de, this message translates to:
-  /// **'Nicht in deiner Bibliothek'**
-  String get libraryCatalogBannerTitle;
-
-  /// No description provided for @libraryCatalogBannerBody.
-  ///
-  /// In de, this message translates to:
-  /// **'Du siehst jetzt Treffer aus dem Katalog.'**
-  String get libraryCatalogBannerBody;
-
-  /// No description provided for @libraryCatalogBack.
-  ///
-  /// In de, this message translates to:
-  /// **'Zurück'**
-  String get libraryCatalogBack;
 
   /// No description provided for @libraryLoadErrorTitle.
   ///
@@ -1363,6 +1351,12 @@ abstract class AppLocalizations {
   /// **'Neue Watchlist'**
   String get watchlistsCreateAction;
 
+  /// No description provided for @watchlistsListMenuAction.
+  ///
+  /// In de, this message translates to:
+  /// **'Listenmenü'**
+  String get watchlistsListMenuAction;
+
   /// No description provided for @watchlistsCreateTitle.
   ///
   /// In de, this message translates to:
@@ -1591,65 +1585,11 @@ abstract class AppLocalizations {
   /// **'KI-Suche'**
   String get aiSearchBarLabel;
 
-  /// No description provided for @aiSearchIntroTitle.
-  ///
-  /// In de, this message translates to:
-  /// **'Die Suche versteht dich jetzt'**
-  String get aiSearchIntroTitle;
-
-  /// No description provided for @aiSearchIntroBody.
-  ///
-  /// In de, this message translates to:
-  /// **'Beschreib einfach, was du sehen willst. Tippfehler sind kein Problem.'**
-  String get aiSearchIntroBody;
-
-  /// No description provided for @aiSearchIntroExampleLabel.
-  ///
-  /// In de, this message translates to:
-  /// **'Probier es aus'**
-  String get aiSearchIntroExampleLabel;
-
-  /// No description provided for @aiSearchIntroExample.
-  ///
-  /// In de, this message translates to:
-  /// **'Weihnachtsfilm mit Tom Hanks'**
-  String get aiSearchIntroExample;
-
-  /// No description provided for @aiSearchIntroDismiss.
-  ///
-  /// In de, this message translates to:
-  /// **'Verstanden'**
-  String get aiSearchIntroDismiss;
-
-  /// No description provided for @aiSearchHintTitle.
-  ///
-  /// In de, this message translates to:
-  /// **'Das klingt nach einer Beschreibung'**
-  String get aiSearchHintTitle;
-
-  /// No description provided for @aiSearchHintBody.
-  ///
-  /// In de, this message translates to:
-  /// **'Die KI sucht passende Filme, Serien und Personen.'**
-  String get aiSearchHintBody;
-
-  /// No description provided for @aiSearchTitleOnly.
-  ///
-  /// In de, this message translates to:
-  /// **'Nur nach Titel suchen'**
-  String get aiSearchTitleOnly;
-
   /// No description provided for @aiSearchLoading.
   ///
   /// In de, this message translates to:
   /// **'KI sucht passende Treffer …'**
   String get aiSearchLoading;
-
-  /// No description provided for @aiSearchResultsHeading.
-  ///
-  /// In de, this message translates to:
-  /// **'Vorschläge der KI'**
-  String get aiSearchResultsHeading;
 
   /// No description provided for @aiSearchInterpretationLabel.
   ///

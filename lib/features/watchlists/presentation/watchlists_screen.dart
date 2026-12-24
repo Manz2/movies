@@ -75,6 +75,17 @@ class _WatchlistsScreenState extends ConsumerState<WatchlistsScreen> {
     }
   }
 
+  Future<void> _onListMenu(Watchlist list, String? uid) async {
+    final action = await showWatchlistListMenu(context, listName: list.name);
+    if (action == null || !mounted) return;
+    switch (action) {
+      case WatchlistListAction.rename:
+        await _onRenameWatchlist(list);
+      case WatchlistListAction.delete:
+        await _onDeleteWatchlist(list, uid);
+    }
+  }
+
   Future<void> _onCreateWatchlist() async {
     final uid = ref.read(currentUidProvider);
     final name = await showCreateWatchlistDialog(context);
@@ -211,12 +222,9 @@ class _WatchlistsScreenState extends ConsumerState<WatchlistsScreen> {
                           ? null
                           : l10n.watchlistsItemCount(itemCount),
                       onCreate: () => unawaited(_onCreateWatchlist()),
-                      onRename: active == null
+                      onOpenMenu: active == null
                           ? null
-                          : () => unawaited(_onRenameWatchlist(active)),
-                      onDelete: active == null
-                          ? null
-                          : () => unawaited(_onDeleteWatchlist(active, uid)),
+                          : () => unawaited(_onListMenu(active, uid)),
                     ),
                     if (lists.isNotEmpty)
                       _WatchlistSelectorBar(
@@ -329,24 +337,20 @@ class _WatchlistsScreenState extends ConsumerState<WatchlistsScreen> {
   }
 }
 
-enum _ListAction { rename, delete }
-
-/// Seitenkopf im Stil der Startseite: Zurück und Listenaktionen, darunter der
-/// große Titel mit der Anzahl der Einträge.
+/// Kompakter Seitenkopf: Zurück, Titel mit Anzahl und die Listenaktionen in
+/// einer Zeile.
 class _WatchlistsHeader extends StatelessWidget {
   const _WatchlistsHeader({
     required this.countLabel,
     required this.onCreate,
-    required this.onRename,
-    required this.onDelete,
+    required this.onOpenMenu,
   });
 
   final String? countLabel;
   final VoidCallback onCreate;
 
   /// `null`, solange keine Liste ausgewählt ist.
-  final VoidCallback? onRename;
-  final VoidCallback? onDelete;
+  final VoidCallback? onOpenMenu;
 
   @override
   Widget build(BuildContext context) {
@@ -354,73 +358,60 @@ class _WatchlistsHeader extends StatelessWidget {
     final theme = Theme.of(context);
     return SafeArea(
       bottom: false,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(8, 4, 8, 0),
-            child: Row(
-              children: [
-                if (Navigator.canPop(context)) const BackButton(),
-                const Spacer(),
-                IconButton(
-                  tooltip: l10n.watchlistsCreateAction,
-                  icon: const Icon(Icons.playlist_add),
-                  onPressed: onCreate,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(8, 4, 8, 4),
+        child: Row(
+          children: [
+            if (Navigator.canPop(context)) const BackButton(),
+            Expanded(
+              child: Padding(
+                padding: EdgeInsets.only(
+                  left: Navigator.canPop(context) ? 0 : 12,
                 ),
-                if (onRename != null && onDelete != null)
-                  PopupMenuButton<_ListAction>(
-                    icon: const Icon(Icons.more_horiz),
-                    onSelected: (action) => switch (action) {
-                      _ListAction.rename => onRename!(),
-                      _ListAction.delete => onDelete!(),
-                    },
-                    itemBuilder: (_) => [
-                      PopupMenuItem(
-                        value: _ListAction.rename,
-                        child: Text(l10n.watchlistsRenameAction),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.baseline,
+                  textBaseline: TextBaseline.alphabetic,
+                  children: [
+                    Flexible(
+                      child: Semantics(
+                        header: true,
+                        child: Text(
+                          l10n.watchlistsTitle,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.titleLarge?.copyWith(
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
                       ),
-                      PopupMenuItem(
-                        value: _ListAction.delete,
-                        child: Text(l10n.watchlistsDeleteAction),
+                    ),
+                    if (countLabel case final label?) ...[
+                      const SizedBox(width: 8),
+                      Text(
+                        label,
+                        maxLines: 1,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
                       ),
                     ],
-                  ),
-              ],
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 4, 20, 16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Semantics(
-                  header: true,
-                  child: Text(
-                    l10n.watchlistsTitle,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.headlineLarge?.copyWith(
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: -1,
-                      height: 1.05,
-                    ),
-                  ),
+                  ],
                 ),
-                if (countLabel case final label?)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 4),
-                    child: Text(
-                      label,
-                      style: theme.textTheme.bodyLarge?.copyWith(
-                        color: theme.colorScheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ),
-              ],
+              ),
             ),
-          ),
-        ],
+            IconButton(
+              tooltip: l10n.watchlistsCreateAction,
+              icon: const Icon(Icons.playlist_add),
+              onPressed: onCreate,
+            ),
+            if (onOpenMenu != null)
+              IconButton(
+                tooltip: l10n.watchlistsListMenuAction,
+                icon: const Icon(Icons.more_horiz),
+                onPressed: onOpenMenu,
+              ),
+          ],
+        ),
       ),
     );
   }

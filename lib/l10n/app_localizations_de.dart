@@ -156,18 +156,14 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String libraryFilteredCount(int shown, int total) {
-    String _temp0 = intl.Intl.pluralLogic(
-      total,
-      locale: localeName,
-      other: '$total Titeln',
-      one: '1 Titel',
-    );
-    return '$shown von $_temp0';
-  }
+  String get libraryOpenFilters => 'Filter und Sortierung';
 
   @override
-  String get libraryOpenFilters => 'Filter und Sortierung';
+  String get librarySourceCatalog =>
+      'Nicht in deiner Bibliothek, Treffer aus TMDB';
+
+  @override
+  String get librarySourceAi => 'Vorschläge der KI zu deiner Beschreibung';
 
   @override
   String get librarySearchHint => 'Suchen und hinzufügen';
@@ -194,16 +190,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get libraryResetFilters => 'Filter zurücksetzen';
-
-  @override
-  String get libraryCatalogBannerTitle => 'Nicht in deiner Bibliothek';
-
-  @override
-  String get libraryCatalogBannerBody =>
-      'Du siehst jetzt Treffer aus dem Katalog.';
-
-  @override
-  String get libraryCatalogBack => 'Zurück';
 
   @override
   String get libraryLoadErrorTitle => 'Bibliothek konnte nicht geladen werden';
@@ -751,6 +737,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get watchlistsCreateAction => 'Neue Watchlist';
 
   @override
+  String get watchlistsListMenuAction => 'Listenmenü';
+
+  @override
   String get watchlistsCreateTitle => 'Neue Watchlist anlegen';
 
   @override
@@ -877,36 +866,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get aiSearchBarLabel => 'KI-Suche';
 
   @override
-  String get aiSearchIntroTitle => 'Die Suche versteht dich jetzt';
-
-  @override
-  String get aiSearchIntroBody =>
-      'Beschreib einfach, was du sehen willst. Tippfehler sind kein Problem.';
-
-  @override
-  String get aiSearchIntroExampleLabel => 'Probier es aus';
-
-  @override
-  String get aiSearchIntroExample => 'Weihnachtsfilm mit Tom Hanks';
-
-  @override
-  String get aiSearchIntroDismiss => 'Verstanden';
-
-  @override
-  String get aiSearchHintTitle => 'Das klingt nach einer Beschreibung';
-
-  @override
-  String get aiSearchHintBody =>
-      'Die KI sucht passende Filme, Serien und Personen.';
-
-  @override
-  String get aiSearchTitleOnly => 'Nur nach Titel suchen';
-
-  @override
   String get aiSearchLoading => 'KI sucht passende Treffer …';
-
-  @override
-  String get aiSearchResultsHeading => 'Vorschläge der KI';
 
   @override
   String get aiSearchInterpretationLabel => 'Verstanden als';

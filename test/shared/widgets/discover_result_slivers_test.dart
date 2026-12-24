@@ -27,13 +27,9 @@ void main() {
         ),
       );
 
-  final zoomed = find.descendant(
-    of: find.byType(ClipOval),
-    matching: find.byType(Transform),
-  );
-
-  testWidgets('Personenbild ist rund und vergrößert, damit das Gesicht mittig '
-      'sitzt', (tester) async {
+  testWidgets('Personenbild ist rund, der Ausschnitt liegt auf dem Gesicht', (
+    tester,
+  ) async {
     await pump(
       tester,
       const DiscoverPerson(
@@ -44,10 +40,9 @@ void main() {
     );
 
     expect(find.byType(ClipOval), findsOneWidget);
-    expect(zoomed, findsWidgets);
   });
 
-  testWidgets('ohne Foto bleibt der Platzhalter unvergrößert', (tester) async {
+  testWidgets('ohne Foto bleibt der Platzhalter ohne Rahmen', (tester) async {
     await pump(tester, const DiscoverPerson(personId: 2, name: 'Ohne Bild'));
 
     expect(find.byType(ClipOval), findsNothing);

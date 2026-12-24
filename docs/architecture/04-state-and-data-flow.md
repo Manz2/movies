@@ -85,12 +85,12 @@ flowchart TB
 
 Findet die Suche der Startseite nichts, zeigt sie die Treffer der Katalogsuche, statt nur „Keine Treffer“ zu melden.
 
-1. `libraryCatalogQueryProvider` liefert den getrimmten Suchbegriff, solange die gefilterte Bibliothek leer ist (bei leerer Bibliothek sofort), kein Filter aktiv ist (sonst liegt der leere Treffer an den Filtern) und der Nutzer nicht „Zurück“ gewählt hat. Sonst ist er `null`.
+1. `libraryCatalogQueryProvider` liefert den getrimmten Suchbegriff, solange die gefilterte Bibliothek leer ist (bei leerer Bibliothek sofort). `filteredLibraryProvider` setzt dafür aktive Filter aus, wenn die Suche nur ohne sie trifft; der gespeicherte Filter bleibt dabei unverändert und gilt wieder, sobald die Suche leer ist (`libraryFiltersSuspendedProvider`, das Filter-Icon zeigt dann keine Zahl). Sonst ist der Begriff `null`. Der Katalogmodus hat keinen Hinweis und kein „Zurück“; Leeren der Suche führt in die Bibliothek ([ADR-0031](../adr/0031-suche-ohne-hinweise-filter-pausieren.md)).
 2. `LibraryScreen` übergibt den Begriff per `ref.listen` an `discoverQueryProvider` (`setQuery`, bei `null` `clear`). Der Debounce von 300 ms und das Verwerfen veralteter Antworten bleiben damit an einer Stelle.
 3. `libraryCatalogResultsProvider` ist `null` ohne Umschwenken, gilt als ladend, bis `discoverQueryProvider` den Begriff übernommen hat (kein aufblitzendes „Keine Treffer“), und liefert danach `discoverResultsProvider`.
-4. `LibraryCatalogDismissal` merkt sich den Begriff, bei dem „Zurück“ gewählt wurde. Ein anderer Begriff schwenkt wieder um; der Provider hängt an `currentUidProvider`.
+4. Den Zustand zeigen Farbe und Symbol der Suchleiste (Lupe, Weltkugel für den Katalog, KI-Zeichen mit Rand) und eine schlichte Zeile darunter in derselben Farbe („Nicht in deiner Bibliothek, Treffer aus TMDB“ bzw. „Vorschläge der KI zu deiner Beschreibung“). Weitere Hinweise gibt es nicht.
 5. Die Darstellung kommt aus `DiscoverResultSlivers` (`shared/widgets`). Bleibt auch der Katalog leer und `aiSearchActiveProvider` ist wahr, übernimmt `AiSearchSection` ([11](11-ai-search.md)); `aiLastOutcomeProvider` hält die letzten KI-Treffer, damit sie bei einer geänderten Anfrage abgedunkelt stehen bleiben, statt neu zu laden.
-6. „Suchen“ auf der Tastatur nimmt den Fokus vom Suchfeld, ein Tastatur-Knopf im Feld holt ihn zurück. Die Kopfzeile nennt bei aktiver Suche oder aktiven Filtern „n von m Titeln“.
+6. „Suchen“ auf der Tastatur nimmt den Fokus vom Suchfeld, ein Tastatur-Knopf im Feld holt ihn zurück. Die Kopfzeile nennt bei aktiver Suche oder aktiven Filtern die Zahl der angezeigten Titel („n Titel“).
 
 ## Detailseite, Discover & Person
 1. Navigation erfolgt **sofort** mit der `MediaRef` (`/title/movie/268`) bzw. Personen-ID (`/person/510`); vorhandene Daten aus `libraryEntryProvider(ref)` (Titel, Poster, Meta, Rating) werden sofort angezeigt.
@@ -127,7 +127,7 @@ Details: [11 – KI-Suche](11-ai-search.md). Alle Provider in `lib/features/ai_s
 | Art | Beispiele | Speicherort | Provider |
 |---|---|---|---|
 | Nutzerbezogen | aktuelle Watchlist | `users/{uid}.settings` | `userSettingsProvider` |
-| Gerätebezogen | Design (`AppDesign`), Schriftgröße, Standardsortierung und Richtung, Einführungshinweis zur KI-Suche gesehen | `SharedPreferencesWithCache` (Schlüssel `device.*`, Allowlist) | `deviceSettingsProvider` |
+| Gerätebezogen | Design (`AppDesign`), Schriftgröße, Standardsortierung und Richtung, Einführungshinweis zur KI-Suche gesehen (nicht mehr genutzt) | `SharedPreferencesWithCache` (Schlüssel `device.*`, Allowlist) | `deviceSettingsProvider` |
 | Gerätebezogen pro UID | Registrierte Konten und bereits angezeigte Bestätigungshinweise | `SharedPreferencesWithCache` (Auth-Schlüssel in der Geräte-Allowlist) | `verificationHistoryProvider` |
 
 Die Schriftgröße skaliert den Text app-weit zusätzlich zur Systemeinstellung (`MaterialApp.builder`, Basis 16).

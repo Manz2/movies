@@ -121,6 +121,11 @@ int libraryTotalCount(Ref ref) {
 /// [effectiveLibrarySortProvider]. Greift bei jeder Änderung auf die unveränderte
 /// Quellliste zu und blendet lokal weggewischte Einträge bis zum Stream-Abgleich
 /// sofort aus.
+///
+/// Findet die Suche mit den gewählten Filtern nichts, aber ohne sie etwas, gelten
+/// die Filter vorübergehend nicht ([libraryFiltersSuspendedProvider]). Der
+/// gespeicherte Filter bleibt unverändert und gilt wieder, sobald die Suche
+/// leer ist.
 @riverpod
 AsyncValue<List<LibraryEntry>> filteredLibrary(Ref ref) {
   final library = ref.watch(libraryProvider);
@@ -136,11 +141,35 @@ AsyncValue<List<LibraryEntry>> filteredLibrary(Ref ref) {
             for (final entry in entries)
               if (!pendingDeletions.contains(entry.ref)) entry,
           ];
-    return applyLibraryFilter(
+    List<LibraryEntry> apply(LibraryFilter value) => applyLibraryFilter(
       visible,
-      filter,
+      value,
       defaultSort: effectiveSort.sort,
       defaultAscending: effectiveSort.ascending,
     );
+    final result = apply(filter);
+    if (result.isNotEmpty ||
+        !filter.hasSearchQuery ||
+        !filter.hasActiveFilters) {
+      return result;
+    }
+    final relaxed = apply(filter.withoutFilters());
+    return relaxed.isNotEmpty ? relaxed : result;
   });
+}
+
+/// Die Suche ist aktiv, hat mit den gewählten Filtern nichts gefunden und zeigt
+/// deshalb Treffer ohne Filter.
+@riverpod
+bool libraryFiltersSuspended(Ref ref) {
+  final filter = ref.watch(libraryFilterProvider);
+  if (!filter.hasSearchQuery || !filter.hasActiveFilters) return false;
+  final shown = ref.watch(filteredLibraryProvider).value;
+  if (shown == null || shown.isEmpty) return false;
+  final library = ref.watch(libraryProvider).value;
+  if (library == null) return false;
+  // Gibt es mit den Filtern Treffer, wird nichts ausgesetzt.
+  return !library.any(
+    (entry) => applyLibraryFilter([entry], filter).isNotEmpty,
+  );
 }
