@@ -67,6 +67,7 @@ flowchart TB
 
 ## Schreibpfad
 - Direkte Schreiboperationen nutzen die Latency-Compensation und Offline-Queue des Firestore-SDKs. Watchlist-Items werden per `set` geschrieben. Die [Security Rules](06-security-and-multi-tenancy.md#security-rules-firestore) prüfen die Eltern-Watchlist bei der Synchronisierung.
+- Die gewählte Watchlist liegt in den Geräte-Einstellungen ([ADR-0028](../adr/0028-watchlist-auswahl-pro-geraet-und-nach-oben.md)). Die folgenden Zeilen zu `currentWatchlistId` beschreiben nur noch den Altbestand.
 - Settings-Commands übernehmen den aktuellen lokalen `UserSettings`-Stand des Aufrufers und schreiben `settings.currentWatchlistId` per `set` mit Merge; andere Felder im Dokument bleiben stehen. Bei Änderungen auf mehreren Geräten gewinnt der zuletzt synchronisierte Schreibvorgang.
 - Schreib-Futures bleiben offline bis zur Serverantwort offen. Die UI zeigt Änderungen aus dem lokalen Stream an und wartet für Anzeige und Bedienung nicht auf die Bestätigung. Sie behandelt spätere Schreibfehler asynchron. [ADR-0016](../adr/0016-offline-schreibpfade.md)
 - Nur `importLegacy` verwendet eine Transaktion. Sie benötigt eine Verbindung und ergänzt `currentWatchlistId` nur, wenn es fehlt. [ADR-0015](../adr/0015-alt-prefs-einmal-pro-geraet-uebernehmen.md)

@@ -9,17 +9,16 @@ import 'package:movies/core/domain/media_ref.dart';
 import 'package:movies/core/error/app_logger.dart';
 import 'package:movies/core/error/failure.dart';
 import 'package:movies/core/firebase/firebase_providers.dart';
+import 'package:movies/core/settings/device_settings.dart';
 import 'package:movies/core/time/clock_provider.dart';
 import 'package:movies/features/auth/application/auth_providers.dart';
 import 'package:movies/features/auth/domain/auth_user.dart';
-import 'package:movies/features/settings/application/user_settings_providers.dart';
-import 'package:movies/features/settings/data/user_settings_repository.dart';
-import 'package:movies/features/settings/domain/user_settings.dart';
 import 'package:movies/features/watchlists/application/watchlist_actions.dart';
 import 'package:movies/features/watchlists/application/watchlist_providers.dart';
 import 'package:movies/features/watchlists/data/watchlist_repository.dart';
 import 'package:movies/features/watchlists/domain/watchlist.dart';
 
+import '../../../helpers/fake_prefs.dart';
 import '../../../helpers/offline_firestore.dart';
 
 class _MockWatchlistRepository extends Mock implements WatchlistRepository {}
@@ -66,7 +65,7 @@ void main() {
     registerFallbackValue(_sampleItem(id: 1, title: 'Fallback'));
   });
 
-  test('activeWatchlist uses currentWatchlistId, respects requestedId, and falls back to first list', () async {
+  test('activeWatchlist uses the device selection, respects requestedId, and falls back to first list', () async {
     final firestore = OfflineFirestore();
     final repo = WatchlistRepository(firestore, 'a');
     final first = await repo.create(
@@ -80,6 +79,7 @@ void main() {
 
     final container = ProviderContainer.test(
       overrides: [
+        sharedPreferencesProvider.overrideWithValue(FakePrefs()),
         firestoreProvider.overrideWithValue(firestore),
         currentUidProvider.overrideWithValue('a'),
       ],
@@ -89,10 +89,9 @@ void main() {
       activeWatchlistProvider(requestedId: second.id),
       (_, _) {},
     );
-    container.listen(userSettingsProvider, (_, _) {});
     await _settle(container);
 
-    // Without currentWatchlistId, falls back to the first watchlist.
+    // Without a saved selection, falls back to the first watchlist.
     expect(container.read(activeWatchlistProvider()).requireValue, first);
     // Direct requestedId selects that watchlist.
     expect(
@@ -102,24 +101,22 @@ void main() {
       second,
     );
 
-    // Setting currentWatchlistId to second selects second by default.
-    await UserSettingsRepository(
-      firestore,
-      'a',
-    ).setCurrentWatchlist(second.id, current: const UserSettings());
+    // Die auf dem Gerät gemerkte Watchlist wird standardmäßig gewählt.
+    await container
+        .read(deviceSettingsProvider.notifier)
+        .setSelectedWatchlist(second.id);
     await _settle(container);
     expect(container.read(activeWatchlistProvider()).requireValue, second);
 
-    // Pointing currentWatchlistId to a deleted/non-existent ID falls back to first.
-    await UserSettingsRepository(
-      firestore,
-      'a',
-    ).setCurrentWatchlist('deleted-id', current: const UserSettings());
+    // Eine gemerkte ID, die es nicht (mehr) gibt, fällt auf die erste zurück.
+    await container
+        .read(deviceSettingsProvider.notifier)
+        .setSelectedWatchlist('deleted-id');
     await _settle(container);
     expect(container.read(activeWatchlistProvider()).requireValue, first);
   });
 
-  test('create, rename, and delete update watchlists and advance currentWatchlistId while preserving former sort fields', () async {
+  test('create, rename, and delete update watchlists and advance the device selection while the account document stays untouched', () async {
     final firestore = OfflineFirestore();
     await firestore.doc('users/a').set({
       'settings': {
@@ -132,6 +129,7 @@ void main() {
 
     final container = ProviderContainer.test(
       overrides: [
+        sharedPreferencesProvider.overrideWithValue(FakePrefs()),
         firestoreProvider.overrideWithValue(firestore),
         currentUidProvider.overrideWithValue('a'),
         clockProvider.overrideWithValue(Clock(() => now)),
@@ -139,7 +137,6 @@ void main() {
     );
     container.listen(visibleWatchlistsProvider, (_, _) {});
     container.listen(activeWatchlistProvider(), (_, _) {});
-    container.listen(userSettingsProvider, (_, _) {});
     container.listen(watchlistActionsProvider, (_, _) {});
     await _settle(container);
 
@@ -161,8 +158,8 @@ void main() {
     expect(first.createdAt.toUtc(), now);
     expect(container.read(activeWatchlistProvider()).requireValue, first);
     expect(
-      container.read(userSettingsProvider).requireValue,
-      UserSettings(currentWatchlistId: first.id),
+      container.read(deviceSettingsProvider).selectedWatchlistId,
+      first.id,
     );
 
     // Create second watchlist; it becomes active.
@@ -177,7 +174,7 @@ void main() {
     final second = listsAfterSecond[1];
     expect(container.read(activeWatchlistProvider()).requireValue, second);
     expect(
-      container.read(userSettingsProvider).requireValue.currentWatchlistId,
+      container.read(deviceSettingsProvider).selectedWatchlistId,
       second.id,
     );
 
@@ -190,7 +187,7 @@ void main() {
       'Serien 2026',
     );
 
-    // Delete active second watchlist -> currentWatchlistId advances to first.
+    // Delete active second watchlist -> the device selection advances to first.
     actions.deleteWatchlist(
       second.copyWith(name: 'Serien 2026'),
       activeWatchlistId: second.id,
@@ -200,21 +197,19 @@ void main() {
     expect(container.read(visibleWatchlistsProvider).requireValue, [first]);
     expect(container.read(activeWatchlistProvider()).requireValue, first);
     expect(
-      container.read(userSettingsProvider).requireValue,
-      UserSettings(currentWatchlistId: first.id),
+      container.read(deviceSettingsProvider).selectedWatchlistId,
+      first.id,
     );
 
-    // Delete last remaining watchlist -> currentWatchlistId resets to null.
+    // Delete last remaining watchlist -> the device selection resets to null.
     actions.deleteWatchlist(first, activeWatchlistId: first.id);
     await _settle(container);
 
     expect(container.read(visibleWatchlistsProvider).requireValue, isEmpty);
     expect(container.read(activeWatchlistProvider()).requireValue, isNull);
-    expect(
-      container.read(userSettingsProvider).requireValue,
-      const UserSettings(),
-    );
-    // The former sort fields stay in the document (ADR-0020).
+    expect(container.read(deviceSettingsProvider).selectedWatchlistId, isNull);
+    // Das Konto-Dokument bleibt unberührt: Die Auswahl liegt nur auf dem
+    // Gerät (ADR-0028), die früheren Sortierfelder bleiben (ADR-0020).
     expect((await firestore.doc('users/a').get()).data(), {
       'settings': {
         'defaultSort': 'year',
@@ -334,6 +329,7 @@ void main() {
 
     final container = ProviderContainer.test(
       overrides: [
+        sharedPreferencesProvider.overrideWithValue(FakePrefs()),
         authStateProvider.overrideWith((ref) => auth.stream),
         firestoreProvider.overrideWithValue(firestore),
       ],
@@ -394,13 +390,13 @@ void main() {
       await repo.putItem(list.id, item);
       final container = ProviderContainer.test(
         overrides: [
+          sharedPreferencesProvider.overrideWithValue(FakePrefs()),
           authStateProvider.overrideWith((_) => auth.stream),
           firestoreProvider.overrideWithValue(firestore),
         ],
       );
       container.listen(watchlistActionsProvider, (_, _) {});
       container.listen(visibleWatchlistItemsProvider(list.id), (_, _) {});
-      container.listen(userSettingsProvider, (_, _) {});
 
       auth.add(const AuthUser(uid: 'a', emailVerified: true));
       await _settle(container);
@@ -427,7 +423,7 @@ void main() {
         isEmpty,
       );
       expect(
-        container.read(userSettingsProvider).requireValue.currentWatchlistId,
+        container.read(deviceSettingsProvider).selectedWatchlistId,
         isNull,
       );
     },
@@ -449,6 +445,7 @@ void main() {
 
     final container = ProviderContainer.test(
       overrides: [
+        sharedPreferencesProvider.overrideWithValue(FakePrefs()),
         authStateProvider.overrideWith((ref) => auth.stream),
         appLoggerProvider.overrideWithValue(logger),
         watchlistRepositoryProvider.overrideWith(

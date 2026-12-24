@@ -106,12 +106,12 @@ class _ResultTile extends StatelessWidget {
         MediaType.tv => l10n.discoverMediaTypeTv,
       },
       if (summary.year case final year?) '$year',
-      if (summary.voteAverage > 0) '★ ${formatTmdbRating(summary.voteAverage)}',
     ].join(' · ');
     final tile = PosterTitleTile(
       posterPath: summary.posterPath,
       title: summary.title,
       subtitle: meta,
+      rating: summary.voteAverage,
       placeholderLabel: l10n.discoverNoImageLabel,
       onTap: onTap,
     );
@@ -123,6 +123,8 @@ class _ResultTile extends StatelessWidget {
       label: [
         summary.title,
         meta,
+        if (summary.voteAverage > 0)
+          'TMDB ${formatTmdbRating(summary.voteAverage)}',
         if (inLibrary) l10n.libraryMembershipLabel,
       ].join(', '),
       onTap: onTap,

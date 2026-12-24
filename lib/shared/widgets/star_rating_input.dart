@@ -2,9 +2,10 @@ import 'package:material_ui/material_ui.dart';
 
 /// Eingabe von 0 bis 5 Sternen in halben Schritten.
 ///
-/// Tippen auf eine Sternhälfte wählt den Wert, erneutes Tippen auf denselben
-/// Wert setzt 0. Beim Ziehen folgen die Sterne dem Finger; [onChanged] wird erst
-/// beim Loslassen aufgerufen.
+/// Ein Tipp auf einen Stern setzt ihn voll, langes Drücken setzt ihn halb;
+/// erneutes Tippen auf denselben Wert setzt 0. Beim Ziehen folgen die Sterne
+/// dem Finger in halben Schritten; [onChanged] wird erst beim Loslassen
+/// aufgerufen.
 class StarRatingInput extends StatefulWidget {
   const StarRatingInput({
     required this.value,
@@ -54,6 +55,10 @@ class _StarRatingInputState extends State<StarRatingInput> {
     _commit(value);
   }
 
+  /// Nummer des Sterns (1 bis 5) an der Position [dx].
+  int _starAt(double dx, double starWidth) =>
+      (dx / starWidth).ceil().clamp(1, StarRatingInput.starCount);
+
   void _commit(double value) {
     if (value != widget.value) widget.onChanged(value);
   }
@@ -84,12 +89,19 @@ class _StarRatingInputState extends State<StarRatingInput> {
           return GestureDetector(
             behavior: HitTestBehavior.opaque,
             excludeFromSemantics: true,
+            // Ein Tipp gibt den ganzen Stern, langes Drücken den halben.
             onTapUp: (details) {
-              final tapped = _valueAt(
+              final tapped = _starAt(
                 details.localPosition.dx,
                 starWidth,
-              ).clamp(StarRatingInput._step, max);
+              ).toDouble();
               widget.onChanged(tapped == widget.value ? 0 : tapped);
+            },
+            onLongPressStart: (details) {
+              final half =
+                  _starAt(details.localPosition.dx, starWidth) -
+                  StarRatingInput._step;
+              if (half != widget.value) widget.onChanged(half);
             },
             onHorizontalDragStart: (details) =>
                 _drag(details.localPosition.dx, starWidth),

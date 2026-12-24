@@ -37,3 +37,4 @@ Architecture Decision Records halten fest, **warum** eine Entscheidung getroffen
 | [0025](0025-ki-suche-ueber-cloud-function-und-gemini.md) | KI-Suche über eine Cloud Function mit Gemini | angenommen |
 | [0026](0026-ki-modell-gemini-3-8-flash-in-region-global.md) | KI-Suche nutzt gemini-3.8-flash in der Vertex-Region „global“ | angenommen |
 | [0027](0027-suche-in-der-bibliothek-statt-entdecken.md) | Eine Suche in der Bibliothek statt des Entdecken-Screens | angenommen |
+| [0028](0028-watchlist-auswahl-pro-geraet-und-nach-oben.md) | Watchlist-Auswahl pro Gerät, „Nach oben schieben“ über `addedAt` | angenommen |

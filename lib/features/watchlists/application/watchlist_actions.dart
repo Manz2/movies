@@ -7,10 +7,9 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../../../core/domain/media_ref.dart';
 import '../../../core/error/app_logger.dart';
 import '../../../core/error/failure.dart';
+import '../../../core/settings/device_settings.dart';
 import '../../../core/time/clock_provider.dart';
 import '../../auth/application/auth_providers.dart';
-import '../../settings/application/user_settings_providers.dart';
-import '../../settings/domain/user_settings.dart';
 import '../data/watchlist_repository.dart';
 import '../domain/watchlist.dart';
 import 'watchlist_providers.dart';
@@ -92,7 +91,7 @@ AsyncValue<List<Watchlist>> visibleWatchlists(Ref ref) {
 /// Leitet die aktive Watchlist ab.
 ///
 /// Priorität: explizite lokale Auswahl → [requestedId] (z. B. Deep-Link
-/// `/watchlists/:id`) → `currentWatchlistId` aus [userSettingsProvider] →
+/// `/watchlists/:id`) → die auf diesem Gerät gemerkte Auswahl ([DeviceSettings.selectedWatchlistId]) →
 /// erste vorhandene Watchlist.
 @riverpod
 AsyncValue<Watchlist?> activeWatchlist(Ref ref, {String? requestedId}) {
@@ -101,7 +100,7 @@ AsyncValue<Watchlist?> activeWatchlist(Ref ref, {String? requestedId}) {
     watchlistActionsProvider.select((s) => s.selectedWatchlistId),
   );
   final savedId = ref.watch(
-    userSettingsProvider.select((s) => s.value?.currentWatchlistId),
+    deviceSettingsProvider.select((s) => s.selectedWatchlistId),
   );
 
   return listsAsync.whenData((lists) {
@@ -212,13 +211,12 @@ class WatchlistActions extends _$WatchlistActions {
     state = state.copyWith(selectedWatchlistId: null);
   }
 
-  /// Wählt [watchlistId] sofort lokal aus und speichert sie offline-fähig in
-  /// `users/{uid}.settings`, sofern ein [UserSettings]-Snapshot geladen ist.
+  /// Wählt [watchlistId] sofort aus und merkt sie sich auf diesem Gerät.
   void selectWatchlist(String watchlistId) {
     final uid = ref.read(currentUidProvider);
     if (uid == null) return;
     state = state.copyWith(selectedWatchlistId: watchlistId);
-    _persistCurrentWatchlist(uid, watchlistId);
+    _rememberWatchlist(watchlistId);
   }
 
   /// Legt eine neue Watchlist mit getrimmtem [name] an und wählt sie aus.
@@ -282,7 +280,7 @@ class WatchlistActions extends _$WatchlistActions {
         if (!nextDeleted.contains(list.id)) list,
     ]..sort(_compareWatchlists);
     final nextId = remaining.isEmpty ? null : remaining.first.id;
-    final savedId = ref.read(userSettingsProvider).value?.currentWatchlistId;
+    final savedId = ref.read(deviceSettingsProvider).selectedWatchlistId;
     final wasActive =
         state.selectedWatchlistId == watchlist.id ||
         activeWatchlistId == watchlist.id ||
@@ -318,7 +316,7 @@ class WatchlistActions extends _$WatchlistActions {
     );
 
     if (wasActive) {
-      _persistCurrentWatchlist(uid, nextId, force: undoable);
+      _rememberWatchlist(nextId);
     }
 
     unawaited(
@@ -365,7 +363,7 @@ class WatchlistActions extends _$WatchlistActions {
         ),
       ),
     );
-    if (undo.wasCurrent) _persistCurrentWatchlist(undo.uid, id, force: true);
+    if (undo.wasCurrent) _rememberWatchlist(id);
   }
 
   /// Entfernt [item] aus [watchlistId] über die Offline-Queue, blendet die
@@ -396,6 +394,17 @@ class WatchlistActions extends _$WatchlistActions {
         failedUndoId: undo.id,
       ),
     );
+  }
+
+  /// Schiebt [item] an den Anfang der Liste. Die Liste ist nach `addedAt`
+  /// sortiert (neueste zuerst); darum bekommt der Eintrag den aktuellen
+  /// Zeitpunkt. Wirkt auch offline sofort (lokaler Snapshot).
+  void moveItemToTop(String watchlistId, WatchlistItem item) {
+    final uid = ref.read(currentUidProvider);
+    final repository = ref.read(watchlistRepositoryProvider);
+    if (uid == null || repository == null) return;
+    final moved = item.copyWith(addedAt: ref.read(clockProvider).now());
+    unawaited(_trackWrite(uid, () => repository.putItem(watchlistId, moved)));
   }
 
   /// Stellt [undo] per `putItem` wieder her, sofern Konto und Token noch
@@ -437,27 +446,9 @@ class WatchlistActions extends _$WatchlistActions {
     _deleteCleanup = null;
   }
 
-  void _persistCurrentWatchlist(
-    String uid,
-    String? watchlistId, {
-    bool force = false,
-  }) {
-    final settingsRepo = ref.read(userSettingsRepositoryProvider);
-    if (settingsRepo == null) return;
-    final settings = ref.read(userSettingsProvider);
-    if (!force &&
-        (settings is! AsyncData ||
-            settings.value?.currentWatchlistId == watchlistId)) {
-      return;
-    }
-    final current = settings.value ?? const UserSettings();
-    unawaited(
-      _trackWrite(
-        uid,
-        () => settingsRepo.setCurrentWatchlist(watchlistId, current: current),
-      ),
-    );
-  }
+  void _rememberWatchlist(String? watchlistId) => unawaited(
+    ref.read(deviceSettingsProvider.notifier).setSelectedWatchlist(watchlistId),
+  );
 
   Future<void> _createWatchlist(
     String uid,

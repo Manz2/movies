@@ -41,6 +41,29 @@ class _WatchlistsScreenState extends ConsumerState<WatchlistsScreen> {
   /// Fehlermeldung, die der Nutzer schon weggeklickt hat.
   int? _dismissedErrorId;
 
+  final ScrollController _scrollController = ScrollController();
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  /// Hält eine noch nachlaufende Liste an, sobald der Kopf berührt wird.
+  /// Sonst schiebt der Rest der Bewegung den Kopf beim Antippen weg.
+  void _stopScrollMotion() {
+    if (!_scrollController.hasClients) return;
+    final position = _scrollController.position;
+    if (position.isScrollingNotifier.value) position.jumpTo(position.pixels);
+  }
+
+  /// Wählt eine Liste und zeigt sie von oben, damit der Kopf mit der
+  /// Listenauswahl sichtbar bleibt, auch wenn die neue Liste kürzer ist.
+  void _selectWatchlist(String id) {
+    if (_scrollController.hasClients) _scrollController.jumpTo(0);
+    ref.read(watchlistActionsProvider.notifier).selectWatchlist(id);
+  }
+
   @override
   void didUpdateWidget(covariant WatchlistsScreen oldWidget) {
     super.didUpdateWidget(oldWidget);
@@ -83,6 +106,32 @@ class _WatchlistsScreenState extends ConsumerState<WatchlistsScreen> {
     ref
         .read(watchlistActionsProvider.notifier)
         .deleteWatchlistWithUndo(watchlist);
+  }
+
+  /// Menü nach langem Drücken: Eintrag nach oben schieben oder entfernen.
+  Future<void> _onItemMenu(
+    String watchlistId,
+    WatchlistItem item,
+    String? uid,
+    List<WatchlistItem> shown,
+  ) async {
+    if (uid == null || ref.read(currentUidProvider) != uid) return;
+    final choice = await showWatchlistItemMenu(
+      context,
+      itemTitle: item.title,
+      canMoveToTop: shown.isNotEmpty && shown.first != item,
+    );
+    if (!mounted || choice == null || ref.read(currentUidProvider) != uid) {
+      return;
+    }
+    switch (choice) {
+      case WatchlistItemAction.moveToTop:
+        ref
+            .read(watchlistActionsProvider.notifier)
+            .moveItemToTop(watchlistId, item);
+      case WatchlistItemAction.remove:
+        await _onRemoveItem(watchlistId, item, uid, shown);
+    }
   }
 
   Future<void> _onRemoveItem(
@@ -144,37 +193,39 @@ class _WatchlistsScreenState extends ConsumerState<WatchlistsScreen> {
 
     return Scaffold(
       body: CustomScrollView(
+        controller: _scrollController,
         slivers: [
           // Wie auf der Startseite: Kopf samt Listenauswahl blendet beim
           // Scrollen nach unten aus und nach oben wieder ein.
           SliverFloatingHeader(
-            child: ColoredBox(
-              color: Theme.of(context).scaffoldBackgroundColor,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  _WatchlistsHeader(
-                    countLabel: itemCount == null
-                        ? null
-                        : l10n.watchlistsItemCount(itemCount),
-                    onCreate: () => unawaited(_onCreateWatchlist()),
-                    onRename: active == null
-                        ? null
-                        : () => unawaited(_onRenameWatchlist(active)),
-                    onDelete: active == null
-                        ? null
-                        : () => unawaited(_onDeleteWatchlist(active, uid)),
-                  ),
-                  if (lists.isNotEmpty)
-                    _WatchlistSelectorBar(
-                      watchlists: lists,
-                      activeId: active?.id,
-                      onSelect: (id) => ref
-                          .read(watchlistActionsProvider.notifier)
-                          .selectWatchlist(id),
+            child: Listener(
+              onPointerDown: (_) => _stopScrollMotion(),
+              child: ColoredBox(
+                color: Theme.of(context).scaffoldBackgroundColor,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    _WatchlistsHeader(
+                      countLabel: itemCount == null
+                          ? null
+                          : l10n.watchlistsItemCount(itemCount),
+                      onCreate: () => unawaited(_onCreateWatchlist()),
+                      onRename: active == null
+                          ? null
+                          : () => unawaited(_onRenameWatchlist(active)),
+                      onDelete: active == null
+                          ? null
+                          : () => unawaited(_onDeleteWatchlist(active, uid)),
                     ),
-                ],
+                    if (lists.isNotEmpty)
+                      _WatchlistSelectorBar(
+                        watchlists: lists,
+                        activeId: active?.id,
+                        onSelect: _selectWatchlist,
+                      ),
+                  ],
+                ),
               ),
             ),
           ),
@@ -261,6 +312,11 @@ class _WatchlistsScreenState extends ConsumerState<WatchlistsScreen> {
                         : null,
                     onRemoveItem: (item) =>
                         unawaited(_onRemoveItem(active.id, item, uid, value)),
+                    onMoveItemToTop: (item) => ref
+                        .read(watchlistActionsProvider.notifier)
+                        .moveItemToTop(active.id, item),
+                    onItemMenu: (item) =>
+                        unawaited(_onItemMenu(active.id, item, uid, value)),
                     onSelectItem: _onSelectItem,
                   ),
                 ),

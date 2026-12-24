@@ -1,10 +1,12 @@
 import 'package:flutter/semantics.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/domain/media_ref.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../shared/widgets/poster_title_tile.dart';
 import '../../../shared/widgets/undo_poster_tile.dart';
+import '../../title/application/title_providers.dart';
 import '../domain/watchlist.dart';
 
 /// Lazy gebautes Cover-Raster der Einträge einer Watchlist als Sliver, in
@@ -15,6 +17,8 @@ class WatchlistCoverGrid extends StatelessWidget {
   const WatchlistCoverGrid({
     required this.items,
     required this.onRemoveItem,
+    required this.onMoveItemToTop,
+    required this.onItemMenu,
     required this.onSelectItem,
     this.undoItem,
     this.undoIndex = 0,
@@ -25,6 +29,11 @@ class WatchlistCoverGrid extends StatelessWidget {
 
   final List<WatchlistItem> items;
   final void Function(WatchlistItem item) onRemoveItem;
+  final void Function(WatchlistItem item) onMoveItemToTop;
+
+  /// Langes Drücken auf eine Kachel: Menü mit „Nach oben schieben“ und
+  /// „Entfernen“.
+  final void Function(WatchlistItem item) onItemMenu;
   final void Function(WatchlistItem item) onSelectItem;
 
   /// Gerade entfernter Eintrag, der noch zurückgeholt werden kann.
@@ -65,19 +74,28 @@ class WatchlistCoverGrid extends StatelessWidget {
         return Semantics(
           key: ValueKey(item.ref.key),
           customSemanticsActions: {
+            if (index > 0)
+              CustomSemanticsAction(
+                label: l10n.watchlistsMoveToTopAction,
+              ): () =>
+                  onMoveItemToTop(item),
             CustomSemanticsAction(label: l10n.watchlistsRemoveItemAction):
                 remove,
           },
-          child: PosterTitleTile(
-            posterPath: item.posterPath,
-            title: item.title,
-            subtitle: switch (item.ref.type) {
-              MediaType.movie => l10n.watchlistsMediaTypeMovie,
-              MediaType.tv => l10n.watchlistsMediaTypeTv,
-            },
-            placeholderLabel: l10n.watchlistsNoPosterLabel,
-            onTap: () => onSelectItem(item),
-            onLongPress: remove,
+          // Die Bewertung lädt erst für sichtbare Kacheln (lazy Raster).
+          child: Consumer(
+            builder: (context, ref, _) => PosterTitleTile(
+              posterPath: item.posterPath,
+              title: item.title,
+              subtitle: switch (item.ref.type) {
+                MediaType.movie => l10n.watchlistsMediaTypeMovie,
+                MediaType.tv => l10n.watchlistsMediaTypeTv,
+              },
+              rating: ref.watch(tmdbRatingProvider(item.ref)),
+              placeholderLabel: l10n.watchlistsNoPosterLabel,
+              onTap: () => onSelectItem(item),
+              onLongPress: () => onItemMenu(item),
+            ),
           ),
         );
       },

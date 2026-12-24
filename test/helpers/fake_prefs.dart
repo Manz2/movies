@@ -18,6 +18,9 @@ class FakePrefs extends Fake implements SharedPreferencesWithCache {
   String? getString(String key) => values[key] as String?;
 
   @override
+  Future<void> remove(String key) async => values.remove(key);
+
+  @override
   Future<void> setBool(String key, bool value) async => values[key] = value;
 
   @override

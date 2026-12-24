@@ -535,7 +535,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get titleWatchlistUndo => 'Rückgängig';
 
   @override
-  String get titleWatchlistAlreadyAdded => 'Bereits hinzugefügt';
+  String get titleWatchlistAlreadyAdded =>
+      'Auf der Liste, tippen zum Entfernen';
 
   @override
   String get titleWatchlistDialogTitle => 'Zur Watchlist hinzufügen';
@@ -793,6 +794,9 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get watchlistsItemsLoadErrorTitle =>
       'Einträge konnten nicht geladen werden';
+
+  @override
+  String get watchlistsMoveToTopAction => 'Nach oben schieben';
 
   @override
   String get watchlistsRemoveItemAction => 'Entfernen';

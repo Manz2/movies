@@ -14,9 +14,6 @@ import 'package:movies/features/auth/application/auth_providers.dart';
 import 'package:movies/features/auth/domain/auth_user.dart';
 import 'package:movies/features/library/application/library_providers.dart';
 import 'package:movies/features/library/presentation/library_screen.dart';
-import 'package:movies/features/settings/application/user_settings_providers.dart';
-import 'package:movies/features/settings/data/user_settings_repository.dart';
-import 'package:movies/features/settings/domain/user_settings.dart';
 import 'package:movies/features/watchlists/application/watchlist_providers.dart';
 import 'package:movies/features/watchlists/data/watchlist_repository.dart';
 import 'package:movies/features/watchlists/domain/watchlist.dart';
@@ -26,6 +23,8 @@ import 'package:movies/l10n/app_localizations_de.dart';
 import 'package:movies/shared/widgets/poster_title_tile.dart';
 import 'package:movies/shared/widgets/undo_poster_tile.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../../helpers/fake_prefs.dart';
 
 class _Prefs extends Mock implements SharedPreferencesWithCache {}
 
@@ -205,35 +204,6 @@ class _FakeWatchlistRepository extends Fake implements WatchlistRepository {
   }
 }
 
-class _FakeUserSettingsRepository implements UserSettingsRepository {
-  _FakeUserSettingsRepository([this._settings = const UserSettings()]);
-
-  UserSettings _settings;
-  final _controller = StreamController<UserSettings>.broadcast();
-  final savedWatchlistIds = <String?>[];
-
-  @override
-  Stream<UserSettings> watch() async* {
-    yield _settings;
-    yield* _controller.stream;
-  }
-
-  @override
-  Future<void> setCurrentWatchlist(
-    String? id, {
-    required UserSettings current,
-  }) async {
-    savedWatchlistIds.add(id);
-    _settings = current.copyWith(currentWatchlistId: id);
-    _controller.add(_settings);
-  }
-
-  @override
-  Future<void> importLegacy({required String currentWatchlistId}) async {}
-
-  Future<void> dispose() => _controller.close();
-}
-
 Watchlist _watchlist(String id, String name, {int day = 1}) =>
     Watchlist(id: id, name: name, createdAt: DateTime.utc(2026, 1, day));
 
@@ -241,10 +211,11 @@ WatchlistItem _item({
   required int id,
   required String title,
   MediaType type = MediaType.movie,
+  DateTime? addedAt,
 }) => WatchlistItem(
   ref: MediaRef(type: type, tmdbId: id),
   title: title,
-  addedAt: DateTime.utc(2026, 2, id % 28 + 1),
+  addedAt: addedAt ?? DateTime.utc(2026, 2, id % 28 + 1),
 );
 
 Future<void> _chooseListAction(WidgetTester tester, String label) async {
@@ -265,7 +236,7 @@ Future<void> _pumpApp(
   WidgetTester tester, {
   required Widget child,
   required _FakeWatchlistRepository repo,
-  _FakeUserSettingsRepository? settingsRepo,
+  FakePrefs? prefs,
   Stream<AuthUser?>? auth,
 }) {
   _usePhoneSize(tester);
@@ -279,12 +250,7 @@ Future<void> _pumpApp(
           currentUidProvider.overrideWithValue('uid-1'),
         appLoggerProvider.overrideWithValue(_SilentLogger()),
         watchlistRepositoryProvider.overrideWithValue(repo),
-        if (settingsRepo != null)
-          userSettingsRepositoryProvider.overrideWithValue(settingsRepo)
-        else
-          userSettingsProvider.overrideWithValue(
-            const AsyncData(UserSettings()),
-          ),
+        sharedPreferencesProvider.overrideWithValue(prefs ?? FakePrefs()),
       ],
       child: MaterialApp(
         locale: const Locale('de'),
@@ -303,16 +269,9 @@ void main() {
     'shows empty state when no watchlists exist and creates first watchlist offline',
     (tester) async {
       final repo = _FakeWatchlistRepository();
-      final settingsRepo = _FakeUserSettingsRepository();
       addTearDown(repo.dispose);
-      addTearDown(settingsRepo.dispose);
 
-      await _pumpApp(
-        tester,
-        child: const WatchlistsScreen(),
-        repo: repo,
-        settingsRepo: settingsRepo,
-      );
+      await _pumpApp(tester, child: const WatchlistsScreen(), repo: repo);
       await tester.pumpAndSettle();
 
       expect(find.text(l10n.watchlistsEmptyNoListsTitle), findsOneWidget);
@@ -354,15 +313,14 @@ void main() {
         'wl-2': [_item(id: 1399, title: 'Game of Thrones', type: MediaType.tv)],
       },
     );
-    final settingsRepo = _FakeUserSettingsRepository();
+    final prefs = FakePrefs();
     addTearDown(repo.dispose);
-    addTearDown(settingsRepo.dispose);
 
     await _pumpApp(
       tester,
       child: const WatchlistsScreen(initialWatchlistId: 'wl-2'),
       repo: repo,
-      settingsRepo: settingsRepo,
+      prefs: prefs,
     );
     await tester.pumpAndSettle();
 
@@ -376,7 +334,8 @@ void main() {
 
     expect(find.text('Batman'), findsOneWidget);
     expect(find.text('Game of Thrones'), findsNothing);
-    expect(settingsRepo.savedWatchlistIds, contains('wl-1'));
+    // Die Auswahl wird auf dem Gerät gemerkt, nicht am Konto.
+    expect(prefs.values[DeviceSettingsKeys.selectedWatchlistId], 'wl-1');
   });
 
   testWidgets('renames, confirms deletion and restores a watchlist offline', (
@@ -391,17 +350,15 @@ void main() {
         'wl-2': [_item(id: 2, title: 'Film Zwei')],
       },
     );
-    final settingsRepo = _FakeUserSettingsRepository(
-      const UserSettings(currentWatchlistId: 'wl-1'),
-    );
+    final prefs = FakePrefs()
+      ..values[DeviceSettingsKeys.selectedWatchlistId] = 'wl-1';
     addTearDown(repo.dispose);
-    addTearDown(settingsRepo.dispose);
 
     await _pumpApp(
       tester,
       child: const WatchlistsScreen(),
       repo: repo,
-      settingsRepo: settingsRepo,
+      prefs: prefs,
     );
     await tester.pumpAndSettle();
 
@@ -427,7 +384,7 @@ void main() {
     expect(find.widgetWithText(ChoiceChip, 'Neu'), findsNothing);
     expect(find.widgetWithText(ChoiceChip, 'Zweite'), findsOneWidget);
     expect(find.text('Film Zwei'), findsOneWidget);
-    expect(settingsRepo.savedWatchlistIds.last, 'wl-2');
+    expect(prefs.values[DeviceSettingsKeys.selectedWatchlistId], 'wl-2');
     expect(find.text(l10n.watchlistsDeletedMessage('Neu')), findsOneWidget);
     expect(repo.deleteCompleters.single.isCompleted, isFalse);
 
@@ -438,22 +395,63 @@ void main() {
     expect(find.widgetWithText(ChoiceChip, 'Neu'), findsOneWidget);
     expect(find.text('Film Eins'), findsOneWidget);
     expect(find.text('Film Zwei'), findsNothing);
-    expect(settingsRepo.savedWatchlistIds.last, 'wl-1');
+    expect(prefs.values[DeviceSettingsKeys.selectedWatchlistId], 'wl-1');
+  });
+
+  testWidgets('Listenwechsel bei gescrollter Liste zeigt die neue Liste von '
+      'oben mit sichtbarem Kopf', (tester) async {
+    final repo = _FakeWatchlistRepository(
+      initialLists: [
+        _watchlist('wl-1', 'Lang', day: 1),
+        _watchlist('wl-2', 'Kurz', day: 2),
+      ],
+      initialItems: {
+        'wl-1': [for (var i = 1; i <= 24; i++) _item(id: i, title: 'Film $i')],
+        'wl-2': [_item(id: 99, title: 'Einzelfilm')],
+      },
+    );
+    addTearDown(repo.dispose);
+    await _pumpApp(
+      tester,
+      child: const WatchlistsScreen(initialWatchlistId: 'wl-1'),
+      repo: repo,
+    );
+    await tester.pumpAndSettle();
+
+    final scrollable = find.byType(Scrollable).first;
+    double offset() =>
+        tester.state<ScrollableState>(scrollable).position.pixels;
+
+    // Weit nach unten scrollen, kurz zurück: Der Kopf mit den Chips erscheint.
+    await tester.drag(scrollable, const Offset(0, -1500));
+    await tester.pumpAndSettle();
+    expect(offset(), greaterThan(0));
+    await tester.drag(scrollable, const Offset(0, 120));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.widgetWithText(ChoiceChip, 'Kurz'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Einzelfilm'), findsOneWidget);
+    expect(offset(), 0);
+    expect(
+      tester.getTopLeft(find.widgetWithText(ChoiceChip, 'Kurz')).dy,
+      greaterThan(0),
+    );
   });
 
   testWidgets('a second deletion replaces the first undo', (tester) async {
     final first = _watchlist('wl-1', 'Erste');
     final second = _watchlist('wl-2', 'Zweite');
     final repo = _FakeWatchlistRepository(initialLists: [first, second]);
-    final settingsRepo = _FakeUserSettingsRepository();
+    final prefs = FakePrefs();
     addTearDown(repo.dispose);
-    addTearDown(settingsRepo.dispose);
 
     await _pumpApp(
       tester,
       child: const WatchlistsScreen(),
       repo: repo,
-      settingsRepo: settingsRepo,
+      prefs: prefs,
     );
     await tester.pumpAndSettle();
 
@@ -497,6 +495,9 @@ void main() {
 
     await tester.longPress(find.text('Batman'));
     await tester.pumpAndSettle();
+    // Menü nach langem Drücken: „Entfernen“ führt zur Rückfrage.
+    await tester.tap(find.text(l10n.watchlistsRemoveItemAction));
+    await tester.pumpAndSettle();
     expect(
       find.text(l10n.watchlistsRemoveItemConfirmMessage('Batman')),
       findsOneWidget,
@@ -509,6 +510,9 @@ void main() {
     expect(find.text('Batman'), findsOneWidget);
 
     await tester.longPress(find.text('Batman'));
+    await tester.pumpAndSettle();
+    // Menü nach langem Drücken: „Entfernen“ führt zur Rückfrage.
+    await tester.tap(find.text(l10n.watchlistsRemoveItemAction));
     await tester.pumpAndSettle();
     await tester.tap(find.text(l10n.watchlistsRemoveItemAction));
     // Kein pumpAndSettle: Die Rückgängig-Kachel läuft sonst vollständig ab.
@@ -526,6 +530,42 @@ void main() {
 
     expect(repo.restoredItems, [('wl-1', batman)]);
     expect(find.text('Batman'), findsOneWidget);
+  });
+
+  testWidgets('long press menu pushes an item to the top of the list', (
+    tester,
+  ) async {
+    final repo = _FakeWatchlistRepository(
+      initialLists: [_watchlist('wl-1', 'Favoriten')],
+      initialItems: {
+        'wl-1': [
+          _item(id: 1, title: 'Neu', addedAt: DateTime.utc(2026, 1, 3)),
+          _item(id: 2, title: 'Alt', addedAt: DateTime.utc(2026, 1, 1)),
+        ],
+      },
+    );
+    addTearDown(repo.dispose);
+    await _pumpApp(tester, child: const WatchlistsScreen(), repo: repo);
+    await tester.pumpAndSettle();
+    Offset at(String title) =>
+        tester.getTopLeft(find.widgetWithText(PosterTitleTile, title));
+    expect(at('Neu').dx, lessThan(at('Alt').dx));
+
+    // Der oberste Eintrag kann nicht weiter nach oben.
+    await tester.longPress(find.text('Neu'));
+    await tester.pumpAndSettle();
+    expect(find.text(l10n.watchlistsMoveToTopAction), findsNothing);
+    await tester.tapAt(const Offset(10, 10));
+    await tester.pumpAndSettle();
+
+    await tester.longPress(find.text('Alt'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l10n.watchlistsMoveToTopAction));
+    await tester.pumpAndSettle();
+
+    expect(repo.restoredItems.single.$1, 'wl-1');
+    expect(repo.restoredItems.single.$2.ref.tmdbId, 2);
+    expect(at('Alt').dx, lessThan(at('Neu').dx));
   });
 
   testWidgets('the removal undo tile takes the cover place and expires', (
@@ -552,6 +592,9 @@ void main() {
 
     await tester.longPress(find.text('Batman'));
     await tester.pumpAndSettle();
+    // Menü nach langem Drücken: „Entfernen“ führt zur Rückfrage.
+    await tester.tap(find.text(l10n.watchlistsRemoveItemAction));
+    await tester.pumpAndSettle();
     await tester.tap(find.text(l10n.watchlistsRemoveItemAction));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
@@ -571,17 +614,15 @@ void main() {
       initialLists: [list],
       initialItems: {'wl-1': const []},
     );
-    final settingsRepo = _FakeUserSettingsRepository(
-      const UserSettings(currentWatchlistId: 'wl-1'),
-    );
+    final prefs = FakePrefs()
+      ..values[DeviceSettingsKeys.selectedWatchlistId] = 'wl-1';
     addTearDown(repo.dispose);
-    addTearDown(settingsRepo.dispose);
 
     await _pumpApp(
       tester,
       child: const WatchlistsScreen(),
       repo: repo,
-      settingsRepo: settingsRepo,
+      prefs: prefs,
     );
     await tester.pumpAndSettle();
 
@@ -623,6 +664,9 @@ void main() {
     auth.add(const AuthUser(uid: 'a', emailVerified: true));
     await tester.pumpAndSettle();
     await tester.longPress(find.text('Batman'));
+    await tester.pumpAndSettle();
+    // Menü nach langem Drücken: „Entfernen“ führt zur Rückfrage.
+    await tester.tap(find.text(l10n.watchlistsRemoveItemAction));
     await tester.pumpAndSettle();
     expect(find.text(l10n.watchlistsRemoveItemConfirmTitle), findsOneWidget);
 
@@ -734,9 +778,7 @@ void main() {
           currentUidProvider.overrideWithValue('uid-1'),
           appLoggerProvider.overrideWithValue(_SilentLogger()),
           watchlistRepositoryProvider.overrideWithValue(repo),
-          userSettingsProvider.overrideWithValue(
-            const AsyncData(UserSettings()),
-          ),
+          sharedPreferencesProvider.overrideWithValue(FakePrefs()),
         ],
         child: MaterialApp.router(
           locale: const Locale('de'),
@@ -790,9 +832,6 @@ void main() {
           appLoggerProvider.overrideWithValue(_SilentLogger()),
           sharedPreferencesProvider.overrideWithValue(prefs),
           libraryProvider.overrideWithValue(const AsyncData([])),
-          userSettingsProvider.overrideWithValue(
-            const AsyncData(UserSettings()),
-          ),
           watchlistRepositoryProvider.overrideWithValue(repo),
         ],
         child: MaterialApp.router(

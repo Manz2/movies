@@ -44,6 +44,53 @@ Future<bool> showDeleteWatchlistDialog(
   );
 }
 
+/// Wahl im Menü nach langem Drücken auf einen Eintrag.
+enum WatchlistItemAction { moveToTop, remove }
+
+/// Menü zu einem Eintrag der Watchlist: „Nach oben schieben“ (nur wenn der
+/// Eintrag nicht schon oben steht) und „Entfernen“. Liefert `null` bei Abbruch.
+Future<WatchlistItemAction?> showWatchlistItemMenu(
+  BuildContext context, {
+  required String itemTitle,
+  required bool canMoveToTop,
+}) {
+  final l10n = AppLocalizations.of(context);
+  return showModalBottomSheet<WatchlistItemAction>(
+    context: context,
+    showDragHandle: true,
+    builder: (sheetContext) => SafeArea(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
+            child: Text(
+              itemTitle,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: Theme.of(sheetContext).textTheme.titleMedium,
+            ),
+          ),
+          if (canMoveToTop)
+            ListTile(
+              leading: const Icon(Icons.vertical_align_top),
+              title: Text(l10n.watchlistsMoveToTopAction),
+              onTap: () =>
+                  Navigator.pop(sheetContext, WatchlistItemAction.moveToTop),
+            ),
+          ListTile(
+            leading: const Icon(Icons.delete_outline),
+            title: Text(l10n.watchlistsRemoveItemAction),
+            onTap: () =>
+                Navigator.pop(sheetContext, WatchlistItemAction.remove),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
 Future<bool> showRemoveWatchlistItemDialog(
   BuildContext context, {
   required String itemTitle,

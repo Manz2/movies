@@ -9,6 +9,7 @@ import '../../../core/domain/media_ref.dart';
 import '../../../core/domain/person.dart';
 import '../../../core/time/clock_provider.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../../shared/tmdb_rating_format.dart';
 import '../../../shared/widgets/hero_header.dart';
 import '../../../shared/widgets/home_app_bar_button.dart';
 import '../../../shared/widgets/library_glow.dart';
@@ -172,6 +173,8 @@ class _PersonContentState extends State<_PersonContent> {
                 alignment: Alignment.topCenter,
                 fadeStops: portraitHeroFadeStops,
                 loadingPlaceholder: const PortraitPlaceholder(),
+                // Ohne Netz läuft die Animation weiter, bis das Bild da ist.
+                loadingGrace: _portraitLoadingGrace,
                 fallback: PaperPoster.person(
                   name: person.name,
                   label: l10n.personNoPhotoLabel,
@@ -298,6 +301,10 @@ int _gridColumns(BuildContext context, double width) {
 }
 
 /// Name und Eckdaten am unteren Rand des Profilbilds.
+/// So lange läuft die Ladeanimation des Porträts ohne Netz weiter, bevor ein
+/// ruhiger Platzhalter erscheint.
+const _portraitLoadingGrace = Duration(seconds: 15);
+
 class _PersonHeader extends StatelessWidget {
   const _PersonHeader({required this.person, required this.now});
 
@@ -448,6 +455,7 @@ class _FilmographyTile extends StatelessWidget {
       title: credit.title,
       detail: roles.isEmpty ? null : roles,
       subtitle: metadata,
+      rating: credit.voteAverage,
       dense: true,
       placeholderLabel: l10n.discoverNoImageLabel,
       onTap: onTap,
@@ -461,6 +469,8 @@ class _FilmographyTile extends StatelessWidget {
         credit.title,
         if (roles.isNotEmpty) roles,
         metadata,
+        if (credit.voteAverage > 0)
+          'TMDB ${formatTmdbRating(credit.voteAverage)}',
         if (item.inLibrary) l10n.libraryMembershipLabel,
       ].join(', '),
       onTap: onTap,

@@ -765,7 +765,7 @@ void main() {
       await scrollTo(tester, find.text('Eigene Bewertung'));
       expect(find.text('Eigene Bewertung'), findsOneWidget);
 
-      // 2) Tap half a star, clear it, then drag to another half.
+      // 2) Tap a full star, clear it, then drag to another half.
       await tester.pump(const Duration(seconds: 5));
       await tester.pumpAndSettle();
       final rating = find.byType(StarRatingInput);
@@ -774,7 +774,7 @@ void main() {
       final at35 = origin + const Offset(3.25 * 48, 24);
       await tester.tapAt(at35);
       await tester.pumpAndSettle();
-      expect(find.text('3,5 / 5'), findsOneWidget);
+      expect(find.text('4 / 5'), findsOneWidget);
       await tester.tapAt(at35);
       await tester.pumpAndSettle();
       expect(find.text('0 / 5'), findsOneWidget);
@@ -820,14 +820,19 @@ void main() {
         find.descendant(of: existingTile, matching: find.byIcon(Icons.check)),
         findsOneWidget,
       );
+      expect(find.text('Auf der Liste, tippen zum Entfernen'), findsOneWidget);
+      // Ein Tipp auf die Liste mit dem Titel entfernt ihn wieder.
       await tester.tap(existingTile);
       await tester.pumpAndSettle();
       expect(find.byType(Dialog), findsOneWidget);
-      expect(find.text('Bereits hinzugefügt'), findsOneWidget);
-      final unchanged = await tester.runAsync(
+      expect(
+        find.descendant(of: existingTile, matching: find.byIcon(Icons.check)),
+        findsNothing,
+      );
+      final removed = await tester.runAsync(
         () => watchlistRepo.watchItems(existingList.id).first,
       );
-      expect(unchanged?.map((e) => e.ref), [media]);
+      expect(removed, isEmpty);
 
       await tester.tap(find.text('Neue Watchlist'));
       await tester.pumpAndSettle();

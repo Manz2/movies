@@ -123,7 +123,7 @@ Eigenschaften:
 - Zeitstempel sind Firestore-`Timestamp`, beim Schreiben `FieldValue.serverTimestamp()` für `updatedAt`.
 - Mapping Firestore ↔ Domain über `withConverter` im Repository; keine `Map<String, dynamic>` außerhalb von `data/`.
 - Bibliothek, Watchlist-Items und Alerts lesen ihre `MediaRef` aus der Doc-ID und schreiben zusätzlich `type` und `tmdbId`. Die Watchlist-ID stammt aus dem Dokumentnamen. Ein noch ausstehender Server-Zeitstempel für `updatedAt` wird lokal mit `addedAt` dargestellt.
-- `settings` ist optional. Die App liest und schreibt darin nur `currentWatchlistId`; es darf fehlen oder `null` sein, dann ist keine Watchlist ausgewählt. Ältere Dokumente enthalten zusätzlich `defaultSort` (Enum-Name) und `ascending` (Bool). Die App ignoriert beide und lässt sie stehen; die Rules erlauben sie weiter. [ADR-0020](../adr/0020-standardsortierung-pro-geraet.md)
+- `settings` ist optional. `currentWatchlistId` liest und schreibt die App nicht mehr, die Auswahl liegt pro Gerät ([ADR-0028](../adr/0028-watchlist-auswahl-pro-geraet-und-nach-oben.md)); es darf fehlen oder `null` sein, dann ist keine Watchlist ausgewählt. Ältere Dokumente enthalten zusätzlich `defaultSort` (Enum-Name) und `ascending` (Bool). Die App ignoriert beide und lässt sie stehen; die Rules erlauben sie weiter. [ADR-0020](../adr/0020-standardsortierung-pro-geraet.md)
 - Bei Titeln dürfen die als nullable modellierten Felder fehlen oder `null` sein.
 - `firestore.indexes.json` definiert für `alerts.tokens` den Array-Index auf Collection- und Collection-Group-Ebene. Die geplante Abfrage der Cloud Function kann damit nach einem Token suchen.
 

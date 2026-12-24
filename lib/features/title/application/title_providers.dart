@@ -7,6 +7,7 @@ import '../../../core/firebase/messaging_token_service.dart';
 import '../../../core/network/tmdb_client.dart';
 import '../../alerts/application/alert_providers.dart';
 import '../../alerts/domain/alert.dart';
+import '../../library/application/library_providers.dart';
 import '../../watchlists/application/watchlist_providers.dart';
 
 part 'title_providers.g.dart';
@@ -23,6 +24,26 @@ Duration? _noRetry(int retryCount, Object error) => null;
 Future<TitleDetails> titleDetails(Ref ref, MediaRef media) async {
   final client = await ref.watch(tmdbClientProvider.future);
   return client.fetchTitleDetails(media);
+}
+
+/// TMDB-Bewertung (0 bis 10) für Cover ohne eigenen Auszug, etwa in der
+/// Watchlist. Titel der Bibliothek liefern sie aus ihrem Auszug; sonst kommt
+/// sie aus [titleDetailsProvider] (ein TMDB-Request, nur für sichtbare Kacheln,
+/// vom Cache der Detailseite mitgenutzt). Gespeichert wird sie nicht.
+/// `null`, solange sie lädt, fehlt oder der Abruf scheitert.
+@riverpod
+double? tmdbRating(Ref ref, MediaRef media) {
+  final fromLibrary = ref.watch(libraryEntryProvider(media)).value;
+  if (fromLibrary != null && fromLibrary.summary.voteAverage > 0) {
+    return fromLibrary.summary.voteAverage;
+  }
+  final rating = ref
+      .watch(titleDetailsProvider(media))
+      .asData
+      ?.value
+      .summary
+      .voteAverage;
+  return rating != null && rating > 0 ? rating : null;
 }
 
 /// Liest das aktuelle Geräte-FCM-Token ohne Berechtigungsdialog.

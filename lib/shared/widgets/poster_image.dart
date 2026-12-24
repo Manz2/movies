@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -18,6 +20,7 @@ class PosterImage extends StatelessWidget {
     this.alignment = Alignment.center,
     this.loadingPlaceholder,
     this.fallback,
+    this.loadingGrace,
     this.imageForeground,
     super.key,
   });
@@ -39,6 +42,11 @@ class PosterImage extends StatelessWidget {
   /// Semantik.
   final Widget? fallback;
 
+  /// Schlägt das Laden fehl (z. B. im Flugmodus), zeigt das Widget für diese
+  /// Zeit weiter den Lade-Platzhalter und versucht es erneut. Erst danach
+  /// erscheint [fallback]. Ohne Wert gilt [fallback] sofort.
+  final Duration? loadingGrace;
+
   /// Liegt nur über dem geladenen Bild, nicht über den Platzhaltern.
   final Decoration? imageForeground;
 
@@ -56,36 +64,48 @@ class PosterImage extends StatelessWidget {
         ? iconPlaceholder
         : SizedBox(width: width, height: height, child: custom);
     final foreground = imageForeground;
+    Widget cached(Key? key, Widget Function() onError) => CachedNetworkImage(
+      key: key,
+      imageUrl: url!,
+      width: width,
+      height: height,
+      fit: fit,
+      alignment: alignment,
+      memCacheWidth: memCacheWidth,
+      errorListener: (_) {},
+      imageBuilder: foreground == null
+          ? null
+          : (_, provider) => DecoratedBox(
+              position: DecorationPosition.foreground,
+              decoration: foreground,
+              child: Image(
+                // Der Builder erhält das Bild in voller Größe.
+                image: ResizeImage.resizeIfNeeded(
+                  memCacheWidth,
+                  null,
+                  provider,
+                ),
+                width: width,
+                height: height,
+                fit: fit,
+                alignment: alignment,
+              ),
+            ),
+      placeholder: (_, _) => sized(loadingPlaceholder),
+      errorWidget: (_, _, _) => onError(),
+    );
+    final grace = loadingGrace;
     final child = url == null
         ? sized(fallback)
-        : CachedNetworkImage(
-            imageUrl: url,
-            width: width,
-            height: height,
-            fit: fit,
-            alignment: alignment,
-            memCacheWidth: memCacheWidth,
-            errorListener: (_) {},
-            imageBuilder: foreground == null
-                ? null
-                : (_, provider) => DecoratedBox(
-                    position: DecorationPosition.foreground,
-                    decoration: foreground,
-                    child: Image(
-                      // Der Builder erhält das Bild in voller Größe.
-                      image: ResizeImage.resizeIfNeeded(
-                        memCacheWidth,
-                        null,
-                        provider,
-                      ),
-                      width: width,
-                      height: height,
-                      fit: fit,
-                      alignment: alignment,
-                    ),
-                  ),
-            placeholder: (_, _) => sized(loadingPlaceholder),
-            errorWidget: (_, _, _) => sized(fallback),
+        : grace == null
+        ? cached(null, () => sized(fallback))
+        : GracefulImage(
+            grace: grace,
+            builder: (key, expired, onFailed) => cached(key, () {
+              if (expired) return sized(fallback);
+              onFailed();
+              return sized(loadingPlaceholder);
+            }),
           );
 
     return ClipRRect(borderRadius: borderRadius, child: child);
@@ -154,4 +174,54 @@ class _PosterPlaceholder extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Wiederholt das Laden eines Bildes, solange die Gnadenfrist [grace] läuft.
+///
+/// [builder] bekommt einen Schlüssel, der pro Versuch wechselt, ob die Frist
+/// abgelaufen ist und einen Rückruf für „Laden gescheitert“.
+class GracefulImage extends StatefulWidget {
+  const GracefulImage({required this.grace, required this.builder, super.key});
+
+  final Duration grace;
+  final Widget Function(Key key, bool expired, VoidCallback onFailed) builder;
+
+  @override
+  State<GracefulImage> createState() => GracefulImageState();
+}
+
+class GracefulImageState extends State<GracefulImage> {
+  static const _retryInterval = Duration(seconds: 3);
+
+  late final Timer _expiry;
+  Timer? _retry;
+  var _attempt = 0;
+  var _expired = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _expiry = Timer(widget.grace, () {
+      _retry?.cancel();
+      if (mounted) setState(() => _expired = true);
+    });
+  }
+
+  @override
+  void dispose() {
+    _expiry.cancel();
+    _retry?.cancel();
+    super.dispose();
+  }
+
+  void _onFailed() {
+    _retry ??= Timer(_retryInterval, () {
+      _retry = null;
+      if (mounted && !_expired) setState(() => _attempt++);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      widget.builder(ValueKey(_attempt), _expired, _onFailed);
 }

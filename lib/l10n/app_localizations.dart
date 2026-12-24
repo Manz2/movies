@@ -1018,7 +1018,7 @@ abstract class AppLocalizations {
   /// No description provided for @titleWatchlistAlreadyAdded.
   ///
   /// In de, this message translates to:
-  /// **'Bereits hinzugefügt'**
+  /// **'Auf der Liste, tippen zum Entfernen'**
   String get titleWatchlistAlreadyAdded;
 
   /// No description provided for @titleWatchlistDialogTitle.
@@ -1446,6 +1446,12 @@ abstract class AppLocalizations {
   /// In de, this message translates to:
   /// **'Einträge konnten nicht geladen werden'**
   String get watchlistsItemsLoadErrorTitle;
+
+  /// No description provided for @watchlistsMoveToTopAction.
+  ///
+  /// In de, this message translates to:
+  /// **'Nach oben schieben'**
+  String get watchlistsMoveToTopAction;
 
   /// No description provided for @watchlistsRemoveItemAction.
   ///
