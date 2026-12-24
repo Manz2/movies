@@ -21,3 +21,7 @@ Jeder Punkt ist ein **Umsetzungswunsch**: Die Spalte „Zielbild“ beschreibt i
 | 13 | Bibliothek | Der Plus-Button auf dem Home Screen soll durch eine bessere Lösung ersetzt werden, zum Beispiel eine in den bestehenden Home Screen integrierte Suche. | neu |
 | 14 | Watchlists | Titel sollen sich genauso einfach aus einer Watchlist entfernen lassen, wie man sie hinzufügt. | neu |
 | 15 | Watchlists | Watchlists sollen sich sortieren lassen, oder einzelne Einträge sollen sich nach oben schieben lassen. | neu |
+| 16 | Watchlists | Die ausgewählte Watchlist soll pro Gerät gespeichert werden, nicht pro Account. | neu |
+| 17 | Oscars | Ein Tipp auf die Oscars eines Titels oder einer Person soll anzeigen, um welche Oscars es sich handelt (Kategorie und Film). | neu |
+| 18 | Bibliothek | Die angezeigte Titelzahl soll sich an den aktiven Filtern ausrichten. | neu |
+| 19 | Cover | Die TMDB-Bewertung soll auf den Covern überall angezeigt werden, außer auf dem Home Screen. | neu |
