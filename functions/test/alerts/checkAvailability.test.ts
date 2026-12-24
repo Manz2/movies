@@ -1,6 +1,6 @@
 import functionsTest from "firebase-functions-test";
 import * as logger from "firebase-functions/logger";
-import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import * as functions from "../../src";
 import {
@@ -219,6 +219,7 @@ describe("checkAvailability", () => {
       uniqueTitlesChecked: 1,
       alertsChecked: 2,
       sentPushes: 3,
+      theatricalPushes: 0,
       removedInvalidTokens: 0,
       deletedAlerts: 2,
       cleanedEmptyAlerts: 0,
@@ -283,6 +284,7 @@ describe("checkAvailability", () => {
       uniqueTitlesChecked: 0,
       alertsChecked: 0,
       sentPushes: 0,
+      theatricalPushes: 0,
       removedInvalidTokens: 0,
       deletedAlerts: 0,
       cleanedEmptyAlerts: 2,
@@ -303,6 +305,7 @@ describe("checkAvailability", () => {
     });
     givenAlerts([alert]);
     fetchMock.mockResolvedValueOnce(Response.json(body));
+    fetchMock.mockResolvedValueOnce(Response.json({ results: [] }));
 
     const summary = await runCheckAvailability({
       tmdbOptions: { sleep: noSleep },
@@ -315,17 +318,100 @@ describe("checkAvailability", () => {
       uniqueTitlesChecked: 1,
       alertsChecked: 1,
       sentPushes: 0,
+      theatricalPushes: 0,
       deletedAlerts: 0,
       errors: 0,
     });
   });
 
+  describe("Kinostart in Deutschland", () => {
+    const createdAt = (iso: string): { toDate: () => Date } => ({
+      toDate: () => new Date(iso),
+    });
+    const releaseDates = (type: number, day: string): Response =>
+      Response.json({
+        results: [
+          {
+            iso_3166_1: "DE",
+            release_dates: [{ type, release_date: `${day}T00:00:00.000Z` }],
+          },
+          {
+            iso_3166_1: "US",
+            release_dates: [{ type: 3, release_date: "2020-01-01T00:00:00.000Z" }],
+          },
+        ],
+      });
+
+    beforeEach(() => {
+      vi.useFakeTimers({ toFake: ["Date"] });
+      vi.setSystemTime(new Date("2027-01-14T08:00:00Z"));
+    });
+
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    function givenUnavailableMovie(created: string): MockAlertDoc {
+      const alert = createAlertDoc("movie_1", {
+        type: "movie",
+        tmdbId: 1,
+        title: "Neuer Film",
+        tokens: ["token-alice-1234567890"],
+        createdAt: createdAt(created),
+      });
+      givenAlerts([alert]);
+      fetchMock.mockResolvedValueOnce(Response.json({}));
+      return alert;
+    }
+
+    it("meldet den Kinostart am Starttag und behält den Alert", async () => {
+      const alert = givenUnavailableMovie("2026-12-20T10:00:00Z");
+      fetchMock.mockResolvedValueOnce(releaseDates(3, "2027-01-14"));
+      mockSendEach.mockResolvedValueOnce(multicastSuccess(1));
+
+      const summary = await runCheckAvailability({ tmdbOptions: { sleep: noSleep } });
+
+      expect(requestedUrls()[1]).toContain("/3/movie/1/release_dates");
+      expect(mockSendEach).toHaveBeenCalledTimes(1);
+      const [messages] = mockSendEach.mock.calls[0] as [
+        { notification: { title: string } }[],
+      ];
+      expect(messages[0]?.notification.title).toBe("Neuer Film startet heute im Kino!");
+      expect(alert.ref.delete).not.toHaveBeenCalled();
+      expect(summary).toMatchObject({ theatricalPushes: 1, sentPushes: 0, deletedAlerts: 0 });
+    });
+
+    it.each([
+      ["Start liegt noch in der Zukunft", "2027-01-20", "2026-12-20T10:00:00Z"],
+      ["Start war gestern", "2027-01-13", "2026-12-20T10:00:00Z"],
+      ["Alert erst am Starttag angelegt", "2027-01-14", "2027-01-14T06:00:00Z"],
+    ])("sendet nichts: %s", async (_label, day, created) => {
+      givenUnavailableMovie(created);
+      fetchMock.mockResolvedValueOnce(releaseDates(3, day));
+
+      const summary = await runCheckAvailability({ tmdbOptions: { sleep: noSleep } });
+
+      expect(mockSendEach).not.toHaveBeenCalled();
+      expect(summary).toMatchObject({ theatricalPushes: 0, errors: 0 });
+    });
+
+    it("zählt einen Fehler beim Abruf, ohne den Lauf abzubrechen", async () => {
+      givenUnavailableMovie("2026-12-20T10:00:00Z");
+      fetchMock.mockResolvedValueOnce(new Response("", { status: 500 }));
+
+      const summary = await runCheckAvailability({ tmdbOptions: { sleep: noSleep } });
+
+      expect(mockSendEach).not.toHaveBeenCalled();
+      expect(summary).toMatchObject({ theatricalPushes: 0, errors: 1 });
+    });
+  });
+
   it("begrenzt parallele TMDB-Anfragen über den Promise-Pool", async () => {
     const docs = Array.from({ length: 12 }, (_, idx) =>
-      createAlertDoc(`movie_${idx + 1}`, {
-        type: "movie",
+      createAlertDoc(`tv_${idx + 1}`, {
+        type: "tv",
         tmdbId: idx + 1,
-        title: `Film ${idx + 1}`,
+        title: `Serie ${idx + 1}`,
         tokens: [`token-${idx + 1}-1234567890`],
       }),
     );
@@ -410,6 +496,7 @@ describe("checkAvailability", () => {
       uniqueTitlesChecked: 3,
       alertsChecked: 3,
       sentPushes: 2,
+      theatricalPushes: 0,
       removedInvalidTokens: 0,
       deletedAlerts: 2,
       cleanedEmptyAlerts: 0,
@@ -479,6 +566,7 @@ describe("checkAvailability", () => {
       uniqueTitlesChecked: 1,
       alertsChecked: 1,
       sentPushes: 0,
+      theatricalPushes: 0,
       removedInvalidTokens: 2,
       deletedAlerts: 0,
       cleanedEmptyAlerts: 0,
@@ -530,6 +618,7 @@ describe("checkAvailability", () => {
       uniqueTitlesChecked: 1,
       alertsChecked: 1,
       sentPushes: 1,
+      theatricalPushes: 0,
       removedInvalidTokens: 1,
       deletedAlerts: 1,
       cleanedEmptyAlerts: 0,
@@ -566,6 +655,7 @@ describe("checkAvailability", () => {
       uniqueTitlesChecked: 1,
       alertsChecked: 2,
       sentPushes: 1,
+      theatricalPushes: 0,
       removedInvalidTokens: 0,
       deletedAlerts: 1,
       cleanedEmptyAlerts: 0,

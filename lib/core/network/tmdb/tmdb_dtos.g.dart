@@ -231,6 +231,7 @@ TmdbReleaseDateDto _$TmdbReleaseDateDtoFromJson(Map<String, dynamic> json) =>
     TmdbReleaseDateDto(
       certification: json['certification'] as String?,
       type: (json['type'] as num?)?.toInt(),
+      releaseDate: json['release_date'] as String?,
     );
 
 TmdbContentRatingsDto _$TmdbContentRatingsDtoFromJson(

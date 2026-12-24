@@ -41,6 +41,7 @@ TitleDetails mapMovieDetails(
   return TitleDetails(
     ref: MediaRef(type: MediaType.movie, tmdbId: dto.id),
     summary: summary,
+    germanTheatricalRelease: _germanTheatricalRelease(dto.releaseDates),
     overview: dto.overview ?? '',
     backdropPath: _blankToNull(dto.backdropPath),
     galleryPaths: _galleryPaths(dto.images),
@@ -135,6 +136,24 @@ String? _movieFsk(TmdbReleaseDatesDto? releaseDates) {
   final theatrical = certified.where((release) => release.type == 3);
   return (theatrical.firstOrNull ?? certified.firstOrNull)?.certification
       ?.trim();
+}
+
+/// Frühester deutscher Kinostart (Typ 2 limitiert oder 3 Kino) als
+/// Kalendertag; `null`, wenn TMDB keinen führt.
+DateTime? _germanTheatricalRelease(TmdbReleaseDatesDto? releaseDates) {
+  final german = releaseDates?.results
+      .where((entry) => entry.country == _country)
+      .firstOrNull;
+  if (german == null) return null;
+  DateTime? earliest;
+  for (final release in german.releaseDates) {
+    if (release.type != 2 && release.type != 3) continue;
+    final parsed = DateTime.tryParse(release.releaseDate ?? '');
+    if (parsed == null) continue;
+    final day = DateTime(parsed.year, parsed.month, parsed.day);
+    if (earliest == null || day.isBefore(earliest)) earliest = day;
+  }
+  return earliest;
 }
 
 String? _tvFsk(TmdbContentRatingsDto? ratings) => _blankToNull(

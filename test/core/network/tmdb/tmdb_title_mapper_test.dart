@@ -28,6 +28,8 @@ void main() {
       expect(summary.year, 1989);
       expect(summary.runtimeMinutes, 126);
       expect(summary.imdbId, 'tt0096895');
+      // Frühester deutscher Kinotermin (Typ 3), nicht der Digital-Termin.
+      expect(details.germanTheatricalRelease, DateTime(1989, 10, 26));
       expect(details.numberOfSeasons, isNull);
       expect(summary.posterPath, startsWith('/'));
       expect(summary.genreIds, isNotEmpty);

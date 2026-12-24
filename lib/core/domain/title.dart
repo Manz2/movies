@@ -36,6 +36,11 @@ abstract class TitleDetails with _$TitleDetails {
     /// Szenenbilder (Querformat) für die Galerie, in Anzeigereihenfolge.
     @Default(<String>[]) List<String> galleryPaths,
     int? numberOfSeasons,
+
+    /// Frühester deutscher Kinostart (TMDB `release_dates`, Typ 2 oder 3),
+    /// auch in der Vergangenheit; die Detailseite zeigt ihn nur, solange er
+    /// bevorsteht.
+    DateTime? germanTheatricalRelease,
     @Default(<CastMember>[]) List<CastMember> cast,
     PersonCredit? director,
     @Default(<String>[]) List<String> youtubeTrailerKeys,
