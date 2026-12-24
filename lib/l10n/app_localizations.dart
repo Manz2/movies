@@ -1075,6 +1075,24 @@ abstract class AppLocalizations {
   /// **'Benachrichtigung aktiv'**
   String get titleAlertDisable;
 
+  /// No description provided for @titleAlertProgressTitle.
+  ///
+  /// In de, this message translates to:
+  /// **'Benachrichtigung wird eingerichtet'**
+  String get titleAlertProgressTitle;
+
+  /// No description provided for @titleAlertStepPermission.
+  ///
+  /// In de, this message translates to:
+  /// **'Erlaubnis und Gerät bei Apple anfragen'**
+  String get titleAlertStepPermission;
+
+  /// No description provided for @titleAlertStepStore.
+  ///
+  /// In de, this message translates to:
+  /// **'Titel für dieses Gerät merken'**
+  String get titleAlertStepStore;
+
   /// No description provided for @titleAlertDenied.
   ///
   /// In de, this message translates to:

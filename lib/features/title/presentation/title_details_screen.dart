@@ -217,6 +217,9 @@ class _TitleDetailsScreenState extends ConsumerState<TitleDetailsScreen> {
     final isOnWatchlist = ref.watch(
       isTitleOnWatchlistProvider(widget.mediaRef),
     );
+    final alertStep = ref.watch(
+      titleActionsProvider.select((state) => state.alertStep),
+    );
     final isTogglingAlert = ref.watch(
       titleActionsProvider.select((state) => state.isTogglingAlert),
     );
@@ -298,6 +301,7 @@ class _TitleDetailsScreenState extends ConsumerState<TitleDetailsScreen> {
                     isAlertActive: isAlertActive,
                     isAlertDenied: _alertDenied,
                     isTogglingAlert: isTogglingAlert,
+                    alertStep: alertStep,
                     onDismissAlertDenied: () =>
                         setState(() => _alertDenied = false),
                     onAddToLibrary: () => ref

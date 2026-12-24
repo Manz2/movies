@@ -567,6 +567,16 @@ class AppLocalizationsDe extends AppLocalizations {
   String get titleAlertDisable => 'Benachrichtigung aktiv';
 
   @override
+  String get titleAlertProgressTitle => 'Benachrichtigung wird eingerichtet';
+
+  @override
+  String get titleAlertStepPermission =>
+      'Erlaubnis und Gerät bei Apple anfragen';
+
+  @override
+  String get titleAlertStepStore => 'Titel für dieses Gerät merken';
+
+  @override
   String get titleAlertDenied => 'Nicht erlaubt';
 
   @override

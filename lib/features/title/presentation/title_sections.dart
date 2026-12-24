@@ -14,6 +14,7 @@ import '../../../shared/widgets/inline_notice.dart';
 import '../../../shared/widgets/meta_chip.dart';
 import '../../../shared/widgets/poster_image.dart';
 import '../../../shared/widgets/star_rating_input.dart';
+import '../application/title_actions.dart' show AlertEnableStep;
 import 'title_labels.dart';
 
 /// Abstand zwischen den Abschnitten der Detailseite.
@@ -196,6 +197,7 @@ class TitleActionsSection extends StatefulWidget {
     required this.isAlertActive,
     required this.isAlertDenied,
     required this.isTogglingAlert,
+    this.alertStep,
     required this.onAddToLibrary,
     required this.onUndoAddToLibrary,
     required this.onOpenWatchlists,
@@ -214,6 +216,9 @@ class TitleActionsSection extends StatefulWidget {
   /// Das Gerät erlaubt keine Benachrichtigungen.
   final bool isAlertDenied;
   final bool isTogglingAlert;
+
+  /// Aktueller Schritt beim Aktivieren eines Alerts, sonst `null`.
+  final AlertEnableStep? alertStep;
   final VoidCallback onAddToLibrary;
   final VoidCallback onUndoAddToLibrary;
   final VoidCallback onOpenWatchlists;
@@ -321,6 +326,10 @@ class _TitleActionsSectionState extends State<TitleActionsSection> {
             ),
           ],
         ),
+        if (widget.alertStep case final step?) ...[
+          const SizedBox(height: 10),
+          _AlertProgress(step: step),
+        ],
         if (denied) ...[
           const SizedBox(height: 10),
           InlineNotice(
@@ -330,6 +339,67 @@ class _TitleActionsSectionState extends State<TitleActionsSection> {
           ),
         ],
       ],
+    );
+  }
+}
+
+/// Zeigt, was beim Aktivieren einer Benachrichtigung gerade passiert.
+class _AlertProgress extends StatelessWidget {
+  const _AlertProgress({required this.step});
+
+  final AlertEnableStep step;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final storing = step == AlertEnableStep.storing;
+    final rows = [
+      (l10n.titleAlertStepPermission, storing, !storing),
+      (l10n.titleAlertStepStore, false, storing),
+    ];
+    return Semantics(
+      liveRegion: true,
+      container: true,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: Theme.of(context).colorScheme.surfaceContainerHighest,
+          borderRadius: BorderRadius.circular(14),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                l10n.titleAlertProgressTitle,
+                style: Theme.of(context).textTheme.titleSmall,
+              ),
+              const SizedBox(height: 8),
+              for (final (label, done, active) in rows)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 4),
+                  child: Row(
+                    children: [
+                      SizedBox.square(
+                        dimension: 18,
+                        child: done
+                            ? const Icon(Icons.check_circle, size: 18)
+                            : active
+                            ? const CircularProgressIndicator(strokeWidth: 2)
+                            : const Icon(
+                                Icons.radio_button_unchecked,
+                                size: 18,
+                              ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(child: Text(label)),
+                    ],
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
